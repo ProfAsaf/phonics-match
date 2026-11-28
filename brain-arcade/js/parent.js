@@ -4,7 +4,8 @@ import { store } from './store.js';
 import * as E from './engine.js';
 import { SUBJECTS, STRANDS, DIBELS_MEASURES, IXL_STRANDS } from './curriculum.js';
 import { gradeLabel, levelNumber, expectedNow, status, GRADE_CHOICES, gradeName, schoolYearFraction } from './scale.js';
-import { englishVoices, configureSpeech, speak, currentVoiceName, stopSpeech } from './speech.js';
+import { englishVoices, configureSpeech, speak, currentVoiceName, stopSpeech, recordedVoice } from './speech.js';
+import { VOICE_TEST } from './lines.js';
 import { setSfx, sfx } from './sfx.js';
 import { $, $$, esc, toast, confirmBox, wait } from './ui.js';
 import { loadFluency, fluencyNorm, fluencyGE } from './fluency.js';
@@ -308,7 +309,9 @@ function settingsScreen() {
   const vs = englishVoices();
   const body = frame('Settings', `
     <form class="pform">
-      <label>Voice <select name="voice"><option value="">Automatic (${esc(currentVoiceName() || 'device default')})</option>${vs.map((v) => `<option value="${esc(v.name)}" ${s.voice === v.name ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></label>
+      <label class="chk"><input type="checkbox" name="natural" ${s.natural !== false ? 'checked' : ''}> Natural recorded voice</label>
+      <p class="muted small">${recordedVoice().clips ? `${recordedVoice().clips.toLocaleString()} questions and lines are recorded in a natural voice (Kokoro, a free AI voice). ` : ''}Anything without a recording, like math with random numbers or a child’s name, uses the device voice below.</p>
+      <label>Device voice <select name="voice"><option value="">Automatic (${esc(currentVoiceName() || 'device default')})</option>${vs.map((v) => `<option value="${esc(v.name)}" ${s.voice === v.name ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></label>
       <p class="muted small">On an iPad or iPhone, nicer voices can be downloaded in Settings → Accessibility → Read &amp; Speak (called Spoken Content before iOS 26) → Voices → English: look for “Enhanced” or “Premium”. Reopen the game, then pick the voice here.</p>
       <label>Speaking speed <input type="range" name="rate" min="0.7" max="1.2" step="0.05" value="${s.rate}"></label>
       <button type="button" class="btn test">🔊 Test the voice</button>
@@ -318,12 +321,12 @@ function settingsScreen() {
       <div class="p-actions"><button class="btn primary" type="submit">Save</button></div>
     </form>`);
   const f = $('form', body);
-  const apply = () => { const fd = new FormData(f); configureSpeech({ voice: fd.get('voice'), rate: +fd.get('rate') }); };
-  $('.test', f).addEventListener('click', () => { apply(); speak('Hi! Which one rhymes with cat: dog, hat, or sun?'); });
+  const apply = () => { const fd = new FormData(f); configureSpeech({ voice: fd.get('voice'), rate: +fd.get('rate'), natural: !!fd.get('natural') }); };
+  $('.test', f).addEventListener('click', () => { apply(); speak(VOICE_TEST); });
   f.addEventListener('submit', (e) => {
     e.preventDefault();
     const fd = new FormData(f);
-    Object.assign(s, { voice: fd.get('voice'), rate: +fd.get('rate'), sfx: !!fd.get('sfx'), showDontKnow: !!fd.get('showDontKnow'), roundLength: +fd.get('roundLength') });
+    Object.assign(s, { natural: !!fd.get('natural'), voice: fd.get('voice'), rate: +fd.get('rate'), sfx: !!fd.get('sfx'), showDontKnow: !!fd.get('showDontKnow'), roundLength: +fd.get('roundLength') });
     configureSpeech(s);
     setSfx(s.sfx);
     store.save();

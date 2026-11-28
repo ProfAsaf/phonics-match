@@ -3,22 +3,14 @@
 // explanation. During a level check there is no right/wrong feedback, just "got it".
 import * as E from './engine.js';
 import { GAMES } from './games.js';
-import { speak, stopSpeech } from './speech.js';
+import { speak, speakParts, stopSpeech } from './speech.js';
+import { sayTextOf, sayPartsOf, PRAISE, SECOND_TRY, TRY_AGAIN } from './lines.js';
 import { sfx } from './sfx.js';
 import { $, esc, wait, optionInner, centerIn } from './ui.js';
 import { store } from './store.js';
 import { STICKERS } from './stickers.js';
 
-const PRAISE = ['Yes!', 'Great job!', 'You got it!', 'Awesome!', 'Nice!', 'Super!', 'Way to go!'];
-
-export function sayTextOf(item) {
-  let s = item.say || item.prompt;
-  if (item.sayOptions && item.kind === 'choice') {
-    const names = item.options.map((o) => o.say || (o.emoji ? '' : o.label)).filter(Boolean);
-    if (names.length > 1) s += ` ${names.slice(0, -1).join(', ')}, or ${names[names.length - 1]}?`;
-  }
-  return s;
-}
+export { sayTextOf };
 
 function autoSay(item, player) {
   if (item.listen) return true;
@@ -84,10 +76,10 @@ export async function runRound(root, { player, subject, game, placement = null, 
     const p = item.passage;
     if (p && p.mode === 'listen' && (lastPassage !== p.id || manual)) {
       lastPassage = p.id;
-      return speak(`${p.text} ... ${sayTextOf(item)}`, { rate: (settings.rate || 0.95) * 0.95 });
+      return speakParts([p.text, ...sayPartsOf(item)], { rate: (settings.rate || 0.95) * 0.95 }); // the story, then its question
     }
     if (p) lastPassage = p.id;
-    if (manual || autoSay(item, player)) return speak(sayTextOf(item));
+    if (manual || autoSay(item, player)) return speakParts(sayPartsOf(item));
     return Promise.resolve();
   }
 
@@ -222,7 +214,7 @@ export async function runRound(root, { player, subject, game, placement = null, 
       if (correct) {
         sfx.good();
         if (tries === 0) flyStar(r.type === 'choice' ? optionEl(r.i) : el.spell);
-        if (Math.random() < 0.35 || tries > 0) speak(tries ? 'Yes! You got it.' : PRAISE[Math.floor(Math.random() * PRAISE.length)]);
+        if (Math.random() < 0.35 || tries > 0) speak(tries ? SECOND_TRY : PRAISE[Math.floor(Math.random() * PRAISE.length)]);
         // tries: 0 = right first time; games may celebrate a second-try answer a little less
         if (r.type === 'spell') { spellState.show(item.answerText, 'right'); await wait(500); el.spell.classList.add('hidden'); await skin.reward({ tries }); }
         else if (skin.handles(item)) await skin.markRight(r.i, { tries });
@@ -243,7 +235,7 @@ export async function runRound(root, { player, subject, game, placement = null, 
         return 'next';
       }
       if (r.type === 'spell') { await wait(450); spellState.reset(true); }
-      speak('Try again!');
+      speak(TRY_AGAIN);
     }
   }
 

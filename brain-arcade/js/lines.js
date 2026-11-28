@@ -1,0 +1,82 @@
+// What the game says aloud, other than the questions themselves, in one place. The screens use these,
+// and tools/speech-catalog.mjs lists every line from them, so the recorded voice (tools/make-voices.mjs)
+// has a clip for each. No DOM here.
+
+// ---- a question: its prompt (or its own say text), then the answers' names if it reads them out.
+// Spoken in pieces, the question and then each answer ("bug," "dog," "or bird?"), so the recorded
+// voice has a clip for any order the answers are shuffled into.
+export function sayPartsOf(item) {
+  const parts = [item.say || item.prompt];
+  if (item.sayOptions && item.kind === 'choice') {
+    const names = item.options.map((o) => o.say || (o.emoji ? '' : o.label)).filter(Boolean);
+    if (names.length > 1) names.forEach((n, i) => parts.push(answerPart(n, i === names.length - 1)));
+  }
+  return parts;
+}
+export const answerPart = (name, last) => (last ? `or ${name}?` : `${name},`);
+export const sayTextOf = (item) => sayPartsOf(item).join(' ');
+
+// ---- play screen
+export const PRAISE = ['Yes!', 'Great job!', 'You got it!', 'Awesome!', 'Nice!', 'Super!', 'Way to go!'];
+export const SECOND_TRY = 'Yes! You got it.';
+export const TRY_AGAIN = 'Try again!';
+
+// ---- kid screens
+export const hiPickGame = (name) => `Hi ${name}! Pick a game.`; // has the child's name, so it is never recorded
+export const HI_PICK_GAME = 'Hi! Pick a game.'; // what the recorded voice says instead (the name is on the screen)
+export const MATH_OR_READING = 'Math or reading?';
+export const levelIntro = (subject, rounds) => `Let's find your ${subject} level! It takes ${rounds} short rounds. Some questions will be easy, and some will be tricky. That's on purpose. Just do your best. If you don't know, tap not sure.`;
+export function roundDone({ doneCheck, moreCheck, left, correct, total }) {
+  const title = doneCheck ? 'Level check done!' : moreCheck ? 'Great work!' : correct >= total * 0.8 ? 'Amazing!' : 'Great playing!';
+  const line = doneCheck ? 'Now your games will be just right for you.' : moreCheck ? `${left === 1 ? 'One more round' : `${left} more rounds`} to find your level. Keep going!` : `You got ${correct} of ${total}.`;
+  return { title, line, say: `${title} ${line}` };
+}
+export const NEW_STICKER = 'You got a new sticker!';
+export const VOICE_TEST = 'Hi! Which one rhymes with cat: dog, hat, or sun?';
+
+// ---- chess
+export const CHESS = {
+  inCheck: "You're in check! Keep your king safe.",
+  yourMove: 'Your move!',
+  check: 'Check!',
+  whoToPlay: 'Who do you want to play?',
+  promote: 'Your pawn made it to the end! Pick a new piece.',
+  caught: ['Got it!', 'Gotcha!', 'You caught one!'],
+  freeTurn: (opp) => `Your turn! Move any piece anywhere. Can you catch ${opp}'s pieces?`,
+  boardUnlocked: (board) => `You unlocked the ${board} board!`,
+  boardLocked: (stars, board) => `Earn ${stars} stars to unlock the ${board} board!`,
+  oppLocked: (prev, name) => `Beat ${prev} to unlock ${name}!`,
+  unlocked: (name) => `You unlocked ${name}!`,
+  dragon: (after, note) => `Dragon's level is now ${after}. ${note}`,
+};
+export const DRAW_WHY = {
+  stalemate: "Stalemate! The king can't move but isn't in check, so it's a draw.",
+  insufficient: "There aren't enough pieces left to checkmate, so it's a draw.",
+  repetition: "The same position came up three times, so it's a draw.",
+  fifty: "Fifty moves went by with no captures or pawn moves, so it's a draw.",
+};
+// The end of a game: [the big picture, title, line]; spoken as "title! line".
+export function chessResult(kind, how, opp) {
+  return {
+    caught: ['🏆', 'You caught them all!', `Every one of ${opp.name}'s pieces!`],
+    win: ['🏆', 'Checkmate!', `You beat ${opp.name}!`],
+    loss: [opp.emoji, 'Checkmate', `${opp.name} won this time. Good game!`],
+    draw: ['🤝', "It's a draw", DRAW_WHY[how] || "It's a draw."],
+  }[kind];
+}
+
+// ---- Monster Munch (its growth lines are growthLine in monster-pet.js)
+export const MONSTER = {
+  eggIntro: (hatch) => `A monster egg! Answer questions to keep it warm. After ${hatch} answers, it hatches!`,
+  menu: (name, first) => `What should ${name} eat ${first ? 'first' : 'today'}?`,
+  movedOut: (name) => `${name} is all grown up, and moved into the Monster Castle. And look, a new egg!`,
+  hatched: 'It hatched! Pick a name for your monster.',
+  hiIm: (name) => `Hi! I'm ${name}!`,
+  earn: (stars, what) => `Earn ${stars} stars to unlock ${what}!`,
+};
+
+// ---- Rocket Ride
+export const ROCKET = {
+  intro: (stop) => `Let's fly to ${stop}! Every answer fills your rocket with fuel. Then steer: grab the stars, and dodge the rocks!`,
+  arrive: (friend, fact) => `Hi! I'm ${friend}! ${fact}`,
+};

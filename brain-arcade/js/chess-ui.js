@@ -10,19 +10,13 @@ import {
 import { BOARDS, isUnlocked, boardsOpen, boardFor, DRAGON_START, dragonAfter } from './chess-rewards.js';
 import { pieceSVG } from './chess-pieces.js';
 import { sfx } from './sfx.js';
-import { speak } from './speech.js';
+import { speak, speakParts } from './speech.js';
+import { CHESS, chessResult } from './lines.js';
 import { store } from './store.js';
 import { optionInner, burst, centerIn, fitLabels, esc, confirmBox } from './ui.js';
 
 const VALUE = [0, 1, 3, 3, 5, 9, 0];
 const START_COUNT = [0, 8, 2, 2, 2, 1, 1];
-const DRAW_WHY = {
-  stalemate: "Stalemate! The king can't move but isn't in check, so it's a draw.",
-  insufficient: "There aren't enough pieces left to checkmate, so it's a draw.",
-  repetition: "The same position came up three times, so it's a draw.",
-  fifty: "Fifty moves went by with no captures or pawn moves, so it's a draw.",
-};
-const CAUGHT = ['Got it!', 'Gotcha!', 'You caught one!'];
 const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
 const swatch = (b) => `--l:${b.l};--d:${b.d};--f:${b.frame}`;
 
@@ -195,7 +189,7 @@ export class ChessGame {
     this.save();
     const cover = this.cover(`<div class="cpanel cnewboard"><div class="cnb-sw" style="${swatch(b)}"></div><h2>New board unlocked!</h2><p>${b.emoji} ${esc(b.name)}, for earning ${b.stars} stars</p><button class="btn primary big cboard-ok">Play on it ▶</button></div>`);
     sfx.star();
-    speak(`You unlocked the ${b.name} board!`);
+    speak(CHESS.boardUnlocked(b.name));
     await this.until((done) => cover.querySelector('.cboard-ok').addEventListener('click', () => { sfx.tap(); done(true); }, { once: true }));
     cover.remove();
   }
@@ -348,8 +342,8 @@ export class ChessGame {
     this.legal = this.game.legal();
     const check = this.game.inCheck();
     this.setStatus(check ? 'incheck' : 'yours');
-    if (check) speak("You're in check! Keep your king safe.");
-    else if (!this.saidTurn) speak(this.free ? `Your turn! Move any piece anywhere. Can you catch ${this.opp.name}'s pieces?` : 'Your move!');
+    if (check) speak(CHESS.inCheck);
+    else if (!this.saidTurn) speak(this.free ? CHESS.freeTurn(this.opp.name) : CHESS.yourMove);
     this.saidTurn = true;
     this.boardEl.classList.add('my-turn');
     const r = await this.until((done) => { this.moveDone = done; });
@@ -389,7 +383,7 @@ export class ChessGame {
     if (m == null) { if (this.free) { this.game.pass(); this.save(); this.setStatus('answer'); } return; }
     await this.play(m);
     if (await this.checkEnd()) return;
-    if (this.game.inCheck()) { sfx.check(); speak('Check!'); this.setStatus('incheck'); }
+    if (this.game.inCheck()) { sfx.check(); speak(CHESS.check); this.setStatus('incheck'); }
     else this.setStatus('answer');
   }
   // Move a piece on the board (with captures, castling, en passant and promotion) and save.
@@ -424,7 +418,7 @@ export class ChessGame {
       if (!(mover & 8)) { // the child caught something: sparkles
         const c = centerIn(this.sqEls[capSq], this.fx);
         setTimeout(() => burst(this.fx, c.x, c.y, { n: 12, chars: ['✨', '⭐'], spread: 70 }), dropped ? 0 : 250);
-        if (this.free && Math.random() < 0.5) speak(CAUGHT[Math.floor(Math.random() * CAUGHT.length)]);
+        if (this.free && Math.random() < 0.5) speak(CHESS.caught[Math.floor(Math.random() * CHESS.caught.length)]);
       }
     } else sfx.move();
     this.last = [from, to];
@@ -473,20 +467,14 @@ export class ChessGame {
   }
   async showResult(kind, how, unlocked, dragon) {
     const o = this.opp;
-    const R = {
-      caught: ['🏆', 'You caught them all!', `Every one of ${o.name}'s pieces!`],
-      win: ['🏆', 'Checkmate!', `You beat ${o.name}!`],
-      loss: [o.emoji, 'Checkmate', `${o.name} won this time. Good game!`],
-      draw: ['🤝', "It's a draw", DRAW_WHY[how] || "It's a draw."],
-    }[kind];
-    const [big, title, line] = R;
+    const [big, title, line] = chessResult(kind, how, o);
     let extra = unlocked ? `<div class="cr-unlock"><span>${unlocked.emoji}</span><b>You unlocked ${esc(unlocked.name)}!</b></div>` : '';
-    let sayMore = unlocked ? ` You unlocked ${unlocked.name}!` : '';
+    const sayMore = [unlocked ? CHESS.unlocked(unlocked.name) : null];
     if (dragon) {
       const up = dragon.after > dragon.before, down = dragon.after < dragon.before;
       const note = up ? 'It will play stronger next time!' : down ? 'It will go a little easier next time.' : 'It stays the same.';
       extra += `<div class="cr-rating"><span>${o.emoji}</span><span>Dragon's level <b>${dragon.before}</b> ${up || down ? `→ <b class="${up ? 'up' : 'down'}">${dragon.after}</b>` : ''}</span><small>${note}</small></div>`;
-      sayMore += ` Dragon's level is now ${dragon.after}. ${note}`;
+      sayMore.push(CHESS.dragon(dragon.after, note));
     }
     const cover = this.cover(`<div class="cpanel cres ${kind}"><div class="cr-big">${big}</div><h2>${esc(title)}</h2><p>${esc(line)}</p>${extra}<button class="btn primary big cgo">New game ▶</button></div>`);
     if (kind === 'win' || kind === 'caught') {
@@ -494,7 +482,7 @@ export class ChessGame {
       const r = this.fx.getBoundingClientRect();
       burst(this.fx, r.width / 2, r.height * 0.4, { n: 36, spread: 240 });
     } else sfx.soft();
-    speak(`${title}! ${line}${sayMore}`);
+    speakParts([`${title}! ${line}`, ...sayMore]);
     await this.until((done) => cover.querySelector('.cgo').addEventListener('click', () => { sfx.tap(); done(true); }, { once: true }));
     cover.remove();
   }
@@ -540,12 +528,12 @@ export class ChessGame {
       return `<button class="cp-board${open ? '' : ' locked'}${b.id === this.theme.id ? ' on' : ''}" data-b="${b.id}" style="${swatch(b)}" aria-label="${b.name} board">${open ? '' : `<i>🔒${b.stars}⭐</i>`}</button>`;
     }).join('');
     const cover = this.cover(`<div class="cpanel cpick"><h2>Who do you want to play?</h2><div class="cp-list">${opps}</div><div class="cp-boards"><span>Board</span>${boards}</div><p class="cp-note">You play white and go first. Answer a question to make each move. Beat an animal to unlock the next one!</p></div>`);
-    speak('Who do you want to play?');
+    speak(CHESS.whoToPlay);
     return this.until((done) => cover.addEventListener('click', (e) => {
       const bb = e.target.closest('.cp-board');
       if (bb) {
         const b = BOARDS.find((x) => x.id === bb.dataset.b);
-        if (bb.classList.contains('locked')) { sfx.bad(); speak(`Earn ${b.stars} stars to unlock the ${b.name} board!`); return; }
+        if (bb.classList.contains('locked')) { sfx.bad(); speak(CHESS.boardLocked(b.stars, b.name)); return; }
         sfx.tap();
         s.board = b.id;
         this.applyBoard();
@@ -557,7 +545,7 @@ export class ChessGame {
       if (!ob) return;
       if (ob.classList.contains('locked')) {
         sfx.bad();
-        speak(`Beat ${ob.dataset.prev} to unlock ${OPPONENTS.find((o) => o.id === ob.dataset.id).name}!`);
+        speak(CHESS.oppLocked(ob.dataset.prev, OPPONENTS.find((o) => o.id === ob.dataset.id).name));
         ob.classList.remove('nope');
         void ob.offsetWidth;
         ob.classList.add('nope');
@@ -575,7 +563,7 @@ export class ChessGame {
   }
   pickPromotion() {
     const cover = this.cover(`<div class="cpanel cpromo"><h2>Your pawn made it! Pick a piece:</h2><div class="cpr-row">${[QUEEN, ROOK, BISHOP, KNIGHT].map((t) => `<button class="cpr" data-t="${t}">${pieceSVG(WHITE | t)}</button>`).join('')}</div></div>`);
-    speak('Your pawn made it to the end! Pick a new piece.');
+    speak(CHESS.promote);
     return this.until((done) => cover.addEventListener('click', (e) => { const b = e.target.closest('.cpr'); if (b) done(+b.dataset.t); }))
       .then((v) => { cover.remove(); return v; });
   }

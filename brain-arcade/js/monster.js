@@ -11,6 +11,7 @@ import { Skin, Waits } from './skin.js';
 import { store } from './store.js';
 import { MENUS, menuOf, NAMES, UNLOCKS, HATCH, STAGES, loadPet, isEgg, stageOf, isGrown, feed, moveOut, newUnlocks, markSeen, unlocked, growthLine } from './monster-pet.js';
 import { monsterSVG, eggSVG, mouthAt } from './monster-art.js';
+import { MONSTER } from './lines.js';
 
 const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
@@ -111,7 +112,7 @@ export class MonsterGame extends Skin {
   async eggIntro() {
     this.phase = 'egg';
     const c = this.cover(`<div class="cpanel mpanel"><div class="mp-pet">${eggSVG(this.m, { cls: 'mini' })}</div><h2>A monster egg!</h2><p>Answer questions to keep it warm. After ${HATCH} answers, it hatches!</p><button class="btn primary big m-ok">OK!</button></div>`);
-    this.say(`A monster egg! Answer questions to keep it warm. After ${HATCH} answers, it hatches!`);
+    this.say(MONSTER.eggIntro(HATCH));
     await this.tapIn(c, '.m-ok');
     this.closeCover(c);
   }
@@ -122,7 +123,7 @@ export class MonsterGame extends Skin {
       <h2>What should ${esc(m.name)} eat ${first ? 'first' : 'today'}?</h2>
       <div class="mmenus">${MENUS.map((x) => `<button class="mmenu${x.id === last ? ' last' : ''}" data-id="${x.id}"><span>${x.foods.slice(0, 3).join('')}</span><b>${x.name}</b></button>`).join('')}</div>
       <p class="mp-note">What it eats most changes how it grows!</p></div>`);
-    this.say(`What should ${m.name} eat ${first ? 'first' : 'today'}?`);
+    this.say(MONSTER.menu(m.name, first));
     const b = await this.tapIn(c, '.mmenu');
     this.closeCover(c);
     if (b) { this.pet.menu = b.dataset.id; store.saveSoon(); }
@@ -132,7 +133,7 @@ export class MonsterGame extends Skin {
     const m = this.m, name = esc(m.name || 'Your monster');
     const c = this.cover(`<div class="cpanel mpanel"><div class="mp-pet">${monsterSVG(m, { cls: 'mini', big: true })}</div><h2>${name} is all grown up!</h2>
       <p>${name} moved into the Monster Castle 🏰. Visit any time!</p><p><b>And look: a new egg!</b></p><button class="btn primary big m-ok">Hello, egg! 🥚</button></div>`);
-    this.say(`${m.name} is all grown up, and moved into the Monster Castle. And look, a new egg!`, true);
+    this.say(MONSTER.movedOut(m.name), true);
     await this.tapIn(c, '.m-ok');
     this.closeCover(c);
     moveOut(this.pet);
@@ -248,7 +249,7 @@ export class MonsterGame extends Skin {
       <div class="mnames"></div><button class="btn ghost m-more">🔀 Other names</button></div>`);
     const fill = () => { c.querySelector('.mnames').innerHTML = names().map((n) => `<button class="btn big m-name" data-n="${esc(n)}">${esc(n)}</button>`).join(''); };
     fill();
-    this.say('It hatched! Pick a name for your monster.');
+    this.say(MONSTER.hatched);
     for (;;) {
       const b = await this.tapIn(c, '.m-name, .m-more');
       if (!b) break;
@@ -258,7 +259,7 @@ export class MonsterGame extends Skin {
       break;
     }
     this.closeCover(c);
-    if (this.m.name) { this.updateTag(); speak(`Hi! I'm ${this.m.name}!`); }
+    if (this.m.name) { this.updateTag(); speak(MONSTER.hiIm(this.m.name)); }
   }
   async grow(stage) {
     this.phase = 'grow';
@@ -326,7 +327,7 @@ export class MonsterGame extends Skin {
       const b = await this.tapIn(c, '.mhat, .m-ok');
       if (!b || b.classList.contains('m-ok')) break;
       const u = UNLOCKS.find((x) => x.id === b.dataset.id);
-      if (b.classList.contains('locked')) { sfx.bad(); this.say(`Earn ${u.stars} stars to unlock ${u.name}!`, true); continue; }
+      if (b.classList.contains('locked')) { sfx.bad(); this.say(MONSTER.earn(u.stars, u.name), true); continue; }
       m.hat = b.dataset.id || null;
       store.saveSoon();
       c.querySelectorAll('.mhat').forEach((x) => x.classList.toggle('on', x === b));

@@ -10,6 +10,7 @@ import { Skin, Waits, COLORS } from './skin.js';
 import { store } from './store.js';
 import { STOPS, PRETEND, loadTrip, target, from, addFuel, pilotAfter, flightPlan } from './space.js';
 import { ROCKET_SVG, planetSVG, alienSVG } from './space-art.js';
+import { ROCKET } from './lines.js';
 
 const TAU = Math.PI * 2;
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -149,7 +150,7 @@ export class RocketGame extends Skin {
     const s = target(this.trip);
     const c = this.cover(`<div class="cpanel rpanel"><div class="rp-art">${planetSVG(s.id)}<div class="rp-ship">${ROCKET_SVG}</div></div><h2>Let's fly to ${esc(s.name)}!</h2>
       <p>Every answer fills your rocket with fuel. Then steer: grab the stars ★ and dodge the rocks!</p><button class="btn primary big r-ok">Blast off! 🚀</button></div>`);
-    this.say(`Let's fly to ${s.name}! Every answer fills your rocket with fuel. Then steer: grab the stars, and dodge the rocks!`);
+    this.say(ROCKET.intro(s.name));
     await this.tapIn(c, '.r-ok');
     this.closeCover(c);
   }
@@ -349,11 +350,11 @@ export class RocketGame extends Skin {
     burst(this.fx, c.x, c.y, { n: 24, spread: 170, chars: ['⭐', '✨', '🌟'] });
     await this.w.sleep(1300);
     if (this.w.aborted) return;
-    const hi = `Hi! I'm ${friend.name}!`;
+    const hi = `Hi! I'm ${friend.name}!`; // spoken with the fact: ROCKET.arrive
     const cv = this.cover(`<div class="cpanel rpanel"><div class="rp-art">${planetSVG(stop.id)}<div class="rp-alien">${alienSVG(friend)}</div></div>
       <h2>You made it to ${esc(stop.name)}!</h2><p class="rp-hi">“${esc(hi)}”</p><p class="rp-fact">${esc(stop.fact)}</p>
       <p class="mp-note">${esc(friend.name)} joined your space map 🗺️</p><button class="btn primary big r-ok">Hooray! 🎉</button></div>`);
-    speak(`${hi} ${stop.fact}`);
+    speak(ROCKET.arrive(friend.name, stop.fact));
     await this.tapIn(cv, '.r-ok');
     this.closeCover(cv);
     this.scene.classList.remove('arriving');

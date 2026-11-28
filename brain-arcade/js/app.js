@@ -8,9 +8,10 @@ import { GAMES } from './games.js';
 import { monsterSVG, eggSVG } from './monster-art.js';
 import { isEgg, newEgg } from './monster-pet.js';
 import { runRound } from './play.js';
-import { speak, stopSpeech, configureSpeech, unlockSpeech } from './speech.js';
+import { speak, stopSpeech, configureSpeech, unlockSpeech, loadClips, recordedVoice } from './speech.js';
 import { sfx, setSfx, unlockAudio } from './sfx.js';
 import { $, $$, esc, wait, holdToOpen, burst } from './ui.js';
+import { hiPickGame, HI_PICK_GAME, MATH_OR_READING, levelIntro, roundDone, NEW_STICKER } from './lines.js';
 import { STICKER_PAGES } from './stickers.js';
 import { openParent } from './parent.js';
 import { pieceSVG } from './chess-pieces.js';
@@ -84,7 +85,7 @@ export function showHome(player) {
   $('.back', root).addEventListener('click', showPicker);
   $('.stars-btn', root).addEventListener('click', () => showStickers(player));
   $$('.game-tile', root).forEach((b) => b.addEventListener('click', () => { sfx.tap(); chooseSubject(player, b.dataset.g); }));
-  if (!player.greeted || Date.now() - player.greeted > 3600e3) { player.greeted = Date.now(); speak(`Hi ${player.name}! Pick a game.`); }
+  if (!player.greeted || Date.now() - player.greeted > 3600e3) { player.greeted = Date.now(); speak(recordedVoice().on && recordedVoice().clips ? HI_PICK_GAME : hiPickGame(player.name)); }
 }
 
 function chooseSubject(player, game) {
@@ -100,7 +101,7 @@ function chooseSubject(player, game) {
       <button class="subj reading" data-s="reading"><span>ABC</span><b>Reading</b>${needs('reading') ? '<i>level check</i>' : ''}</button>
     </div><button class="link cancel">Back</button></div>`;
   root.appendChild(el);
-  speak('Math or reading?');
+  speak(MATH_OR_READING);
   el.addEventListener('click', (e) => {
     if (e.target === el || e.target.closest('.cancel')) { el.remove(); stopSpeech(); return; }
     const s = e.target.closest('.subj')?.dataset.s;
@@ -129,7 +130,7 @@ function placementIntro(player, subject) {
       <div class="intro-card"><div class="big">🧭</div><h2>Let's find your ${subject} level!</h2>
       <p>It takes ${of} short rounds. Some questions will be easy and some will be tricky. That's on purpose! Just do your best. If you don't know, tap <b>🤔 Not sure</b>.</p>
       <button class="btn primary big go">Start</button><button class="link back">Not now</button></div></div>`;
-    speak(`Let's find your ${subject} level! It takes ${of} short rounds. Some questions will be easy, and some will be tricky. That's on purpose. Just do your best. If you don't know, tap not sure.`);
+    speak(levelIntro(subject, of));
     $('.go', root).addEventListener('click', () => { stopSpeech(); resolve(true); });
     $('.back', root).addEventListener('click', () => { stopSpeech(); resolve(false); });
   });
@@ -141,8 +142,7 @@ async function showResults(player, res) {
   const moreCheck = pl && !doneCheck;
   const lc = E.placementRounds(player, res.subject);
   const left = Math.max(1, lc.of - lc.done);
-  const title = doneCheck ? 'Level check done!' : moreCheck ? 'Great work!' : res.correct >= res.total * 0.8 ? 'Amazing!' : 'Great playing!';
-  const line = doneCheck ? 'Now your games will be just right for you.' : moreCheck ? `${left === 1 ? 'One more round' : `${left} more rounds`} to find your level. Keep going!` : `You got ${res.correct} of ${res.total}.`;
+  const { title, line, say: sayDone } = roundDone({ doneCheck, moreCheck, left, correct: res.correct, total: res.total });
   root.innerHTML = `<div class="screen results" style="--c:${player.color}">
     <div class="res-card"><div class="res-stars">${'⭐'.repeat(Math.min(res.stars, 12))}</div>
     <h2>${title}</h2><p>${line}</p>
@@ -151,7 +151,7 @@ async function showResults(player, res) {
   sfx.win();
   const fx = $('.fx', root);
   burst(fx, innerWidth / 2, innerHeight * 0.3, { n: 30, spread: 220 });
-  speak(`${title} ${line}`);
+  speak(sayDone);
   $('.again', root).addEventListener('click', () => startGame(player, res.game, res.subject));
   $('.home', root).addEventListener('click', () => showHome(player));
   if (res.newStickers?.length) {
@@ -160,7 +160,7 @@ async function showResults(player, res) {
     ns.innerHTML = `<span class="sticker pop">${res.newStickers[0]}</span><b>New sticker!</b>`;
     ns.classList.remove('hidden');
     sfx.star();
-    speak('You got a new sticker!');
+    speak(NEW_STICKER);
   }
 }
 
@@ -178,6 +178,7 @@ async function boot() {
   store.load();
   if (window.__BA_TEST) window.__BA_TEST.store = store; // the UI test reads and sets saved games
   configureSpeech(store.settings);
+  loadClips(); // the recorded voice's list of clips (until it arrives, the device voice speaks)
   setSfx(store.settings.sfx);
   root.innerHTML = '<div class="screen loading"><h1 class="logo">Brain <span>Arcade</span></h1><p>Loading…</p></div>';
   try {

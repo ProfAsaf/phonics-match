@@ -64,6 +64,31 @@ Fingerpaint's Bubbles game is the same idea, as free play.
 - After that come pretend planets (Candy, Jelly, Dino...), which say they are pretend and loop with new friends.
 - The 🗺️ map shows the friends met.
 
+## The voice
+
+Questions, instructions and the games' lines are read aloud in a natural voice recorded ahead of time with **Kokoro**, a free open-source AI voice that runs on a computer (the same one Phonics Match uses). On iPads and iPhones Safari usually lets web pages use only the basic built-in voice (Samantha), even when nicer voices are downloaded, so the game ships its own clips in `audio/`.
+
+- What gets recorded:
+  - every reading question;
+  - every question in the Pre-K and kindergarten skills;
+  - math skills with up to 300 different questions;
+  - the listening stories, praise and instructions;
+  - every line the pet monster, the rocket's alien friends and chess say.
+
+  That's about 8,900 clips and roughly 70 MB.
+- **Bigger math sets fall back to the device voice.** These are math with big random numbers, word problems, and skills with thousands of different questions, such as division facts. Lines with a child's name do too; names are never recorded.
+- **Clip names** are a hash of exactly what is said (`js/voice-clips.js`), and `audio/clips.json` lists them. A line is spoken from clips only when every part of it has one, so a sentence never switches voices halfway.
+- **On the device,** a clip is kept for offline use once it has played.
+- **Grown-ups → Settings** has a "Natural recorded voice" switch, and the device voice used for everything else.
+
+To record after changing questions or lines (it records only what's missing, the most-heard lines first; about 2 seconds of speech a second on a laptop, so a full set takes hours):
+
+```bash
+node tools/make-voices.mjs           # --list to count, --limit 40 to try, --prune to delete unused clips
+```
+
+The voice model is Phonics Match's (set up once with `node ../phonics/tools/make-voices.mjs --setup`). `tools/speech-catalog.mjs` decides what to record; all the spoken lines other than questions live in `js/lines.js`.
+
 ## Chess
 
 The Chess game is a real game of chess against a computer animal. The child plays white; each right answer earns one move (during a level check, every answer does), then the animal replies. The question panel slides away for each move. Pieces move by tap-tap or drag, with dots showing where a piece can go; castling, en passant, promotion, check, checkmate and the draw rules all work. The game is saved, so it carries on from round to round until someone wins; 🏳️ starts a new one.
@@ -113,6 +138,7 @@ node tools/ui-test.mjs chess  # chess only: a level-check round, the saved game,
 node tools/ui-test.mjs balloons  # Balloon Pop at real speed: tapping and swiping bubbles, Home mid-burst, the record
 node tools/ui-test.mjs monster   # Monster Munch: hatching, naming, menus, growing, hats, the Monster Castle
 node tools/ui-test.mjs rocket    # Rocket Ride at real speed: steering, arriving at stops, the map, Home mid-flight
+node tools/ui-test.mjs voice     # rounds read aloud: how many lines came from the recorded voice
 ```
 Add `iphone` or `ipadL` to run a scenario at another size. To keep it short, the full run lets out one big bubble per burst (two sizes) and flies faster; the `balloons` and `rocket` scenarios play them for real.
 
