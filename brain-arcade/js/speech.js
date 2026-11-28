@@ -1,6 +1,6 @@
-// Read-aloud with the device's own voice (Web Speech API). On iPads the best voices are the
-// "Enhanced"/"Premium" ones (Settings > Accessibility > Spoken Content > Voices); the parent
-// area lists what this device has.
+// Read-aloud with the device's own voice (Web Speech API). On iPads and iPhones the best voices
+// are the "Enhanced"/"Premium" ones (Settings > Accessibility > Read & Speak > Voices; "Spoken
+// Content" before iOS 26); the parent area lists what this device has.
 const synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
 const PREFERRED = ['Samantha (Enhanced)', 'Ava (Premium)', 'Ava (Enhanced)', 'Zoe (Premium)', 'Zoe (Enhanced)', 'Allison (Enhanced)', 'Susan (Enhanced)', 'Nicky (Enhanced)',
   'Samantha', 'Ava', 'Allison', 'Nicky', 'Susan', 'Google US English', 'Microsoft Aria Online (Natural) - English (United States)', 'Microsoft Jenny Online (Natural) - English (United States)', 'Microsoft Aria', 'Microsoft Jenny', 'Microsoft Zira'];

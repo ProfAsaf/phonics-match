@@ -1,9 +1,9 @@
-// Balloon Pop. The answers float up as balloons; popping the right one lets out a gush of soap
-// bubbles to pop (tap or swipe). When the last bubble is gone, the next balloons float up. A
-// second-try answer lets out about half as many. During a level check every answer does (there is
-// no right or wrong shown then), and a question answered on a card or by spelling gets a surprise
-// balloon that pops by itself. The round ends with a count of the bubbles popped, and the best
-// round is kept.
+// Balloon Pop. The answers float up as balloons; popping the right one lets out three big soap
+// bubbles that bounce around until popped (tap or swipe), each pop splitting a bubble into three
+// smaller ones (bubbles.js). When the last one is gone, the next balloons float up. A second-try
+// answer lets out two. During a level check every answer does (there is no right or wrong shown
+// then), and a question answered on a card or by spelling gets a surprise balloon that pops by
+// itself. The round ends with a count of the bubbles popped, and the best round is kept.
 import { sfx } from './sfx.js';
 import { wait, burst, centerIn, fitLabels, optionInner, esc } from './ui.js';
 import { Skin, Waits, COLORS } from './skin.js';
@@ -25,7 +25,7 @@ export class Balloons extends Skin {
     this.fx = this.stage.querySelector('.fx');
     this.countEl = this.stage.querySelector('.bub-count');
     this.field = new BubbleField(this.scene, { big: (this.player?.grade ?? 1) < 0, onPop: (n) => this.counted(n) });
-    if (window.__BA_TEST) window.__BA_TEST.bubbles = { spots: () => this.field.spots(), popped: () => this.field.total, busy: () => this.busy };
+    if (window.__BA_TEST) window.__BA_TEST.bubbles = { spots: () => this.field.spots(), count: () => this.field.count(), sizes: () => this.field.sizes.slice(), popped: () => this.field.total, busy: () => this.busy };
   }
   show(item) {
     this.clear();

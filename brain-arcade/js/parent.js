@@ -309,7 +309,7 @@ function settingsScreen() {
   const body = frame('Settings', `
     <form class="pform">
       <label>Voice <select name="voice"><option value="">Automatic (${esc(currentVoiceName() || 'device default')})</option>${vs.map((v) => `<option value="${esc(v.name)}" ${s.voice === v.name ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></label>
-      <p class="muted small">On an iPad, nicer voices can be downloaded in Settings → Accessibility → Spoken Content → Voices → English (look for “Enhanced” or “Premium”), then picked here.</p>
+      <p class="muted small">On an iPad or iPhone, nicer voices can be downloaded in Settings → Accessibility → Read &amp; Speak (called Spoken Content before iOS 26) → Voices → English: look for “Enhanced” or “Premium”. Reopen the game, then pick the voice here.</p>
       <label>Speaking speed <input type="range" name="rate" min="0.7" max="1.2" step="0.05" value="${s.rate}"></label>
       <button type="button" class="btn test">🔊 Test the voice</button>
       <label class="chk"><input type="checkbox" name="sfx" ${s.sfx ? 'checked' : ''}> Sound effects</label>

@@ -1,13 +1,17 @@
-// Soap bubbles for Balloon Pop. A popped balloon lets out a gush of bubbles that drift around the
-// sky until the child pops them (tap, or swipe through several) or they pop by themselves after a
-// few seconds, so every burst is finite. A few bubbles have a little friend inside. All drawn on
-// one canvas: dozens of DOM nodes moving every frame would stutter on an older iPad.
+// Soap bubbles for Balloon Pop. A popped balloon lets out a few big bubbles that bounce around the
+// sky (off the edges and off each other) until the child pops them all. Every pop splits a bubble
+// into three smaller ones, three sizes down, so a burst ends as a little field of small bubbles to
+// swipe through, with bubble-wrap snaps. Nothing pops by itself; each burst is finite (3 big
+// bubbles make 39 pops). A few bubbles have a little friend inside. Fingerpaint's Bubbles game
+// (fingerpainting/modes/bubbles.html) is the same idea, as free play. All drawn on one canvas:
+// dozens of DOM nodes moving every frame would stutter on an older iPad.
 import { sfx } from './sfx.js';
 
 const TAU = Math.PI * 2;
 const FRIENDS = ['🐟', '🦋', '🐞', '⭐', '🐸', '🐥', '🐙', '🐝', '🌸', '🦄', '🐢', '🍓'];
 const TINTS = [[110, 190, 255], [255, 140, 205], [255, 214, 102], [120, 230, 190]];
 const SPRITE = 160; // px; drawn once, then scaled
+const SPLIT = 0.58; // a child bubble's size, as a part of its parent's
 
 const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -18,10 +22,10 @@ function bubbleSprite(tint) {
   g.translate(r, r);
   const [R, G, B] = tint;
   const body = g.createRadialGradient(0, 0, 0, 0, 0, r);
-  body.addColorStop(0, `rgba(${R},${G},${B},0.05)`);
-  body.addColorStop(0.68, `rgba(${R},${G},${B},0.13)`);
-  body.addColorStop(0.88, 'rgba(255,255,255,0.30)');
-  body.addColorStop(0.965, 'rgba(255,255,255,0.85)');
+  body.addColorStop(0, `rgba(${R},${G},${B},0.06)`);
+  body.addColorStop(0.68, `rgba(${R},${G},${B},0.16)`);
+  body.addColorStop(0.88, 'rgba(255,255,255,0.32)');
+  body.addColorStop(0.965, 'rgba(255,255,255,0.88)');
   body.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = body;
   g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill();
@@ -75,15 +79,13 @@ export class BubbleField {
     this.fx = [];
     this.waiters = [];
     this.total = 0; // popped by the child, this round
-    this.chain = 0;
-    this.lastPop = 0;
+    this.sizes = [40];
     this.lastSound = 0;
-    this.lastFizz = 0;
     this.raf = 0;
     this.prev = 0;
     this.clock = 0;
     this.pointers = new Map();
-    this.W = 0; this.H = 0; this.dpr = 1;
+    this.W = 0; this.H = 0; this.dpr = 1; this.speedK = 1;
     this.resize();
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(host);
@@ -113,82 +115,94 @@ export class BubbleField {
     const r = this.host.getBoundingClientRect();
     this.dpr = Math.min(2, window.devicePixelRatio || 1);
     this.W = r.width; this.H = r.height;
+    this.speedK = Math.max(0.6, Math.min(1.25, Math.min(r.width, r.height) / 760)) * (this.big ? 0.8 : 1);
     this.canvas.width = Math.max(1, Math.round(r.width * this.dpr));
     this.canvas.height = Math.max(1, Math.round(r.height * this.dpr));
+    for (const u of this.list) { u.x = Math.min(Math.max(u.r, u.x), this.W - u.r); u.y = Math.min(Math.max(u.r, u.y), this.H - u.r); }
     if (!this.raf) this.draw();
   }
   pt(e) { const r = this.canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
 
-  // Let out a gush of bubbles at (x, y), in the host's coordinates. amount: 1 for a right answer
-  // first time, less for a second try. Resolves when every bubble is gone.
+  // The sizes for this screen: the biggest, then each split about 0.58 as wide, at most three
+  // sizes and none under 12 px (so even the smallest is easy to hit).
+  sizeSteps(fast) {
+    const m = Math.min(this.W, this.H);
+    const rs = [Math.max(38, Math.min(72, m * 0.095)) * (this.big ? 1.2 : 1)];
+    while (rs.length < (fast ? 2 : 3) && rs[rs.length - 1] * SPLIT >= 12) rs.push(rs[rs.length - 1] * SPLIT);
+    return rs;
+  }
+  // bigger bubbles cruise a little faster; the smallest drift slowly, so they can be swept like bubble wrap
+  cruise(g) { const n = this.sizes.length - 1, f = n ? g / n : 0; return (72 - 38 * f) * this.speedK; }
+
+  // Let out a few big bubbles at (x, y), in the host's coordinates: 3 for a right answer, 2 after
+  // a second try (amount 0.5). Resolves when the child has popped every one, and every piece.
   burst(x, y, { amount = 1 } = {}) {
-    const W = this.W, H = this.H, m = Math.min(W, H);
-    if (!W || !H) return Promise.resolve();
-    const fast = !!window.__BA_TEST?.fast;
-    const big = this.big ? 1.3 : 1;
-    const n = Math.max(8, Math.round(Math.min(56, Math.max(24, (W * H) / 11000)) * amount / (this.big ? 1.25 : 1)));
-    const rMin = Math.max(16, m * 0.035) * big, rMax = Math.max(30, m * 0.085) * big;
-    const spread = 0.55; // seconds over which the bubbles pour out
-    const now = this.clock;
+    if (!this.W || !this.H) return Promise.resolve();
+    const fast = !!window.__BA_TEST?.fast; // the long UI test plays a smaller burst
+    this.sizes = this.sizeSteps(fast);
+    const n = fast ? 1 : amount < 1 ? 2 : 3, r = this.sizes[0], a0 = rand(0, TAU);
     for (let i = 0; i < n; i++) {
-      const a = Math.PI / 2 + (Math.random() - 0.5) * TAU * 0.86; // mostly down and sideways: the balloons float high
-      const v = rand(0.45, 1.3) * m * 1.25;
-      this.list.push({
-        x: x + rand(-10, 10), y: y + rand(-10, 10),
-        vx: Math.cos(a) * v, vy: Math.sin(a) * v,
-        r: rMin + (rMax - rMin) * Math.random() ** 1.6,
-        at: now + (i / n) * spread * (fast ? 0.3 : 1),
-        life: rand(4.5, 8.5) * (this.big ? 1.25 : 1) * (fast ? 0.18 : 1),
-        sink: rand(-0.05, 0.035) * H, // slow drift once the gush settles: some rise, some sink
-        ph: rand(0, TAU), wf: rand(1.4, 2.8), wa: rand(10, 26),
-        tint: Math.floor(Math.random() * TINTS.length),
-        friend: Math.random() < 0.11 ? FRIENDS[Math.floor(Math.random() * FRIENDS.length)] : null,
-        dead: false,
-      });
+      const a = Math.PI / 2 + (i - (n - 1) / 2) * 1.1 + rand(-0.25, 0.25) + (a0 - Math.PI) * 0.1; // out and down: the balloons float high
+      const v = rand(230, 300) * this.speedK;
+      this.list.push(this.bubble(x + Math.cos(a) * r * 0.3, y + Math.sin(a) * r * 0.3, Math.cos(a) * v, Math.sin(a) * v, 0, Math.floor(Math.random() * TINTS.length), 0.15));
     }
     this.canvas.classList.add('live');
     this.go();
     return new Promise((resolve) => this.waiters.push(resolve));
   }
-
-  live() { return this.list.filter((b) => !b.dead && b.at <= this.clock); }
-  // where the live bubbles are on screen (for the UI test)
-  spots() {
-    const r = this.canvas.getBoundingClientRect();
-    return this.live().map((b) => ({ x: r.left + b.x, y: r.top + b.y, r: b.r }));
+  bubble(x, y, vx, vy, g, tint, immune) {
+    const r = this.sizes[g];
+    return {
+      x: Math.min(Math.max(r, x), this.W - r), y: Math.min(Math.max(r, y), this.H - r), vx, vy, r, g, tint,
+      immune: this.clock + immune, born: this.clock, ph: rand(0, TAU), wf: rand(0.5, 1.1), sq: 0, sqa: 0,
+      friend: g < this.sizes.length - 1 && Math.random() < 0.14 ? FRIENDS[Math.floor(Math.random() * FRIENDS.length)] : null,
+    };
   }
 
+  live() { return this.list.filter((b) => this.clock >= b.immune); }
+  // where the bubbles that can be popped are, on screen (for the UI test)
+  spots() {
+    const r = this.canvas.getBoundingClientRect();
+    return this.live().map((b) => ({ x: r.left + b.x, y: r.top + b.y, r: b.r, g: b.g }));
+  }
+  count() { return this.list.length; }
+
+  // pop every bubble the finger's path since its last event passes through (fast swipes skip none)
   sweep(a, b) {
     const slop = this.big ? 14 : 10;
-    for (const u of this.list) {
-      if (u.dead || u.at > this.clock) continue;
-      // distance from the bubble's centre to the finger's path since the last event
-      const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy;
+    const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy;
+    for (const u of this.list.slice()) {
+      if (this.clock < u.immune) continue;
       const t = L ? Math.max(0, Math.min(1, ((u.x - a.x) * dx + (u.y - a.y) * dy) / L)) : 0;
       const px = a.x + t * dx - u.x, py = a.y + t * dy - u.y;
-      if (px * px + py * py <= (u.r + slop) ** 2) this.pop(u, false);
+      if (px * px + py * py <= (u.r + slop) ** 2) this.pop(u);
     }
   }
 
-  pop(u, byItself) {
-    u.dead = true;
-    const now = this.clock;
+  pop(u) {
+    const i = this.list.indexOf(u);
+    if (i < 0) return;
+    this.list.splice(i, 1);
+    const now = this.clock, last = this.sizes.length - 1;
     this.fx.push({ kind: 'ring', x: u.x, y: u.y, r: u.r, t0: now });
     const k = u.r / 30;
-    for (let i = 0; i < 7; i++) {
+    for (let j = 0; j < 7; j++) {
       const a = rand(0, TAU), v = rand(140, 260) * k;
       this.fx.push({ kind: 'drop', x: u.x + Math.cos(a) * u.r * 0.8, y: u.y + Math.sin(a) * u.r * 0.8, vx: Math.cos(a) * v, vy: Math.sin(a) * v, s: rand(1.8, 3.2), t0: now });
     }
     if (u.friend) this.fx.push({ kind: 'friend', ch: u.friend, x: u.x, y: u.y, r: u.r, sway: rand(-1, 1), t0: now });
-    const t = performance.now();
-    if (byItself) {
-      if (t - this.lastFizz > 120) { this.lastFizz = t; sfx.fizz(); }
-      return;
+    if (u.g < last) { // always splits into three smaller bubbles, flying apart
+      const a0 = rand(0, TAU);
+      for (let j = 0; j < 3; j++) {
+        const a = a0 + (j * TAU) / 3 + rand(-0.3, 0.3), v = rand(210, 290) * this.speedK;
+        const c = this.bubble(u.x + Math.cos(a) * u.r * 0.35, u.y + Math.sin(a) * u.r * 0.35, Math.cos(a) * v + u.vx * 0.3, Math.sin(a) * v + u.vy * 0.3, u.g + 1, u.tint, 0.24);
+        c.sq = 0.25; c.sqa = a;
+        this.list.push(c);
+      }
     }
     this.total++;
-    this.chain = t - this.lastPop < 650 ? this.chain + 1 : 0;
-    this.lastPop = t;
-    if (t - this.lastSound > 28) { this.lastSound = t; sfx.bubble(this.chain); }
+    const t = performance.now();
+    if (t - this.lastSound > 16) { this.lastSound = t; sfx.snap(last ? u.g / last : 1); }
     if (u.friend) setTimeout(() => sfx.friend(), 90);
     this.onPop?.(this.total);
   }
@@ -208,24 +222,43 @@ export class BubbleField {
     this.raf = requestAnimationFrame(loop);
   }
 
+  squash(u, nx, ny, amt) { u.sq = Math.min(0.28, Math.max(u.sq, amt)); u.sqa = Math.atan2(ny, nx); }
   step(dt) {
     const W = this.W, H = this.H, now = this.clock;
-    const ease = 1 - Math.exp(-2.0 * dt);
     for (const u of this.list) {
-      if (u.dead || u.at > now) continue;
-      const age = now - u.at;
-      if (age > u.life) { this.pop(u, true); continue; }
-      const tx = W * 0.03 * Math.sin(now * 0.45 + u.ph); // a gentle breeze
-      u.vx += (tx - u.vx) * ease;
-      u.vy += (u.sink - u.vy) * ease;
-      u.x += (u.vx + Math.sin(age * u.wf + u.ph) * u.wa) * dt;
-      u.y += u.vy * dt;
-      if (u.x < u.r) { u.x = u.r; u.vx = Math.abs(u.vx) * 0.5; }
-      if (u.x > W - u.r) { u.x = W - u.r; u.vx = -Math.abs(u.vx) * 0.5; }
-      if (u.y < u.r) { u.y = u.r; u.vy = Math.abs(u.vy) * 0.3; }
-      if (u.y > H - u.r) { u.y = H - u.r; u.vy = -Math.abs(u.vy) * 0.4; }
+      // ease back to a calm cruising speed, and wander a little
+      const sp = Math.hypot(u.vx, u.vy), want = this.cruise(u.g), ns = sp + (want - sp) * (1 - Math.exp(-1.5 * dt));
+      if (sp > 0.01) { u.vx *= ns / sp; u.vy *= ns / sp; } else { const a = rand(0, TAU); u.vx = Math.cos(a) * want; u.vy = Math.sin(a) * want; }
+      const turn = Math.sin(now * u.wf + u.ph) * 0.5 * dt, c = Math.cos(turn), s = Math.sin(turn), vx = u.vx * c - u.vy * s;
+      u.vy = u.vx * s + u.vy * c; u.vx = vx;
+      u.x += u.vx * dt; u.y += u.vy * dt;
+      if (u.x < u.r) { u.x = u.r; u.vx = Math.abs(u.vx); this.squash(u, 1, 0, Math.min(0.25, Math.abs(u.vx) / 600)); }
+      if (u.x > W - u.r) { u.x = W - u.r; u.vx = -Math.abs(u.vx); this.squash(u, 1, 0, Math.min(0.25, Math.abs(u.vx) / 600)); }
+      if (u.y < u.r) { u.y = u.r; u.vy = Math.abs(u.vy); this.squash(u, 0, 1, Math.min(0.25, Math.abs(u.vy) / 600)); }
+      if (u.y > H - u.r) { u.y = H - u.r; u.vy = -Math.abs(u.vy); this.squash(u, 0, 1, Math.min(0.25, Math.abs(u.vy) / 600)); }
+      u.sq *= Math.exp(-9 * dt);
     }
-    this.list = this.list.filter((u) => !u.dead);
+    // bump off each other
+    const L = this.list, n = L.length;
+    for (let i = 0; i < n; i++) {
+      const p = L[i];
+      for (let j = i + 1; j < n; j++) {
+        const q = L[j], dx = q.x - p.x, dy = q.y - p.y, R = p.r + q.r;
+        if (dx > R || dx < -R || dy > R || dy < -R) continue;
+        const d2 = dx * dx + dy * dy;
+        if (d2 >= R * R) continue;
+        const d = Math.sqrt(d2) || 0.01, nx = dx / d, ny = dy / d, mp = p.r * p.r, mq = q.r * q.r, push = Math.min(R - d, R * 0.5);
+        p.x -= nx * push * mq / (mp + mq); p.y -= ny * push * mq / (mp + mq);
+        q.x += nx * push * mp / (mp + mq); q.y += ny * push * mp / (mp + mq);
+        const vn = (q.vx - p.vx) * nx + (q.vy - p.vy) * ny;
+        if (vn < 0) {
+          const imp = (-1.85 * vn) / (1 / mp + 1 / mq);
+          p.vx -= (imp * nx) / mp; p.vy -= (imp * ny) / mp; q.vx += (imp * nx) / mq; q.vy += (imp * ny) / mq;
+          const k = Math.min(0.18, -vn / 700);
+          this.squash(p, nx, ny, k); this.squash(q, nx, ny, k);
+        }
+      }
+    }
     for (const f of this.fx) {
       if (f.kind === 'drop') { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 520 * dt; }
     }
@@ -238,23 +271,26 @@ export class BubbleField {
     g.clearRect(0, 0, this.canvas.width, this.canvas.height);
     g.setTransform(s, 0, 0, s, 0, 0);
     const sp = getSprites();
+    const few = this.list.length > 0 && this.list.length <= 3 && this.list.every((u) => u.g > 0); // the last few small ones glow, so they're easy to find
     for (const u of this.list) {
-      if (u.at > now) continue;
-      const age = now - u.at;
-      const grow = Math.min(1, 0.35 + age / 0.18 * 0.65);
-      const rr = u.r * grow * (1 + 0.025 * Math.sin(age * 3 + u.ph));
-      const sq = 0.045 * Math.sin(age * 2.3 + u.ph);
-      const fade = u.life - age < 0.5 ? 0.65 + 0.35 * Math.abs(Math.sin(age * 22)) : 1; // thinning just before it pops
+      const age = now - u.born;
+      const rr = u.r * Math.min(1, 0.45 + (age / 0.18) * 0.55) * (1 + 0.02 * Math.sin(now * 3 + u.ph));
+      if (few) {
+        const k = 0.5 + 0.5 * Math.sin(now * 4 + u.ph), glow = g.createRadialGradient(u.x, u.y, rr * 0.6, u.x, u.y, rr * 1.8);
+        glow.addColorStop(0, `rgba(255,255,255,${0.35 + 0.25 * k})`); glow.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = glow; g.beginPath(); g.arc(u.x, u.y, rr * 1.8, 0, TAU); g.fill();
+      }
       g.save();
       g.translate(u.x, u.y);
-      g.globalAlpha = fade;
+      if (u.sq > 0.005) { g.rotate(u.sqa); g.scale(1 - u.sq, 1 + u.sq * 0.8); g.rotate(-u.sqa); } // squashed against what it hit
       if (u.friend) {
         g.save();
         g.rotate(0.25 * Math.sin(age * 1.7 + u.ph));
         g.drawImage(friendSprite(u.friend), -rr * 0.58, -rr * 0.58, rr * 1.16, rr * 1.16);
         g.restore();
       }
-      g.scale(1 + sq, 1 - sq);
+      const w = 0.035 * Math.sin(now * 2.2 + u.ph);
+      g.scale(1 + w, 1 - w);
       g.drawImage(sp.tints[u.tint], -rr, -rr, rr * 2, rr * 2);
       g.restore();
     }

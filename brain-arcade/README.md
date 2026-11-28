@@ -39,7 +39,15 @@ Simulated children (`test/sim.test.mjs`) check that the level check lands within
 
 Each game plays its own little game around the questions: a right answer earns a turn (bubbles to pop, a treat, fuel, a chess move), and during a level check every answer does, since no right or wrong is shown then. The question itself is never timed and nothing moves while the child answers, so the play never affects the level estimates. Everything a child builds up is saved on the device with the rest of their progress.
 
-**Balloon Pop** (`js/balloons.js`, `js/bubbles.js`). The answers float up as balloons. Popping the right one lets out a gush of soap bubbles, up to about 55 on an iPad and 25 on a phone (about half after a second try). The child pops them by tapping, or by swiping through several, which plays a rising tune. A few bubbles have a little friend inside. Bubbles also pop by themselves after a few seconds, so each burst ends within about 9 seconds, and then the next balloons come up. A question answered on a card or by spelling gets a surprise balloon instead. The round ends with a count of the bubbles popped, and the best round is kept. Pre-K bubbles are bigger, slower and fewer.
+**Balloon Pop** (`js/balloons.js`, `js/bubbles.js`). The answers float up as balloons. Popping the right one lets out three big soap bubbles (two after a second try).
+- They bounce around the sky, off the edges and off each other, until the child pops them all. Nothing pops by itself.
+- Every pop splits a bubble into three smaller ones, three sizes down, so each right answer makes 39 pops.
+- A burst ends as a little field of small bubbles to tap or swipe through, with bubble-wrap snaps. Then the next balloons come up.
+- A few bubbles have a little friend inside, and the last few small ones glow so they're easy to find.
+- A question answered on a card or by spelling gets a surprise balloon instead.
+- The round ends with a count of the bubbles popped, and the best round is kept. Pre-K bubbles are bigger and slower.
+
+Fingerpaint's Bubbles game is the same idea, as free play.
 
 **Monster Munch** (`js/monster.js`, `js/monster-pet.js`, `js/monster-art.js`). Each child raises their own monster:
 - It starts as an egg. Three answers keep it warm until it hatches, and the child names it.
@@ -106,7 +114,7 @@ node tools/ui-test.mjs balloons  # Balloon Pop at real speed: tapping and swipin
 node tools/ui-test.mjs monster   # Monster Munch: hatching, naming, menus, growing, hats, the Monster Castle
 node tools/ui-test.mjs rocket    # Rocket Ride at real speed: steering, arriving at stops, the map, Home mid-flight
 ```
-Add `iphone` or `ipadL` to run a scenario at another size. The full run plays the bubbles and flights at a few times normal speed.
+Add `iphone` or `ipadL` to run a scenario at another size. To keep it short, the full run lets out one big bubble per burst (two sizes) and flies faster; the `balloons` and `rocket` scenarios play them for real.
 
 The UI test uses the Chromium that Playwright installs, saves screenshots to `%TEMP%\brain-arcade-shots`, and deletes its browser profiles when it ends.
 
