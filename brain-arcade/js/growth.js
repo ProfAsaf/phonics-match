@@ -2,11 +2,14 @@
 // Everything is counted from the child's own answers and is never compared with a grade (grade
 // levels stay in the grown-ups' report, so siblings aren't ranked):
 // - Collections fill from right answers on the first try: letters, letter sounds, numbers, shapes,
-//   adding, taking away, times tables, dividing, sight words, words read, spelling words. A cell
-//   counts from the first right answer (light) and is solid from FULL right answers (dark; that is
-//   when the round's growth moment says it was learned). Stories count when read or heard.
-// - Skills mastered: a skill is recorded the first time its level is passed (engine.skillStatus).
-//   During a level check it counts as already known; after it, as learned.
+//   adding, taking away, times tables, dividing, sight words, words read, spelling words. A cell is
+//   light after one right answer and solid (dark; that is when the round's growth moment says it was
+//   learned) once right on two different days. A first-try miss turns a solid cell light again, so
+//   it needs another day to be solid. Stories count when read or heard.
+// - Skills mastered: the level estimate passes the skill (engine.skillStatus) and the child's own
+//   answers show it (masteryShown). During a level check a skill counts as already known; after
+//   it, as learned. A mastered skill whose own-level answers go mostly wrong is "practising again"
+//   (fading) until three in four are right again.
 // No DOM here (unit-tested).
 
 export const FULL = 2;
@@ -19,6 +22,8 @@ const SHAPE_RE = new RegExp(`^(${[...SHAPES].sort((a, b) => b.length - a.length)
 // The shapes a Pre-K or K child sees before knowing any: the rest appear once known (or from 1st grade).
 export const BASIC_SHAPES = new Set(['circle', 'square', 'triangle', 'rectangle', 'oval', 'star', 'heart', 'rhombus', 'cube', 'sphere', 'cone', 'cylinder']);
 const nums = (id, op) => id.split(op).map(Number);
+// a number for the calendar day (local time), to tell days apart
+const dayOf = (t) => { const d = new Date(t); return d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate(); };
 
 // The collections, in the order the page shows them. grades: when it is worth showing before the
 // child has anything in it. table: a grid of rows x cols, cell(r, c) gives the fact id; grid: the
@@ -69,6 +74,8 @@ function pair(a, b, op) { a = +a; b = +b; return `${Math.min(a, b)}${op}${Math.m
 export const wordsIn = (text) => String(text || '').trim().split(/\s+/).filter(Boolean).length;
 
 // One scored answer (the first try). Returns the facts this answer made known ([[set, id]]).
+// player.know[set][id]: 1 light, FULL solid (older saves counted every right answer: 2 or more is
+// solid). player.knowAt[set][id]: the day it was last right, or last missed.
 export function learn(player, item, correct, sess, now = Date.now()) {
   const fresh = [];
   const p = item.passage;
@@ -83,35 +90,89 @@ export function learn(player, item, correct, sess, now = Date.now()) {
       if (r.n === 1) fresh.push(['stories', p.id]);
     }
   }
-  if (!correct) return fresh;
-  const know = (player.know ||= {});
-  for (const [set, id] of factsOf(item)) {
-    if (!id) continue;
-    const s = (know[set] ||= {});
-    const before = s[id] || 0;
-    s[id] = Math.min(9, before + 1);
-    if (before < FULL && s[id] >= FULL) fresh.push([set, id]);
+  const facts = factsOf(item).filter(([, id]) => id);
+  if (!facts.length) return fresh;
+  const know = (player.know ||= {}), at = (player.knowAt ||= {}), today = dayOf(now);
+  for (const [set, id] of facts) {
+    const s = (know[set] ||= {}), d = (at[set] ||= {});
+    const before = Math.min(s[id] || 0, FULL);
+    if (!correct) { // a miss: a solid fact turns light, and a light one needs another day
+      if (before) { s[id] = 1; d[id] = today; }
+      continue;
+    }
+    if (!before) { s[id] = 1; d[id] = today; }
+    else if (before === 1 && d[id] !== today) { s[id] = FULL; d[id] = today; fresh.push([set, id]); }
+    else if (s[id] !== before) s[id] = before;
   }
   return fresh;
 }
 
-// Record the skills of one strand that are mastered now. known: true during a level check (they
-// were already known). Returns the ones learned (not known), for the round's growth moment.
-export function recordMastery(player, strandId, statuses, { known = false, now = Date.now() } = {}) {
+// ---- honest mastery: what the child's own answers show
+// The skills that have a facts grid, with how many of the grid's cells each one asks (sampled from
+// its questions over its whole range). Mastered needs three quarters of those cells solid.
+export const SKILL_GRIDS = {
+  'oa.add': ['add', 49], 'oa.sub': ['sub', 85], 'oa.mult': ['times', 55], 'oa.div': ['divide', 81], 'count.numeral': ['numbers', 21],
+  'letters.upper': ['letters', 26], 'letters.lower': ['letters', 26], 'letters.match': ['letters', 26], 'letters.sound': ['sounds', 25], 'letters.picture': ['sounds', 25],
+};
+export const SHOWN = 0.75;
+// a collection's cells (null for the open-ended word lists)
+const CELLS = new Map();
+function cellIds(c) {
+  if (!CELLS.has(c.id)) CELLS.set(c.id, c.table ? [...new Set(c.table.rows.flatMap((r) => c.table.cols.map((col) => c.table.id(r, col))))] : c.cells || null);
+  return CELLS.get(c.id);
+}
+// solid facts inside a collection's grid (so 11 x 12, asked now and then, doesn't count toward the times tables)
+export function solidIn(player, set) {
+  const s = player.know?.[set] || {}, ids = cellIds(collectionOf(set));
+  return (ids || Object.keys(s)).filter((id) => s[id] >= FULL).length;
+}
+// first-try answers (oldest first) in a strand, with difficulty from lo to hi, from the answer log
+const answersIn = (player, strandId, strandOf, lo, hi = Infinity) => (player.log || []).filter((e) => strandOf(e.s) === strandId && e.b >= lo && e.b <= hi);
+const share = (list) => list.filter((e) => e.ok).length / list.length;
+
+// s: a skill (or milestone) from engine.skillStatus. strandOf(skillId): its strand. A skill with a
+// facts grid needs three quarters of the cells it asks solid; any other needs at least 4 answers at
+// its level or harder, three in four of the latest 8 right, and right answers on two different days.
+export function masteryShown(player, strandId, s, strandOf) {
+  const g = SKILL_GRIDS[s.id];
+  if (g) return solidIn(player, g[0]) >= Math.ceil(SHOWN * g[1]);
+  const a = answersIn(player, strandId, strandOf, s.lo - 0.05);
+  if (a.length < 4 || share(a.slice(-8)) < SHOWN) return false;
+  return new Set(a.filter((e) => e.ok).map((e) => dayOf(e.t))).size >= 2;
+}
+// A mastered skill is fading when at least 4 of its latest 5 answers at its own level are there and
+// at most 2 of them right; it comes back (was) when 3 of the latest 4 are right.
+export function fading(player, strandId, s, strandOf, was = false) {
+  const a = answersIn(player, strandId, strandOf, s.lo - 0.1, s.hi + 0.1).slice(-5);
+  if (was) return !(a.length >= 3 && share(a.slice(-4)) >= SHOWN);
+  return a.length >= 4 && share(a) <= 0.4;
+}
+
+// Record the skills of one strand that are mastered now (statuses from engine.skillStatus). known:
+// true during a level check (they were already known: the estimate is enough). Otherwise a skill
+// counts as learned only once the child's answers show it (with strandOf given: masteryShown), and
+// recorded skills fade and come back (f: when it started fading). Returns the ones learned now, for
+// the round's growth moment.
+export function recordMastery(player, strandId, statuses, { known = false, now = Date.now(), strandOf = null } = {}) {
   const m = (player.mastered ||= {});
   const learned = [];
   for (const s of statuses) {
-    if (s.status !== 'mastered') continue;
     const id = s.id || `${strandId}:${s.name}`;
-    if (m[id]) continue;
+    const rec = m[id];
+    if (rec) {
+      if (strandOf) { const f = fading(player, strandId, s, strandOf, !!rec.f); if (f && !rec.f) rec.f = now; else if (!f && rec.f) delete rec.f; }
+      continue;
+    }
+    if (s.status !== 'mastered') continue;
+    if (!known && strandOf && !masteryShown(player, strandId, s, strandOf)) continue;
     m[id] = { t: now, k: known ? 1 : 0, s: strandId, n: s.name };
     if (!known) learned.push({ id, name: s.name, strand: strandId });
   }
   return learned;
 }
 
-// For the growth page: skills learned (newest first) and the count already known, each
-// collection's progress, and totals.
+// For the growth page: skills learned (newest first; f: practising again) and the count already
+// known, each collection's progress, and totals.
 export function growthSummary(player, { sightTotal = 0 } = {}) {
   const m = Object.values(player.mastered || {});
   const learned = m.filter((x) => !x.k).sort((a, b) => b.t - a.t);
@@ -119,7 +180,7 @@ export function growthSummary(player, { sightTotal = 0 } = {}) {
   const know = player.know || {};
   const cols = COLLECTIONS.map((c) => {
     const s = know[c.id] || {};
-    const ids = c.table ? [...new Set(c.table.rows.flatMap((r) => c.table.cols.map((col) => c.table.id(r, col))))] : c.cells || null;
+    const ids = cellIds(c);
     const inSet = ids ? ids.filter((id) => s[id]) : Object.keys(s);
     const have = inSet.length; // right at least once
     const solid = inSet.filter((id) => s[id] >= FULL).length;

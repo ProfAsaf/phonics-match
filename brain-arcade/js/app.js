@@ -74,14 +74,18 @@ export function showPicker() {
   $$('.who-btn', root).forEach((b) => b.addEventListener('click', () => { sfx.tap(); showHome(store.player(b.dataset.id)); }));
 }
 
-// The team: who has played today (everyone → a team prize each), and the week's quest.
+// The team: who has played today (everyone it waits for → a team prize each), and the week's
+// quest. A helper (Pre-K) shows with a 💛 and no progress to fill: the team never waits for them.
 function teamHTML() {
   if (!teamOn(store.data)) return '';
   const td = todayStatus(store.data), qs = questStatus(store.data);
-  const who = td.team.map((p) => `<span class="tm-kid${p.played ? ' done' : ''}" title="${esc(p.name)}">${p.avatar}<i>${p.played ? '✓' : ''}</i></span>`).join('');
-  const quest = qs.team.map((p) => `<span class="tq-kid"><b>${p.avatar}</b><span class="tq-bar"><i style="width:${Math.round((100 * p.have) / p.need)}%"></i></span><small>${p.have}/${p.need}</small></span>`).join('');
+  const who = td.team.map((p) => `<span class="tm-kid${p.played ? ' done' : ''}${p.helper ? ' helper' : ''}" title="${esc(p.name)}">${p.avatar}<i>${p.played ? '✓' : p.helper ? '💛' : ''}</i></span>`).join('');
+  const quest = qs.team.map((p) => (p.helper ? `<span class="tq-kid helper"><b>${p.avatar}</b><small>💛 helper</small></span>`
+    : `<span class="tq-kid"><b>${p.avatar}</b><span class="tq-bar"><i style="width:${Math.round((100 * p.have) / p.need)}%"></i></span><small>${p.have}/${p.need}</small></span>`)).join('');
+  const waitFor = td.team.filter((p) => !p.helper).map((p) => esc(p.name));
+  const when = td.team.some((p) => p.helper) ? `${waitFor.slice(0, -1).join(', ')} and ${waitFor[waitFor.length - 1]}` : 'everyone';
   return `<div class="team-panel">
-    <div class="tm-row"><b>🤝 Team today</b><span class="tm-kids">${who}</span><small>${td.done ? 'Team day! Everyone got a team prize 🎁' : 'When everyone plays today, everyone gets a team prize!'}</small></div>
+    <div class="tm-row"><b>🤝 Team today</b><span class="tm-kids">${who}</span><small>${td.done ? 'Team day! Everyone got a team prize 🎁' : `When ${when} play${when === 'everyone' ? 's' : ''} today, everyone gets a team prize!`}</small></div>
     <div class="tm-row tq"><b>${qs.quest.icon} Team quest</b><span class="tq-text">${esc(qs.text)} this week${qs.done ? ' · done! 🏆' : ''}</span><span class="tq-kids">${quest}</span></div>
   </div>`;
 }
@@ -135,7 +139,7 @@ async function teamArrivals(player, cheers) {
   }
   while (player.team?.prizes?.length && document.body.contains(home)) {
     const why = player.team.prizes[0];
-    const el = sheet(`<div class="tprize"><button class="tp-box">🎁</button><h2>A team prize for you!</h2><p>${why.why === 'quest' ? 'The team finished the team quest!' : 'Everyone played on the same day!'}</p><small>Tap the present</small></div>`);
+    const el = sheet(`<div class="tprize"><button class="tp-box">🎁</button><h2>A team prize for you!</h2><p>${why.why === 'quest' ? 'The team finished the team quest!' : 'Your team played on the same day!'}</p><small>Tap the present</small></div>`);
     speak(TEAM.prize);
     await tapped(el, '.tp-box');
     const r = openPrize(player);
@@ -268,7 +272,7 @@ async function showResults(player, res) {
   }
   if (team) {
     const tn = $('.team-news', root);
-    tn.innerHTML = team.questDone ? '<b>🏆 Team quest done!</b><span>Everyone gets a special prize. Open it on your home screen!</span>' : '<b>🤝 Team day!</b><span>Everyone played today, so everyone gets a team prize!</span>';
+    tn.innerHTML = team.questDone ? '<b>🏆 Team quest done!</b><span>Everyone gets a special prize. Open it on your home screen!</span>' : '<b>🤝 Team day!</b><span>You played as a team today, so everyone gets a team prize!</span>';
     tn.classList.remove('hidden');
   }
   if (garden) {

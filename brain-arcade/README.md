@@ -37,11 +37,11 @@ Simulated children (`test/sim.test.mjs`) check that the level check lands within
 
 ## The games
 
-Each game plays its own little game around the questions: a right answer earns a turn (bubbles to pop, a treat, fuel, a chess move), and during a level check every answer does, since no right or wrong is shown then. The question itself is never timed and nothing moves while the child answers, so the play never affects the level estimates. Everything a child builds up is saved on the device with the rest of their progress.
+Each game plays its own little game around the questions: a right answer on the first try earns a turn (bubbles to pop, a treat, fuel, a chess move), and during a level check every answer does, since no right or wrong is shown then. A right answer on the second try lights up and gets a "Yes! You got it", but no turn, so guessing doesn't pay; the first time in a round a note says what a first try earns. The turns are kept short, so most of a round is spent on the questions (the report's Activity tab shows the share for each game). The question itself is never timed and nothing moves while the child answers, so the play never affects the level estimates. Everything a child builds up is saved on the device with the rest of their progress.
 
-**Balloon Pop** (`js/balloons.js`, `js/bubbles.js`). The answers float up as balloons. Popping the right one lets out three big soap bubbles (two after a second try).
-- They bounce around the sky, off the edges and off each other, until the child pops them all. Nothing pops by itself.
-- Every pop splits a bubble into three smaller ones, three sizes down, so each right answer makes 39 pops.
+**Balloon Pop** (`js/balloons.js`, `js/bubbles.js`). The answers float up as balloons. Popping the right one lets out a big soap bubble.
+- It bounces around the sky, off the edges and off the others, until the child pops it and all its pieces. Nothing pops by itself.
+- Every pop splits a bubble into three smaller ones, three sizes down, so each right answer makes 13 pops (it was 39, which made the popping longer than the question).
 - A burst ends as a little field of small bubbles to tap or swipe through, with bubble-wrap snaps. Then the next balloons come up.
 - A few bubbles have a little friend inside. Popped friends go into an album in the sticker book: 44 friends, the rare ones glowing (`js/bubble-album.js`). Most are friends already met, and now and then a new one turns up, so the album fills over about 30–40 rounds.
 - About one burst in seven has a **golden bubble**. It and its pieces hold rarer friends, and every golden pop sets off the bubbles around it.
@@ -54,7 +54,7 @@ Fingerpaint's Bubbles game is the same idea, as free play.
 
 **Monster Munch** (`js/monster.js`, `js/monster-pet.js`, `js/monster-art.js`). Each child raises their own monster:
 - It starts as an egg. Three answers keep it warm until it hatches, and the child names it.
-- Before each round the child picks today's menu: berries, veggies, sweets, pizza or fish, then honey (300 stars) and ice cream (600), each with its own horns, pattern and tail. Every right answer is a treat.
+- Before each round the child picks today's menu: berries, veggies, sweets, pizza or fish, then honey (300 stars) and ice cream (600), each with its own horns, pattern and tail. Every right answer is a treat. After a wrong one it tilts its head, curious (it never pulls a yuck face at a mistake).
 - About two eggs in five are **rare eggs**: winged, starry antennae, sparkly, a rainbow tummy, or (1 in 30) golden. The egg shows it, and the monster keeps it.
 - What it eats most shapes it: first its colour, then horns (15 treats), then a pattern from its second favourite (40), and finally a tail (80, grown up).
 - A grown monster moves into the Monster Castle (🏰), and a new egg arrives. In the castle the grown monsters wander about the hall; tap one and it jumps and says its name.
@@ -62,7 +62,7 @@ Fingerpaint's Bubbles game is the same idea, as free play.
 - Tapping the monster makes it giggle, and the Monster Munch button on the home screen shows the child's own monster.
 
 **Rocket Ride** (`js/rocket.js`, `js/space.js`, `js/space-art.js`). A trip across a saved star map:
-- The answers are fuel orbs. After each right one the child steers the rocket for about 5 seconds by dragging anywhere, grabbing stars and dodging rocks. The rocks speed up and multiply when the child flies well, and ease off after bumps.
+- The answers are fuel orbs. After each right one the child steers the rocket for 4 seconds by dragging anywhere, grabbing stars and dodging rocks. The rocks speed up and multiply when the child flies well, and ease off after bumps.
 - Each stop takes 6 to 12 fuel, so a child reaches about one stop per round.
 - At each stop an alien friend says hello and tells a true, simple fact: the Moon, Mars, Ceres, Jupiter, Europa, Saturn, Titan, Uranus, Neptune, Pluto, a comet, Proxima Centauri.
 - After that come pretend planets (Candy, Jelly, Dino...), which say they are pretend, then a second real map, **deep space**: Mercury, Venus, Phobos, Io, Ganymede, Callisto, Enceladus, Miranda, Triton, Charon, Halley's Comet, Polaris, Sirius, Betelgeuse, the Orion Nebula and the Andromeda Galaxy. After that the pretend planets loop, with new friends each time round.
@@ -71,8 +71,8 @@ Fingerpaint's Bubbles game is the same idea, as free play.
 
 **For every game: growth, a daily treasure and the family garden.**
 - **🌱 My growth** (home screen, `js/growth.js`, `js/growth-ui.js`). The child's own progress, never a grade level (those stay in the grown-ups' report, so siblings aren't ranked):
-  - skills mastered since the level check, by name and date (skills mastered during the check count as known);
-  - collections that fill from right answers on the first try: letters, letter sounds, numbers, shapes, adding and take-away facts, times tables, dividing, sight words, words read, words spelled. A cell is light after one right answer and dark after two. Tables open into a full grid;
+  - skills mastered since the level check, by name and date (skills mastered during the check count as known). A skill counts only when the level estimate passes it *and* the child's own answers show it: three in four right at that level, on two different days; for a skill with a facts grid (adding, taking away, times tables, dividing, letters, letter sounds, numbers), three quarters of the facts it asks each right on two different days. When answers at a mastered skill's level go mostly wrong, it shows as 🔁 practising again until three in four are right;
+  - collections that fill from right answers on the first try: letters, letter sounds, numbers, shapes, adding and take-away facts, times tables, dividing, sight words, words read, words spelled. A cell is light after one right answer and dark once right on two different days; a miss turns a dark cell light again, so it needs another day. Tables open into a full grid;
   - stories read (and words read), and totals.
 
   The results card shows what was learned that round ("New skill mastered!", or "You learned something new!" with the facts).
@@ -80,6 +80,7 @@ Fingerpaint's Bubbles game is the same idea, as free play.
 - **The family garden**, on the who's-playing screen: every child's stars together grow one garden, a new plant or animal every 100 stars (40 in all). Everyone helps, so nobody is compared.
 - **Team play** (`js/team.js`): rewards each child gets when all of them do something, so cheering each other on pays off.
   - *Team day*: when everyone on the team finishes a round on the same day, each child gets a team prize (a team sticker; a page of 36 that only team prizes fill).
+  - A Pre-K child is a *helper* (💛): they're on the team and get every team prize, but team days and quests don't wait for them, so a 4-year-old isn't pulled into playing every day. With only one older child on the team, everyone counts.
   - *The week's team quest* (Monday to Sunday, one of six in turn: questions, stories, cheers, stars, different games, new things learned): each child has their own goal (smaller for Pre-K). When all of them reach it, each gets a special prize for the game they play most (team-only heart and party bubbles, a heart bow and a team trophy for the monster, team colors and a sparkle flame for the rocket, hearts and team chess boards) and a team trophy.
   - *Cheers*: after a round a child can cheer a brother or sister (once a day each); the cheer pops up on their home screen.
   - The who's-playing screen shows who has played today and everyone's progress on the quest; prizes are opened on each child's home screen.
@@ -140,7 +141,7 @@ The ratings come from self-play (`node tools/chess-calibrate.mjs`): 36–100 gam
 | Geometry | Comprehension (Maze, passages, listening) |
 | | Spelling |
 
-The report shows each strand's level, the likely range, the typical level for the child's grade today, and the starting point from school scores. It also shows the growth since the level check (overall and per strand, in points, 100 to a grade) and the skills learned since then. Tap a strand for its skills (mastered / working on / coming next) and its history. The Activity tab shows which games the child picks and for how long.
+The report shows each strand's level, the likely range, the typical level for the child's grade today, and the starting point from school scores. It also shows the growth since the level check (overall and per strand, in points, 100 to a grade) and the skills learned since then, by the same rule as the kids' growth page. Tap a strand for its skills (mastered / working on / coming next) and its history. The Activity tab shows which games the child picks, for how long, and what share of that time went on the questions (reading, answering, a second try, the explanation) rather than the game's turns.
 
 **Read-aloud check** (grown-up area): a one-minute oral reading fluency check, like the DIBELS ORF part. The child reads a story aloud while you tap any word they miss; the result is words correct per minute, compared with Hasbrouck & Tindal's (2017) norms.
 
@@ -170,7 +171,7 @@ node tools/ui-test.mjs growth    # the growth page (from simulated weeks of play
 node tools/ui-test.mjs puzzles   # chess puzzles: solving, a miss, badges
 node tools/ui-test.mjs team      # team play: cheers, a team day, team prizes
 ```
-Add `iphone` or `ipadL` to run a scenario at another size. To keep it short, the full run lets out one big bubble per burst (two sizes) and flies faster; the `balloons` and `rocket` scenarios play them for real.
+Add `iphone` or `ipadL` to run a scenario at another size. To keep it short, the full run's bubbles have two sizes instead of three and its flights are faster; the `balloons` and `rocket` scenarios play them for real.
 
 The UI test uses the Chromium that Playwright installs, saves screenshots to `%TEMP%\brain-arcade-shots`, and deletes its browser profiles when it ends.
 

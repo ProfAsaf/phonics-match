@@ -1,6 +1,8 @@
 // What every game "skin" can do. The play screen (play.js) asks the skin to show a question's
 // answers, then tells it what happened: markRight / markWrong / reveal / neutral (level check),
-// reward (a right answer that wasn't one of the skin's own buttons), finish (end of the round).
+// reward (a right answer that wasn't one of the skin's own buttons), gotIt (right on the second
+// try: no game turn), finish (end of the round). firstTry: what a first-try answer earns, for the
+// note shown after a second-try answer ("... feeds your monster").
 import { sfx } from './sfx.js';
 import { maxLabel, wait } from './ui.js';
 
@@ -22,6 +24,14 @@ export class Skin {
   }
   markWrong(i) { const el = this.els[i]; if (!el) return; el.classList.add('wrong'); el.disabled = true; }
   reveal(i) { this.els[i]?.classList.add('reveal'); }
+  // right on the second try: the answer lights up and the others go, without the game's turn
+  async gotIt(i) {
+    const el = this.els[i];
+    el?.classList.add('got');
+    this.els.forEach((e) => { if (e !== el) e.classList.add('fade'); });
+    await wait(900);
+    this.clear();
+  }
   async neutral(i) { this.els[i]?.classList.add('picked'); sfx.soft(); await wait(380); this.clear(); }
   lock() { this.els.forEach((e) => { e.disabled = true; }); }
   clear() { this.els.forEach((e) => e.remove()); this.els = []; }

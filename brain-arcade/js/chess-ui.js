@@ -1,6 +1,7 @@
 // The Chess game. Real chess against a computer animal for most children; free play for the
 // youngest (any piece anywhere, nothing to lose, catch all the animal's pieces). Each right
-// answer earns one move (during a level check, every answer does), then the animal moves. The
+// answer on the first try earns one move (during a level check, every answer does), then the
+// animal moves. The
 // game is saved on the player, so it carries on from round to round.
 // Unlocks (chess-rewards.js): beating an animal opens the next one; stars open new boards.
 import {
@@ -55,6 +56,7 @@ export class ChessGame {
     this.host = answerHost;
     this.els = [];
     this.turnEveryAnswer = true; // play.js: during a level check, every answer earns a move
+    this.firstTry = 'earns a chess move';
     this.cancels = new Set();
     this.aborted = false;
     this.pcs = new Map();
@@ -322,6 +324,8 @@ export class ChessGame {
   async markRight(i) { this.els[i]?.classList.add('right'); await this.sleep(380); await this.turn(); }
   async neutral(i) { this.els[i]?.classList.add('picked'); sfx.soft(); await this.sleep(320); await this.turn(); }
   async reward() { await this.turn(); }
+  // right on the second try: the answer lights up, and no move (moves are for a first try)
+  async gotIt(i) { this.els[i]?.classList.add('right'); await this.sleep(900); this.clear(); }
 
   // ------------------------------------------------------------ one turn: the child moves, the animal replies
   async turn() {

@@ -1,6 +1,8 @@
 // The play screen: question on top (or left), the game world below (or right).
 // Right answer: the game celebrates. Wrong: one more try, then the right answer and a short
-// explanation. During a level check there is no right/wrong feedback, just "got it".
+// explanation. A right answer on the second try lights up, but the game's turn (a treat, a chess
+// move, fuel, bubbles) is only for a first try, so guessing doesn't pay. During a level check
+// there is no right/wrong feedback, just "got it".
 import * as E from './engine.js';
 import { GAMES } from './games.js';
 import { speak, speakParts, stopSpeech } from './speech.js';
@@ -50,11 +52,12 @@ export async function runRound(root, { player, subject, game, placement = null, 
     </div>
     <section class="stage"></section>
     <div class="why hidden"></div>
+    <div class="pnote hidden" aria-live="polite"></div>
   </div>`;
   const el = {
     play: $('.play', root), dots: $('.dots', root), stars: $('.hud-stars b', root), prompt: $('.prompt', root), passage: $('.passage', root),
     context: $('.context', root), visual: $('.visual', root), stage: $('.stage', root), cards: $('.cards', root), spell: $('.spell', root),
-    why: $('.why', root), notsure: $('.notsure', root), speakBtn: $('.speak', root), qwrap: $('.qwrap', root),
+    why: $('.why', root), notsure: $('.notsure', root), speakBtn: $('.speak', root), qwrap: $('.qwrap', root), note: $('.pnote', root),
   };
   if (!settings.showDontKnow) el.notsure.classList.add('hidden');
 
@@ -175,6 +178,17 @@ export async function runRound(root, { player, subject, game, placement = null, 
   }
 
   const optionEl = (i) => (skin.handles(current) ? skin.els[i] : el.cards.querySelector(`[data-i="${i}"]`));
+  // a short note at the foot of the screen (not spoken)
+  let noteT = 0, noted = false;
+  function note(text) {
+    el.note.textContent = text;
+    el.note.classList.remove('hidden');
+    clearTimeout(noteT);
+    noteT = setTimeout(() => el.note.classList.add('hidden'), 2800);
+  }
+  // Time on the questions (reading, answering, a second try, the explanation), as against the
+  // game's turns, for the grown-ups' "Games picked".
+  const onQuestion = (ms) => { sess.learnMs = (sess.learnMs || 0) + Math.min(ms, 120000); };
   // During a level check every answer earns the game's turn (a chess move, bubbles, food...),
   // since no right or wrong is shown.
   async function moveAfterAnswer() {
@@ -188,7 +202,7 @@ export async function runRound(root, { player, subject, game, placement = null, 
     if (window.__BA_TEST) window.__BA_TEST.item = item;
     render(item);
     drawDots();
-    const t0 = performance.now();
+    const t0 = performance.now(), since = () => Math.round(performance.now() - t0);
     speakItem(item);
     let scored = false, tries = 0;
     for (;;) {
@@ -198,10 +212,11 @@ export async function runRound(root, { player, subject, game, placement = null, 
       if (r.type === 'dontknow') {
         stopSpeech();
         if (!scored) { E.answer(sess, item, { dontKnow: true, ms }); scored = true; store.saveSoon(); }
-        if (sess.placement) { sfx.soft(); skin.clear(); await moveAfterAnswer(); return 'next'; }
+        if (sess.placement) { onQuestion(ms); sfx.soft(); skin.clear(); await moveAfterAnswer(); return 'next'; }
         if (item.kind === 'choice') { skin.handles(item) ? skin.reveal(item.answer) : optionEl(item.answer)?.classList.add('reveal'); }
         else spellState?.show(item.answerText, 'right');
         await showWhy(item);
+        onQuestion(since());
         skin.clear();
         return 'next';
       }
@@ -209,6 +224,7 @@ export async function runRound(root, { player, subject, game, placement = null, 
       if (!scored) { E.answer(sess, item, r.type === 'spell' ? { text: r.text, ms } : { choice: r.i, ms }); scored = true; store.saveSoon(); }
       stopSpeech();
       if (sess.placement) {
+        onQuestion(ms);
         flyStar(r.type === 'choice' ? optionEl(r.i) : el.spell);
         if (r.type === 'choice' && skin.handles(item)) await skin.neutral(r.i);
         else { sfx.soft(); await wait(300); await moveAfterAnswer(); }
@@ -218,10 +234,18 @@ export async function runRound(root, { player, subject, game, placement = null, 
         sfx.good();
         if (tries === 0) flyStar(r.type === 'choice' ? optionEl(r.i) : el.spell);
         if (Math.random() < 0.35 || tries > 0) speak(tries ? SECOND_TRY : PRAISE[Math.floor(Math.random() * PRAISE.length)]);
-        // tries: 0 = right first time; games may celebrate a second-try answer a little less
-        if (r.type === 'spell') { spellState.show(item.answerText, 'right'); await wait(500); el.spell.classList.add('hidden'); await skin.reward({ tries }); }
-        else if (skin.handles(item)) await skin.markRight(r.i, { tries });
-        else { optionEl(r.i)?.classList.add('right'); await wait(400); el.cards.classList.add('hidden'); await skin.reward({ tries }); }
+        if (tries) { // the second try: the answer lights up, without the game's turn (once a round, a note says why)
+          if (!noted && skin.firstTry) { noted = true; note(`✓ That's it! A first-try answer ${skin.firstTry}.`); }
+          if (r.type === 'spell') { spellState.show(item.answerText, 'right'); await wait(900); }
+          else if (skin.handles(item)) await skin.gotIt(r.i);
+          else { optionEl(r.i)?.classList.add('right'); await wait(900); }
+          onQuestion(since());
+          return 'next';
+        }
+        onQuestion(ms);
+        if (r.type === 'spell') { spellState.show(item.answerText, 'right'); await wait(500); el.spell.classList.add('hidden'); await skin.reward(); }
+        else if (skin.handles(item)) await skin.markRight(r.i);
+        else { optionEl(r.i)?.classList.add('right'); await wait(400); el.cards.classList.add('hidden'); await skin.reward(); }
         return 'next';
       }
       tries++;
@@ -234,6 +258,7 @@ export async function runRound(root, { player, subject, game, placement = null, 
         else spellState.show(item.answerText, 'right');
         await wait(350);
         await showWhy(item);
+        onQuestion(since());
         skin.clear();
         return 'next';
       }

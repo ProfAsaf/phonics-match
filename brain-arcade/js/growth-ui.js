@@ -41,11 +41,13 @@ export function showGrowth(root, player, { onBack }) {
   speak(GROWTH.open);
 }
 
+// a skill whose recent answers went wrong shows as practising again (🔁) until it's back
 function skillsHTML(sum) {
-  const n = sum.learned.length;
-  const list = sum.learned.slice(0, 8).map((s) => `<li><span class="medal">🏅</span><b>${esc(s.n)}</b><small>${day(s.t)}</small></li>`).join('');
+  const all = sum.learned.length, n = sum.learned.filter((s) => !s.f).length;
+  const list = sum.learned.slice(0, 8).map((s) => (s.f ? `<li class="again"><span class="medal">🔁</span><b>${esc(s.n)}</b><small>practising again</small></li>`
+    : `<li><span class="medal">🏅</span><b>${esc(s.n)}</b><small>${day(s.t)}</small></li>`)).join('');
   return `<section class="g-card g-skills"><h3>🏅 Skills mastered</h3>
-    ${n ? `<p class="g-big"><b>${n}</b> new skill${n === 1 ? '' : 's'} since you started!</p><ul class="g-learned">${list}</ul>${n > 8 ? `<p class="muted">and ${n - 8} more</p>` : ''}`
+    ${all ? `<p class="g-big"><b>${n}</b> new skill${n === 1 ? '' : 's'} since you started!</p><ul class="g-learned">${list}</ul>${all > 8 ? `<p class="muted">and ${all - 8} more</p>` : ''}`
       : '<p class="g-big">Keep playing! Each new skill you master shows up here.</p>'}
     ${sum.known ? `<p class="muted">You already knew ${sum.known} skill${sum.known === 1 ? '' : 's'} when you started.</p>` : ''}</section>`;
 }

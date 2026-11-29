@@ -8,7 +8,10 @@
 // - Cheers: after a round a child can cheer a brother or sister (once a day each); the cheer pops up
 //   on their home screen. One of the quests is sending cheers.
 // The team: every player not taken off it (Edit player), who has played in the last two weeks; team
-// play needs at least two. Kept in the saved data's family.team and each player's team. No DOM here.
+// play needs at least two. A Pre-K child is a helper: on the team, with all its prizes, but team days
+// and quests don't wait for them (a 4-year-old shouldn't be pulled into playing every day). If that
+// would leave fewer than two to wait for, everyone counts. Kept in the saved data's family.team and
+// each player's team. No DOM here.
 import { loadRecord } from './bubble-album.js';
 import { loadPet } from './monster-pet.js';
 import { loadTrip } from './space.js';
@@ -70,19 +73,25 @@ export function teamPlayers(data, now = Date.now()) {
   return (data.players || []).filter((p) => p.settings?.team !== false && now - lastPlayed(p) < 14 * DAY);
 }
 export const teamOn = (data, now = Date.now()) => teamPlayers(data, now).length >= 2;
+export const isHelper = (p) => (p.grade ?? 1) < 0;
+// Who team days and quests wait for: the team without its helpers (if two or more are left).
+export function neededPlayers(data, now = Date.now()) {
+  const team = teamPlayers(data, now), need = team.filter((p) => !isHelper(p));
+  return need.length >= 2 ? need : team;
+}
 
 // This week's quest, with each child's progress.
 export function questStatus(data, now = Date.now()) {
   const T = state(data), wk = weekKey(now);
   if (T.week?.key !== wk) T.week = { key: wk, counts: {}, games: {}, done: false };
   const q = questOf(wk);
-  const team = teamPlayers(data, now);
-  return { quest: q, week: T.week, team: team.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, have: Math.min(targetFor(q, p), T.week.counts[p.id] || 0), need: targetFor(q, p) })), done: T.week.done, text: q.text(team.some((p) => (p.grade ?? 1) >= 0) ? q.per : q.small) };
+  const team = teamPlayers(data, now), need = new Set(neededPlayers(data, now).map((p) => p.id));
+  return { quest: q, week: T.week, team: team.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, helper: !need.has(p.id), have: Math.min(targetFor(q, p), T.week.counts[p.id] || 0), need: targetFor(q, p) })), done: T.week.done, text: q.text(team.some((p) => (p.grade ?? 1) >= 0) ? q.per : q.small) };
 }
-// Today: who has played, and whether it is a team day yet.
+// Today: who has played (helper: not waited for), and whether it is a team day yet.
 export function todayStatus(data, now = Date.now()) {
-  const T = state(data), day = dayKey(now), list = T.days[day] || [];
-  return { team: teamPlayers(data, now).map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, played: list.includes(p.id) })), done: T.dayDone.includes(day) };
+  const T = state(data), day = dayKey(now), list = T.days[day] || [], need = new Set(neededPlayers(data, now).map((p) => p.id));
+  return { team: teamPlayers(data, now).map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, played: list.includes(p.id), helper: !need.has(p.id) })), done: T.dayDone.includes(day) };
 }
 
 function give(player, prize) { mine(player).prizes.push(prize); }
@@ -95,7 +104,7 @@ export function noteRound(data, player, res, now = Date.now()) {
   const day = dayKey(now);
   const list = (T.days[day] ||= []);
   if (!list.includes(player.id)) list.push(player.id);
-  if (!T.dayDone.includes(day) && team.every((p) => list.includes(p.id))) {
+  if (!T.dayDone.includes(day) && neededPlayers(data, now).every((p) => list.includes(p.id))) {
     T.dayDone.push(day);
     T.teamDays++;
     for (const p of team) give(p, { why: 'day', day, t: now });
@@ -116,10 +125,10 @@ export function noteRound(data, player, res, now = Date.now()) {
   for (const k of Object.keys(T.cheers)) if (Date.parse(k + 'T12:00:00') < now - 15 * DAY) delete T.cheers[k];
   return ev;
 }
-// When every child has reached the quest's goal: a special prize each.
+// When every child the quest waits for has reached its goal: a special prize each (helpers too).
 function checkQuest(data, now) {
   const T = state(data), st = questStatus(data, now);
-  if (st.done || st.team.length < 2 || !st.team.every((p) => p.have >= p.need)) return false;
+  if (st.done || st.team.length < 2 || !st.team.filter((p) => !p.helper).every((p) => p.have >= p.need)) return false;
   T.week.done = true;
   T.quests++;
   for (const p of teamPlayers(data, now)) give(p, { why: 'quest', quest: st.quest.id, week: st.week.key, t: now });

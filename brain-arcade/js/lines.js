@@ -37,7 +37,7 @@ export const TREASURE = { chest: 'A treasure chest! Tap it to open it.', found: 
 export const GARDEN_NEW = 'Something new is in the family garden!';
 export const BALLOON = { newTheme: 'You unlocked new bubbles!' };
 export const TEAM = {
-  day: 'Team day! Everyone played today, so everyone gets a team prize!',
+  day: 'Team day! You played as a team today, so everyone gets a team prize!',
   quest: 'Team quest done! Everyone gets a special prize!',
   prize: 'A team prize for you!',
   cheered: 'Someone cheered for you!',

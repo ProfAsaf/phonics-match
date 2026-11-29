@@ -136,11 +136,14 @@ export function pilotAfter(t, { stars, of, bumps }) {
 }
 
 // What a flight holds, from the pilot level: rocks to dodge, stars to grab, and how fast they come.
-export function flightPlan(pilot, { secs = 5, small = false } = {}) {
+// A flight is 4 seconds, a short break between questions; things fall a quarter faster than they
+// did in the old 5-second flights, so about as many reach the rocket in the time.
+export const FLIGHT_SECS = 4;
+export function flightPlan(pilot, { secs = FLIGHT_SECS, small = false } = {}) {
   return {
     secs,
-    speed: (small ? 0.22 : 0.3) + 0.22 * pilot, // screen heights per second
-    rocks: Math.round((small ? 0.5 : 1.5) + pilot * 4.5),
-    stars: small ? 9 : 10,
+    speed: ((small ? 0.22 : 0.3) + 0.22 * pilot) * 1.25, // screen heights per second
+    rocks: Math.round(((small ? 0.5 : 1.5) + pilot * 4.5) * 0.8),
+    stars: small ? 7 : 8,
   };
 }

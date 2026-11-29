@@ -1,6 +1,6 @@
 // Drawing the pet monster (and its egg) as SVG, from lookOf() in monster-pet.js. The class names
 // (m-body, eyes, happy-eyes, mouth-open, mouth-shut, tongue) are what the CSS animates when it
-// chomps, smiles or says yuck.
+// chomps, smiles or tilts its head.
 import { rng, lookOf, UNLOCKS } from './monster-pet.js';
 
 const INK = '#2b2d42';

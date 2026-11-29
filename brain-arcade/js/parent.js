@@ -107,13 +107,14 @@ function report(player, tab = 'math') {
   const gs = E.growthSince(player, subject);
   const when = (t) => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   const learned = Object.values(player.mastered || {}).filter((m) => !m.k && STRANDS[m.s]?.subject === subject).sort((a, b) => b.t - a.t);
+  const nLearned = learned.filter((m) => !m.f).length;
   tb.innerHTML = `
     <div class="overall" style="--sc:${stO.color}">
       <div><small>Overall ${subject} level</small><b>${answered ? levelText(o.mean) : 'Not measured yet'}</b>
       ${answered ? `<span class="chip" style="background:${stO.color}">${stO.label}</span>` : ''}</div>
       <div class="ov-meta">${placed ? `Level check done${player.subjects[subject].placedAt ? ' ' + new Date(player.subjects[subject].placedAt).toLocaleDateString() : ''}` : `Level check: ${pp.n} of about ${pp.max} questions`}
       · ${answered} answers${ixlOverall ? ` · school IXL (Sept): ${ixlOverall}` : ''}</div>
-      ${gs && gs.overall != null ? `<div class="ov-growth">${delta(gs.overall)} points since the level check${gs.since ? ` on ${when(gs.since)}` : ''}${learned.length ? ` · ${learned.length} skill${learned.length === 1 ? '' : 's'} learned` : ''}</div>` : ''}
+      ${gs && gs.overall != null ? `<div class="ov-growth">${delta(gs.overall)} points since the level check${gs.since ? ` on ${when(gs.since)}` : ''}${nLearned ? ` · ${nLearned} skill${nLearned === 1 ? '' : 's'} learned` : ''}</div>` : ''}
     </div>
     <div class="legend"><span><i class="lg-dot"></i> estimate (band = likely range)</span><span><i class="lg-exp"></i> typical for grade now</span><span><i class="lg-base"></i> from school scores</span></div>
     <div class="strands">${SUBJECTS[subject].strands.map((id) => {
@@ -121,7 +122,8 @@ function report(player, tab = 'math') {
       const txt = info.state === 'mastered' ? '<span class="ok">Mastered ✓</span>' : info.state === 'notyet' ? '<span class="muted">Not started yet</span>' : info.n === 0 ? `<span class="muted">${info.generic ? 'Not measured yet' : 'Starting guess: ' + levelText(info.mean)}</span>` : `<b>${levelText(info.mean)}</b>${info.sd > 0.45 ? ' <span class="muted">(still measuring)</span>' : ''}`;
       return `<button class="strand" data-id="${id}"><div class="s-head"><span>${st.name}</span><span>${txt}${gs?.strands[id] != null ? ' ' + delta(gs.strands[id]) : ''}</span></div>${barSVG(info, st, ex, info.state === 'level' || info.state === 'measuring' ? baselineFor(player, id) : null)}</button>`;
     }).join('')}</div>
-    ${learned.length ? `<div class="learned-sum"><h4>Skills learned since the level check (${learned.length})</h4><p class="muted small">${learned.map((m) => `${esc(m.n)} (${when(m.t)})`).join(' · ')}</p></div>` : ''}
+    ${learned.length ? `<div class="learned-sum"><h4>Skills learned since the level check (${nLearned})</h4><p class="muted small">${learned.map((m) => `${esc(m.n)} (${when(m.t)}${m.f ? ', practising again' : ''})`).join(' · ')}</p>
+      <p class="muted small">A skill counts as learned when the level estimate passes it and ${esc(player.name)}'s own answers show it: three in four right at that level, on two different days. For skills with a facts grid (adding, taking away, times tables, dividing, letters, letter sounds, numbers), three quarters of the facts each right on two different days. "Practising again" means recent answers at that level were mostly wrong.</p></div>` : ''}
     <div class="p-actions"><button class="btn redo">Redo the ${subject} level check</button></div>
     ${subject === 'reading' ? fluencySummary(player) : ''}`;
   $$('.strand', tb).forEach((b) => b.addEventListener('click', () => strandSheet(player, b.dataset.id)));
@@ -209,7 +211,8 @@ function gamesHTML(player) {
   const max = Math.max(...ids.map((id) => all[id].rounds));
   return `<h4>Games picked</h4><ul class="gamepicks">${ids.map((id) => {
     const g = all[id];
-    return `<li><span class="gp-name">${GAMES[id].icon} ${GAMES[id].name}</span><span class="gp-bar"><i style="width:${Math.round((100 * g.rounds) / max)}%"></i></span><small>${g.rounds} round${g.rounds === 1 ? '' : 's'} · ${Math.round(g.ms / 60000)} min${week[id] ? ` · ${week[id]} this week` : ''}</small></li>`;
+    const onQ = g.tms > 60000 ? ` · ${Math.round((100 * g.qms) / g.tms)}% on questions` : '';
+    return `<li><span class="gp-name">${GAMES[id].icon} ${GAMES[id].name}</span><span class="gp-bar"><i style="width:${Math.round((100 * g.rounds) / max)}%"></i></span><small>${g.rounds} round${g.rounds === 1 ? '' : 's'} · ${Math.round(g.ms / 60000)} min${onQ}${week[id] ? ` · ${week[id]} this week` : ''}</small></li>`;
   }).join('')}</ul>`;
 }
 
@@ -259,7 +262,7 @@ function editPlayer(player) {
         <option value="free" ${p.settings.chessMode === 'free' ? 'selected' : ''}>Free play: move any piece anywhere, nothing to lose</option>
         <option value="real" ${p.settings.chessMode === 'real' ? 'selected' : ''}>Real chess: beat each animal to unlock the next</option>
         <option value="open" ${p.settings.chessMode === 'open' ? 'selected' : ''}>Real chess, every animal open (for strong players)</option></select></label>
-      <label class="chk"><input type="checkbox" name="team" ${p.settings.team === false ? '' : 'checked'}> On the family team: team days, the weekly team quest and cheers (untick for a test player)</label>
+      <label class="chk"><input type="checkbox" name="team" ${p.settings.team === false ? '' : 'checked'}> On the family team: team days, the weekly team quest and cheers (untick for a test player). A Pre-K child is a helper: they get the team prizes, but team days and quests don't wait for them.</label>
       <details ${isNew ? 'open' : ''}><summary>School scores (optional, makes the first level check faster and more accurate)</summary>
         <p class="muted small">From the IXL LevelUp Diagnostic and mCLASS DIBELS reports. Leave blank what you don't have.</p>
         <h4>IXL math levels</h4>

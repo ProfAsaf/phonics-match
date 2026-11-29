@@ -1,6 +1,6 @@
 // Rocket Ride: a trip across a star map (space.js has the rules, space-art.js the drawings). The
-// answers are fuel orbs; a right one flies into the rocket, and then the child steers it for a few
-// seconds (drag anywhere), grabbing stars and dodging rocks. Enough fuel reaches the next stop,
+// answers are fuel orbs; a right one (on the first try) flies into the rocket, and then the child
+// steers it for a few seconds (drag anywhere), grabbing stars and dodging rocks. Enough fuel reaches the next stop,
 // where an alien friend says hello and tells a true fact (pretend planets say so), and joins the
 // child's map (🗺️). The trip is saved between rounds. During a level check every answer is fuel.
 import { sfx } from './sfx.js';
@@ -8,7 +8,7 @@ import { speak } from './speech.js';
 import { burst, centerIn, fitLabels, optionInner, esc } from './ui.js';
 import { Skin, Waits, COLORS } from './skin.js';
 import { store } from './store.js';
-import { STOPS, PRETEND, DEEP, loadTrip, target, from, addFuel, pilotAfter, flightPlan, PARTS, PART_KINDS, wallet, owns, usePart, canBuy } from './space.js';
+import { STOPS, PRETEND, DEEP, loadTrip, target, from, addFuel, pilotAfter, flightPlan, FLIGHT_SECS, PARTS, PART_KINDS, wallet, owns, usePart, canBuy } from './space.js';
 import { rocketSVG, planetSVG, alienSVG } from './space-art.js';
 import { ROCKET } from './lines.js';
 
@@ -53,6 +53,7 @@ const getSprites = () => (sprites ||= { star: starSprite(96), rocks: [11, 23, 37
 
 export class RocketGame extends Skin {
   maxWord = 6;
+  firstTry = 'fills your rocket with fuel';
   constructor(stage, opts) {
     super(stage, opts);
     this.turnEveryAnswer = true; // play.js: during a level check every answer is fuel
@@ -179,7 +180,7 @@ export class RocketGame extends Skin {
     this.round++;
     fitLabels(this.stage);
   }
-  async fuelUp(el, secs) {
+  async fuelUp(el, secs = FLIGHT_SECS) {
     if (this.w.aborted || !el) return;
     this.busy = true;
     const r = this.ship.getBoundingClientRect(), e = el.getBoundingClientRect();
@@ -201,9 +202,9 @@ export class RocketGame extends Skin {
     } else this.drawTrip();
     this.busy = false;
   }
-  markRight(i, { tries = 0 } = {}) { return this.fuelUp(this.els[i], tries ? 3.5 : 5); }
-  neutral(i) { return this.fuelUp(this.els[i], 5); }
-  async reward({ tries = 0 } = {}) {
+  markRight(i) { return this.fuelUp(this.els[i]); }
+  neutral(i) { return this.fuelUp(this.els[i]); }
+  async reward() {
     if (this.w.aborted) return;
     this.clear();
     const s = document.createElement('div');
@@ -214,7 +215,7 @@ export class RocketGame extends Skin {
     this.layer.appendChild(s);
     this.els = [s];
     await this.w.sleep(450);
-    await this.fuelUp(s, tries ? 3.5 : 5);
+    await this.fuelUp(s);
   }
 
   // ------------------------------------------------------------ a flight: steer for a few seconds

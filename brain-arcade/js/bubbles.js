@@ -1,8 +1,9 @@
-// Soap bubbles for Balloon Pop. A popped balloon lets out a few big bubbles that bounce around the
-// sky (off the edges and off each other) until the child pops them all. Every pop splits a bubble
-// into three smaller ones, three sizes down, so a burst ends as a little field of small bubbles to
-// swipe through, with bubble-wrap snaps. Nothing pops by itself; each burst is finite (3 big
-// bubbles make 39 pops). A few bubbles have a little friend inside (the game keeps an album of them).
+// Soap bubbles for Balloon Pop. A popped balloon lets out a big bubble that bounces around the sky
+// (off the edges and off each other) until the child pops it and all its pieces. Every pop splits a
+// bubble into three smaller ones, three sizes down, so a burst ends as a little field of small
+// bubbles to swipe through, with bubble-wrap snaps. Nothing pops by itself, and a burst is short (13
+// pops, so the game's turn stays a short break from the questions). A few bubbles have a little
+// friend inside (the game keeps an album of them).
 // Now and then a burst has a golden bubble: it and its pieces are gold, hold rarer friends, and
 // every golden pop sets off the bubbles around it. The tints come from the child's bubble theme.
 // Fingerpaint's Bubbles game
@@ -147,25 +148,21 @@ export class BubbleField {
   // bigger bubbles cruise a little faster; the smallest drift slowly, so they can be swept like bubble wrap
   cruise(g) { const n = this.sizes.length - 1, f = n ? g / n : 0; return (72 - 38 * f) * this.speedK; }
 
-  // Let out a few big bubbles at (x, y), in the host's coordinates: 3 for a right answer, 2 after
-  // a second try (amount 0.5). Resolves when the child has popped every one, and every piece.
-  burst(x, y, { amount = 1, gold = false } = {}) {
+  // Let out a big bubble at (x, y), in the host's coordinates. Resolves when the child has popped
+  // it, and every piece.
+  burst(x, y, { gold = false } = {}) {
     if (!this.W || !this.H) return Promise.resolve();
     const fast = !!window.__BA_TEST?.fast; // the long UI test plays a smaller burst
     this.sizes = this.sizeSteps(fast);
-    const n = fast ? 1 : amount < 1 ? 2 : 3, r = this.sizes[0], a0 = rand(0, TAU);
-    for (let i = 0; i < n; i++) {
-      const a = Math.PI / 2 + (i - (n - 1) / 2) * 1.1 + rand(-0.25, 0.25) + (a0 - Math.PI) * 0.1; // out and down: the balloons float high
-      const v = rand(230, 300) * this.speedK;
-      this.list.push(this.bubble(x + Math.cos(a) * r * 0.3, y + Math.sin(a) * r * 0.3, Math.cos(a) * v, Math.sin(a) * v, 0, Math.floor(Math.random() * this.tints.length), 0.15, gold && i === 0));
-    }
+    const r = this.sizes[0], a = Math.PI / 2 + rand(-0.35, 0.35), v = rand(230, 300) * this.speedK; // out and down: the balloons float high
+    this.list.push(this.bubble(x + Math.cos(a) * r * 0.3, y + Math.sin(a) * r * 0.3, Math.cos(a) * v, Math.sin(a) * v, 0, Math.floor(Math.random() * this.tints.length), 0.15, gold));
     this.canvas.classList.add('live');
     this.go();
     return new Promise((resolve) => this.waiters.push(resolve));
   }
   bubble(x, y, vx, vy, g, tint, immune, gold = false) {
     const r = this.sizes[g];
-    const hasFriend = g < this.sizes.length - 1 && Math.random() < (gold ? 0.5 : 0.14);
+    const hasFriend = g < this.sizes.length - 1 && Math.random() < (gold ? 0.5 : 0.25);
     return {
       x: Math.min(Math.max(r, x), this.W - r), y: Math.min(Math.max(r, y), this.H - r), vx, vy, r, g, tint: tint % this.tints.length, gold,
       immune: this.clock + immune, born: this.clock, ph: rand(0, TAU), wf: rand(0.5, 1.1), sq: 0, sqa: 0,

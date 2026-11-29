@@ -13,9 +13,9 @@ export const FRIENDS = [
 export const rarityOf = (e) => FRIENDS.find((f) => f.e === e)?.r ?? 0;
 
 // The friend in a new bubble. found: { emoji: times found }. Mostly friends the child has already met
-// (about 17 friends turn up in a round); now and then a new one, more often in golden bubbles, so the
+// (about 10 friends turn up in a round); now and then a new one, more often in golden bubbles, so the
 // album fills over a few weeks of Balloon Pop rather than in one round.
-export const FRESH = 0.06, FRESH_GOLD = 0.35;
+export const FRESH = 0.1, FRESH_GOLD = 0.35;
 export function pickFriend(found = {}, { gold = false, rng = Math.random } = {}) {
   const have = FRIENDS.filter((f) => found[f.e]);
   if (have.length >= 3 && rng() >= (gold ? FRESH_GOLD : FRESH)) {

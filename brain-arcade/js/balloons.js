@@ -1,9 +1,9 @@
-// Balloon Pop. The answers float up as balloons; popping the right one lets out three big soap
-// bubbles that bounce around until popped (tap or swipe), each pop splitting a bubble into three
-// smaller ones (bubbles.js). When the last one is gone, the next balloons float up. A second-try
-// answer lets out two. During a level check every answer does (there is no right or wrong shown
-// then), and a question answered on a card or by spelling gets a surprise balloon that pops by
-// itself. Friends freed from bubbles go into the child's album (bubble-album.js), about one burst
+// Balloon Pop. The answers float up as balloons; popping the right one lets out a big soap bubble
+// that bounces around until popped (tap or swipe), each pop splitting a bubble into three smaller
+// ones (bubbles.js), 13 pops in all. When the last one is gone, the next balloons float up. A
+// second-try answer lets out none: the balloon lights up and floats away. During a level check
+// every answer lets one out (there is no right or wrong shown then), and a question answered on a
+// card or by spelling gets a surprise balloon that pops by itself. Friends freed from bubbles go into the child's album (bubble-album.js), about one burst
 // in seven has a golden bubble, and stars unlock bubble themes (🎨). The round ends with the bubbles
 // popped, the friends found, and the totals so far.
 import { sfx } from './sfx.js';
@@ -19,6 +19,7 @@ const GOLD_CHANCE = 1 / 7;
 
 export class Balloons extends Skin {
   maxWord = 8;
+  firstTry = 'lets out bubbles';
   constructor(stage, opts) {
     super(stage, opts);
     this.turnEveryAnswer = true; // play.js: during a level check every answer lets out bubbles
@@ -128,31 +129,39 @@ export class Balloons extends Skin {
   }
 
   // Pop balloon i and let the bubbles out; resolves when they're all gone (or Home is tapped).
-  async popOut(i, amount) {
+  async popOut(i) {
     const el = this.els[i];
     if (!el) return;
     sfx.pop();
     const c = centerIn(el.querySelector('.b-body'), this.scene);
     el.classList.add('popped');
     this.els.forEach((e, j) => { if (j !== i) e.classList.add('flyaway'); });
-    await this.bubbles(c, amount);
+    await this.bubbles(c);
     this.clear();
   }
-  async bubbles(c, amount) {
+  async bubbles(c) {
     if (this.w.aborted) return;
     this.busy = true;
     burst(this.fx, c.x, c.y, { n: 10, spread: 70 });
     const gold = Math.random() < GOLD_CHANCE;
     if (gold) { this.goldens++; this.rec.golden++; }
-    await this.w.until((done) => this.field.burst(c.x, c.y, { amount, gold }).then(() => done(true)));
+    await this.w.until((done) => this.field.burst(c.x, c.y, { gold }).then(() => done(true)));
     this.busy = false;
   }
-  markRight(i, { tries = 0 } = {}) { return this.popOut(i, tries ? 0.5 : 1); }
-  neutral(i) { return this.popOut(i, 1); }
+  markRight(i) { return this.popOut(i); }
+  neutral(i) { return this.popOut(i); }
+  // right on the second try: the balloon lights up and floats away with the others, no bubbles
+  async gotIt(i) {
+    this.els[i]?.classList.add('got');
+    await wait(450);
+    this.els.forEach((e) => e.classList.add('flyaway'));
+    await wait(550);
+    this.clear();
+  }
 
   // A right answer given on a card or by spelling: a surprise balloon floats up and pops (a tap
   // pops it sooner).
-  async reward({ tries = 0 } = {}) {
+  async reward() {
     if (this.w.aborted) return;
     this.busy = true;
     const b = document.createElement('button');
@@ -169,7 +178,7 @@ export class Balloons extends Skin {
       const t = setTimeout(() => done(true), 1300);
       b.addEventListener('click', () => { clearTimeout(t); done(true); }, { once: true });
     });
-    await this.popOut(0, tries ? 0.5 : 1);
+    await this.popOut(0);
   }
 
   abort() { this.w.abort(); this.field?.stop(); }

@@ -1,7 +1,8 @@
 // Monster Munch: a pet monster to raise. Each child has one monster that stays between rounds
 // (monster-pet.js has the rules, monster-art.js draws it). It starts as an egg; right answers warm
 // it until it hatches and the child names it. Then before each round the child picks what it eats
-// today, every right answer feeds it a treat, and what it eats most shapes how it grows. Stars
+// today, every right answer (on the first try) feeds it a treat, and what it eats most shapes how
+// it grows. After a wrong answer it tilts its head, curious: a mistake is never yucky. Stars
 // unlock hats (👒 button) and things for its room; grown monsters move into the Monster Castle (🏰)
 // and a new egg arrives. During a level check every answer feeds it (no right or wrong is shown).
 import { sfx } from './sfx.js';
@@ -160,7 +161,7 @@ export class MonsterGame extends Skin {
   show(item) {
     this.clear();
     this.bannerEl.classList.add('hidden');
-    this.monster.classList.remove('happy', 'yuck');
+    this.monster.classList.remove('happy', 'hmm');
     const n = item.options.length, sz = this.size(n) * 0.95;
     const foods = isEgg(this.m) ? null : menuOf(this.pet.menu).foods;
     this.layer.style.setProperty('--pw', sz + 'px');
@@ -283,10 +284,22 @@ export class MonsterGame extends Skin {
 
   markRight(i) { return this.treat(this.els[i]); }
   neutral(i) { return this.treat(this.els[i]); }
+  // a wrong answer: the monster tilts its head and has a think (no yuck face)
   markWrong(i) {
     super.markWrong(i);
-    this.monster.classList.add('yuck');
-    setTimeout(() => this.monster.classList.remove('yuck'), 900);
+    this.monster.classList.remove('hmm');
+    void this.monster.offsetWidth;
+    this.monster.classList.add('hmm');
+    clearTimeout(this.hmmT);
+    this.hmmT = setTimeout(() => this.monster.classList.remove('hmm'), 900);
+  }
+  // right on the second try: a smile, no treat (treats are for a first try)
+  get firstTry() { return this._pet && isEgg(this.m) ? 'warms your egg' : 'feeds your monster'; }
+  async gotIt(i) {
+    this.monster.classList.remove('hmm');
+    this.monster.classList.add('happy');
+    await super.gotIt(i);
+    this.monster.classList.remove('happy');
   }
   // a right answer given on a card or by spelling: a treat appears and is eaten
   async reward() {

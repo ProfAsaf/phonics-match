@@ -354,8 +354,11 @@ export function finishRound(sess, stickerPool, now = Date.now()) {
     const g = ((player.games ||= {})[sess.game] ||= { rounds: 0, ms: 0, q: 0 });
     g.rounds++;
     g.q += sess.results.length;
-    g.ms += Math.max(0, Math.min(now - sess.started, 30 * 60000));
+    const ms = Math.max(0, Math.min(now - sess.started, 30 * 60000));
+    g.ms += ms;
     g.last = now;
+    // time on the questions (play.js counts it), against the round's whole time
+    if (sess.learnMs != null) { g.tms = (g.tms || 0) + ms; g.qms = (g.qms || 0) + Math.min(sess.learnMs, ms); }
     (d.g ||= {})[sess.game] = (d.g[sess.game] || 0) + 1;
   }
   // history: one point per strand per day
@@ -373,11 +376,13 @@ export function finishRound(sess, stickerPool, now = Date.now()) {
     sub.placedLevels = Object.fromEntries(SUBJECTS[subject].strands.map((id) => [id, Math.round(strandInfo(player, id).mean * 100) / 100]));
     sub.placedOverall = Math.round(overallLevel(player, subject).mean * 100) / 100;
   }
-  // skills mastered this round; during a level check they count as already known
+  // skills mastered this round (shown in the child's own answers); during a level check they count
+  // as already known
   const learned = [];
+  const strandOf = (skillId) => SKILL[skillId]?.strand;
   for (const id of new Set(sess.strandsUsed)) {
     if (!sess.placement && strandInfo(player, id).sd > 0.45) continue; // not sure enough yet
-    learned.push(...recordMastery(player, id, skillStatus(player, id), { known: !!sess.placement, now }));
+    learned.push(...recordMastery(player, id, skillStatus(player, id), { known: !!sess.placement, now, strandOf }));
   }
   // stickers
   const newStickers = [];

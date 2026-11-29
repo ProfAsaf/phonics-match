@@ -136,6 +136,7 @@ button.g-card:active { transform: scale(.99); }
 .g-learned li { display: flex; align-items: center; gap: 10px; background: #fff9db; border-radius: 14px; padding: 8px 12px; }
 .g-learned li b { flex: 1; font-size: 17px; }
 .g-learned li small { color: var(--muted); white-space: nowrap; }
+.g-learned li.again { background: #f1f3f5; }
 .g-cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
 .g-cells span { aspect-ratio: 1; border-radius: 12px; background: #f1f3f7; color: #c5cbd6; display: grid; place-items: center; font-size: 24px; font-weight: 800; }
 .g-cells span.half { background: #e7f5ff; color: #74c0fc; }
@@ -202,6 +203,7 @@ button.g-card:active { transform: scale(.99); }
 .tm-kid { position: relative; font-size: clamp(28px, 2vw + 18px, 38px); opacity: .45; filter: grayscale(.6); }
 .tm-kid.done { opacity: 1; filter: none; }
 .tm-kid i { position: absolute; right: -6px; bottom: -4px; font-style: normal; font-size: 14px; color: #2b8a3e; font-weight: 800; }
+.tm-kid.helper { opacity: 1; filter: none; }
 .tq-text { font-size: clamp(15px, .6vw + 12px, 18px); color: #495057; }
 .tq-kids { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .tq-kid { display: flex; align-items: center; gap: 6px; }
@@ -326,6 +328,8 @@ button.g-card:active { transform: scale(.99); }
 .why-ans .o-svg svg { width: 80px; height: 80px; }
 .why-card p { margin: 0; font-size: clamp(18px, 1.2vw + 13px, 23px); line-height: 1.35; }
 .why .next { justify-self: end; }
+/* a short note at the foot of the play screen (after a second-try answer: what a first try earns) */
+.pnote { position: fixed; left: 0; right: 0; bottom: calc(16px + var(--safe-b)); margin: 0 auto; width: fit-content; max-width: calc(100% - 24px); z-index: 35; background: #fff; color: #2b8a3e; border: 3px solid #b2f2bb; border-radius: 18px; padding: 8px 16px; font-weight: 700; font-size: clamp(16px, .8vw + 12px, 20px); text-align: center; box-shadow: 0 4px 18px rgba(0, 0, 0, .18); pointer-events: none; animation: up .25s ease-out; }
 
 /* option contents */
 .o-label { display: inline-block; font-weight: 700; line-height: 1.05; text-align: center; white-space: nowrap; }
@@ -386,6 +390,7 @@ button.g-card:active { transform: scale(.99); }
 .balloon.wrong { opacity: .4; filter: grayscale(.7); }
 .balloon.wrong .b-body { animation: shake .45s; }
 .balloon.reveal .b-body { box-shadow: 0 0 0 6px #fff, 0 0 30px 12px #ffe066; animation: pulse 1s infinite; }
+.balloon.got .b-body { box-shadow: 0 0 0 6px #fff, 0 0 30px 12px #8ce99a; }
 .balloon.picked .b-body { transform: scale(1.1); }
 .balloon.deco.rise { top: auto; bottom: -40%; width: 70px; animation: riseUp 2s var(--d) ease-in forwards; }
 @keyframes riseUp { to { transform: translate(-50%, -160vh); } }
@@ -568,8 +573,8 @@ button.g-card:active { transform: scale(.99); }
 .monster.happy .eyes { display: none; } .monster.happy .happy-eyes { display: inline; }
 .monster.chomp .mouth-open { animation: chomp .22s 3; }
 @keyframes chomp { 50% { transform: scaleY(.15); } }
-.monster.yuck .mouth-open { display: none; } .monster.yuck .tongue { display: inline; }
-.monster.yuck .m-body { animation: shake .45s; transform-origin: 100px 160px; }
+.monster.hmm .m-body { animation: hmm .8s ease-in-out; transform-origin: 100px 200px; }
+@keyframes hmm { 30%, 70% { transform: rotate(-7deg); } }
 .monster.dance { animation: dance .45s ease-in-out infinite alternate; }
 @keyframes dance { from { transform: translateX(-50%) rotate(-8deg); } to { transform: translateX(-50%) rotate(8deg) translateY(-12px); } }
 .monster.tickle .m-body { animation: tickle .7s ease-in-out; transform-origin: 100px 200px; }
@@ -603,6 +608,7 @@ button.g-card:active { transform: scale(.99); }
 .plate.wrong { opacity: .4; filter: grayscale(.8); animation: shake .45s; }
 .plate.reveal { box-shadow: 0 0 0 6px #fff, 0 0 26px 10px #ffe066; }
 .plate.fade { opacity: 0; transition: opacity .25s; }
+.plate.got { box-shadow: 0 0 0 6px #fff, 0 0 26px 10px #8ce99a; }
 .plate.deco { --pw: 90px; }
 /* the panels over the room: menu, naming, hats, the Monster House */
 .mcover { background: rgba(92, 61, 30, .38); }
@@ -735,6 +741,7 @@ button.g-card:active { transform: scale(.99); }
 .orb.wrong { opacity: .3; filter: grayscale(1); }
 .orb.reveal { box-shadow: 0 0 0 6px #fff, 0 0 34px 14px #ffe066; }
 .orb.fade { opacity: 0; transition: opacity .25s; }
+.orb.got { box-shadow: 0 0 0 6px #fff, 0 0 34px 14px #8ce99a; }
 .orb.deco { --ow: 96px; }
 .g-rocket .hud-btn, .g-rocket .hud-stars { background: rgba(255, 255, 255, .92); }
 /* panels: the first trip, arriving at a stop, the map */
