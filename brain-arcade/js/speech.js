@@ -49,7 +49,7 @@ let clipVoice = '';
 let useClips = true;
 const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
 const base = typeof document !== 'undefined' ? new URL('audio/', document.baseURI).href : 'audio/';
-const stats = { clip: 0, device: 0, missed: [] }; // for the UI test
+const stats = { clip: 0, device: 0, sound: 0, soundFail: 0, missed: [] }; // for the UI test
 if (typeof window !== 'undefined' && window.__BA_TEST) window.__BA_TEST.speech = stats;
 
 export async function loadClips() {
@@ -72,28 +72,35 @@ export function unlockSpeech() {
   }
 }
 
+let cutPlaying = null; // ends the clip that is playing now (stopSpeech)
 export function stopSpeech() {
   seq++;
   try { synth?.cancel(); } catch { /* ignore */ }
   try { player?.pause(); } catch { /* ignore */ }
+  cutPlaying?.();
 }
 
-// Play one clip; resolves true when it ends, false if it can't play (say, offline and never heard).
-function playClip(text, r, my) {
+// Play one recording; resolves true when it ends (or is cut short), false if it can't play (say,
+// offline and never heard).
+function playSrc(src, r, my, safety) {
   return new Promise((resolve) => {
     if (!player) { resolve(false); return; }
     let done = false;
-    const finish = (ok) => { if (done) return; done = true; player.onended = player.onerror = null; clearTimeout(t); resolve(ok); };
-    const t = setTimeout(() => finish(true), 4000 + normalize(text).length * 140); // a safety net
+    const finish = (ok) => { if (done) return; done = true; player.onended = player.onerror = null; clearTimeout(t); if (cutPlaying === cut) cutPlaying = null; resolve(ok); };
+    const cut = () => finish(true);
+    cutPlaying = cut;
+    const t = setTimeout(() => finish(true), safety); // a safety net
     player.onended = () => finish(true);
     player.onerror = () => finish(false);
-    player.src = base + clipKey(text) + '.mp3';
-    player.playbackRate = Math.max(0.6, Math.min(1.4, r / 0.95)); // the clips are made at the usual pace
+    player.src = src;
+    player.playbackRate = r;
     const p = player.play();
     if (p) p.catch(() => finish(false));
     if (my !== seq) finish(true);
   });
 }
+// the recorded voice's clips are made at the usual pace
+const playClip = (text, r, my) => playSrc(base + clipKey(text) + '.mp3', Math.max(0.6, Math.min(1.4, r / 0.95)), my, 4000 + normalize(text).length * 140);
 
 // Speak text; resolves when finished (or when interrupted, or after a safety timeout).
 export function speak(text, opts = {}) { return speakParts([text], opts); }
@@ -107,7 +114,33 @@ export async function speakParts(parts, { rate: r, interrupt = true } = {}) {
   const busy = synth && (synth.speaking || synth.pending);
   if (interrupt) stopSpeech();
   const my = ++seq;
+  await sayList(list, r ?? rate, my, interrupt && busy);
+}
+
+// Speak and play in order, as one line that a tap or the next line cuts short: text (the voice) and
+// recordings kept on the device ({ url, before, after, gap }: a letter sound, with something to
+// light up while it plays). Resolves true if it got to the end.
+export async function speakMix(steps, { rate: r } = {}) {
+  const busy = synth && (synth.speaking || synth.pending);
+  stopSpeech();
+  const my = ++seq;
   const pace = r ?? rate;
+  for (const st of steps) {
+    if (my !== seq) return false;
+    if (typeof st === 'string') { const t = normalize(st); if (t) await sayList([t], pace, my, busy); continue; }
+    if (st.url) {
+      st.before?.();
+      const ok = await playSrc(st.url, 1, my, 3000);
+      st.after?.();
+      stats[ok ? 'sound' : 'soundFail']++;
+    }
+    if (my !== seq) return false;
+    await new Promise((res) => setTimeout(res, st.wait ?? st.gap ?? 380));
+  }
+  return my === seq;
+}
+
+async function sayList(list, pace, my, wasBusy) {
   if (useClips && player && list.every(hasClip)) {
     for (let i = 0; i < list.length; i++) {
       if (my !== seq) return;
@@ -120,7 +153,7 @@ export async function speakParts(parts, { rate: r, interrupt = true } = {}) {
   }
   if (list.some((x) => !hasClip(x))) stats.missed.push(...list.filter((x) => !hasClip(x)).slice(0, 2));
   if (stats.missed.length > 60) stats.missed.splice(0, stats.missed.length - 60);
-  await device(list.join(' '), pace, my, interrupt && busy);
+  await device(list.join(' '), pace, my, wasBusy);
 }
 
 function device(text, r, my, wasBusy) {

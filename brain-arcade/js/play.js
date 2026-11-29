@@ -5,7 +5,8 @@
 // there is no right/wrong feedback, just "got it".
 import * as E from './engine.js';
 import { GAMES } from './games.js';
-import { speak, speakParts, stopSpeech } from './speech.js';
+import { speak, speakParts, speakMix, stopSpeech } from './speech.js';
+import { soundURL } from './sounds.js';
 import { sayTextOf, sayPartsOf, PRAISE, SECOND_TRY, TRY_AGAIN } from './lines.js';
 import { sfx } from './sfx.js';
 import { $, esc, wait, optionInner, centerIn } from './ui.js';
@@ -85,9 +86,23 @@ export async function runRound(root, { player, subject, game, placement = null, 
       return speakParts([p.text, ...sayPartsOf(item)], { rate: (settings.rate || 0.95) * 0.95 }); // the story, then its question
     }
     if (p) lastPassage = p.id;
+    if (item.playSounds) return speakMix([...sayPartsOf(item), { wait: 150 }, ...soundSteps(item)]); // Blend it: the question, then the sounds
     if (manual || autoSay(item, player)) return speakParts(sayPartsOf(item));
     return Promise.resolve();
   }
+
+  // A word's letter sounds, each lighting up its letters (or its box) as it plays.
+  function soundSteps(item, els = [...el.visual.querySelectorAll('.snd')]) {
+    return item.sounds.map((id, i) => ({ url: soundURL(id), before: () => els[i]?.classList.add('on'), after: () => els[i]?.classList.remove('on'), gap: 450 })).filter((x) => x.url);
+  }
+  const canSound = (item) => item.sounds?.length && item.sounds.every((id) => soundURL(id));
+  // a tap on one of Blend it's letters plays its sound again
+  el.visual.addEventListener('click', (e) => {
+    const b = e.target.closest('.snd');
+    if (!b || !current?.sounds) return;
+    const url = soundURL(b.dataset.snd);
+    if (url) speakMix([{ url, before: () => b.classList.add('on'), after: () => b.classList.remove('on'), gap: 0 }]);
+  });
 
   function render(item) {
     current = item;
@@ -122,8 +137,10 @@ export async function runRound(root, { player, subject, game, placement = null, 
 
   let spellState = null;
   function renderSpell(item) {
+    const ans = item.units || item.answerText.split('');
     el.spell.classList.remove('hidden');
-    el.spell.innerHTML = `<div class="slots">${item.answerText.split('').map(() => '<span class="slot"></span>').join('')}</div>
+    el.spell.classList.toggle('units', !!item.units);
+    el.spell.innerHTML = `<div class="slots">${ans.map(() => '<span class="slot"></span>').join('')}</div>
       <div class="tiles">${item.tiles.map((t, i) => `<button class="tile" data-i="${i}">${esc(t)}</button>`).join('')}</div>
       <button class="undo" aria-label="Take back a letter">⌫</button>`;
     spellState = { item, typed: [] };
@@ -131,21 +148,21 @@ export async function runRound(root, { player, subject, game, placement = null, 
     const draw = () => slots.forEach((s, k) => { s.textContent = spellState.typed[k]?.ch || ''; s.classList.toggle('filled', !!spellState.typed[k]); });
     el.spell.querySelectorAll('.tile').forEach((t) => t.addEventListener('click', () => {
       if (t.disabled || spellState.typed.length >= slots.length) return;
-      sfx.tap();
+      const url = item.tileSounds && soundURL(item.tileSounds[+t.dataset.i]);
+      if (url) speakMix([{ url, gap: 0 }]); else sfx.tap(); // Sound boxes: each tile says its sound
       t.disabled = true;
       spellState.typed.push({ ch: t.textContent, tile: t });
       draw();
-      if (spellState.typed.length === slots.length) setTimeout(() => pick({ type: 'spell', text: spellState.typed.map((x) => x.ch).join('') }), 250);
+      if (spellState.typed.length === slots.length) setTimeout(() => pick({ type: 'spell', text: spellState.typed.map((x) => x.ch).join(item.units ? '|' : '') }), url ? 600 : 250);
     }));
     $('.undo', el.spell).addEventListener('click', () => { const x = spellState.typed.pop(); if (x) { x.tile.disabled = false; draw(); } });
     spellState.reset = (keepRight) => {
-      const ans = item.answerText;
       const keep = keepRight ? spellState.typed.filter((x, k) => x.ch === ans[k] && spellState.typed.slice(0, k).every((y, j) => y.ch === ans[j])) : [];
       spellState.typed.slice(keep.length).forEach((x) => { x.tile.disabled = false; });
       spellState.typed = spellState.typed.slice(0, keep.length);
       draw();
     };
-    spellState.show = (word, cls) => { slots.forEach((s, k) => { s.textContent = word[k]; s.classList.add(cls); }); };
+    spellState.show = (cls) => { slots.forEach((s, k) => { s.textContent = ans[k]; s.classList.add(cls); }); };
   }
 
   function flyStar(fromEl) {
@@ -162,11 +179,13 @@ export async function runRound(root, { player, subject, game, placement = null, 
   }
 
   async function showWhy(item) {
-    const right = item.kind === 'spell' ? `<span class="o-label m read">${esc(item.answerText)}</span>` : optionInner(item.options[item.answer]);
+    const right = item.units ? `<span class="why-units">${item.units.map((u) => `<span class="snd">${esc(u)}</span>`).join('')}</span>`
+      : item.kind === 'spell' ? `<span class="o-label m read">${esc(item.answerText)}</span>` : optionInner(item.options[item.answer]);
     el.why.innerHTML = `<div class="why-card"><div class="why-ans">${right}</div><p>${esc(item.why || '')}</p><button class="btn primary next">Next ▶</button></div>`;
     el.why.classList.remove('hidden');
     const sayWhy = item.whySay || item.why;
-    if (sayWhy && (autoSay({ ...item, listen: false, readingTest: false, autoSayLevel: 9 }, player) || item.listen)) speak(sayWhy);
+    if (item.whySounds && canSound(item)) speakMix([...soundSteps(item, item.units ? [...el.why.querySelectorAll('.why-units .snd')] : undefined), { wait: 150 }, item.word]); // the sounds, then the word
+    else if (sayWhy && (autoSay({ ...item, listen: false, readingTest: false, autoSayLevel: 9 }, player) || item.listen)) speak(sayWhy);
     await new Promise((r) => {
       $('.next', el.why).addEventListener('click', r, { once: true });
       const arm = (x) => { if (x.type === 'exit') r(); else resolvePick = arm; }; // stray taps don't disarm Home
@@ -214,13 +233,13 @@ export async function runRound(root, { player, subject, game, placement = null, 
         if (!scored) { E.answer(sess, item, { dontKnow: true, ms }); scored = true; store.saveSoon(); }
         if (sess.placement) { onQuestion(ms); sfx.soft(); skin.clear(); await moveAfterAnswer(); return 'next'; }
         if (item.kind === 'choice') { skin.handles(item) ? skin.reveal(item.answer) : optionEl(item.answer)?.classList.add('reveal'); }
-        else spellState?.show(item.answerText, 'right');
+        else spellState?.show('right');
         await showWhy(item);
         onQuestion(since());
         skin.clear();
         return 'next';
       }
-      const correct = r.type === 'spell' ? r.text === item.answerText : r.i === item.answer;
+      const correct = r.type === 'spell' ? r.text === (item.answerKey ?? item.answerText) : r.i === item.answer;
       if (!scored) { E.answer(sess, item, r.type === 'spell' ? { text: r.text, ms } : { choice: r.i, ms }); scored = true; store.saveSoon(); }
       stopSpeech();
       if (sess.placement) {
@@ -236,14 +255,14 @@ export async function runRound(root, { player, subject, game, placement = null, 
         if (Math.random() < 0.35 || tries > 0) speak(tries ? SECOND_TRY : PRAISE[Math.floor(Math.random() * PRAISE.length)]);
         if (tries) { // the second try: the answer lights up, without the game's turn (once a round, a note says why)
           if (!noted && skin.firstTry) { noted = true; note(`✓ That's it! A first-try answer ${skin.firstTry}.`); }
-          if (r.type === 'spell') { spellState.show(item.answerText, 'right'); await wait(900); }
+          if (r.type === 'spell') { spellState.show('right'); await wait(900); }
           else if (skin.handles(item)) await skin.gotIt(r.i);
           else { optionEl(r.i)?.classList.add('right'); await wait(900); }
           onQuestion(since());
           return 'next';
         }
         onQuestion(ms);
-        if (r.type === 'spell') { spellState.show(item.answerText, 'right'); await wait(500); el.spell.classList.add('hidden'); await skin.reward(); }
+        if (r.type === 'spell') { spellState.show('right'); await wait(500); el.spell.classList.add('hidden'); await skin.reward(); }
         else if (skin.handles(item)) await skin.markRight(r.i);
         else { optionEl(r.i)?.classList.add('right'); await wait(400); el.cards.classList.add('hidden'); await skin.reward(); }
         return 'next';
@@ -255,7 +274,7 @@ export async function runRound(root, { player, subject, game, placement = null, 
       else { el.spell.classList.add('shake'); setTimeout(() => el.spell.classList.remove('shake'), 500); }
       if (tries >= 2 || left <= 1) {
         if (item.kind === 'choice') { skin.handles(item) ? skin.reveal(item.answer) : optionEl(item.answer)?.classList.add('reveal'); }
-        else spellState.show(item.answerText, 'right');
+        else spellState.show('right');
         await wait(350);
         await showWhy(item);
         onQuestion(since());

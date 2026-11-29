@@ -1,6 +1,7 @@
-// Reading question generators: letters, phonemic awareness, phonics/decoding, sight words,
-// vocabulary, comprehension and spelling. They draw on content/*.json (set with setContent).
-// Questions that test reading never speak the text being read; listening questions always speak.
+// Reading question generators: letters, phonemic awareness (with blending and segmenting),
+// phonics/decoding, sight words, vocabulary, comprehension and spelling. They draw on
+// content/*.json (set with setContent). Questions that test reading never speak the text being
+// read; listening questions always speak.
 import { int, pick, shuffle, chance, lerpT, sample } from '../rng.js';
 import * as S from '../svg.js';
 
@@ -30,6 +31,14 @@ function prepare(raw) {
   for (const w of raw.sightwords?.words || []) c.realSet.add(w.word.toLowerCase());
   c.nonsense = non.map((w) => ({ word: w.word, g: STEP_G[w.step] ?? 1, step: w.step, sounds: w.sounds.join(' ') }));
   c.soundsOf = new Map([...p1.map((w) => [w.word, w.sounds.join(' ')]), ...non.map((w) => [w.word, w.sounds.join(' ')])]);
+  // Blend it and Sound boxes: words whose letter groups line up one to one with their sounds (no
+  // silent e, no -ing or -ed), and the sound each letter group usually makes.
+  const lined = p1.filter((w) => w.letters.length === w.sounds.length && w.sounds.length >= 2 && w.sounds.length <= 5 && !w.letters.some((l) => l.includes('_') || ENDINGS.has(l)) && /^[a-z]+$/.test(w.word) && (STEP_G[w.step] ?? 9) <= 1.85);
+  c.blendWords = lined.filter((w) => w.picture).map((w) => ({ word: w.word, picture: w.picture, letters: w.letters, snd: w.sounds, step: w.step }));
+  c.segWords = lined.map((w) => ({ word: w.word, picture: w.picture, letters: w.letters, snd: w.sounds, step: w.step }));
+  const tally = new Map();
+  for (const w of lined) w.letters.forEach((l, i) => { const t = (tally.get(l) || new Map()); t.set(w.sounds[i], (t.get(w.sounds[i]) || 0) + 1); tally.set(l, t); });
+  c.unitSound = new Map([...tally].map(([l, t]) => [l, [...t].sort((a, b) => b[1] - a[1])[0][0]]));
   c.paWords = raw.pa?.words || [];
   c.paByWord = new Map(c.paWords.map((w) => [w.word, w]));
   // Report milestones: concrete patterns and word lists, ordered by grade.
@@ -270,6 +279,101 @@ const pa = [
   },
 ];
 
+// ================================================================== BLENDING AND SEGMENTING
+// These use the letter sounds: recordings of each speech sound, kept on the device (sounds.js),
+// since an AI voice can't say a bare sound well.
+// - Blend it: the game plays a word's sounds one by one, each under its letters (dots for Pre-K),
+//   and the child finds the word's picture. The pictures differ by one sound where they can. It
+//   is asked only when the device has the sounds.
+// - Sound boxes: the game says a word, and the child builds it one sound at a time, one letter
+//   tile per box (sh, ck and ee are one tile each, as they are one sound). Each tile plays its
+//   sound when it is tapped, if the sounds are there.
+// Blending and segmenting are the sound skills that matter most for learning to read, so where
+// they fit a child's level they are asked 2.5 times as often as the other sound questions.
+const ENDINGS = new Set(['es', 'ing', 'ed']);
+const STOP_FIRST = new Set(['b', 'd', 'g', 'k', 'p', 't', 'ch', 'j', 'ks', 'kw']);
+const TEAMS = new Set(['ee', 'ea', 'ai', 'ay', 'oa', 'ow', 'ar', 'or', 'er', 'ir', 'ur']);
+const SHORT = ['a', 'e', 'i', 'o', 'u'];
+const NEAR_UNIT = {
+  b: ['d', 'p'], d: ['b', 't'], p: ['b', 't'], t: ['d', 'p'], m: ['n'], n: ['m'], f: ['v', 'th'], v: ['f'], s: ['z', 'sh'], z: ['s'], sh: ['ch', 's'],
+  ch: ['sh', 'j'], th: ['f', 't'], g: ['k', 'd'], k: ['g', 't'], c: ['g', 't'], ck: ['g', 't'], j: ['ch', 'g'], l: ['r'], ll: ['r'], r: ['l', 'w'], w: ['r', 'v'],
+  ng: ['n', 'nk'], nk: ['ng', 'n'], h: ['w'], y: ['w', 'j'], x: ['s', 'z'], qu: ['w', 'k'], ff: ['v'], ss: ['z'],
+  ee: ['ai', 'oa'], ea: ['ai', 'oa'], ai: ['ee', 'oa'], ay: ['ee', 'oa'], oa: ['ee', 'ai'], ow: ['ee', 'ai'], ar: ['or', 'er'], or: ['ar', 'er'], er: ['ar', 'or'], ir: ['ar', 'or'], ur: ['ar', 'or'],
+};
+let soundHas = () => true; // set by the app from sounds.js; the tests and the speech catalog assume every sound
+export function setSoundCheck(fn) { soundHas = fn; }
+export const soundWords = () => [...new Set([...C.blendWords, ...C.segWords].map((w) => w.word))]; // said on their own, after their sounds
+const recorded = (w) => w.snd.every((x) => soundHas(x));
+const blendG = (w) => {
+  const n = w.snd.length;
+  let g = { 2: 0.05, 3: 0.3, 4: 0.75, 5: 1.05 }[n];
+  if (n === 3 && STOP_FIRST.has(w.snd[0])) g += 0.1; // a stop sound first is harder to blend
+  if (w.letters.some((l) => l.length > 1)) g += 0.12;
+  return Math.min(1.3, g);
+};
+const segG = (w) => {
+  const n = w.snd.length;
+  let g = { 2: 0.25, 3: 0.45, 4: 0.9, 5: 1.2 }[n];
+  if (w.letters.some((l) => l.length > 1)) g += 0.12;
+  if (w.letters.some((l) => TEAMS.has(l))) g += 0.2;
+  return Math.min(1.6, g);
+};
+const soundRow = (w, letters) => `<div class="snd-row${letters ? '' : ' dots'}">${w.letters.map((u, i) => `<button class="snd" data-snd="${w.snd[i]}" data-i="${i}" aria-label="Sound ${i + 1}">${letters ? S.escapeHTML(u) : ''}</button>`).join('')}</div>`;
+const sameSounds = (a, b) => a.snd.join() === b.snd.join();
+const sounds = [
+  {
+    id: 'pa.blend', strand: 'pa', name: 'Blend sounds into a word', lo: 0.0, hi: 1.3, weight: 2.5,
+    available: () => !!C && C.blendWords.filter(recorded).length >= 12,
+    gen(b, rng, ctx) {
+      const pool = C.blendWords.filter(recorded);
+      const w = nearest(pool, b, rng, ctx?.recent, (x) => `bl${x.word}`, { gOf: blendG, spread: 0.2 });
+      if (!w) return null;
+      const n = w.snd.length;
+      const others = pool.filter((x) => x.word !== w.word && x.picture !== w.picture && !sameSounds(x, w))
+        .map((x) => ({ x, s: (x.snd.length === n ? x.snd.filter((v, i) => v === w.snd[i]).length * 2 : 0) + (x.snd[0] === w.snd[0]) + rng() * 0.9 }))
+        .sort((a, c) => c.s - a.s).map((z) => z.x);
+      const dist = others.filter((x, i, a) => a.findIndex((z) => z.picture === x.picture) === i).slice(0, b < 0.45 ? 2 : 3);
+      if (dist.length < 2) return null;
+      const letters = !(ctx?.player?.grade < 0); // Pre-K hears the sounds under dots
+      return {
+        prompt: 'Blend the sounds. What word is it?', say: 'Listen to the sounds. What word do they make?', listen: true,
+        sounds: w.snd, word: w.word, playSounds: true,
+        visual: { html: soundRow(w, letters) }, options: [pic(w), ...dist.map(pic)],
+        why: `${w.letters.join(' - ')} makes "${w.word}".`, whySay: `They make the word ${w.word}.`, whySounds: true,
+        key: `bl${w.word}`, b: blendG(w),
+      };
+    },
+  },
+  {
+    id: 'pa.segment', strand: 'pa', name: 'Sound boxes: one sound in each box', lo: 0.2, hi: 1.6, weight: 2.5,
+    gen(b, rng, ctx) {
+      const w = nearest(C.segWords, b, rng, ctx?.recent, (x) => `sg${x.word}`, { gOf: segG, spread: 0.2 });
+      if (!w) return null;
+      const n = w.letters.length;
+      const want = n <= 3 ? 2 : 3;
+      const taken = new Set(w.letters.map((l) => C.unitSound.get(l)));
+      const extra = [];
+      const ok = (t) => C.unitSound.has(t) && !taken.has(C.unitSound.get(t)) && !extra.some((e) => C.unitSound.get(e) === C.unitSound.get(t));
+      const vowelAt = w.letters.findIndex((l) => SHORT.includes(l) || TEAMS.has(l));
+      if (vowelAt >= 0) {
+        const v = w.letters[vowelAt];
+        const pickV = (SHORT.includes(v) ? shuffle(rng, SHORT) : shuffle(rng, NEAR_UNIT[v] || [])).find(ok);
+        if (pickV) extra.push(pickV);
+      }
+      for (const c of shuffle(rng, w.letters.filter((l, i) => i !== vowelAt))) { if (extra.length >= want) break; const near = shuffle(rng, NEAR_UNIT[c] || []).find(ok); if (near) extra.push(near); }
+      for (const c of shuffle(rng, ['m', 's', 't', 'p', 'n', 'b', 'g', 'd', 'f', 'l', 'r', 'h'])) { if (extra.length >= want) break; if (ok(c)) extra.push(c); }
+      const tiles = shuffle(rng, [...w.letters, ...extra]);
+      return {
+        kind: 'spell', units: w.letters, answerText: w.word, answerKey: w.letters.join('|'), tiles, tileSounds: tiles.map((t) => C.unitSound.get(t) || null), sounds: w.snd, word: w.word,
+        prompt: 'Sound boxes: one sound in each box', say: `Say the sounds in ${w.word}. Put each sound in a box.`, listen: true, hideSayText: true,
+        visual: w.picture ? { html: emo(w.picture, 'small') } : null, options: [],
+        why: `"${w.word}" has ${n} sounds: ${w.letters.join(' | ')}`, whySay: `${w.word[0].toUpperCase() + w.word.slice(1)} has ${n} sounds.`, whySounds: true,
+        key: `sg${w.word}`, b: segG(w), c: 0.02,
+      };
+    },
+  },
+];
+
 // ================================================================== PHONICS / DECODING
 function decodeDistractors(rng, w, n) {
   if (w.distractors?.length) return shuffle(rng, w.distractors).slice(0, n);
@@ -475,4 +579,4 @@ const spell = [
   },
 ];
 
-export const READING_SKILLS = [...letters, ...pa, ...phonics, ...sight, ...vocab, ...comp, ...spell];
+export const READING_SKILLS = [...letters, ...pa, ...sounds, ...phonics, ...sight, ...vocab, ...comp, ...spell];

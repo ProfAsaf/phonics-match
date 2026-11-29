@@ -2,13 +2,15 @@
 // The grown-up area lives in parent.js.
 import { store } from './store.js';
 import { CONTENT_FILES } from './content-files.js';
-import { setContent } from './gen/reading.js';
+import { setContent, setSoundCheck } from './gen/reading.js';
 import * as E from './engine.js';
 import { GAMES } from './games.js';
 import { monsterSVG, eggSVG } from './monster-art.js';
 import { isEgg, newEgg } from './monster-pet.js';
 import { runRound } from './play.js';
 import { speak, stopSpeech, configureSpeech, unlockSpeech, loadClips, recordedVoice } from './speech.js';
+import { loadSounds, hasSound } from './sounds.js';
+import { openReadAloud, readAloudShown } from './readaloud.js';
 import { sfx, setSfx, unlockAudio } from './sfx.js';
 import { $, $$, esc, wait, holdToOpen, burst } from './ui.js';
 import { hiPickGame, HI_PICK_GAME, MATH_OR_READING, levelIntro, roundDone, NEW_STICKER, GROWTH, TREASURE, GARDEN_NEW, TEAM } from './lines.js';
@@ -100,7 +102,8 @@ function gardenHTML() {
 
 function todayBadges(player) {
   const d = player.days?.[E.dayKey()] || {};
-  return `<div class="today"><span class="${d.math ? 'done' : ''}">🔢 Math ${d.math ? '✓' : ''}</span><span class="${d.reading ? 'done' : ''}">📖 Reading ${d.reading ? '✓' : ''}</span><button class="grow-btn">🌱 My growth</button></div>`;
+  const read = d.reading || d.ra; // a reading round, or a story read to a grown-up
+  return `<div class="today"><span class="${d.math ? 'done' : ''}">🔢 Math ${d.math ? '✓' : ''}</span><span class="${read ? 'done' : ''}">📖 Reading ${read ? '✓' : ''}</span><button class="grow-btn">🌱 My growth</button></div>`;
 }
 
 export function showHome(player) {
@@ -113,12 +116,14 @@ export function showHome(player) {
       <button class="stars-btn" aria-label="Sticker book">⭐ <b>${player.stars || 0}</b> <span class="book">📒</span></button>
     </header>
     <div class="games">${Object.entries(GAMES).map(([id, g]) => `<button class="game-tile gt-${id}" data-g="${id}">${GAME_ART[id](player)}<b>${g.name}</b></button>`).join('')}</div>
+    ${readAloudShown(player) ? '<button class="ra-tile"><span>📖👂</span><b>Read to me</b><small>Read a story to a grown-up</small></button>' : ''}
     ${todayBadges(player)}
   </div>`;
   $('.back', root).addEventListener('click', showPicker);
   $('.stars-btn', root).addEventListener('click', () => showStickers(player));
   $('.grow-btn', root).addEventListener('click', () => { sfx.tap(); showGrowth(root, player, { onBack: () => showHome(player) }); });
   $$('.game-tile', root).forEach((b) => b.addEventListener('click', () => { sfx.tap(); chooseSubject(player, b.dataset.g); }));
+  $('.ra-tile', root)?.addEventListener('click', () => { sfx.tap(); openReadAloud(root, player, { onHome: () => showHome(player) }); });
   const cheers = takeCheers(player);
   if (cheers.length || player.team?.prizes?.length) { store.saveSoon(); teamArrivals(player, cheers); return; }
   if (!player.greeted || Date.now() - player.greeted > 3600e3) { player.greeted = Date.now(); speak(recordedVoice().on && recordedVoice().clips ? HI_PICK_GAME : hiPickGame(player.name)); }
@@ -335,6 +340,8 @@ async function boot() {
   if (window.__BA_TEST) window.__BA_TEST.store = store; // the UI test reads and sets saved games
   configureSpeech(store.settings);
   loadClips(); // the recorded voice's list of clips (until it arrives, the device voice speaks)
+  setSoundCheck(hasSound);
+  loadSounds(); // the letter sounds on this device (for Blend it and Sound boxes), if any
   setSfx(store.settings.sfx);
   root.innerHTML = '<div class="screen loading"><h1 class="logo">Brain <span>Arcade</span></h1><p>Loading…</p></div>';
   try {

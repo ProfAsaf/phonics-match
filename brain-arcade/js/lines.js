@@ -46,6 +46,17 @@ export const TEAM = {
 };
 export const VOICE_TEST = 'Hi! Which one rhymes with cat: dog, hat, or sun?';
 
+// ---- Read to me (a child reads a story aloud to a grown-up)
+export const READ_ALOUD = {
+  intro: 'Read a story to a grown-up!',
+  start: 'Read the story out loud. Your grown-up will listen.',
+  done: 'Great reading!',
+  again: 'Read it again! Can you make it even smoother?',
+  faster: 'Wow! You read it smoother than the first time!',
+  three: 'You read it three times! Great reading!',
+  check: 'These are silly made-up words. Read each one the best you can.',
+};
+
 // ---- chess
 export const CHESS = {
   inCheck: "You're in check! Keep your king safe.",

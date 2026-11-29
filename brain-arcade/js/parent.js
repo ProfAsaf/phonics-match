@@ -1,5 +1,6 @@
-// The grown-up area: players, reports (grade levels by strand, skills, history, activity),
-// school scores, settings, backups, and a one-minute read-aloud fluency check.
+// The grown-up area: players, reports (grade levels by strand, skills, history, activity, Read to
+// me), school scores, settings (with the letter sounds), backups, and a one-minute read-aloud
+// fluency check.
 import { store } from './store.js';
 import * as E from './engine.js';
 import { SUBJECTS, STRANDS, DIBELS_MEASURES, IXL_STRANDS } from './curriculum.js';
@@ -9,6 +10,9 @@ import { VOICE_TEST } from './lines.js';
 import { setSfx, sfx } from './sfx.js';
 import { $, $$, esc, toast, confirmBox, wait } from './ui.js';
 import { loadFluency, fluencyNorm, fluencyGE } from './fluency.js';
+import { soundsInfo, importSounds, clearImportedSounds } from './sounds.js';
+import { readSeries, checkDue, STEP_NAMES, READS } from './readaloud-core.js';
+import { readAloudShown } from './readaloud.js';
 import { chessSummary } from './chess-rewards.js';
 import { GAMES } from './games.js';
 
@@ -125,7 +129,7 @@ function report(player, tab = 'math') {
     ${learned.length ? `<div class="learned-sum"><h4>Skills learned since the level check (${nLearned})</h4><p class="muted small">${learned.map((m) => `${esc(m.n)} (${when(m.t)}${m.f ? ', practising again' : ''})`).join(' · ')}</p>
       <p class="muted small">A skill counts as learned when the level estimate passes it and ${esc(player.name)}'s own answers show it: three in four right at that level, on two different days. For skills with a facts grid (adding, taking away, times tables, dividing, letters, letter sounds, numbers), three quarters of the facts each right on two different days. "Practising again" means recent answers at that level were mostly wrong.</p></div>` : ''}
     <div class="p-actions"><button class="btn redo">Redo the ${subject} level check</button></div>
-    ${subject === 'reading' ? fluencySummary(player) : ''}`;
+    ${subject === 'reading' ? readAloudSummary(player) + fluencySummary(player) : ''}`;
   $$('.strand', tb).forEach((b) => b.addEventListener('click', () => strandSheet(player, b.dataset.id)));
   $('.redo', tb).addEventListener('click', async () => {
     if (await confirmBox(`Start a new ${subject} level check for ${player.name}? Their history stays; the next ${subject} game starts with the check.`, { ok: 'Start new check' })) {
@@ -228,6 +232,36 @@ function chessHTML(player) {
   </div>`;
 }
 
+// Read to me: each story's first (cold) read and its last read, in words correct per minute, and
+// the made-up words checks. The first reads, on stories never seen, show fluency growing; the last
+// reads show the practice paying off.
+function readAloudSummary(player) {
+  const ra = player.readAloud;
+  const rows = readSeries(ra), checks = ra?.checks || [];
+  const name = esc(player.name);
+  if (!rows.length && !checks.length) return `<div class="flu-sum ra-sum"><h4>📖 Read to me</h4><p class="muted">No stories read aloud yet. ${readAloudShown(player) ? `“📖 Read to me” is on ${name}'s home screen: they read a short story to you three times while you tap the words they miss.` : `Turn on “📖 Read to me” for ${name} in Edit player.`}</p></div>`;
+  const last = rows.slice(-12);
+  let chart = '';
+  if (last.length) {
+    const max = Math.max(20, ...last.flatMap((r) => [r.cold.wcpm, r.hot?.wcpm || 0])) * 1.15;
+    const X = (i) => 22 + (last.length === 1 ? 128 : (i * 268) / (last.length - 1)), Y = (v) => 98 - (v / max) * 86;
+    const line = (pts, color) => (pts.length > 1 ? `<polyline points="${pts.map(([x, y]) => `${x},${y}`).join(' ')}" fill="none" stroke="${color}" stroke-width="2"/>` : '') + pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.2" fill="${color}"/>`).join('');
+    const cold = last.map((r, i) => [X(i), Y(r.cold.wcpm)]), hot = last.map((r, i) => (r.hot ? [X(i), Y(r.hot.wcpm)] : null)).filter(Boolean);
+    const ticks = [0, Math.round(max / 2), Math.round(max * 0.9)];
+    chart = `<svg viewBox="0 0 300 112" class="ra-svg">${ticks.map((t) => `<line x1="20" x2="294" y1="${Y(t)}" y2="${Y(t)}" stroke="#eef1f6"/><text x="2" y="${Y(t) + 3}" font-size="7.5" fill="#8a93a6">${t}</text>`).join('')}${line(cold, '#4dabf7')}${line(hot, '#2f9e44')}${last.map((r, i) => `<text x="${X(i)}" y="109" font-size="7" text-anchor="middle" fill="#8a93a6">${esc(r.step)}</text>`).join('')}</svg>
+      <div class="legend"><span><i class="lg-dot" style="background:#4dabf7"></i> first read of each story</span><span><i class="lg-dot" style="background:#2f9e44"></i> last read</span></div>`;
+  }
+  const when = (t) => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  const due = checkDue(ra);
+  return `<div class="flu-sum ra-sum"><h4>📖 Read to me (words correct per minute)</h4>
+    ${ra?.step ? `<p class="muted small">Stories now come from step ${esc(ra.step)}, ${esc(STEP_NAMES[ra.step] || '')}. The step goes up after a first read that is 97% right or better, and down after one under 90%.</p>` : ''}
+    ${chart}
+    <ul>${rows.slice(-6).reverse().map((r) => `<li><b>${esc(r.title)}</b> <span class="muted">(${esc(r.step)})</span> · read ${r.n} of ${READS} · first ${r.cold.wcpm} wcpm, ${r.cold.acc}%${r.hot ? ` → last ${r.hot.wcpm} wcpm, ${r.hot.acc}%` : ''} · ${when(r.t)}</li>`).join('')}</ul>
+    <h4>🔤 Made-up words check</h4>
+    ${checks.length ? `<table class="ra-table"><tr><th>Date</th><th>Letter sounds right (a minute)</th><th>Whole words</th></tr>${checks.slice(-8).reverse().map((x) => `<tr><td>${when(x.t)}</td><td>${x.cls}</td><td>${x.whole}</td></tr>`).join('')}</table>` : ''}
+    <p class="muted small">${checks.length ? `Next check: ${due.due ? 'due now' : when(due.next)}. ` : 'No checks yet. '}Every two weeks, Read to me offers a one-minute check like the DIBELS nonsense-word part: you mark the sounds read wrong. These are ${name}'s own numbers over time; the game's words are not the school's, so compare trends, not the numbers.</p></div>`;
+}
+
 function fluencySummary(player) {
   const f = player.fluency || [];
   if (!f.length) return '<div class="flu-sum"><h4>Read-aloud fluency</h4><p class="muted">No read-aloud checks yet. Use “📖 Read-aloud check” on the Grown-ups page (1 minute, with you listening).</p></div>';
@@ -257,6 +291,10 @@ function editPlayer(player) {
         <option value="auto" ${p.settings.readAloud === 'auto' ? 'selected' : ''}>Automatic (until they read well)</option>
         <option value="always" ${p.settings.readAloud === 'always' ? 'selected' : ''}>Always</option>
         <option value="tap" ${p.settings.readAloud === 'tap' ? 'selected' : ''}>Only when they tap 🔊</option></select></label>
+      <label>📖 Read to me on the home screen <select name="readToMe">
+        <option value="auto" ${!['on', 'off'].includes(p.settings.readToMe) ? 'selected' : ''}>Automatic (Kindergarten to 2nd grade)</option>
+        <option value="on" ${p.settings.readToMe === 'on' ? 'selected' : ''}>On</option>
+        <option value="off" ${p.settings.readToMe === 'off' ? 'selected' : ''}>Off</option></select></label>
       <label>Chess game <select name="chessMode">
         <option value="auto" ${!['free', 'real'].includes(p.settings.chessMode) ? 'selected' : ''}>Automatic (free play in Pre-K, real chess from K up)</option>
         <option value="free" ${p.settings.chessMode === 'free' ? 'selected' : ''}>Free play: move any piece anywhere, nothing to lose</option>
@@ -284,7 +322,7 @@ function editPlayer(player) {
   $$('.st-chip', f).forEach((b) => b.addEventListener('click', () => { const on = b.classList.contains('on'); $$(`.st-chip[data-m="${b.dataset.m}"]`, f).forEach((x) => x.classList.remove('on')); if (!on) b.classList.add('on'); }));
   $('.restart', f)?.addEventListener('click', async () => {
     if (!(await confirmBox(`Start ${p.name} over? This erases their answers, levels, history, stars, stickers and chess games. School scores and settings stay.`, { ok: 'Start over', danger: true }))) return;
-    for (const k of ['subjects', 'skills', 'history', 'log', 'days', 'seen', 'fluency', 'lastSubject', 'greeted', 'chess']) delete player[k];
+    for (const k of ['subjects', 'skills', 'history', 'log', 'days', 'seen', 'fluency', 'readAloud', 'lastSubject', 'greeted', 'chess']) delete player[k];
     player.stars = 0;
     player.stickers = [];
     E.reseed(player);
@@ -310,7 +348,7 @@ function editPlayer(player) {
       name, grade: +fd.get('grade'), avatar: $('.av-pick.on', f)?.dataset.a || p.avatar, color: $('.col-pick.on', f)?.dataset.c || p.color,
       school: { ...(anyIxl ? { ixl: ixlNew } : {}), ...(anyDib ? { dibels: dibNew } : {}) },
     };
-    const settings = { ...p.settings, subjectMode: fd.get('subjectMode'), readAloud: fd.get('readAloud'), chessMode: fd.get('chessMode') || 'auto', team: !!fd.get('team') };
+    const settings = { ...p.settings, subjectMode: fd.get('subjectMode'), readAloud: fd.get('readAloud'), readToMe: fd.get('readToMe') || 'auto', chessMode: fd.get('chessMode') || 'auto', team: !!fd.get('team') };
     if (!isNew) { settings.focus = {}; for (const id of Object.keys(STRANDS)) if (fd.get('focus_' + id)) settings.focus[id] = true; }
     let target;
     if (isNew) target = store.addPlayer({ ...fields, settings });
@@ -356,8 +394,29 @@ function settingsScreen() {
       <label class="chk"><input type="checkbox" name="showDontKnow" ${s.showDontKnow ? 'checked' : ''}> Show the “🤔 Not sure” button</label>
       <label>Questions per game <select name="roundLength">${[0, 6, 8, 10, 12, 15].map((n) => `<option value="${n}" ${+s.roundLength === n ? 'selected' : ''}>${n ? n : 'Automatic (8 for Pre-K/K, 10 for older)'}</option>`).join('')}</select></label>
       <div class="p-actions"><button class="btn primary" type="submit">Save</button></div>
-    </form>`);
+    </form>
+    <div class="snd-set"><h4>🔤 Letter sounds</h4><p class="snd-status"></p>
+      <p class="muted small">Blend it and Sound boxes play each letter's sound (/m/, /a/, /sh/…). An AI voice can't say a bare sound well, so these are a person's recordings, kept on this device and never put online. If Phonics Match has its letter sounds in this browser, they are used automatically (it is the same website). Apps added to the Home Screen each keep their own storage, though, so if they don't show up here, import a letter-sounds file: Phonics Match makes one (Grown-ups → Recordings → Export recordings), and only the letter sounds are taken from it. Without them, Blend it is left out, and Sound boxes still work, without the sounds.</p>
+      <div class="p-actions"><label class="btn imp-snd">⬆️ Import a letter-sounds file<input type="file" accept="application/json,.json" hidden></label><button type="button" class="btn clr-snd">Remove imported sounds</button></div></div>`);
   const f = $('form', body);
+  const showSounds = () => {
+    const i = soundsInfo();
+    $('.snd-status', body).innerHTML = i.n ? `<b>${i.n} of ${i.of}</b> letter sounds on this device${i.pm ? ` · ${i.pm} from Phonics Match` : ''}${i.own ? ` · ${i.own} imported` : ''}.${i.missing.length && i.missing.length < 20 ? ` Missing: ${i.missing.join(', ')}.` : ''}` : '<b>No letter sounds on this device yet.</b>';
+    $('.clr-snd', body).classList.toggle('hidden', !i.own);
+  };
+  showSounds();
+  $('.imp-snd input', body).addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try { const n = await importSounds(await file.text()); toast(`Saved ${n} letter sounds`); } catch (err) { toast(err.message, 4200); }
+    e.target.value = '';
+    showSounds();
+  });
+  $('.clr-snd', body).addEventListener('click', async () => {
+    if (!(await confirmBox('Remove the letter sounds imported here? Phonics Match’s own recordings stay as they are.', { ok: 'Remove' }))) return;
+    await clearImportedSounds();
+    showSounds();
+  });
   const apply = () => { const fd = new FormData(f); configureSpeech({ voice: fd.get('voice'), rate: +fd.get('rate'), natural: !!fd.get('natural') }); };
   $('.test', f).addEventListener('click', () => { apply(); speak(VOICE_TEST); });
   f.addEventListener('submit', (e) => {

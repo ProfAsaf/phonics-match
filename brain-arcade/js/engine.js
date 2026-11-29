@@ -222,12 +222,12 @@ function targetDifficulty(sess, strandId) {
 // Two-choice questions say little about a child's level, so the level check uses them sparingly.
 const LOW_INFO = new Set(['comp.truefalse', 'oa.evenodd', 'nf.compare', 'nf.decimal']);
 function chooseSkill(sess, strandId, b) {
-  const skills = skillsOf(strandId);
+  const skills = skillsOf(strandId).filter((s) => !s.available || s.available(sess.player)); // Blend it needs the letter sounds on the device
   let fits = skills.filter((s) => b >= s.lo - 0.05 && b <= s.hi + 0.05);
   if (!fits.length) fits = [...skills].sort((x, y) => Math.min(Math.abs(b - x.lo), Math.abs(b - x.hi)) - Math.min(Math.abs(b - y.lo), Math.abs(b - y.hi))).slice(0, 1);
   const lastSkill = sess.results[sess.results.length - 1]?.skill;
   const stats = sess.player.skills || {};
-  return weighted(sess.rng, fits.map((s) => ({ s, w: (s.id === lastSkill && fits.length > 1 ? 0.2 : 1) * (sess.placement && LOW_INFO.has(s.id) ? 0.25 : 1) / (1 + (sess.skillsUsed[s.id] || 0)) / (1 + Math.min(3, (stats[s.id]?.n || 0) / 30)) })), (x) => x.w).s;
+  return weighted(sess.rng, fits.map((s) => ({ s, w: (s.weight ?? 1) * (s.id === lastSkill && fits.length > 1 ? 0.2 : 1) * (sess.placement && LOW_INFO.has(s.id) ? 0.25 : 1) / (1 + (sess.skillsUsed[s.id] || 0)) / (1 + Math.min(3, (stats[s.id]?.n || 0) / 30)) })), (x) => x.w).s;
 }
 
 function layoutOf(options) {
@@ -266,11 +266,13 @@ export function nextItem(sess) {
   let item = sess.queue.shift();
   if (!item) {
     const seen = new Set([...(sess.player.seen || []).slice(-150), ...sess.keys]);
+    const forced = globalThis.__BA_TEST?.skills; // the UI test asks for given skills
     for (let attempt = 0; attempt < 8 && !item; attempt++) {
-      const strandId = chooseStrand(sess);
+      const want = forced?.length ? SKILL[forced[(sess.i + attempt) % forced.length]] : null;
+      const strandId = want ? want.strand : chooseStrand(sess);
       if (sess.placement) borrowPrior(sess.player, sess.subject, strandId);
       const b = targetDifficulty(sess, strandId);
-      const skill = chooseSkill(sess, strandId, b);
+      const skill = want || chooseSkill(sess, strandId, b);
       const bb = Math.max(skill.lo, Math.min(skill.hi, b));
       let made = null;
       for (let k = 0; k < 4 && !made; k++) {
@@ -300,7 +302,7 @@ export function nextItem(sess) {
 
 // Score the first try at an item. response: { choice, text, dontKnow, ms }
 export function answer(sess, item, response, now = Date.now()) {
-  const correct = !response.dontKnow && (item.kind === 'spell' ? response.text === item.answerText : response.choice === item.answer);
+  const correct = !response.dontKnow && (item.kind === 'spell' ? response.text === (item.answerKey ?? item.answerText) : response.choice === item.answer);
   if (item.scored) return { correct, scored: false };
   item.scored = true;
   const { player } = sess;

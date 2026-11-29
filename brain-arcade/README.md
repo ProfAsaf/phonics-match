@@ -1,6 +1,6 @@
 # Brain Arcade
 
-A math-and-reading game for kids from Pre-K through about 4th grade. Kids pick a game (Balloon Pop, Chess, Monster Munch, Rocket Ride) and Math or Reading; the questions inside adapt to each child's level, skill area by skill area. A grown-up area shows grade-level estimates by category, like IXL's diagnostic strands and DIBELS' measures, plus progress over time.
+A math-and-reading game for kids from Pre-K through about 4th grade. Kids pick a game (Balloon Pop, Chess, Monster Munch, Rocket Ride) and Math or Reading; the questions inside adapt to each child's level, skill area by skill area. Beginning readers also get **📖 Read to me**: they read a short decodable story out loud to a grown-up, three times. A grown-up area shows grade-level estimates by category, like IXL's diagnostic strands and DIBELS' measures, plus progress over time.
 
 Plain HTML, CSS and JavaScript: no build step, no server, no accounts. Everything is saved on the device.
 
@@ -86,6 +86,30 @@ Fingerpaint's Bubbles game is the same idea, as free play.
   - The who's-playing screen shows who has played today and everyone's progress on the quest; prizes are opened on each child's home screen.
   - The team is every player still on it (Edit player → "On the family team"; untick a test player) who has played in the last two weeks; it needs at least two.
 
+## Read to me
+
+For beginning readers (on the home screen from kindergarten to 2nd grade; Edit player turns it on or off for anyone). The child reads a story **out loud to a grown-up, three times**. The grown-up taps **Start**, taps any word the child misses or skips (again to undo), and taps **Finished**, or **They stopped early** and then the last word read.
+
+- After each read, bars show the words read right in a minute, read 1 against read 2 against read 3, with "🚀 9 more words a minute than the first read!" when it's true. The missed words come up as buttons: tap one to hear it, then say it. Each read earns 3 stars, and finishing a story 5 more.
+- **The stories are decodable** (`content/readaloud.json`, 69 of them, three for each of the 23 Phonics Match steps from short a to two-syllable words): every word is one the child has been taught by that step, from the word bank (`phonics1.json`) or the sight words taught by then. `node tools/check-stories.mjs` checks them (titles too), and `npm test` runs the same check. 28 are Phonics Match's check-up stories; 41 were written for Brain Arcade (`drafts/READALOUD-BRIEF.md`).
+- **The level** starts at the child's phonics level, then follows the first (cold) read of each story: 97% of words right or better and the next story is one step harder; under 90%, one step easier. A grown-up can pick any story ("choose another story").
+- **The made-up words check**: every two weeks the Read to me screen offers the grown-up a one-minute check like the DIBELS nonsense-word part. Made-up consonant-vowel-consonant words (from `nonsense1.json`, a new order each time) are on screen; the grown-up taps any letter whose sound was wrong, and 🐢 when the child said the sounds but didn't blend the word. It counts letter sounds right and whole words read right.
+- **The report's Reading tab** charts each story's first and last read in words correct per minute, lists the recent stories, and shows the checks over time. These are the child's own trend lines; the game's words aren't the school's, so compare trends, not numbers.
+
+## Letter sounds: Blend it and Sound boxes
+
+Two phonemic-awareness tasks use recordings of each speech sound (/m/, /a/, /sh/…):
+
+- **Blend it**: the game plays a word's sounds one by one, each lighting up its letters (dots for Pre-K), and the child picks the word's picture. The other pictures differ by one sound where they can. Tapping a letter plays its sound again.
+- **Sound boxes**: the game says a word, and the child builds it one sound at a time, one tile per box. A tile can be a letter group (sh, ck, ee), since that is one sound; the extra tiles never sound like the answer (no k next to c). Each tile plays its sound when tapped, and the explanation plays the sounds and then the word.
+
+Blending and segmenting are the sound skills that matter most for learning to read, so where they fit a child's level they come up 2.5 times as often as the other sound questions. To ask for them more, tick Phonemic awareness under Focus areas in Edit player.
+
+An AI voice can't say a bare sound well, so **the sounds are a person's recordings, kept on the device and never published** (`js/sounds.js`):
+- If Phonics Match has its letter sounds in the same browser, Brain Arcade uses them automatically: it is the same website (profasaf.github.io), so it can read Phonics Match's saved recordings. It never changes them. Apps added to the Home Screen each keep their own storage, so this works when both open in Safari, not between Home Screen apps.
+- Or a grown-up imports a letter-sounds file in **Grown-ups → Settings → Letter sounds**: Phonics Match makes one (Grown-ups → Recordings → Export recordings), and only the letter sounds are taken from it.
+- Without the sounds, Blend it isn't asked, and Sound boxes work without the sounds. Settings shows how many of the 43 sounds are on the device.
+
 ## The voice
 
 Questions, instructions and the games' lines are read aloud in a natural voice recorded ahead of time with **Kokoro**, a free open-source AI voice that runs on a computer (the same one Phonics Match uses). On iPads and iPhones Safari usually lets web pages use only the basic built-in voice (Samantha), even when nicer voices are downloaded, so the game ships its own clips in `audio/`.
@@ -97,7 +121,9 @@ Questions, instructions and the games' lines are read aloud in a natural voice r
   - the listening stories, praise and instructions;
   - every line the pet monster, the rocket's alien friends and chess say.
 
-  That's about 10,700 clips and roughly 110 MB.
+  - every word of the Read to me stories on its own (for the missed words), and the words of Blend it and Sound boxes.
+
+  That's about 12,500 clips and roughly 120 MB.
 - **Bigger math sets fall back to the device voice.** These are math with big random numbers, word problems, and skills with thousands of different questions, such as division facts. Lines with a child's name do too; names are never recorded.
 - **Clip names** are a hash of exactly what is said (`js/voice-clips.js`), and `audio/clips.json` lists them. A line is spoken from clips only when every part of it has one, so a sentence never switches voices halfway.
 - **On the device,** a clip is kept for offline use once it has played.
@@ -143,7 +169,7 @@ The ratings come from self-play (`node tools/chess-calibrate.mjs`): 36–100 gam
 
 The report shows each strand's level, the likely range, the typical level for the child's grade today, and the starting point from school scores. It also shows the growth since the level check (overall and per strand, in points, 100 to a grade) and the skills learned since then, by the same rule as the kids' growth page. Tap a strand for its skills (mastered / working on / coming next) and its history. The Activity tab shows which games the child picks, for how long, and what share of that time went on the questions (reading, answering, a second try, the explanation) rather than the game's turns.
 
-**Read-aloud check** (grown-up area): a one-minute oral reading fluency check, like the DIBELS ORF part. The child reads a story aloud while you tap any word they miss; the result is words correct per minute, compared with Hasbrouck & Tindal's (2017) norms.
+**Read-aloud check** (grown-up area): a one-minute oral reading fluency check, like the DIBELS ORF part. The child reads a story aloud while you tap any word they miss; the result is words correct per minute, compared with Hasbrouck & Tindal's (2017) norms. (Read to me, above, is the everyday practice; this check is a grade-level measure.)
 
 ## Files
 
@@ -152,6 +178,7 @@ The report shows each strand's level, the likely range, the typical level for th
 - `js/play.js`: the play screen. `js/games.js`: the list of games. `js/skin.js`: what every game can do. `js/app.js`: kid screens. `js/parent.js`: grown-up area.
 - `js/balloons.js`, `js/bubbles.js`: Balloon Pop and its bubbles. `js/monster.js`, `js/monster-pet.js`, `js/monster-art.js`: Monster Munch's screen, rules and drawings. `js/rocket.js`, `js/space.js`, `js/space-art.js`: Rocket Ride's screen, trip and drawings.
 - `js/chess.js`: chess rules, free play and the computer opponents. `js/chess-ui.js`: the Chess game screen. `js/chess-rewards.js`: unlocks. `js/chess-pieces.js`: the piece drawings.
+- `js/readaloud.js`: Read to me and the made-up words check (screens). `js/readaloud-core.js`: its rules (decodable stories, choosing the story, scoring a read, moving the step, scoring the check). `js/sounds.js`: the letter sounds on the device.
 - `js/growth.js`, `js/growth-ui.js`: the kids' growth page. `js/family.js`: daily treasure and family garden. `js/bubble-album.js`: Balloon Pop's friends and themes. `js/chess-puzzles.js`: the puzzles.
 - `content/`: word lists, phonemic-awareness picture words, vocabulary (329), Maze items (149), sentences, true-or-silly sentences (232), passages (142; from 2nd grade up each has 5 questions and a re-read asks the next 3), listening stories (46), fluency passages. `phonics1.json` and `nonsense1.json` come from Phonics Match.
 - Adding content: writers follow `drafts/BRIEF.md`; `node tools/check-content.mjs <draft>` checks a draft (format, length by grade, banned words, duplicates, answer patterns) and `node tools/merge-content.mjs <drafts>` adds checked drafts to `content/`.
@@ -170,6 +197,7 @@ node tools/ui-test.mjs voice     # rounds read aloud: how many lines came from t
 node tools/ui-test.mjs growth    # the growth page (from simulated weeks of play), results card, treasure, garden, themes, garage, report
 node tools/ui-test.mjs puzzles   # chess puzzles: solving, a miss, badges
 node tools/ui-test.mjs team      # team play: cheers, a team day, team prizes
+node tools/ui-test.mjs readaloud # Read to me (three reads, missed words, the check, the report), letter sounds, Blend it, Sound boxes
 ```
 Add `iphone` or `ipadL` to run a scenario at another size. To keep it short, the full run's bubbles have two sizes instead of three and its flights are faster; the `balloons` and `rocket` scenarios play them for real.
 

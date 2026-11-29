@@ -1,0 +1,871 @@
+{
+ "about": "Decodable stories for Read to me: a child reads one aloud to a grown-up, three times. Each is decodable at its step (the Phonics Match steps, 1A short a to 7C two-syllable words): every word is a sight word taught by then (sightWords) or a word-bank entry (phonics1.json) from that step or earlier; names need their capital, and Mom and Dad may be names. tools/check-stories.mjs checks them. src pm: from Phonics Match's check-up stories; ba: written for Brain Arcade.",
+ "sightWords": [
+  {
+   "word": "the",
+   "step": "1A"
+  },
+  {
+   "word": "a",
+   "step": "1A"
+  },
+  {
+   "word": "I",
+   "step": "1A"
+  },
+  {
+   "word": "is",
+   "step": "1A"
+  },
+  {
+   "word": "his",
+   "step": "1A"
+  },
+  {
+   "word": "to",
+   "step": "1A"
+  },
+  {
+   "word": "of",
+   "step": "2A"
+  },
+  {
+   "word": "was",
+   "step": "2A"
+  },
+  {
+   "word": "you",
+   "step": "2A"
+  },
+  {
+   "word": "he",
+   "step": "2A"
+  },
+  {
+   "word": "she",
+   "step": "2A"
+  },
+  {
+   "word": "we",
+   "step": "2A"
+  },
+  {
+   "word": "me",
+   "step": "2A"
+  },
+  {
+   "word": "be",
+   "step": "2A"
+  },
+  {
+   "word": "go",
+   "step": "2A"
+  },
+  {
+   "word": "no",
+   "step": "2A"
+  },
+  {
+   "word": "so",
+   "step": "2A"
+  },
+  {
+   "word": "do",
+   "step": "2A"
+  },
+  {
+   "word": "are",
+   "step": "2A"
+  },
+  {
+   "word": "said",
+   "step": "2A"
+  },
+  {
+   "word": "my",
+   "step": "2A"
+  },
+  {
+   "word": "by",
+   "step": "2A"
+  },
+  {
+   "word": "they",
+   "step": "3A"
+  },
+  {
+   "word": "have",
+   "step": "3A"
+  },
+  {
+   "word": "what",
+   "step": "3A"
+  },
+  {
+   "word": "from",
+   "step": "3A"
+  },
+  {
+   "word": "one",
+   "step": "3A"
+  },
+  {
+   "word": "two",
+   "step": "3A"
+  },
+  {
+   "word": "put",
+   "step": "3A"
+  },
+  {
+   "word": "look",
+   "step": "3A"
+  },
+  {
+   "word": "who",
+   "step": "3A"
+  },
+  {
+   "word": "there",
+   "step": "3A"
+  },
+  {
+   "word": "where",
+   "step": "3A"
+  },
+  {
+   "word": "here",
+   "step": "3A"
+  },
+  {
+   "word": "all",
+   "step": "3A"
+  },
+  {
+   "word": "were",
+   "step": "3A"
+  },
+  {
+   "word": "come",
+   "step": "4A"
+  },
+  {
+   "word": "some",
+   "step": "4A"
+  },
+  {
+   "word": "want",
+   "step": "4A"
+  },
+  {
+   "word": "could",
+   "step": "4A"
+  },
+  {
+   "word": "would",
+   "step": "4A"
+  },
+  {
+   "word": "your",
+   "step": "4A"
+  },
+  {
+   "word": "their",
+   "step": "4A"
+  },
+  {
+   "word": "again",
+   "step": "4A"
+  },
+  {
+   "word": "any",
+   "step": "4A"
+  },
+  {
+   "word": "many",
+   "step": "4A"
+  },
+  {
+   "word": "give",
+   "step": "4A"
+  },
+  {
+   "word": "live",
+   "step": "4A"
+  },
+  {
+   "word": "out",
+   "step": "4A"
+  },
+  {
+   "word": "down",
+   "step": "4A"
+  },
+  {
+   "word": "now",
+   "step": "4A"
+  },
+  {
+   "word": "how",
+   "step": "4A"
+  },
+  {
+   "word": "saw",
+   "step": "4A"
+  },
+  {
+   "word": "once",
+   "step": "5A"
+  },
+  {
+   "word": "does",
+   "step": "5A"
+  },
+  {
+   "word": "goes",
+   "step": "5A"
+  },
+  {
+   "word": "every",
+   "step": "5A"
+  },
+  {
+   "word": "very",
+   "step": "5A"
+  },
+  {
+   "word": "done",
+   "step": "5A"
+  },
+  {
+   "word": "love",
+   "step": "5A"
+  },
+  {
+   "word": "other",
+   "step": "5A"
+  },
+  {
+   "word": "only",
+   "step": "5A"
+  },
+  {
+   "word": "people",
+   "step": "6A"
+  },
+  {
+   "word": "water",
+   "step": "6A"
+  },
+  {
+   "word": "been",
+   "step": "6A"
+  },
+  {
+   "word": "mother",
+   "step": "6A"
+  },
+  {
+   "word": "father",
+   "step": "6A"
+  },
+  {
+   "word": "brother",
+   "step": "6A"
+  },
+  {
+   "word": "friend",
+   "step": "6A"
+  },
+  {
+   "word": "school",
+   "step": "6A"
+  },
+  {
+   "word": "laugh",
+   "step": "6A"
+  },
+  {
+   "word": "buy",
+   "step": "6A"
+  },
+  {
+   "word": "wood",
+   "step": "6A"
+  },
+  {
+   "word": "fire",
+   "step": "6A"
+  },
+  {
+   "word": "because",
+   "step": "7A"
+  },
+  {
+   "word": "eight",
+   "step": "7A"
+  },
+  {
+   "word": "pretty",
+   "step": "7A"
+  },
+  {
+   "word": "great",
+   "step": "7A"
+  }
+ ],
+ "stories": [
+  {
+   "id": "sam-and-the-cat",
+   "step": "1A",
+   "title": "Sam and the cat",
+   "emoji": "🐱",
+   "text": "Sam had a cat. The cat had a hat. Sam had a map. The cat sat at the map. Sam ran. The cat ran. Dad had a pan. Dad had ham. Sam and the cat had ham. The cat is a bad cat! The cat had a nap.",
+   "src": "pm"
+  },
+  {
+   "id": "the-rat-can-rap",
+   "step": "1A",
+   "title": "The rat can rap",
+   "emoji": "🐀🎤",
+   "text": "A rat had a cap. The rat ran to a man. The man had a fan and a hat. The rat sat at the fan. Tap, tap, tap! The rat can rap. The man had a bag. The man ran. The rat ran. A cat sat at the bag. The rat is sad. Pam had a mat. The rat had a nap at the mat.",
+   "src": "pm"
+  },
+  {
+   "id": "pam-and-the-ram",
+   "step": "1A",
+   "title": "Pam and the ram",
+   "emoji": "🐏",
+   "text": "Pam had a ram. The ram had a cap. The ram had a mat. The ram sat at the mat. Pam sat at the map. The ram ran to Pam. The ram had a bag. The bag had ham! The ram can pat Pam. Pam can pat the ram. Dad had a fan. The ram sat at the fan and had a nap. The ram is a bad ram! The ram had the ham.",
+   "src": "ba"
+  },
+  {
+   "id": "the-pig-in-the-pit",
+   "step": "1B",
+   "title": "The pig in the pit",
+   "emoji": "🐷",
+   "text": "Tim had a big pig. The pig hid in a bin. Tim can dig a pit. The pig sat in the pit. Is it a pig in a pit? It is! Tim had a fig. The pig bit the fig. Tim had a sip. The pig had a sip. Tim and his pig had a nap.",
+   "src": "pm"
+  },
+  {
+   "id": "i-hit-it-in",
+   "step": "1B",
+   "title": "I hit it in!",
+   "emoji": "⚽🥅",
+   "text": "Sam ran. Tim ran. I ran. Tim had a tap. Sam had a tap. I hit it, and it is in! It is a big hit! Dad had his cap. Dad had a fan. Dad can fan Sam and Tim. Tim had a sip. Sam had a sip. I had a sip.",
+   "src": "pm"
+  },
+  {
+   "id": "tim-and-the-fig",
+   "step": "1B",
+   "title": "Tim and the big fig",
+   "emoji": "🐷🍈",
+   "text": "Tim had a big fig in a tin. Tim hid it in a bin. A pig ran to the bin. The pig did dig and dig. The pig hit the bin. The lid hit the pig! Tim sat in the pit. The pig sat in the pit. Tim bit the fig. The pig bit the fig. It is a big fig, and it is a hit! Tim had a sip.",
+   "src": "ba"
+  },
+  {
+   "id": "the-fox-in-the-box",
+   "step": "2A",
+   "title": "The fox in the box",
+   "emoji": "🦊📦",
+   "text": "A fox got in a box. The box sat on a log. A dog ran to the log. The dog can hop, hop, hop. The fox can hop. The fox hid in the box. Is the fox in the box? It is! Mom had a pot. The pot is hot. The dog and the fox sat on a mat. Mom got the fox a hot dog!",
+   "src": "pm"
+  },
+  {
+   "id": "kim-can-win",
+   "step": "2A",
+   "title": "Kim can win!",
+   "emoji": "⚽🏆",
+   "text": "Kim and Tom jog to the top. Kim can zip. Tom can zap. Kim hit it to Tom. Tom hit it to Kim. Kim hit it in! It is a win! Mom got Kim a hot dog. Tom got a pop. Kim had a nap in the van. Tom had a nap on a mat.",
+   "src": "pm"
+  },
+  {
+   "id": "tom-and-the-wig",
+   "step": "2A",
+   "title": "Tom and the wig",
+   "emoji": "🐕👱",
+   "text": "Tom got a wig. A dog got the wig! Tom ran. Kim ran. The dog ran on top of a log. The dog hid in a box. Kim got the box. Tom got the wig. The dog had jam on his lip. Mom said the dog is bad. Kim said no, the dog is not bad. The dog is a hit! Mom got a hot dog. The dog got a pat. Mom got a mop.",
+   "src": "ba"
+  },
+  {
+   "id": "the-pup-and-the-bug",
+   "step": "2B",
+   "title": "The pup and the bug",
+   "emoji": "🐶🐛",
+   "text": "A pup sat in the sun. A bug sat on a rug. The pup ran to the bug. The bug hid in a cup. The pup dug and dug. The pup got mud on the rug. Mom got the pup. The pup sat in a tub. The pup had fun in the tub! The bug sat on the pup. Yum, a bun! The pup and the bug had a bun in the sun.",
+   "src": "pm"
+  },
+  {
+   "id": "run-gus-run",
+   "step": "2B",
+   "title": "Run, Gus, run!",
+   "emoji": "🏃⚽",
+   "text": "Gus can run. Gus and his pup run to the hut. The pup can run up and up. Gus hit it to the pup. The pup hit it to Gus. Gus hit it, but it is not in. Gus hit it in! It is fun to run! Gus got a bun. The pup got a hug. Gus and the pup sat in the sun. The sun is hot. Gus had a sip. The pup had a sip in a cup.",
+   "src": "pm"
+  },
+  {
+   "id": "gus-and-the-bus",
+   "step": "2B",
+   "title": "Gus and the bus",
+   "emoji": "🚌🐻",
+   "text": "Gus had a bus. It was a big bus. A pup got on the bus. A cub got on the bus. A bug got on the bus. The bus hit mud. Gus got up. Gus dug and dug. The pup dug. The cub dug. The bug dug up, up, up! Gus got a rug. Gus got the rug in the mud. The bus ran up! Gus had a bun. Yum!",
+   "src": "ba"
+  },
+  {
+   "id": "ben-and-his-hen",
+   "step": "2C",
+   "title": "Ben and his hen",
+   "emoji": "🐔🛏️",
+   "text": "Ben had a pet hen. The red hen sat in a pen. Ben fed the hen. The hen sat on a net. The net is wet, and the hen got wet! Ben got the hen. Ben set the hen on his bed. Can a hen nap in a bed? Yes! Ben and his hen had a nap. Mom met the hen in the bed. The hen is a fun pet. Get up, hen! Get up, Ben!",
+   "src": "pm"
+  },
+  {
+   "id": "meg-hit-it-in",
+   "step": "2C",
+   "title": "Meg hit it in!",
+   "emoji": "⚽🥅",
+   "text": "Meg and Ben jog to the net. Meg had a red top. Ben had a red cap. Meg hit it to Ben. Ben hit it to Meg. Meg hit it in the net! Yes! Ten men in a van get up and hop. It is a big win! Ben and Meg get a hug. The sun is set. Ben and Meg get in the van. Ben is wet. Meg is wet. It is fun to get wet!",
+   "src": "pm"
+  },
+  {
+   "id": "meg-and-the-vet",
+   "step": "2C",
+   "title": "Meg and the vet",
+   "emoji": "🐶🩺",
+   "text": "Meg had a pet pup. The pup had a bug on his leg. Meg ran to the vet. The vet met Meg. The vet set the pup on a bed. The vet got a net. The vet got the bug in the net. Yes! The bug ran. The pup had a hug. Meg had a hug. The vet had a hug. Ben fed the pup.",
+   "src": "ba"
+  },
+  {
+   "id": "the-fish-shop",
+   "step": "3A",
+   "title": "The fish shop",
+   "emoji": "🐟🏪",
+   "text": "Mom and Sam got to the fish shop. The shop had a big fish in a tub. Sam had a wish. He had to get a fish! Mom got the fish and a dish. Sam set the dish on the rug. The fish had a sip. The pup ran to the dish. Hush, pup! The fish is his. Sam and the pup had a nap. The fish had a nap in the dish.",
+   "src": "pm"
+  },
+  {
+   "id": "sam-and-the-fish-shop",
+   "step": "3A",
+   "title": "Sam and the fish shop",
+   "emoji": "🐟💰",
+   "text": "Sam had a fish shop. Sam had a wish to be rich. Chop, chop, chop! Sam had much fish. A man ran in. Six men ran in. What a rush! They had cash. Sam put fish in a dish, and a man had the dish. Sam was in such a rush! All the men had fish. Sam had cash. Such fun!",
+   "src": "ba"
+  },
+  {
+   "id": "dad-and-the-mush",
+   "step": "3A",
+   "title": "Dad and the mush",
+   "emoji": "🥣😋",
+   "text": "Dad had a dish of mush. Pam and Sam had a chat. \"What is it?\" said Pam. \"It is mush,\" said Dad. Pam had a bit. Sam had a bit. Such mush! Mush was on Sam and on Pam. Sam had mush on his chin. Pam had mush on the lip. Dad had mush on his shin! There was a rush to the tub. Mush is such fun!",
+   "src": "ba"
+  },
+  {
+   "id": "the-moth-in-the-bath",
+   "step": "3B",
+   "title": "The moth in the bath",
+   "emoji": "🛀🦋",
+   "text": "Tim had a hot bath. Then a moth got in the bath! The moth got wet. Tim got the moth with a cup. The moth was not sad. Tim set the moth on the path in the sun. The moth sat and sat. Then the moth got up, up, up! When Tim got in bed, a moth sat on his hat. Which moth is that? It is the moth from the bath!",
+   "src": "pm"
+  },
+  {
+   "id": "the-pup-can-do-math",
+   "step": "3B",
+   "title": "The pup can do math",
+   "emoji": "🐶🔢",
+   "text": "Tim had a pup. The pup can do math! \"What is one and one?\" said Dad. Tap, tap! That is two! \"What is two and one?\" said Mom. Tap, tap, tap! Yes! Then Dad said, \"What is ten and ten?\" The pup sat. Then the pup had a nap. Thud! \"Math is not that fun,\" said Tim.",
+   "src": "ba"
+  },
+  {
+   "id": "the-thin-pig",
+   "step": "3B",
+   "title": "The thin pig",
+   "emoji": "🐖💨",
+   "text": "A thin pig sat on a path. Then the pig had a whim. The pig ran with a whiz. Wham! The pig hit a log. Thud! The pig sat. Ben ran to the pig. Then Ben and the pig had a bath. \"This is a big bath!\" said the pig. Then the pig ran with Ben on the path. Whiz! That pig is thin, but he can run. What a pig!",
+   "src": "ba"
+  },
+  {
+   "id": "the-duck-and-the-chick",
+   "step": "3C",
+   "title": "The duck and the chick",
+   "emoji": "🦆🐤",
+   "text": "A duck and a chick sat on a hill. Quack, quack! The duck had a bell. The chick had a kick at the bell, and the bell was in the mud! The duck was sad. The chick ran to get the bell. It was in a big mess of mud. The chick got the bell and ran back up the hill. The duck said quack! The duck and the chick had a kiss. What luck!",
+   "src": "pm"
+  },
+  {
+   "id": "the-duck-and-the-sock",
+   "step": "3C",
+   "title": "The duck and the sock",
+   "emoji": "🦆🧦",
+   "text": "Kim had a sock. A duck got it! Quack, quack! The duck ran off with the sock up the hill. Kim ran up the hill. The duck sat on a rock. \"I will tell Mom!\" said Kim. The duck did not quit. Then Kim got a bun. The duck got the bun, and Kim got the sock back. Quack! What luck!",
+   "src": "ba"
+  },
+  {
+   "id": "the-chess-pup",
+   "step": "3C",
+   "title": "The chess pup",
+   "emoji": "♟️🐶",
+   "text": "Meg and Ben sat at the chess set. Ben is the boss at chess. Meg had bad luck. Then the pup ran in. Kick! The pup got a chess man and ran off. Meg and Ben ran up the hill. The pup sat on a rock. \"Pass it back, pup!\" said Meg. The pup did lick Meg. Ben got the chess man back. The pup will not quit! What a mess!",
+   "src": "ba"
+  },
+  {
+   "id": "the-king-can-sing",
+   "step": "3D",
+   "title": "The king can sing",
+   "emoji": "🤴🎵",
+   "text": "The king had a pink ring and a long song. The king can sing his song! His pup can sing. The king and the pup sang and sang. The pup sang with a honk. Honk, honk! The king had to think. Is that a song? The king got a bell. Bang, bang! The pup sang a long honk. Thank you, pup! That is a fun song. Sing it with me, said the king.",
+   "src": "pm"
+  },
+  {
+   "id": "the-pink-ring",
+   "step": "3D",
+   "title": "The pink ring",
+   "emoji": "💍🚰",
+   "text": "Kim had a pink ring. Bang! The ring was in the sink. Kim had to think. \"It is in the sink, Dad!\" said Kim. Dad got a long thing and a chunk of gum. The gum hung on the long thing. Dad had to dip it in the sink. The ring was on the gum! \"Thank you, Dad!\" said Kim. Kim had a hug and a kiss.",
+   "src": "ba"
+  },
+  {
+   "id": "gus-and-the-long-song",
+   "step": "3D",
+   "title": "Gus and the long song",
+   "emoji": "🎶🐶",
+   "text": "Gus had a bunk. Gus sat on the bunk and sang a long song. The pup sang a song with Gus. Honk, honk! Bang, bang! \"What is that thing?\" said Mom. \"It is the pup! He can sing!\" said Gus. Mom did a wink. \"Thank you, pup,\" said Mom. The pup had a hug. Gus and the pup sang and sang.",
+   "src": "ba"
+  },
+  {
+   "id": "the-black-sled",
+   "step": "4A",
+   "title": "The black sled",
+   "emoji": "🛷",
+   "text": "Kim had a black sled. Kim got on the sled at the top of the hill. Zip! The sled can spin and spin. Kim did not stop. Snap! The sled hit a big rock. Kim did a flip! Kim got up. Kim was glad. Kim had a snack and a sip. Then Kim got on the sled at the top of the hill and did it again! Spin, spin, stop!",
+   "src": "pm"
+  },
+  {
+   "id": "the-pup-and-the-plum",
+   "step": "4A",
+   "title": "The pup and the plum",
+   "emoji": "🐶🍑",
+   "text": "Gus had a big plum. The pup did a sniff. Sniff, sniff, sniff! \"This is my plum! Stop, pup!\" said Gus. The pup did a flip. The pup did a spin. Then the pup sat still. Gus had a plan. Gus cut the plum. Gus let the pup have a bit. Yum, yum! The pup was glad. Gus was glad. The pup and Gus sat in the sun and had the plum.",
+   "src": "ba"
+  },
+  {
+   "id": "spill",
+   "step": "4A",
+   "title": "Spill!",
+   "emoji": "🥤😬",
+   "text": "Tom had a glass of pop. Tom did a skip. Tom did a hop. Then the glass did a flip! Spill, spill, spill! The pop ran on the rug. \"Mom, a spill!\" said Tom. Mom had a mop. Tom had a mop. Mop, mop, mop! Then the pup ran in and sat in the spot. The pup had pop on his back. \"Not you, pup,\" said Mom. Then Tom and the pup had a bath.",
+   "src": "ba"
+  },
+  {
+   "id": "the-frog-and-the-crab",
+   "step": "4B",
+   "title": "The frog and the crab",
+   "emoji": "🐸🦀",
+   "text": "A frog sat on a log in the grass. A crab ran up to the frog. Grab it! The crab had a drum. Drum, drum, drum! The frog did a trick. The frog can hop and flip. The crab can drum and grin. Drip, drop! It was wet. The frog and the crab hid in a truck. The truck had trash in it! The frog and the crab had a fresh snack in the truck. What a trip!",
+   "src": "pm"
+  },
+  {
+   "id": "the-pig-and-the-drum",
+   "step": "4B",
+   "title": "The pig and the drum",
+   "emoji": "🐷🥁",
+   "text": "A pig had a drum. Drum, drum, drum! The pig sat in the grass and did a trick on the drum. A hen ran up. \"Stop! I can not nap!\" said the hen. A frog ran up. \"Stop! It is such a mess!\" said the frog. Then the pig had a plan. \"Hen, get a pan. Frog, get a twig,\" said the pig. The hen hit the pan. The frog hit a tin with a twig. Drum, drum, tap, tap! Now it was such fun. The hen had a grin. The frog had a grin.",
+   "src": "ba"
+  },
+  {
+   "id": "the-truck-in-the-mud",
+   "step": "4B",
+   "title": "The truck in the mud",
+   "emoji": "🚚🐖",
+   "text": "Ben had a red truck. Ben ran the truck in the grass. Zip, zip, zip! Then the truck got stuck in the mud. Ben did a big tug. The truck did not go. \"Get Dad,\" said Ben. Dad ran to Ben with the pup. Dad did a tug. The pup did a tug. Ben did a tug. Pop! The truck got out of the mud. Mom got a look. \"Look at the mess. Get in the tub, Ben. Get in the tub, Dad. Get in the tub, pup,\" said Mom.",
+   "src": "ba"
+  },
+  {
+   "id": "at-camp",
+   "step": "4C",
+   "title": "At camp",
+   "emoji": "⛺",
+   "text": "Dad and Meg went to camp. Dad had a tent. Meg had a lamp and a gift. The wind was fast. The tent went up! Meg had to help Dad. They set the tent in the sand at a pond. An ant got in the tent. Meg did not jump. Meg said it is just an ant. The ant went back to the sand. At last, Dad and Meg had a rest. Camp is the best!",
+   "src": "pm"
+  },
+  {
+   "id": "the-left-sock",
+   "step": "4C",
+   "title": "The left sock",
+   "emoji": "🧦🐶",
+   "text": "Tom had one sock. Where is the left sock? Tom must hunt. He went to his bed. He went to the desk. He went to the tent in the den. \"Not in the tent,\" said Tom. Then Tom saw the pup. The pup sat in his bed. The pup had a soft nest, and the left sock was in the nest! The pup did not get up. Tom had to tug and tug! At last, Tom got the sock. It was wet and a mess, but Tom had a grin.",
+   "src": "ba"
+  },
+  {
+   "id": "the-wind-and-the-hat",
+   "step": "4C",
+   "title": "The wind and the hat",
+   "emoji": "💨🎩",
+   "text": "Dad had a red hat. The wind got his hat! Up, up, up it went. Dad ran fast. The hat went in the pond. \"My hat!\" said Dad. Ben must get it. Ben did a jump, and he got the hat in his hand. It was wet and soft. Dad put on the wet hat. Drip, drop! Dad had a big grin. \"Ben, you are the best,\" said Dad.",
+   "src": "ba"
+  },
+  {
+   "id": "the-snake-at-the-lake",
+   "step": "5A",
+   "title": "The snake at the lake",
+   "emoji": "🐍🎂",
+   "text": "A snake came to the lake. The snake had a cake! Make a wave, said a whale in the lake. The snake gave the whale some cake. The whale gave the snake a game. They had fun at the lake. Then it got late. The snake had to go back to the cave. The snake will come back to the lake. The whale will save some cake!",
+   "src": "pm"
+  },
+  {
+   "id": "dad-and-the-cake",
+   "step": "5A",
+   "title": "Dad and the cake",
+   "emoji": "🎂👨",
+   "text": "Pam and Sam had a plan. They had to bake a cake. Pam got the pan. Sam got the plate. Bake, bake, bake! The cake was flat, flat, flat. The pup had a lick of the cake. \"No, pup,\" said Sam. Then Dad came in late. \"A cake? I love it,\" said Dad. The cake was flat, but Dad did love it. Dad gave Pam a hug, Sam a hug, and the pup a hug.",
+   "src": "ba"
+  },
+  {
+   "id": "tim-and-the-cape",
+   "step": "5A",
+   "title": "Tim and the cape",
+   "emoji": "🦸🐈",
+   "text": "Tim had a cape. \"I am a brave man. I will save a cat,\" said Tim. Tim ran to the gate. A cat sat on the gate. \"I will save you, cat,\" said Tim. Tim got the cat. The cat gave Tim a look. Then the cat ran back and sat on the gate again. \"It is your gate, cat,\" said Tim. Tim sat by the gate with the cat. They had a nap.",
+   "src": "ba"
+  },
+  {
+   "id": "the-white-kite",
+   "step": "5B",
+   "title": "The white kite",
+   "emoji": "🪁",
+   "text": "Ben had a white kite. It was time to get the kite up. The wind was fine. Ben ran and ran. The kite was up! It went up and up, up to the pine. Then the kite was stuck in the pine. Ben had to hike up the hill. Ben had a smile. He got the kite. Ben ran and the kite went up again. It was a fine time with the kite!",
+   "src": "pm"
+  },
+  {
+   "id": "the-pig-and-the-bike",
+   "step": "5B",
+   "title": "The pig and the bike",
+   "emoji": "🐷🚲",
+   "text": "Tim had a bike. A pig ran up to Tim. \"I like your bike. Can I ride it?\" said the pig. \"Yes,\" said Tim. The pig got on the bike. Ride, ride, ride! The bike went down a hill. The pig did a dive in the mud! The pig had a wide smile. The bike had mud on it. \"Time to wipe the bike. You wipe it, pig,\" said Tim.",
+   "src": "ba"
+  },
+  {
+   "id": "time-to-hide",
+   "step": "5B",
+   "title": "Time to hide",
+   "emoji": "🙈🛁",
+   "text": "\"Time to hide. Ben, sit and hum. I will hide,\" said Meg. Ben sat and did a hum, hum, hum. Meg ran to the side of the shed. No, it was not a fine spot. Meg hid in a big tub. Ben got up. Ben ran and ran. Where is Meg? Then Ben saw the pup. The pup sat by the tub. Ben did lift the lid. Meg was in the tub! \"That pup is no fun!\" said Meg with a grin. It was the best time.",
+   "src": "ba"
+  },
+  {
+   "id": "the-lost-bone",
+   "step": "5C",
+   "title": "Gus and the bone",
+   "emoji": "🦴",
+   "text": "Gus had a dog. The dog had a bone. The dog dug a hole and hid the bone. Then the dog had a nap. The dog woke up. Where is the bone? The dog had to hope. He dug and dug. Is it in this hole? No! Gus had a cone. The dog had a lick of the cone. Then the dog dug up the bone at last! The dog was so cute with the bone. Home at last!",
+   "src": "pm"
+  },
+  {
+   "id": "the-mule-and-the-flute",
+   "step": "5C",
+   "title": "The mule and the flute",
+   "emoji": "🫏🎶",
+   "text": "A cute mule had a flute. The mule sat on a dune and did a tune. A frog came to the dune. \"Such a cute tune. I love it,\" said the frog. The frog had a drum. A fox came with a pan. Bang, bang! The mule had the flute, the frog had the drum, and the fox had the pan. Then it got late. The sun set. They all went home with a hum. The band had one rule. Have fun!",
+   "src": "ba"
+  },
+  {
+   "id": "smoke-at-home",
+   "step": "5C",
+   "title": "Smoke at home",
+   "emoji": "💨🌭",
+   "text": "Dad had a hot dog on the stove at home. Dad set the stove on hot. Hot, hot, hot! Then, smoke! \"No, no, no,\" said Dad. Mom got the lid. The hot dog was a black rock. Dad had a joke. \"Is it a hot dog? Is it a rock?\" said Dad. We had to smile. Then Mom got us a cone. We had a cone, and Dad had a cone. It was the best joke.",
+   "src": "ba"
+  },
+  {
+   "id": "the-bee-and-the-queen",
+   "step": "6A",
+   "title": "The bee and the queen",
+   "emoji": "🐝👸",
+   "text": "A bee had a dream. The bee had to see the queen. The bee went to a green tree. The queen sat in the tree. She had a cup of tea. The bee had a seed and a peach. The bee gave the queen the peach. Eat it, said the bee. The queen had a sweet treat. Then the bee and the queen had a sleep in the tree. What a sweet dream! The bee will see the queen again.",
+   "src": "pm"
+  },
+  {
+   "id": "the-sheep-and-the-jeep",
+   "step": "6A",
+   "title": "The sheep and the jeep",
+   "emoji": "🐑🚙",
+   "text": "A sheep had a green jeep. The sheep went on a ride. Honk, honk! The jeep went by a tree. It went by the sea. Then the jeep went deep in the mud. It was stuck! \"Help!\" said the sheep. A bee came to help. The bee had a rope. The bee and the sheep did tug and tug. The jeep got free! The sheep gave the bee a sweet treat.",
+   "src": "ba"
+  },
+  {
+   "id": "the-crab-at-the-beach",
+   "step": "6A",
+   "title": "The crab at the beach",
+   "emoji": "🦀🍑",
+   "text": "Meg and Ben went to the beach. It was hot. Ben had a peach. Meg had sweet tea. A crab came up on the sand. Snap, snap! The crab got the peach! \"No!\" said Ben. \"That is my peach!\" Meg said, \"The crab can eat it. I have a treat, Ben.\" Meg gave Ben the treat. Ben had a grin. The crab had a grin. What a fun trip to the beach!",
+   "src": "ba"
+  },
+  {
+   "id": "the-snail-in-the-rain",
+   "step": "6B",
+   "title": "The snail in the rain",
+   "emoji": "🐌🌧️",
+   "text": "A snail had to wait and wait. It was a gray day. Then the rain came. Drip, drip! The snail can play in the rain! The snail went on the trail. The snail had a long way to go. A train came on the rail. The snail had to stay on the trail. The snail did not get hit. The snail had a rest in the hay. Then the snail went on and on. What a day!",
+   "src": "pm"
+  },
+  {
+   "id": "pam-and-the-clay",
+   "step": "6B",
+   "title": "Pam and the clay",
+   "emoji": "🐌🌧️",
+   "text": "Pam had a pail of gray clay. \"I will make a snail,\" said Pam. Pam did make a snail with a long tail. She did make a train, and she did make a pig. Pam set the pig, the train, and the snail on a tray. Then the rain came! Drip, drip, drip! \"Wait!\" said Pam. The pig got wet. The train got wet. The snail got wet! But the snail had fun. It had a bath in the rain.",
+   "src": "ba"
+  },
+  {
+   "id": "gus-and-the-mail",
+   "step": "6B",
+   "title": "Gus and the mail",
+   "emoji": "📬🚂",
+   "text": "Gus sat on the main path. Gus had to wait. \"Mail, mail, mail!\" said Gus. A gray cat came by. It was not the mail. A snail came by. It was not the mail. Then the rain came. Gus had to stay in. Then the mail came! A big box came to Gus. In the box was a train! \"A train!\" said Gus. \"I will play all day!\"",
+   "src": "ba"
+  },
+  {
+   "id": "the-goat-in-the-boat",
+   "step": "6C",
+   "title": "The goat in the boat",
+   "emoji": "🐐🛶",
+   "text": "A goat had a boat. The goat had a coat and a bowl of toast. The goat had to row the boat on the lake. The goat can row! The wind did blow. The boat went slow, then fast. Show me the toad, said the goat. The toad sat on a log. The toad got in the boat. The goat and the toad had the toast. Then it did snow! The goat and the toad had to row home in the snow.",
+   "src": "pm"
+  },
+  {
+   "id": "the-toad-in-the-foam",
+   "step": "6C",
+   "title": "The toad in the foam",
+   "emoji": "🐸🛁",
+   "text": "A toad had a bath in a tub. The toad had soap. Foam, foam, foam! The foam did grow and grow. A goat came down the road. \"Where is the toad?\" said the goat. \"I see foam, but no toad.\" The goat did blow on the foam. The foam did float up and up. There was the toad! \"Now I am clean!\" said the toad.",
+   "src": "ba"
+  },
+  {
+   "id": "the-show-in-the-snow",
+   "step": "6C",
+   "title": "The show in the snow",
+   "emoji": "❄️🥣",
+   "text": "Tom and Gus had a show in the snow. Tom had a coat and Gus had a bowl. \"Look at me!\" said Tom. \"I can throw the bowl up!\" Tom did throw the bowl. Down came the bowl on Tom! It sat on Tom like a hat. Gus did clap and clap. \"Do it again!\" said Gus. Tom did throw the bowl. Down came the bowl on Gus! Now Tom and Gus had a bowl on top. What a show!",
+   "src": "ba"
+  },
+  {
+   "id": "the-shark-and-the-star",
+   "step": "6D",
+   "title": "The shark and the star",
+   "emoji": "🦈⭐",
+   "text": "A shark swam in the dark. The shark had a wish for a star. The shark swam north, far from the park. A fish said to look up. A star was up in the dark! The star said to swim up to it. The shark swam up, up, up. The star sat on the shark. Then the shark and the star swam in the dark. The shark was not sad. What a smart shark!",
+   "src": "pm"
+  },
+  {
+   "id": "the-fox-at-the-farm",
+   "step": "6D",
+   "title": "The fox at the farm",
+   "emoji": "🦊🌽",
+   "text": "A fox came to the farm in the dark. \"I want some corn,\" said the fox. He went in the barn. A sheep sat in the barn. A hen sat in the barn. \"Who is there?\" said the sheep. \"It is me, the fox,\" said the fox. \"I want corn.\" \"Do not be sad,\" said the hen. \"We have corn.\" The sheep gave the fox corn. The hen gave the fox corn. The fox sat in the barn with the sheep and the hen. What a fun farm!",
+   "src": "ba"
+  },
+  {
+   "id": "dad-and-the-cart",
+   "step": "6D",
+   "title": "Dad and the cart",
+   "emoji": "🛒🏞️",
+   "text": "Tom and Dad went to the park. Dad had a cart. Tom sat in the cart. \"Start!\" said Tom. Dad ran and ran. The cart went far. Dad was hot. He sat on the grass. \"Now I will sit in the cart,\" said Dad. Tom had to run. The cart went slow, slow, slow. \"Dad, you are big!\" said Tom. Dad did laugh. Then Dad and Tom sat on the grass and had a snack.",
+   "src": "ba"
+  },
+  {
+   "id": "the-bird-and-the-girl",
+   "step": "6E",
+   "title": "The bird and the girl",
+   "emoji": "🐦👧",
+   "text": "A girl had a bird. The bird can chirp. Chirp, chirp! The girl had a shirt and a skirt. The bird sat on her shirt. The girl and the bird went to the park. The bird can turn and turn. The bird had to go first. Then the girl had a turn. The bird did not get hurt. They had a fun day. The girl and the bird got home at dusk. Chirp, said the bird. That was the best day!",
+   "src": "pm"
+  },
+  {
+   "id": "meg-and-the-pig",
+   "step": "6E",
+   "title": "Meg and the pig",
+   "emoji": "🐷👗",
+   "text": "Meg had a skirt. It was pink and clean. \"I will not get dirt on it,\" said Meg. Then a pig came up to Meg. The pig sat in the dirt. The pig did a big shake! Dirt went on Meg. Dirt went on the skirt! Meg did not yell. Meg did laugh and laugh. Then Meg sat in the dirt with the pig. It was fun!",
+   "src": "ba"
+  },
+  {
+   "id": "the-cat-in-the-shirt",
+   "step": "6E",
+   "title": "The cat in the shirt",
+   "emoji": "🐈👕",
+   "text": "Dad had to go to the shop. \"Where is my shirt?\" said Dad. Kim did look. Mom did look. Then Kim saw fur. It was the cat! The cat did curl up in the shirt, and the cat had a nap. \"Not now, cat!\" said Dad. Dad did get the shirt. It had gray fur on it. Dad did laugh. It was a fur shirt!",
+   "src": "ba"
+  },
+  {
+   "id": "cats-and-dogs",
+   "step": "7A",
+   "title": "Cats and dogs",
+   "emoji": "🐱🐶",
+   "text": "Six cats and six dogs went to the park. The cats had hats, and the dogs had socks! The dogs and cats ran and ran. The cats sat in boxes. The dogs had wishes. They had to get the cats. The cats ran up two trees. The dogs sat and had peaches. Then the cats came back to the dogs. The cats and dogs had a rest in the sun. The cats had a nap in the boxes, and the dogs had a nap in the beds.",
+   "src": "pm"
+  },
+  {
+   "id": "eight-pretty-pigs",
+   "step": "7A",
+   "title": "Eight pretty pigs",
+   "emoji": "🐷🎂",
+   "text": "Eight pretty pigs had dresses and hats. The pigs had cakes on dishes. Then eight bugs came to the cakes! \"Get the bugs!\" said one pig. \"No,\" said a pig in a hat. \"The bugs are not bad. Let the bugs have the cakes.\" The pigs gave the bugs the cakes. Then the pigs had peaches on the dishes. The bugs had cakes. What a great day!",
+   "src": "ba"
+  },
+  {
+   "id": "the-ducks-in-the-boxes",
+   "step": "7A",
+   "title": "The ducks in the boxes",
+   "emoji": "🦆📦",
+   "text": "Eight ducks had boxes. \"Boxes can be boats,\" said a duck. The ducks sat in the boxes. The boxes went on the pond. Then the boxes got wet. The boxes did sink! \"Help!\" said the ducks. But ducks can swim! The ducks swam and swam. Then the ducks had a great time. The ducks had a wish for eight boats.",
+   "src": "ba"
+  },
+  {
+   "id": "camping",
+   "step": "7B",
+   "title": "Camping",
+   "emoji": "🏕️",
+   "text": "We went camping! Dad was resting in the tent. Mom was fishing in the pond. I was jumping and kicking. Then it rained and rained. We played in the tent. Mom painted a fish. Dad was singing. Then the rain ended. We helped Dad get wood for the fire, and we fished with Mom. We had fish at camp. Mom and Dad were singing and I was reading. It was the best day of camping!",
+   "src": "pm"
+  },
+  {
+   "id": "the-mud-cake",
+   "step": "7B",
+   "title": "The mud cake",
+   "emoji": "🎂🟤",
+   "text": "Meg was playing in the mud. She filled a pail with mud. Then she mixed it and mixed it. She planted a twig in it. It was a mud cake! Ben came. \"Is it a cake? Yum!\" said Ben. \"No, no, no!\" yelled Meg. \"It is a mud cake!\" Then Mom came with a cake to eat. \"A mud cake is not for eating,\" said Mom. Meg and Ben had the cake.",
+   "src": "ba"
+  },
+  {
+   "id": "gus-on-the-bed",
+   "step": "7B",
+   "title": "Gus on the bed",
+   "emoji": "🛏️🧦",
+   "text": "Gus was jumping on the bed. \"Not on the bed, Gus!\" yelled Mom. Gus jumped and kicked. His socks went up. One sock landed on the lamp. One sock landed on Dad. \"Gus!\" said Dad. Then Gus rested. Mom waited. Then Mom was jumping on the bed! \"This is fun!\" said Mom. Gus and Mom were jumping and jumping.",
+   "src": "ba"
+  },
+  {
+   "id": "the-picnic",
+   "step": "7C",
+   "title": "The picnic",
+   "emoji": "🧺",
+   "text": "We had a picnic at sunset. Mom had a basket with a hotdog and a cupcake. A chipmunk came up to the picnic. The chipmunk had popcorn! Then a big rocket went up in the sunset. Look! A rainbow! We sat on the hilltop. The chipmunk sat in the backpack. It was the best picnic until the rain came. We ran to the van with the basket. We were not upset. What a picnic!",
+   "src": "pm"
+  },
+  {
+   "id": "the-pumpkin-in-the-backpack",
+   "step": "7C",
+   "title": "The pumpkin in the backpack",
+   "emoji": "🎃🎒",
+   "text": "Tim had a pumpkin. It was big. \"I will put it in my backpack,\" said Tim. The pumpkin did not fit. Tim did tug and tug. \"Mom, help me!\" said Tim. Mom did tug. Dad did tug. The pumpkin did not fit! \"The pumpkin is so big!\" said Dad. Then Mom got a basket. The pumpkin went in the basket. A chipmunk ran up and sat in the backpack! What a day!",
+   "src": "ba"
+  },
+  {
+   "id": "meg-and-the-comet",
+   "step": "7C",
+   "title": "Meg and the comet",
+   "emoji": "🚀☄️",
+   "text": "Meg sat in the sandbox. She had a helmet and a box. \"This is my rocket,\" said Meg. \"Three, two, one, go!\" The rocket went up, up, up. Meg saw a comet. The comet had a trumpet. Honk, honk! \"Do you want some popcorn?\" said the comet. Meg had popcorn. Then Mom said, \"It is time for a bath, Meg.\" Meg went home. The rocket sat in the sandbox.",
+   "src": "ba"
+  }
+ ]
+}
