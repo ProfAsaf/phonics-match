@@ -18,7 +18,7 @@ export const STEP_G = {
   '7A': 1.55, '7B': 1.7, '7C': 1.9,
 };
 const BAD_KEYWORDS = new Set(['infinity', 'igloo']);
-const QTYPE_BUMP = { detail: 0, sequence: 0.1, vocab: 0.15, inference: 0.25, 'main-idea': 0.25, cause: 0.15, character: 0.1, compare: 0.2 };
+const QTYPE_BUMP = { detail: 0, sequence: 0.1, vocab: 0.15, inference: 0.25, 'main-idea': 0.25, cause: 0.15, character: 0.1, compare: 0.2, evidence: 0.3 };
 
 function prepare(raw) {
   const c = { ...raw };
@@ -526,12 +526,21 @@ const comp = [
   {
     id: 'comp.passage', strand: 'comp', name: 'Read a story or article', lo: 0.8, hi: 4.8,
     gen(b, rng, ctx) {
-      const p = nearest(C.passages?.passages || [], b, rng, ctx?.recent, (x) => `ps${x.id}`, { spread: 0.35 });
+      // Topic sets (three longer texts on one topic, set and part): a set starts at part 1, and once a
+      // part is read the next one usually comes next, when it fits the child's level.
+      const reads = ctx?.player?.reads || {};
+      const all = C.passages?.passages || [];
+      const open = all.filter((x) => !x.set || x.part === 1 || reads[`${x.set}-${x.part - 1}`]);
+      const next = open.filter((x) => x.set && x.part > 1 && !reads[x.id] && Math.abs(x.g - b) <= 0.6);
+      const p = next.length && rng() < 0.75 ? next.sort((x, y) => x.part - y.part)[0] : nearest(open, b, rng, ctx?.recent, (x) => `ps${x.id}`, { spread: 0.35 });
       if (!p) return null;
-      const passage = { id: p.id, title: p.title, text: p.text, emoji: p.emoji, mode: 'read' };
-      // three questions at a time; read again, a passage asks its next ones (wrapping round)
-      const times = ctx?.player?.reads?.[p.id]?.n || 0, nq = p.questions.length;
-      const qs = nq <= 3 ? p.questions : [0, 1, 2].map((j) => p.questions[(times * 3 + j) % nq]);
+      const passage = { id: p.id, title: p.title, text: p.text, emoji: p.emoji, mode: 'read', summary: p.summary || null, setTitle: p.setTitle || null, part: p.part || null };
+      // three questions at a time; read again, a passage asks its next ones (wrapping round). The
+      // evidence question (which sentence shows...) comes third, so the first read asks it.
+      const ev = p.questions.find((q) => q.type === 'evidence'), rest = p.questions.filter((q) => q !== ev);
+      const list = ev ? [...rest.slice(0, 2), ev, ...rest.slice(2)] : p.questions;
+      const times = ctx?.player?.reads?.[p.id]?.n || 0, nq = list.length;
+      const qs = nq <= 3 ? list : [0, 1, 2].map((j) => list[(times * 3 + j) % nq]);
       const items = qs.map((q) => ({
         passage, prompt: q.q, say: q.q, readingTest: true,
         options: [{ label: q.options[q.answer] }, ...q.options.filter((_, i) => i !== q.answer).map((l) => ({ label: l }))],

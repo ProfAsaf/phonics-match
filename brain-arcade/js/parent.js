@@ -129,7 +129,7 @@ function report(player, tab = 'math') {
     ${learned.length ? `<div class="learned-sum"><h4>Skills learned since the level check (${nLearned})</h4><p class="muted small">${learned.map((m) => `${esc(m.n)} (${when(m.t)}${m.f ? ', practising again' : ''})`).join(' · ')}</p>
       <p class="muted small">A skill counts as learned when the level estimate passes it and ${esc(player.name)}'s own answers show it: three in four right at that level, on two different days. For skills with a facts grid (adding, taking away, times tables, dividing, letters, letter sounds, numbers), three quarters of the facts each right on two different days. "Practising again" means recent answers at that level were mostly wrong.</p></div>` : ''}
     <div class="p-actions"><button class="btn redo">Redo the ${subject} level check</button></div>
-    ${subject === 'reading' ? readAloudSummary(player) + fluencySummary(player) : ''}`;
+    ${subject === 'reading' ? readAloudSummary(player) + retellSummary(player) + fluencySummary(player) : ''}`;
   $$('.strand', tb).forEach((b) => b.addEventListener('click', () => strandSheet(player, b.dataset.id)));
   $('.redo', tb).addEventListener('click', async () => {
     if (await confirmBox(`Start a new ${subject} level check for ${player.name}? Their history stays; the next ${subject} game starts with the check.`, { ok: 'Start new check' })) {
@@ -195,9 +195,25 @@ function activityTab(player, tb) {
     <svg viewBox="0 0 300 110" class="daybars">${list.map((x, i) => `<rect x="${8 + i * 20.5}" y="${92 - (x.q / maxQ) * 80}" width="15" height="${(x.q / maxQ) * 80}" rx="3" fill="#4dabf7"/><rect x="${8 + i * 20.5}" y="${92 - (x.ok / maxQ) * 80}" width="15" height="${(x.ok / maxQ) * 80}" rx="3" fill="#1c7ed6"/><text x="${15.5 + i * 20.5}" y="104" font-size="7.5" text-anchor="middle" fill="#8a93a6">${x.d.getDate()}</text>`).join('')}</svg>
     <p class="muted small">Light bars: questions per day. Dark: right on the first try.</p>
     ${gamesHTML(player)}
+    ${areasHTML(player)}
     ${chessHTML(player)}
     <h4>Recent answers</h4>
     <ul class="recent">${(player.log || []).slice(-25).reverse().map((l) => `<li class="${l.ok ? 'ok' : 'miss'}"><span>${l.ok ? '✓' : l.dk ? '🤔' : '✗'}</span><b>${esc(skillName(l.s))}</b><small>${gradeLabel(l.b)} · ${Math.round(l.ms / 100) / 10}s</small></li>`).join('') || '<li class="muted">No answers yet.</li>'}</ul>`;
+}
+
+// Where the questions went lately (the last 200 answers), by area. The game gives more time to what
+// matters most at the child's grade, and to the areas where the child is behind (curriculum.js).
+function areasHTML(player) {
+  const log = player.log || [];
+  if (log.length < 10) return '';
+  const by = { math: {}, reading: {} };
+  for (const l of log) { const st = E.SKILL[l.s]?.strand, sub = STRANDS[st]?.subject; if (sub) by[sub][st] = (by[sub][st] || 0) + 1; }
+  const rows = (sub) => {
+    const list = Object.entries(by[sub]).sort((a, b) => b[1] - a[1]), tot = list.reduce((a, [, n]) => a + n, 0);
+    return tot ? `<ul class="gamepicks"><li class="muted small">${SUBJECTS[sub].icon} ${SUBJECTS[sub].name} · ${tot} answers</li>${list.map(([id, n]) => `<li><span class="gp-name">${esc(STRANDS[id].name)}</span><span class="gp-bar"><i style="width:${Math.round((100 * n) / tot)}%"></i></span><small>${Math.round((100 * n) / tot)}%</small></li>`).join('')}</ul>` : '';
+  };
+  return `<h4>Recent questions by area</h4>${rows('math')}${rows('reading')}
+    <p class="muted small">Out of the last ${log.length} answers. More time goes to what matters most in ${gradeName(player.grade)} (in math the core work of the grade, in reading the foundations early on and comprehension later) and to the areas where ${esc(player.name)} is behind. Focus areas in Edit player add more.</p>`;
 }
 
 // Which games the child picks, and for how long: what is holding them.
@@ -260,6 +276,16 @@ function readAloudSummary(player) {
     <h4>🔤 Made-up words check</h4>
     ${checks.length ? `<table class="ra-table"><tr><th>Date</th><th>Letter sounds right (a minute)</th><th>Whole words</th></tr>${checks.slice(-8).reverse().map((x) => `<tr><td>${when(x.t)}</td><td>${x.cls}</td><td>${x.whole}</td></tr>`).join('')}</table>` : ''}
     <p class="muted small">${checks.length ? `Next check: ${due.due ? 'due now' : when(due.next)}. ` : 'No checks yet. '}Every two weeks, Read to me offers a one-minute check like the DIBELS nonsense-word part: you mark the sounds read wrong. These are ${name}'s own numbers over time; the game's words are not the school's, so compare trends, not the numbers.</p></div>`;
+}
+
+// After a passage (2nd grade up), the child tells it in one sentence, then compares with a model.
+function retellSummary(player) {
+  const r = player.retells || [];
+  if (!r.length) return '';
+  const when = (t) => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  const yes = r.filter((x) => x.self === 'yes').length, judged = r.filter((x) => x.self).length;
+  return `<div class="flu-sum"><h4>🗣️ One-sentence retells</h4><ul>${r.slice(-6).reverse().map((x) => `<li><b>${esc(x.title)}</b> · ${when(x.t)}: ${x.text ? `“${esc(x.text)}”` : '<span class="muted">said out loud</span>'}${x.self ? ` · ${x.self === 'yes' ? '👍 got the big idea' : '🤔 not quite'}` : ''}</li>`).join('')}</ul>
+    <p class="muted small">After a story or article (2nd grade up, once a round), ${esc(player.name)} tells what it was mostly about in one sentence, then sees a model sentence and says whether theirs got the big idea${judged ? `: ${yes} of ${judged} times, yes` : ''}. Typed ones show here; ask about the spoken ones.</p></div>`;
 }
 
 function fluencySummary(player) {

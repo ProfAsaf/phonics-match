@@ -31,6 +31,13 @@ Every skill area ("strand") has its own level on a grade scale: 0 = start of kin
 - Each question has a difficulty on the same scale. After every answer the game updates a probability distribution over the child's level in that strand, allowing for lucky guesses and slips (`js/model.js`). Between days it widens a little, so it follows a child who is learning.
 - **Level check:** each question is the one expected to teach the game the most about the child (`bestB`). Strands far outside the child's range are skipped; later strands start from what earlier ones showed.
 - **Practice:** most questions are pitched so the child gets about 80% right, some easier (review) and some harder (stretch). Two misses in a row make the next question easier. Wrong answers get a second try, then the right answer and a one-line explanation.
+- **Time by importance:** areas don't get equal time.
+  - Each strand counts by how much it matters at the child's grade (`strandImportance` in `js/curriculum.js`): letters and sounds early on, then phonics, then comprehension and vocabulary; in math, each grade's core work, such as times tables and fractions in 3rd grade.
+  - Each strand also counts by how far behind the child is there.
+  - Inside a strand, the grade's core skills come up more often, a few formats that teach little come up less (say, "which spelling is right?"), and skills for younger children step back after their grade.
+  - An important strand whose estimate dips below its easiest skills keeps coming at its easiest.
+  - In simulation, a 3rd grader behind in comprehension went from 14% to 35% passage questions, and from 5% to 13% times-table facts, while geometry fell from 21% to 8%. A 1st grader behind in reading spends about half the reading time on phonics, sound skills and sight words.
+  - Focus areas in Edit player still add more. The report's Activity tab shows "Recent questions by area".
 - Questions that test reading never read the text aloud; listening and math questions are read aloud for children who aren't reading fluently yet (adjustable per child).
 
 Simulated children (`test/sim.test.mjs`) check that the level check lands within about a quarter grade when school scores are entered, and within about 0.4 grade without them.
@@ -167,7 +174,13 @@ The ratings come from self-play (`node tools/chess-calibrate.mjs`): 36–100 gam
 | Geometry | Comprehension (Maze, passages, listening) |
 | | Spelling |
 
-The report shows each strand's level, the likely range, the typical level for the child's grade today, and the starting point from school scores. It also shows the growth since the level check (overall and per strand, in points, 100 to a grade) and the skills learned since then, by the same rule as the kids' growth page. Tap a strand for its skills (mastered / working on / coming next) and its history. The Activity tab shows which games the child picks, for how long, and what share of that time went on the questions (reading, answering, a second try, the explanation) rather than the game's turns.
+The report shows each strand's level, the likely range, the typical level for the child's grade today, and the starting point from school scores. It also shows the growth since the level check (overall and per strand, in points, 100 to a grade) and the skills learned since then, by the same rule as the kids' growth page. Tap a strand for its skills (mastered / working on / coming next) and its history. The Activity tab shows which games the child picks, for how long, and what share of that time went on the questions (reading, answering, a second try, the explanation) rather than the game's turns. It also shows where the last 200 answers went, by area.
+
+**Comprehension (stories and articles):**
+- **Word matching doesn't work.** The answer choices are written so a child can't find the right one by matching words with the passage, or by picking the odd one out. `node tools/overlap.mjs` measures both tricks; from 2nd grade up both are near chance, where word matching used to get 56% right.
+- **Evidence.** From 2.5 up, each passage has an evidence question ("Which sentence shows that …?"), whose options are four sentences from the text.
+- **Topic sets.** Four sets of three longer texts (280–450 words): Honeybees, The Moon, Animal Journeys and Volcanoes. Each set starts at part 1, and the next part usually comes next.
+- **One-sentence retell.** After a passage (2nd grade up, once a round), the child tells what it was mostly about, out loud or typed. Then they see a model sentence and say whether theirs got the big idea. The report's Reading tab lists the retells. `node tools/check-comp.mjs` checks rewrites and new sets.
 
 **Read-aloud check** (grown-up area): a one-minute oral reading fluency check, like the DIBELS ORF part. The child reads a story aloud while you tap any word they miss; the result is words correct per minute, compared with Hasbrouck & Tindal's (2017) norms. (Read to me, above, is the everyday practice; this check is a grade-level measure.)
 
@@ -180,7 +193,7 @@ The report shows each strand's level, the likely range, the typical level for th
 - `js/chess.js`: chess rules, free play and the computer opponents. `js/chess-ui.js`: the Chess game screen. `js/chess-rewards.js`: unlocks. `js/chess-pieces.js`: the piece drawings.
 - `js/readaloud.js`: Read to me and the made-up words check (screens). `js/readaloud-core.js`: its rules (decodable stories, choosing the story, scoring a read, moving the step, scoring the check). `js/sounds.js`: the letter sounds on the device.
 - `js/growth.js`, `js/growth-ui.js`: the kids' growth page. `js/family.js`: daily treasure and family garden. `js/bubble-album.js`: Balloon Pop's friends and themes. `js/chess-puzzles.js`: the puzzles.
-- `content/`: word lists, phonemic-awareness picture words, vocabulary (329), Maze items (149), sentences, true-or-silly sentences (232), passages (142; from 2nd grade up each has 5 questions and a re-read asks the next 3), listening stories (46), fluency passages. `phonics1.json` and `nonsense1.json` come from Phonics Match.
+- `content/`: word lists, phonemic-awareness picture words, vocabulary (329), Maze items (149), sentences, true-or-silly sentences (232), passages (209; from 2nd grade up each has 5 questions, plus an evidence question from 2.5, a summary, and a re-read asks the next 3; 12 are longer texts in four topic sets), listening stories (46), fluency passages. `phonics1.json` and `nonsense1.json` come from Phonics Match.
 - Adding content: writers follow `drafts/BRIEF.md`; `node tools/check-content.mjs <draft>` checks a draft (format, length by grade, banned words, duplicates, answer patterns) and `node tools/merge-content.mjs <drafts>` adds checked drafts to `content/`.
 - `fonts/`: Fredoka and Andika (SIL Open Font License).
 

@@ -7,7 +7,7 @@ import * as E from './engine.js';
 import { GAMES } from './games.js';
 import { speak, speakParts, speakMix, stopSpeech } from './speech.js';
 import { soundURL } from './sounds.js';
-import { sayTextOf, sayPartsOf, PRAISE, SECOND_TRY, TRY_AGAIN } from './lines.js';
+import { sayTextOf, sayPartsOf, PRAISE, SECOND_TRY, TRY_AGAIN, RETELL } from './lines.js';
 import { sfx } from './sfx.js';
 import { $, esc, wait, optionInner, centerIn } from './ui.js';
 import { store } from './store.js';
@@ -116,7 +116,7 @@ export async function runRound(root, { player, subject, game, placement = null, 
       el.passage.className = `passage ${p.mode}`;
       el.passage.innerHTML = p.mode === 'listen'
         ? `<div class="story-card"><span class="story-emoji">${p.emoji || '📖'}</span><b>${esc(p.title)}</b><button class="btn small hear">🔊 Hear the story</button></div>`
-        : `<h3>${p.emoji ? p.emoji + ' ' : ''}${esc(p.title)}</h3>${p.text.split(/\n\n+/).map((t) => `<p>${esc(t)}</p>`).join('')}`;
+        : `${p.setTitle ? `<div class="set-tag">📚 ${esc(p.setTitle)} · part ${p.part} of 3</div>` : ''}<h3>${p.emoji ? p.emoji + ' ' : ''}${esc(p.title)}</h3>${p.text.split(/\n\n+/).map((t) => `<p>${esc(t)}</p>`).join('')}`;
       $('.hear', el.passage)?.addEventListener('click', () => { lastPassage = null; speakItem(item, true); });
       if (lastPassage !== p.id) el.passage.scrollTop = 0;
     }
@@ -286,10 +286,50 @@ export async function runRound(root, { player, subject, game, placement = null, 
     }
   }
 
+  // After the last question about a passage (2nd grade up, once a round): tell it in one sentence,
+  // out loud or typed, then compare with a model summary. Not scored; a grown-up sees the typed
+  // ones in the report.
+  let retold = false;
+  async function retell(p) {
+    const t0 = performance.now();
+    const box = document.createElement('div');
+    box.className = 'retell';
+    box.innerHTML = `<div class="retell-card"><h3>🗣️ Tell it in one sentence</h3><p>What was <b>${esc(p.title)}</b> mostly about? Say it out loud, or type it.</p>
+      <textarea rows="2" maxlength="300" placeholder="It was about…" autocapitalize="sentences"></textarea>
+      <div class="row"><button class="btn primary done">Done ▶</button><button class="link skip">Skip</button></div></div>`;
+    el.play.appendChild(box);
+    speak(RETELL.ask);
+    const tap = (sels) => new Promise((r) => {
+      sels.forEach((s) => box.querySelector(s)?.addEventListener('click', () => r(s), { once: true }));
+      const arm = (x) => { if (x.type === 'exit') r('exit'); else resolvePick = arm; };
+      resolvePick = arm;
+    });
+    let how = await tap(['.done', '.skip']);
+    const text = box.querySelector('textarea')?.value.trim().slice(0, 300) || '';
+    let self = null;
+    if (how === '.done') {
+      box.querySelector('.retell-card').innerHTML = `<p class="muted">Here's one way to say it:</p><p class="model">${esc(p.summary)}</p>${text ? `<p class="mine">Yours: “${esc(text)}”</p>` : ''}<p>Did yours tell the big idea?</p>
+        <div class="row"><button class="btn yes">👍 Yes</button><button class="btn no">🤔 Not quite</button></div>`;
+      speak(RETELL.check);
+      how = await tap(['.yes', '.no']);
+      self = how === '.yes' ? 'yes' : how === '.no' ? 'no' : null;
+    }
+    resolvePick = null;
+    stopSpeech();
+    box.remove();
+    if (how !== '.skip' && how !== 'exit') {
+      (player.retells ||= []).push({ t: Date.now(), id: p.id, title: p.title, text, self });
+      if (player.retells.length > 50) player.retells.splice(0, player.retells.length - 50);
+    }
+    onQuestion(performance.now() - t0);
+  }
+
   let item;
   while (!exiting && (item = E.nextItem(sess))) {
     const res = await playItem(item);
     if (res === 'exit') break;
+    const p = item.passage;
+    if (p?.mode === 'read' && p.summary && !retold && !sess.placement && player.grade >= 2 && sess.queue[0]?.passage?.id !== p.id) { retold = true; await retell(p); }
     store.saveSoon();
   }
   stopSpeech();

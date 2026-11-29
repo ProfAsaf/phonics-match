@@ -26,6 +26,50 @@ export const STRANDS = {
 };
 
 export const SKILLS = [...MATH_SKILLS, ...READING_SKILLS];
+
+// Time by importance (the educator's review: time went evenly across areas, so a 3rd grader got
+// as much geometry as times tables). How much each strand matters at each grade, like the major
+// work of the math standards and the reading research (letters and sounds, then phonics, then
+// comprehension and vocabulary). The engine multiplies it by how far behind the child is.
+const IMPORTANCE = {
+  //          Pre-K  K    1st  2nd  3rd  4th+
+  letters: [1.6, 1.4, 0.6, 0.3, 0.3, 0.3],
+  pa: [1.4, 1.4, 1.2, 0.6, 0.4, 0.4],
+  phonics: [0.4, 1.3, 1.7, 1.3, 0.7, 0.6],
+  sight: [0.4, 1.0, 1.3, 1.0, 0.5, 0.5],
+  vocab: [1.3, 1.0, 0.9, 1.2, 1.4, 1.4],
+  comp: [1.3, 1.0, 1.0, 1.5, 2.0, 2.0],
+  spell: [0.3, 0.6, 0.8, 0.8, 0.7, 0.7],
+  count: [1.6, 1.5, 0.6, 0.4, 0.3, 0.3],
+  oa: [1.0, 1.4, 1.6, 1.4, 1.7, 1.0],
+  nbt: [0.5, 0.8, 1.5, 1.6, 0.9, 1.4],
+  nf: [0.3, 0.3, 0.5, 0.6, 1.5, 1.6],
+  md: [0.8, 0.6, 0.8, 1.0, 1.0, 0.9],
+  geo: [0.8, 0.7, 0.6, 0.6, 0.35, 0.5],
+};
+export const strandImportance = (strandId, grade) => IMPORTANCE[strandId]?.[Math.max(0, Math.min(5, Math.round(grade) + 1))] ?? 1;
+
+// Inside a strand: the skills that matter most at a grade (core) come up more often when they fit
+// the child's level (twice, or x times), a few formats that teach little come up less (w), and
+// skills for younger children step back after their grade (late: the last grade they're for).
+const SKILL_WEIGHTS = {
+  'count.objects': { core: [-1, 0] }, 'count.numeral': { core: [-1, 0] }, 'count.next': { core: [-1, 0] },
+  'oa.add': { core: [0, 2] }, 'oa.sub': { core: [0, 2] }, 'oa.missing': { core: [1, 2] }, 'oa.word': { core: [1, 2] }, 'oa.groups': { core: [2, 2] },
+  'oa.mult': { core: [3, 4], x: 4 }, 'oa.div': { core: [3, 4], x: 4 }, 'oa.multword': { core: [3, 4] }, 'oa.mult10': { core: [3, 3] }, 'oa.pattern': { w: 0.5 }, 'oa.evenodd': { w: 0.8 },
+  'nbt.tensones': { core: [1, 1] }, 'nbt.place': { core: [1, 3] }, 'nbt.add': { core: [1, 3] }, 'nbt.sub': { core: [1, 3] }, 'nbt.round': { core: [3, 3] }, 'nbt.mult': { core: [4, 5] }, 'nbt.div': { core: [4, 5] },
+  'nf.name': { core: [3, 3] }, 'nf.numberline': { core: [3, 3] }, 'nf.equiv': { core: [3, 4] }, 'nf.compare': { core: [3, 4] }, 'nf.add': { core: [4, 5] },
+  'md.measure': { core: [1, 2] }, 'md.time': { core: [1, 3] }, 'md.money': { core: [2, 2] }, 'md.area': { core: [3, 3] },
+  'geo.quads': { w: 0.5 }, 'geo.symmetry': { w: 0.7 }, 'geo.polygons': { w: 0.8 },
+  'letters.sound': { core: [-1, 0] }, 'letters.picture': { core: [-1, 0] },
+  'pa.rhyme': { late: 0 }, 'pa.syllables': { late: 0 }, 'pa.first': { late: 0 }, 'pa.blend': { core: [0, 1] }, 'pa.segment': { core: [0, 1] },
+  'phonics.readpic': { core: [0, 2] }, 'phonics.real': { core: [1, 2] }, 'phonics.heard': { w: 0.5 },
+  'comp.listen': { core: [-1, 0] }, 'comp.maze': { core: [2, 5] }, 'comp.passage': { core: [2, 5], x: 3 }, 'comp.truefalse': { w: 0.6 },
+  'spell.build': { core: [0, 2] }, 'spell.choose': { w: 0.5 },
+};
+export function skillWeight(skill, grade) {
+  const s = SKILL_WEIGHTS[skill.id];
+  return (skill.weight ?? 1) * (s?.w ?? 1) * (s?.core && grade >= s.core[0] && grade <= s.core[1] ? s.x ?? 2 : 1) * (s?.late != null && grade > s.late ? 0.4 : 1);
+}
 export const SKILL = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
 export const skillsOf = (strandId) => SKILLS.filter((s) => s.strand === strandId);
 for (const [id, st] of Object.entries(STRANDS)) st.id = id;

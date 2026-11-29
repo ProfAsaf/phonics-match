@@ -46,6 +46,12 @@ export const TEAM = {
 };
 export const VOICE_TEST = 'Hi! Which one rhymes with cat: dog, hat, or sun?';
 
+// ---- after a passage: tell it in one sentence
+export const RETELL = {
+  ask: 'Tell it in one sentence. What was it mostly about?',
+  check: 'Did yours tell the big idea?',
+};
+
 // ---- Read to me (a child reads a story aloud to a grown-up)
 export const READ_ALOUD = {
   intro: 'Read a story to a grown-up!',

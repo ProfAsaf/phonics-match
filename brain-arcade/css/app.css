@@ -999,3 +999,16 @@ summary { font-weight: 600; font-size: 16px; padding: 4px 0; }
 .ra-svg { width: 100%; max-width: 520px; display: block; }
 .snd-set { background: #fff; border-radius: 16px; padding: 4px 14px 10px; margin-top: 16px; }
 @media (max-width: 560px) { .nw-grid { grid-template-columns: repeat(3, 1fr); } .ra-chart { height: 150px; } .ra.reading, .ra.check { padding-bottom: calc(170px + var(--safe-b)); } } /* the grown-up bar wraps to two rows */
+
+/* ---- a topic set's name on its passages, and the one-sentence retell after a passage */
+.set-tag { display: inline-block; margin: 8px 0 0; padding: 2px 10px; border-radius: 10px; background: #e7f5ff; color: #1c7ed6; font: 600 14px var(--ui); }
+.retell { position: absolute; inset: 0; z-index: 40; display: flex; align-items: flex-start; justify-content: center; padding: calc(70px + var(--safe-t)) 16px 16px; background: rgba(30, 35, 55, .35); }
+.retell-card { background: #fff; border-radius: 24px; padding: 16px 20px; width: min(640px, 100%); box-shadow: 0 8px 40px rgba(0, 0, 0, .25); border: 4px solid #b2f2bb; display: flex; flex-direction: column; gap: 10px; }
+.retell-card h3 { margin: 0; font-size: clamp(22px, 3vw, 28px); }
+.retell-card p { margin: 0; font-size: clamp(18px, 1.2vw + 13px, 22px); line-height: 1.35; }
+.retell-card textarea { width: 100%; font: 22px var(--read); padding: 10px 12px; border-radius: 14px; border: 2px solid #ced4da; resize: none; }
+.retell-card .model { font-family: var(--read); background: #ebfbee; border-radius: 14px; padding: 10px 12px; }
+.retell-card .mine { font-family: var(--read); color: var(--muted); }
+.retell-card .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.retell-card .btn { min-height: 52px; }
+.retell-card .link { min-height: 44px; }

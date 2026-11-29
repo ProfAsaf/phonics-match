@@ -1,6 +1,6 @@
 // The adaptive engine: starting levels (from grade and school scores), the placement check,
 // choosing each next question, scoring answers, and the numbers the parent report shows.
-import { SUBJECTS, STRANDS, SKILL, skillsOf } from './curriculum.js';
+import { SUBJECTS, STRANDS, SKILL, skillsOf, strandImportance, skillWeight } from './curriculum.js';
 import { milestonesFor } from './gen/reading.js';
 import * as M from './model.js';
 import { expectedNow, schoolYearFraction } from './scale.js';
@@ -188,11 +188,17 @@ function chooseStrand(sess) {
   }
   const focus = sess.settings.focus?.[player.id] || {};
   const recent = sess.strandsUsed.slice(-2);
+  const expected = expectedNow(player.grade);
   const cands = ids.map((id) => {
     const i = strandInfo(player, id);
     let w = i.pIn * (1 + 1.5 * Math.min(i.sd, 1));
+    // time by importance: what matters most at the child's grade, and more where they are behind
+    const imp = strandImportance(id, player.grade);
+    w *= imp * Math.max(0.7, Math.min(1.8, 1 + 0.6 * (expected - i.mean)));
     if (i.state === 'mastered') w = 0.04;
-    if (i.state === 'notyet') w = i.pIn > 0.25 ? 0.05 : 0;
+    // not started yet (the level is below the strand's easiest skills): a strand that matters at this
+    // grade keeps coming at its easiest, since that is what the child needs (and the estimate can be off)
+    if (i.state === 'notyet') w = imp >= 1.2 && i.pIn > 0.1 ? 0.4 * imp : i.pIn > 0.25 ? 0.05 : 0;
     if (focus[id]) w *= 2.5;
     if (recent[1] === id) w *= 0.15; else if (recent[0] === id) w *= 0.5;
     if (Date.now() - (i.last || 0) > 3 * DAY) w *= 1.3;
@@ -227,7 +233,12 @@ function chooseSkill(sess, strandId, b) {
   if (!fits.length) fits = [...skills].sort((x, y) => Math.min(Math.abs(b - x.lo), Math.abs(b - x.hi)) - Math.min(Math.abs(b - y.lo), Math.abs(b - y.hi))).slice(0, 1);
   const lastSkill = sess.results[sess.results.length - 1]?.skill;
   const stats = sess.player.skills || {};
-  return weighted(sess.rng, fits.map((s) => ({ s, w: (s.weight ?? 1) * (s.id === lastSkill && fits.length > 1 ? 0.2 : 1) * (sess.placement && LOW_INFO.has(s.id) ? 0.25 : 1) / (1 + (sess.skillsUsed[s.id] || 0)) / (1 + Math.min(3, (stats[s.id]?.n || 0) / 30)) })), (x) => x.w).s;
+  // Skills answered a lot step back so others get a turn, but the core ones (weight over 1) only a little.
+  return weighted(sess.rng, fits.map((s) => {
+    const sw = sess.placement ? s.weight ?? 1 : skillWeight(s, sess.player.grade);
+    const often = 1 + Math.min(sw > 1 ? 0.5 : 3, (stats[s.id]?.n || 0) / 30);
+    return { s, w: (sw * (s.id === lastSkill && fits.length > 1 ? 0.2 : 1) * (sess.placement && LOW_INFO.has(s.id) ? 0.25 : 1)) / (1 + (sess.skillsUsed[s.id] || 0)) / often };
+  }), (x) => x.w).s;
 }
 
 function layoutOf(options) {
