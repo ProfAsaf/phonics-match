@@ -65,7 +65,7 @@ export function factsOf(item) {
       return (x = k.slice(2).match(SHAPE_RE)) ? [['shapes', x[1]]] : [];
     case 'sight.heard': return k.length > 2 ? [['sight', k.slice(2).toLowerCase()]] : [];
     case 'phonics.readpic': case 'phonics.heard': return k.length > 2 ? [['words', k.slice(2).toLowerCase()]] : [];
-    case 'spell.build': case 'spell.choose': return k.length > 2 ? [['spelling', k.slice(2).toLowerCase()]] : [];
+    case 'spell.build': case 'spell.choose': case 'spell.write': return k.length > 2 ? [['spelling', k.slice(2).toLowerCase()]] : [];
     default: return [];
   }
 }

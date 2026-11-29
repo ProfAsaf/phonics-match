@@ -196,6 +196,7 @@ function activityTab(player, tb) {
     <p class="muted small">Light bars: questions per day. Dark: right on the first try.</p>
     ${gamesHTML(player)}
     ${areasHTML(player)}
+    ${taughtHTML(player)}
     ${chessHTML(player)}
     <h4>Recent answers</h4>
     <ul class="recent">${(player.log || []).slice(-25).reverse().map((l) => `<li class="${l.ok ? 'ok' : 'miss'}"><span>${l.ok ? '✓' : l.dk ? '🤔' : '✗'}</span><b>${esc(skillName(l.s))}</b><small>${gradeLabel(l.b)} · ${Math.round(l.ms / 100) / 10}s</small></li>`).join('') || '<li class="muted">No answers yet.</li>'}</ul>`;
@@ -214,6 +215,20 @@ function areasHTML(player) {
   };
   return `<h4>Recent questions by area</h4>${rows('math')}${rows('reading')}
     <p class="muted small">Out of the last ${log.length} answers. More time goes to what matters most in ${gradeName(player.grade)} (in math the core work of the grade, in reading the foundations early on and comprehension later) and to the areas where ${esc(player.name)} is behind. Focus areas in Edit player add more.</p>`;
+}
+
+// Worked examples shown (teach.js): which skills, how often, and how the next answers went.
+function taughtHTML(player) {
+  const t = Object.entries(player.taught || {});
+  if (!t.length) return '';
+  const list = t.sort((a, b) => (b[1].last || 0) - (a[1].last || 0)).slice(0, 12);
+  const after = (id, since) => (player.log || []).filter((l) => l.s === id && l.t > since && !l.dk);
+  return `<h4>Shown how (worked examples)</h4><ul class="taught">${list.map(([id, r]) => {
+    const a = after(id, r.last), ok = a.filter((l) => l.ok).length;
+    const when = new Date(r.last).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    return `<li><b>${esc(E.SKILL[id]?.name || id)}</b><small>${r.n === 1 ? 'once' : `${r.n} times`}, last on ${when}${r.skips ? ` (skipped ${r.skips === 1 ? 'once' : `${r.skips} times`})` : ''}${a.length ? ` · since then ${ok} of ${a.length} right` : ''}</small></li>`;
+  }).join('')}</ul>
+    <p class="muted small">A short example of how to work it out, before a question on a skill that is new to ${esc(player.name)}, or after two misses in a row on it. Edit player can turn them off.</p>`;
 }
 
 // Which games the child picks, and for how long: what is holding them.
@@ -321,6 +336,13 @@ function editPlayer(player) {
         <option value="auto" ${!['on', 'off'].includes(p.settings.readToMe) ? 'selected' : ''}>Automatic (Kindergarten to 2nd grade)</option>
         <option value="on" ${p.settings.readToMe === 'on' ? 'selected' : ''}>On</option>
         <option value="off" ${p.settings.readToMe === 'off' ? 'selected' : ''}>Off</option></select></label>
+      <label>⌨️ Typed answers <select name="typeAnswers">
+        <option value="auto" ${!['on', 'off'].includes(p.settings.typeAnswers) ? 'selected' : ''}>Automatic (a number pad for math facts from Kindergarten, the letter keys for spelling from 1st grade)</option>
+        <option value="on" ${p.settings.typeAnswers === 'on' ? 'selected' : ''}>On at any grade</option>
+        <option value="off" ${p.settings.typeAnswers === 'off' ? 'selected' : ''}>Off: pick from answer choices</option></select></label>
+      <label>👀 Show how first <select name="teach">
+        <option value="on" ${p.settings.teach !== 'off' ? 'selected' : ''}>On: a short worked example when a skill is new, or after two misses</option>
+        <option value="off" ${p.settings.teach === 'off' ? 'selected' : ''}>Off</option></select></label>
       <label>Chess game <select name="chessMode">
         <option value="auto" ${!['free', 'real'].includes(p.settings.chessMode) ? 'selected' : ''}>Automatic (free play in Pre-K, real chess from K up)</option>
         <option value="free" ${p.settings.chessMode === 'free' ? 'selected' : ''}>Free play: move any piece anywhere, nothing to lose</option>
@@ -348,7 +370,7 @@ function editPlayer(player) {
   $$('.st-chip', f).forEach((b) => b.addEventListener('click', () => { const on = b.classList.contains('on'); $$(`.st-chip[data-m="${b.dataset.m}"]`, f).forEach((x) => x.classList.remove('on')); if (!on) b.classList.add('on'); }));
   $('.restart', f)?.addEventListener('click', async () => {
     if (!(await confirmBox(`Start ${p.name} over? This erases their answers, levels, history, stars, stickers and chess games. School scores and settings stay.`, { ok: 'Start over', danger: true }))) return;
-    for (const k of ['subjects', 'skills', 'history', 'log', 'days', 'seen', 'fluency', 'readAloud', 'lastSubject', 'greeted', 'chess']) delete player[k];
+    for (const k of ['subjects', 'skills', 'history', 'log', 'days', 'seen', 'fluency', 'readAloud', 'lastSubject', 'greeted', 'chess', 'taught']) delete player[k];
     player.stars = 0;
     player.stickers = [];
     E.reseed(player);
@@ -374,7 +396,7 @@ function editPlayer(player) {
       name, grade: +fd.get('grade'), avatar: $('.av-pick.on', f)?.dataset.a || p.avatar, color: $('.col-pick.on', f)?.dataset.c || p.color,
       school: { ...(anyIxl ? { ixl: ixlNew } : {}), ...(anyDib ? { dibels: dibNew } : {}) },
     };
-    const settings = { ...p.settings, subjectMode: fd.get('subjectMode'), readAloud: fd.get('readAloud'), readToMe: fd.get('readToMe') || 'auto', chessMode: fd.get('chessMode') || 'auto', team: !!fd.get('team') };
+    const settings = { ...p.settings, subjectMode: fd.get('subjectMode'), readAloud: fd.get('readAloud'), readToMe: fd.get('readToMe') || 'auto', typeAnswers: fd.get('typeAnswers') || 'auto', teach: fd.get('teach') || 'on', chessMode: fd.get('chessMode') || 'auto', team: !!fd.get('team') };
     if (!isNew) { settings.focus = {}; for (const id of Object.keys(STRANDS)) if (fd.get('focus_' + id)) settings.focus[id] = true; }
     let target;
     if (isNew) target = store.addPlayer({ ...fields, settings });

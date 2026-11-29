@@ -46,6 +46,51 @@ export const TEAM = {
 };
 export const VOICE_TEST = 'Hi! Which one rhymes with cat: dog, hat, or sun?';
 
+// ---- hints after a first miss, for the reading questions (math hints are made with each question,
+// in gen/math.js). They point to a way to find the answer, never the answer.
+export const HINTS = {
+  passage: {
+    detail: 'Look back in the story. Find the part that tells about it.',
+    sequence: 'Find that part in the story. What came just before it, and just after?',
+    vocab: 'Find the word in the story. Read the sentences around it for clues.',
+    inference: "The story doesn't say it straight out. What clues does it give?",
+    'main-idea': 'Think about the whole story, not just one part. What is it mostly about?',
+    cause: 'Find the part where it happens. What made it happen?',
+    character: 'Think about what the character says and does.',
+    compare: 'How are they the same, and how are they different? Look back to check.',
+    evidence: 'Read each sentence. Which one proves it, not just talks about it?',
+  },
+  vocab: {
+    picture: 'Say the word to yourself. Which picture shows it?',
+    category: 'Think about what kind of thing each one is.',
+    function: 'Think about what each one is used for.',
+    opposite: 'Opposites mean very different things, like hot and cold.',
+    synonym: 'Find the word that means almost the same thing.',
+    context: 'Read the sentence again. Which words give you a clue?',
+    prefix: 'Look at the start of the word. What does that part mean?',
+    suffix: 'Look at the end of the word. What does that part mean?',
+    homophone: 'These words sound the same but mean different things. Which one fits?',
+    multimeaning: 'This word has more than one meaning. Which one fits here?',
+    analogy: 'How do the first two words go together? The last two go together the same way.',
+  },
+  maze: 'Read the whole sentence with each word. Which one makes sense?',
+  sentpic: 'Read every word of the sentence. Which picture shows all of it?',
+  truefalse: 'Read it again slowly. Could it really happen?',
+  heard: 'Listen again. Look at every letter: the start, the middle and the end.',
+  readpic: 'Point to each letter and say its sound. Then put the sounds together.',
+  real: 'Sound out each one. Which one is a word you know?',
+  spell: 'Say the word slowly. Write a letter for each sound you hear.',
+  rhyme: 'Rhyming words sound the same at the end. Say each one with the first word.',
+  sounds: 'Say the word slowly. Listen for each sound, one at a time.',
+  listen: 'Think back to the story. Tap the speaker to hear it again.',
+};
+
+// ---- worked examples (teach.js): the card's own lines
+export const TEACH = {
+  watch: "Let's see how!",
+  yourTurn: 'Now you try!',
+};
+
 // ---- after a passage: tell it in one sentence
 export const RETELL = {
   ask: 'Tell it in one sentence. What was it mostly about?',

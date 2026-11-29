@@ -119,7 +119,7 @@ export async function speakParts(parts, { rate: r, interrupt = true } = {}) {
 
 // Speak and play in order, as one line that a tap or the next line cuts short: text (the voice) and
 // recordings kept on the device ({ url, before, after, gap }: a letter sound, with something to
-// light up while it plays). Resolves true if it got to the end.
+// light up while it plays; with no url, before/after light it for hold ms). Resolves true if it got to the end.
 export async function speakMix(steps, { rate: r } = {}) {
   const busy = synth && (synth.speaking || synth.pending);
   stopSpeech();
@@ -133,6 +133,10 @@ export async function speakMix(steps, { rate: r } = {}) {
       const ok = await playSrc(st.url, 1, my, 3000);
       st.after?.();
       stats[ok ? 'sound' : 'soundFail']++;
+    } else if (st.before) { // a step with nothing to play: light it up for a moment (hold ms)
+      st.before();
+      await new Promise((res) => setTimeout(res, st.hold ?? 600));
+      st.after?.();
     }
     if (my !== seq) return false;
     await new Promise((res) => setTimeout(res, st.wait ?? st.gap ?? 380));

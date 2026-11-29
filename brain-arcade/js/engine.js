@@ -6,6 +6,7 @@ import * as M from './model.js';
 import { expectedNow, schoolYearFraction } from './scale.js';
 import { shuffle, weighted, normal, pick } from './rng.js';
 import { learn, recordMastery } from './growth.js';
+import { typingFor, asDigits } from './typing.js';
 
 const DAY = 86400000;
 const STATUS_OFFSET = { above: 0.5, at: 0.1, below: -0.4, wellbelow: -0.9 };
@@ -207,12 +208,14 @@ function chooseStrand(sess) {
   return weighted(rng, cands).id;
 }
 
-function targetDifficulty(sess, strandId) {
+// c: the chance of a guess being right. A typed answer (c near 0) is harder to get right than a
+// four-way choice at the same level, so it is asked a little easier to keep about 80% right.
+function targetDifficulty(sess, strandId, c = 0.25) {
   const st = STRANDS[strandId];
   const i = strandInfo(sess.player, strandId);
   const { rng } = sess;
   let b;
-  if (sess.placement) b = M.bestB(lpOf(st8(sess.player, strandId)), st.lo, st.hi, { c: 0.25, slip: 0.06 }) + normal(rng, 0, 0.05);
+  if (sess.placement) b = M.bestB(lpOf(st8(sess.player, strandId)), st.lo, st.hi, { c, slip: 0.06 }) + normal(rng, 0, 0.05);
   else {
     const r = rng();
     let target = r < 0.15 ? 0.93 : r < 0.35 ? 0.6 : 0.8;
@@ -220,7 +223,7 @@ function targetDifficulty(sess, strandId) {
     if (last2.length === 2 && last2.every((x) => !x.correct)) target = Math.max(target, 0.9); // two misses: ease off
     const streak = sess.results.slice(-4);
     if (streak.length === 4 && streak.every((x) => x.correct) && target === 0.8) target = 0.7;
-    b = M.targetB(i.mean, Math.min(i.sd, 0.6), target, { c: 0.25 }) + normal(rng, 0, 0.1);
+    b = M.targetB(i.mean, Math.min(i.sd, 0.6), target, { c }) + normal(rng, 0, 0.1);
   }
   return Math.max(st.lo, Math.min(st.hi, b));
 }
@@ -284,12 +287,17 @@ export function nextItem(sess) {
       if (sess.placement) borrowPrior(sess.player, sess.subject, strandId);
       const b = targetDifficulty(sess, strandId);
       const skill = want || chooseSkill(sess, strandId, b);
-      const bb = Math.max(skill.lo, Math.min(skill.hi, b));
+      // a number-pad question (math facts, sums, word problems) when the child types answers; it and
+      // the other answers a child builds (spelling, sound boxes) are aimed a little easier
+      const typed = skill.typed === 'digits' && typingFor(sess.player, 'digits');
+      const built = typed || (skill.typed && skill.typed !== 'digits');
+      const bb = Math.max(skill.lo, Math.min(skill.hi, built ? targetDifficulty(sess, strandId, 0.02) : b));
       let made = null;
       for (let k = 0; k < 4 && !made; k++) {
         const it = skill.gen(bb, sess.rng, { recent: seen, player: sess.player });
         if (it && !(sess.keys.has(it.key) && k < 3)) made = it;
       }
+      if (made && typed) made = asDigits(made);
       if (made) {
         item = finishItem(sess, skill, made, bb);
         if (made.followUps?.length) {

@@ -4,6 +4,10 @@
 // read; listening questions always speak.
 import { int, pick, shuffle, chance, lerpT, sample } from '../rng.js';
 import * as S from '../svg.js';
+import { HINTS } from '../lines.js';
+import { typingFor } from '../typing.js';
+
+const hint = (text, again = false) => ({ hint: text, hintSay: text, hintAgain: again }); // again: then say the question once more
 
 let C = null;
 export function setContent(content) { C = prepare(content); }
@@ -187,7 +191,7 @@ const pa = [
       return {
         prompt: 'Which one rhymes?', say: `Which one rhymes with ${tw.word}?`, listen: true, sayOptions: true,
         visual: { html: emo(tw.emoji) }, options: [pic(cw), ...dist.map(pic)],
-        why: `${tw.word} and ${cw.word} rhyme. They end the same way.`, key: `rh${tw.word}${cw.word}`,
+        why: `${tw.word} and ${cw.word} rhyme. They end the same way.`, key: `rh${tw.word}${cw.word}`, ...hint(HINTS.rhyme, true),
       };
     },
   },
@@ -231,7 +235,7 @@ const pa = [
           prompt: pos === 'middle' ? 'Same middle sound?' : `Which one ${word} the same?`,
           say: pos === 'middle' ? `Which one has the same middle sound as ${tw.word}?` : `Which one ${word} with the same sound as ${tw.word}?`,
           listen: true, sayOptions: true, visual: { html: emo(tw.emoji) }, options: [pic(cw), ...dist.map(pic)],
-          why: `${tw.word} and ${cw.word} have the same ${pos} sound.`, key: `p${pos[0]}${tw.word}${cw.word}`,
+          why: `${tw.word} and ${cw.word} have the same ${pos} sound.`, key: `p${pos[0]}${tw.word}${cw.word}`, ...hint(HINTS.sounds, true),
         };
       }
       return null;
@@ -249,7 +253,7 @@ const pa = [
       return {
         prompt: 'How many sounds?', say: `Say it slowly. How many sounds do you hear in ${w.word}?`, listen: true,
         visual: { html: emo(w.emoji) }, options: [opts[n - 2], ...opts.filter((o) => o.value !== n)], sortOptions: true,
-        why: `Stretch it out: ${w.word} has ${n} sounds.`, key: `pc${w.word}`, b: diff(w),
+        why: `Stretch it out: ${w.word} has ${n} sounds.`, key: `pc${w.word}`, b: diff(w), ...hint(HINTS.sounds, true),
       };
     },
   },
@@ -345,7 +349,7 @@ const sounds = [
     },
   },
   {
-    id: 'pa.segment', strand: 'pa', name: 'Sound boxes: one sound in each box', lo: 0.2, hi: 1.6, weight: 2.5,
+    id: 'pa.segment', strand: 'pa', name: 'Sound boxes: one sound in each box', lo: 0.2, hi: 1.6, weight: 2.5, typed: 'tiles',
     gen(b, rng, ctx) {
       const w = nearest(C.segWords, b, rng, ctx?.recent, (x) => `sg${x.word}`, { gOf: segG, spread: 0.2 });
       if (!w) return null;
@@ -368,7 +372,7 @@ const sounds = [
         prompt: 'Sound boxes: one sound in each box', say: `Say the sounds in ${w.word}. Put each sound in a box.`, listen: true, hideSayText: true,
         visual: w.picture ? { html: emo(w.picture, 'small') } : null, options: [],
         why: `"${w.word}" has ${n} sounds: ${w.letters.join(' | ')}`, whySay: `${w.word[0].toUpperCase() + w.word.slice(1)} has ${n} sounds.`, whySounds: true,
-        key: `sg${w.word}`, b: segG(w), c: 0.02,
+        key: `sg${w.word}`, b: segG(w), c: 0.02, ...hint(HINTS.sounds, true),
       };
     },
   },
@@ -397,7 +401,7 @@ const phonics = [
       return {
         prompt: 'Read the word. Tap its picture.', say: 'Read the word, then tap its picture.', readingTest: true,
         visual: { html: big(w.word) }, options: [{ label: '', emoji: w.picture }, ...dist.map((x) => ({ label: '', emoji: x.picture }))],
-        why: `This word says "${w.word}".`, whySay: `This word says ${w.word}.`, key: `rp${w.word}`, b: w.g,
+        why: `This word says "${w.word}".`, whySay: `This word says ${w.word}.`, key: `rp${w.word}`, b: w.g, ...hint(HINTS.readpic),
       };
     },
   },
@@ -412,7 +416,7 @@ const phonics = [
         return {
           prompt: 'Tap the word you hear', say: `Tap the word: ${w.word}.`, listen: true, hideSayText: true,
           options: [wordOpt(w.word), ...d.map(wordOpt)], why: `The word was "${w.word}".`, whySay: `The word was ${w.word}.`,
-          key: `hw${w.word}`, b: w.g + 0.05,
+          key: `hw${w.word}`, b: w.g + 0.05, ...hint(HINTS.heard, true),
         };
       }
       return null;
@@ -428,7 +432,7 @@ const phonics = [
       return {
         prompt: 'Which one is a real word?', say: 'Read them. Which one is a real word?', readingTest: true,
         options: [wordOpt(real.word), ...fakes.map((f) => wordOpt(f.word))], why: `"${real.word}" is a real word. The others are made up.`,
-        key: `rw${real.word}`, b: real.g + 0.15, a: 1.8,
+        key: `rw${real.word}`, b: real.g + 0.15, a: 1.8, ...hint(HINTS.real),
       };
     },
   },
@@ -444,7 +448,7 @@ const sight = [
       return {
         prompt: 'Tap the word you hear', say: `Tap the word: ${w.word}.`, listen: true, hideSayText: true,
         options: [wordOpt(w.word), ...w.distractors.slice(0, 3).map(wordOpt)], why: `The word was "${w.word}".`, whySay: `The word was ${w.word}.`,
-        key: `sw${w.word}`, b: w.g, timed: true,
+        key: `sw${w.word}`, b: w.g, timed: true, ...hint(HINTS.heard, true),
       };
     },
   },
@@ -463,7 +467,7 @@ const vocab = [
         prompt: it.prompt, context: it.context, say: it.say || it.prompt, sayOptions: !!it.sayOptions || opts.some((o) => o.emoji),
         listen: it.g < 0.8, autoSayLevel: 2.6,
         options: [correct, ...opts.filter((_, i) => i !== it.answer)], why: it.why, key: `vo${it.id}`, b: it.g,
-        vocabType: it.type,
+        vocabType: it.type, ...(HINTS.vocab[it.type] ? hint(HINTS.vocab[it.type]) : {}),
       };
     },
   },
@@ -479,7 +483,7 @@ const comp = [
       const passage = { id: st.id, title: st.title, text: st.text, emoji: st.questions[0].options[st.questions[0].answer].emoji, mode: 'listen' };
       const items = st.questions.map((q, i) => {
         const opts = q.options.map((o) => ({ label: '', emoji: o.emoji, say: o.label }));
-        return { passage, prompt: q.q, say: q.q, listen: true, sayOptions: true, options: [opts[q.answer], ...opts.filter((_, j) => j !== q.answer)], why: q.why, key: `ls${st.id}`, b: st.g + i * 0.15 };
+        return { passage, prompt: q.q, say: q.q, listen: true, sayOptions: true, options: [opts[q.answer], ...opts.filter((_, j) => j !== q.answer)], why: q.why, key: `ls${st.id}`, b: st.g + i * 0.15, ...hint(HINTS.listen) };
       });
       return { ...items[0], followUps: items.slice(1) };
     },
@@ -493,7 +497,7 @@ const comp = [
       return {
         prompt: 'Read it. Tap the picture.', say: 'Read the sentence, then tap the picture it tells about.', readingTest: true,
         visual: { html: big(it.text, 'read sentence') }, options: [opts[it.answer], ...opts.filter((_, i) => i !== it.answer)],
-        why: it.why, key: `sp${it.id}`, b: it.g,
+        why: it.why, key: `sp${it.id}`, b: it.g, ...hint(HINTS.sentpic),
       };
     },
   },
@@ -519,7 +523,7 @@ const comp = [
       return {
         prompt: 'Which word fits?', say: 'Read it. Which word makes sense in the blank?', readingTest: true,
         visual: { html }, options: [wordOpt(it.options[it.answer]), ...it.options.filter((_, i) => i !== it.answer).map(wordOpt)],
-        why: it.why, key: `mz${it.id}`, b: it.g,
+        why: it.why, key: `mz${it.id}`, b: it.g, ...hint(HINTS.maze),
       };
     },
   },
@@ -544,7 +548,7 @@ const comp = [
       const items = qs.map((q) => ({
         passage, prompt: q.q, say: q.q, readingTest: true,
         options: [{ label: q.options[q.answer] }, ...q.options.filter((_, i) => i !== q.answer).map((l) => ({ label: l }))],
-        why: q.why, key: `ps${p.id}`, b: p.g + (QTYPE_BUMP[q.type] ?? 0.1), qtype: q.type,
+        why: q.why, key: `ps${p.id}`, b: p.g + (QTYPE_BUMP[q.type] ?? 0.1), qtype: q.type, ...(HINTS.passage[q.type] ? hint(HINTS.passage[q.type]) : {}),
       }));
       return { ...items[0], followUps: items.slice(1) };
     },
@@ -554,11 +558,20 @@ const comp = [
 // ================================================================== SPELLING
 const spell = [
   {
-    id: 'spell.build', strand: 'spell', name: 'Spell words with letter tiles', lo: 0.4, hi: 2.0,
+    id: 'spell.build', strand: 'spell', name: 'Spell words you hear (short words)', lo: 0.4, hi: 2.0, typed: 'letters',
     gen(b, rng, ctx) {
       const pool = C.bank.filter((w) => w.src === 1 && w.word.length >= 2 && w.word.length <= 6 && /^[a-z]+$/.test(w.word));
-      const w = nearest(pool, b - 0.15, rng, ctx?.recent, (x) => `sb${x.word}`, { spread: 0.25 });
+      const keys = typingFor(ctx?.player, 'letters', b); // the whole alphabet instead of the word's own tiles
+      const w = nearest(pool, b - (keys ? 0.3 : 0.15), rng, ctx?.recent, (x) => `sb${x.word}`, { spread: 0.25 });
       if (!w) return null;
+      if (keys) {
+        return {
+          kind: 'spell', input: 'letters', slots: true, answerText: w.word, prompt: 'Spell the word you hear', say: `Spell ${w.word}.`, listen: true, hideSayText: true,
+          visual: w.picture ? { html: emo(w.picture, 'small') } : null, options: [],
+          why: `${w.word} is spelled ${w.word.toUpperCase().split('').join(' - ')}.`, whySay: `${w.word} is spelled ${w.word.split('').join(', ')}.`,
+          key: `sb${w.word}`, b: w.g + 0.3, c: 0.02, ...hint(HINTS.spell, true),
+        };
+      }
       const extra = [];
       const vowels = 'aeiou'.split('').filter((v) => !w.word.includes(v));
       extra.push(pick(rng, vowels));
@@ -570,12 +583,13 @@ const spell = [
         kind: 'spell', answerText: w.word, tiles, prompt: 'Spell the word you hear', say: `Spell ${w.word}.`, listen: true, hideSayText: true,
         visual: w.picture ? { html: emo(w.picture, 'small') } : null, options: [],
         why: `${w.word} is spelled ${w.word.toUpperCase().split('').join(' - ')}.`, whySay: `${w.word} is spelled ${w.word.split('').join(', ')}.`,
-        key: `sb${w.word}`, b: w.g + 0.15, c: 0.02,
+        key: `sb${w.word}`, b: w.g + 0.15, c: 0.02, ...hint(HINTS.spell, true),
       };
     },
   },
   {
     id: 'spell.choose', strand: 'spell', name: 'Which spelling is right?', lo: 0.8, hi: 4.5,
+    available: (player) => !typingFor(player, 'letters'),
     gen(b, rng, ctx) {
       const w = nearest(C.spelling?.words || [], b, rng, ctx?.recent, (x) => `sc${x.word}`, { spread: 0.3 });
       if (!w) return null;
@@ -583,6 +597,22 @@ const spell = [
         prompt: 'Which spelling is right?', say: `${w.word}. ${w.sentence} Which spelling of ${w.word} is right?`, listen: true, hideSayText: true,
         options: [wordOpt(w.word), ...w.misspellings.slice(0, 3).map(wordOpt)], why: `"${w.word}" is spelled ${w.word.toUpperCase().split('').join('-')}.`,
         whySay: `${w.word} is spelled ${w.word.split('').join(', ')}.`, key: `sc${w.word}`, b: w.g,
+      };
+    },
+  },
+  {
+    // Spelling test style: the word, a sentence with it, the word again; the child types it with the
+    // whole alphabet, with no boxes to give away its length.
+    id: 'spell.write', strand: 'spell', name: 'Write words you hear', lo: 0.8, hi: 4.5, typed: 'letters',
+    available: (player) => typingFor(player, 'letters'),
+    gen(b, rng, ctx) {
+      const pool = (C.spelling?.words || []).filter((w) => /^[a-z]+$/.test(w.word));
+      const w = nearest(pool, b - 0.25, rng, ctx?.recent, (x) => `sc${x.word}`, { spread: 0.3 });
+      if (!w) return null;
+      return {
+        kind: 'spell', input: 'letters', answerText: w.word, prompt: 'Write the word you hear', say: `Write the word ${w.word}. ${w.sentence} ${w.word[0].toUpperCase() + w.word.slice(1)}.`, listen: true, hideSayText: true,
+        options: [], why: `"${w.word}" is spelled ${w.word.toUpperCase().split('').join('-')}.`, whySay: `${w.word} is spelled ${w.word.split('').join(', ')}.`,
+        key: `sc${w.word}`, b: w.g + 0.25, c: 0.02, ...hint(HINTS.spell, true),
       };
     },
   },

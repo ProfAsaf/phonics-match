@@ -55,7 +55,7 @@ export const strandImportance = (strandId, grade) => IMPORTANCE[strandId]?.[Math
 const SKILL_WEIGHTS = {
   'count.objects': { core: [-1, 0] }, 'count.numeral': { core: [-1, 0] }, 'count.next': { core: [-1, 0] },
   'oa.add': { core: [0, 2] }, 'oa.sub': { core: [0, 2] }, 'oa.missing': { core: [1, 2] }, 'oa.word': { core: [1, 2] }, 'oa.groups': { core: [2, 2] },
-  'oa.mult': { core: [3, 4], x: 4 }, 'oa.div': { core: [3, 4], x: 4 }, 'oa.multword': { core: [3, 4] }, 'oa.mult10': { core: [3, 3] }, 'oa.pattern': { w: 0.5 }, 'oa.evenodd': { w: 0.8 },
+  'oa.mult': { core: [3, 4], x: 4 }, 'oa.div': { core: [3, 4], x: 4 }, 'oa.multword': { core: [3, 4] }, 'oa.mult10': { core: [3, 3] }, 'oa.pattern': { w: 0.5 }, 'oa.evenodd': { w: 0.5 },
   'nbt.tensones': { core: [1, 1] }, 'nbt.place': { core: [1, 3] }, 'nbt.add': { core: [1, 3] }, 'nbt.sub': { core: [1, 3] }, 'nbt.round': { core: [3, 3] }, 'nbt.mult': { core: [4, 5] }, 'nbt.div': { core: [4, 5] },
   'nf.name': { core: [3, 3] }, 'nf.numberline': { core: [3, 3] }, 'nf.equiv': { core: [3, 4] }, 'nf.compare': { core: [3, 4] }, 'nf.add': { core: [4, 5] },
   'md.measure': { core: [1, 2] }, 'md.time': { core: [1, 3] }, 'md.money': { core: [2, 2] }, 'md.area': { core: [3, 3] },
@@ -63,8 +63,8 @@ const SKILL_WEIGHTS = {
   'letters.sound': { core: [-1, 0] }, 'letters.picture': { core: [-1, 0] },
   'pa.rhyme': { late: 0 }, 'pa.syllables': { late: 0 }, 'pa.first': { late: 0 }, 'pa.blend': { core: [0, 1] }, 'pa.segment': { core: [0, 1] },
   'phonics.readpic': { core: [0, 2] }, 'phonics.real': { core: [1, 2] }, 'phonics.heard': { w: 0.5 },
-  'comp.listen': { core: [-1, 0] }, 'comp.maze': { core: [2, 5] }, 'comp.passage': { core: [2, 5], x: 3 }, 'comp.truefalse': { w: 0.6 },
-  'spell.build': { core: [0, 2] }, 'spell.choose': { w: 0.5 },
+  'comp.listen': { core: [-1, 0] }, 'comp.maze': { core: [2, 5] }, 'comp.passage': { core: [2, 5], x: 3 }, 'comp.truefalse': { w: 0.4 },
+  'spell.build': { core: [0, 2] }, 'spell.choose': { w: 0.5 }, 'spell.write': { core: [1, 3] },
 };
 export function skillWeight(skill, grade) {
   const s = SKILL_WEIGHTS[skill.id];

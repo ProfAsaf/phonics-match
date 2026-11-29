@@ -30,7 +30,14 @@ Every skill area ("strand") has its own level on a grade scale: 0 = start of kin
 
 - Each question has a difficulty on the same scale. After every answer the game updates a probability distribution over the child's level in that strand, allowing for lucky guesses and slips (`js/model.js`). Between days it widens a little, so it follows a child who is learning.
 - **Level check:** each question is the one expected to teach the game the most about the child (`bestB`). Strands far outside the child's range are skipped; later strands start from what earlier ones showed.
-- **Practice:** most questions are pitched so the child gets about 80% right, some easier (review) and some harder (stretch). Two misses in a row make the next question easier. Wrong answers get a second try, then the right answer and a one-line explanation.
+- **Practice:** most questions are pitched so the child gets about 80% right, some easier (review) and some harder (stretch). Two misses in a row make the next question easier. A wrong answer gets a hint and a second try, then the right answer and a one-line explanation.
+- **Teach first** (`js/teach.js`): before a question on a skill that is new to the child, or after two misses in a row on it, a short worked example shows one way to do it, step by step, while the voice says each step. There are 37 examples covering 24 of the skills children meet most, each about 20–40 seconds: count each one once, count on, make a ten, think addition, skip count, break a times fact apart, carry and trade tens, fractions as parts, number-line jumps, area and perimeter, the clock, rhymes, blending, sounding out, spelling sounds, context clues, trying each word in a sentence, looking back in a story, the main idea, and which sentence proves it.
+  - The child can tap Next to go faster, Again to watch it again, or Skip. At most two a round, none in a level check, none for a skill all below the child's level, and the same skill at most once a day after misses. The examples take turns, so a second showing is a different one where there is one.
+  - The report's Activity tab lists them, with how the answers went since. Edit player → Show how first turns them off.
+  - `drafts/teach-gallery.html` (served by `node tools/serve.mjs`) shows every example's steps on one page, for checking them.
+- **Hints:** a first miss shows a hint that points to a way to work it out, never the answer. Math hints are made with each question ("Make a ten: 8 + 2 = 10. Then add the 3 that are left." "Think multiplication: 8 × what makes 56?"). Reading hints go by the kind of question: for a passage, by its question type ("The story doesn't say it straight out. What clues does it give?"); for vocabulary, by its kind (context clue, opposite, prefix...).
+- **Typed answers** (`js/keypad.js`, `js/typing.js`): math facts, sums, differences, missing numbers and word problems are answered on a number pad from Kindergarten up, and spelling with the whole alphabet (ABC order) from 1st grade. The easiest words keep their letter tiles. "Which spelling is right?" becomes "Write the word you hear": the word, a sentence with it, the word again. A typed answer gets a second try too, and a spelling keeps its right first letters. Typed questions are aimed a little easier, since a guess almost never works; in simulation a 3rd grader gets about 75% of them right, with honest levels. Edit player → Typed answers can turn them off, or on at any grade. A hardware keyboard works too.
+- **Fewer two-choice questions:** true-or-silly and even-or-odd come up less often.
 - **Time by importance:** areas don't get equal time.
   - Each strand counts by how much it matters at the child's grade (`strandImportance` in `js/curriculum.js`): letters and sounds early on, then phonics, then comprehension and vocabulary; in math, each grade's core work, such as times tables and fractions in 3rd grade.
   - Each strand also counts by how far behind the child is there.
@@ -188,7 +195,7 @@ The report shows each strand's level, the likely range, the typical level for th
 
 - `js/model.js`: the ability model. `js/engine.js`: starting levels, level check, question choice, scoring, report numbers.
 - `js/curriculum.js`: subjects and strands. `js/gen/math.js`, `js/gen/reading.js`: about 80 question generators.
-- `js/play.js`: the play screen. `js/games.js`: the list of games. `js/skin.js`: what every game can do. `js/app.js`: kid screens. `js/parent.js`: grown-up area.
+- `js/play.js`: the play screen (hints, typed answers, worked examples). `js/keypad.js`: the number pad and the letter keys. `js/typing.js`: who types which answers. `js/teach.js`: the worked examples and when they come. `js/games.js`: the list of games. `js/skin.js`: what every game can do. `js/app.js`: kid screens. `js/parent.js`: grown-up area.
 - `js/balloons.js`, `js/bubbles.js`: Balloon Pop and its bubbles. `js/monster.js`, `js/monster-pet.js`, `js/monster-art.js`: Monster Munch's screen, rules and drawings. `js/rocket.js`, `js/space.js`, `js/space-art.js`: Rocket Ride's screen, trip and drawings.
 - `js/chess.js`: chess rules, free play and the computer opponents. `js/chess-ui.js`: the Chess game screen. `js/chess-rewards.js`: unlocks. `js/chess-pieces.js`: the piece drawings.
 - `js/readaloud.js`: Read to me and the made-up words check (screens). `js/readaloud-core.js`: its rules (decodable stories, choosing the story, scoring a read, moving the step, scoring the check). `js/sounds.js`: the letter sounds on the device.
@@ -211,6 +218,8 @@ node tools/ui-test.mjs growth    # the growth page (from simulated weeks of play
 node tools/ui-test.mjs puzzles   # chess puzzles: solving, a miss, badges
 node tools/ui-test.mjs team      # team play: cheers, a team day, team prizes
 node tools/ui-test.mjs readaloud # Read to me (three reads, missed words, the check, the report), letter sounds, Blend it, Sound boxes
+node tools/ui-test.mjs comp      # passages: a topic set's next part, evidence questions, the retell, the report
+node tools/ui-test.mjs teach     # worked examples (watched, moving on by themselves, skipped), the number pad, the letter keys, hints, the report
 ```
 Add `iphone` or `ipadL` to run a scenario at another size. To keep it short, the full run's bubbles have two sizes instead of three and its flights are faster; the `balloons` and `rocket` scenarios play them for real.
 

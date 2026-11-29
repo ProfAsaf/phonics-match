@@ -1,13 +1,18 @@
 // The play screen: question on top (or left), the game world below (or right).
-// Right answer: the game celebrates. Wrong: one more try, then the right answer and a short
-// explanation. A right answer on the second try lights up, but the game's turn (a treat, a chess
-// move, fuel, bubbles) is only for a first try, so guessing doesn't pay. During a level check
+// Right answer: the game celebrates. Wrong: a hint and one more try, then the right answer and a
+// short explanation. A right answer on the second try lights up, but the game's turn (a treat, a
+// chess move, fuel, bubbles) is only for a first try, so guessing doesn't pay. During a level check
 // there is no right/wrong feedback, just "got it".
+// Before a question on a skill that is new to the child (or missed twice in a row), a short worked
+// example shows how (teach.js). Some answers are typed: a number pad for math facts, the letter keys
+// for spelling (keypad.js).
 import * as E from './engine.js';
 import { GAMES } from './games.js';
 import { speak, speakParts, speakMix, stopSpeech } from './speech.js';
 import { soundURL } from './sounds.js';
-import { sayTextOf, sayPartsOf, PRAISE, SECOND_TRY, TRY_AGAIN, RETELL } from './lines.js';
+import { sayTextOf, sayPartsOf, PRAISE, SECOND_TRY, TRY_AGAIN, RETELL, TEACH as TEACH_LINES } from './lines.js';
+import { renderKeypad } from './keypad.js';
+import { teachDue, noteTaught } from './teach.js';
 import { sfx } from './sfx.js';
 import { $, esc, wait, optionInner, centerIn } from './ui.js';
 import { store } from './store.js';
@@ -44,6 +49,7 @@ export async function runRound(root, { player, subject, game, placement = null, 
         ${sess.placement ? `<div class="ribbon">Level check · round ${Math.min(lc.of, lc.done + 1)} of ${lc.of} · just do your best</div>` : ''}
         <div class="passage hidden"></div>
         <div class="qtop"><button class="speak" aria-label="Read it to me">🔊</button><div class="prompt"></div></div>
+        <div class="qhint hidden" aria-live="polite"></div>
         <div class="context hidden"></div>
         <div class="visual"></div>
         <div class="qtools"><button class="notsure">🤔 Not sure</button></div>
@@ -58,7 +64,7 @@ export async function runRound(root, { player, subject, game, placement = null, 
   const el = {
     play: $('.play', root), dots: $('.dots', root), stars: $('.hud-stars b', root), prompt: $('.prompt', root), passage: $('.passage', root),
     context: $('.context', root), visual: $('.visual', root), stage: $('.stage', root), cards: $('.cards', root), spell: $('.spell', root),
-    why: $('.why', root), notsure: $('.notsure', root), speakBtn: $('.speak', root), qwrap: $('.qwrap', root), note: $('.pnote', root),
+    why: $('.why', root), notsure: $('.notsure', root), speakBtn: $('.speak', root), qwrap: $('.qwrap', root), note: $('.pnote', root), hint: $('.qhint', root),
   };
   if (!settings.showDontKnow) el.notsure.classList.add('hidden');
 
@@ -128,6 +134,10 @@ export async function runRound(root, { player, subject, game, placement = null, 
     el.play.classList.toggle('has-passage', !!p && p.mode === 'read');
     el.cards.classList.add('hidden');
     el.spell.classList.add('hidden');
+    el.hint.classList.add('hidden');
+    spellState?.destroy?.();
+    spellState = null;
+    if (item.kind === 'spell' && item.input) return renderKeys(item);
     if (item.kind === 'spell') return renderSpell(item);
     if (skin.handles(item)) return skin.show(item);
     el.cards.classList.remove('hidden');
@@ -136,10 +146,13 @@ export async function runRound(root, { player, subject, game, placement = null, 
   }
 
   let spellState = null;
+  // a typed answer: the number pad or the letter keys
+  function renderKeys(item) {
+    spellState = renderKeypad(el.spell, item, { onSubmit: (text) => pick({ type: 'spell', text }) });
+  }
   function renderSpell(item) {
     const ans = item.units || item.answerText.split('');
-    el.spell.classList.remove('hidden');
-    el.spell.classList.toggle('units', !!item.units);
+    el.spell.className = `spell${item.units ? ' units' : ''}`;
     el.spell.innerHTML = `<div class="slots">${ans.map(() => '<span class="slot"></span>').join('')}</div>
       <div class="tiles">${item.tiles.map((t, i) => `<button class="tile" data-i="${i}">${esc(t)}</button>`).join('')}</div>
       <button class="undo" aria-label="Take back a letter">⌫</button>`;
@@ -180,7 +193,8 @@ export async function runRound(root, { player, subject, game, placement = null, 
 
   async function showWhy(item) {
     const right = item.units ? `<span class="why-units">${item.units.map((u) => `<span class="snd">${esc(u)}</span>`).join('')}</span>`
-      : item.kind === 'spell' ? `<span class="o-label m read">${esc(item.answerText)}</span>` : optionInner(item.options[item.answer]);
+      : item.input === 'digits' ? `<span class="o-label m">${esc(Number(item.answerText).toLocaleString('en-US'))}</span>`
+        : item.kind === 'spell' ? `<span class="o-label m read">${esc(item.answerText)}</span>` : optionInner(item.options[item.answer]);
     el.why.innerHTML = `<div class="why-card"><div class="why-ans">${right}</div><p>${esc(item.why || '')}</p><button class="btn primary next">Next ▶</button></div>`;
     el.why.classList.remove('hidden');
     const sayWhy = item.whySay || item.why;
@@ -269,9 +283,9 @@ export async function runRound(root, { player, subject, game, placement = null, 
       }
       tries++;
       sfx.bad();
-      const left = item.kind === 'choice' ? item.options.length - tries : 1;
+      const left = item.kind === 'choice' ? item.options.length - tries : 2; // a built answer (typed, tiles) gets a second try too
       if (r.type === 'choice') { if (skin.handles(item)) skin.markWrong(r.i); else { const c = optionEl(r.i); c?.classList.add('wrong'); if (c) c.disabled = true; } }
-      else { el.spell.classList.add('shake'); setTimeout(() => el.spell.classList.remove('shake'), 500); }
+      else { el.spell.classList.add('shake'); setTimeout(() => el.spell.classList.remove('shake'), 500); spellState?.wrongShown?.(r.text); }
       if (tries >= 2 || left <= 1) {
         if (item.kind === 'choice') { skin.handles(item) ? skin.reveal(item.answer) : optionEl(item.answer)?.classList.add('reveal'); }
         else spellState.show('right');
@@ -282,7 +296,11 @@ export async function runRound(root, { player, subject, game, placement = null, 
         return 'next';
       }
       if (r.type === 'spell') { await wait(450); spellState.reset(true); }
-      speak(TRY_AGAIN);
+      if (item.hint) { // a way to work it out (not the answer), shown and said
+        el.hint.innerHTML = `<span>💡</span>${esc(item.hint)}`;
+        el.hint.classList.remove('hidden');
+        speakParts(item.hintAgain ? [item.hintSay || item.hint, ...sayPartsOf(item)] : [item.hintSay || item.hint]);
+      } else speak(TRY_AGAIN);
     }
   }
 
@@ -324,8 +342,68 @@ export async function runRound(root, { player, subject, game, placement = null, 
     onQuestion(performance.now() - t0);
   }
 
+  // A worked example before the question (teach.js): steps shown one at a time while the voice says
+  // each (with letter sounds where a step has them). Next ▶ goes on without waiting; Skip leaves.
+  let shown = 0, lastTaughtFor = null;
+  async function teachFirst(ex) {
+    const t0 = performance.now();
+    stopSpeech();
+    const box = document.createElement('div');
+    box.className = 'teach';
+    box.innerHTML = `<div class="teach-card"><div class="t-head"><span>👀 ${esc(TEACH_LINES.watch)}</span><button class="link skip">Skip</button></div>
+      <h3>${esc(ex.title)}</h3><div class="t-body"></div><p class="t-say"></p><div class="t-dots">${ex.steps.map(() => '<i></i>').join('')}</div>
+      <div class="row"><button class="btn again hidden">↺ Again</button><button class="btn primary next">Next ▶</button></div></div>`;
+    el.play.appendChild(box);
+    const body = $('.t-body', box), sayEl = $('.t-say', box), next = $('.next', box), again = $('.again', box), dots = [...box.querySelectorAll('.t-dots i')];
+    let k = -1, timer = 0, finish;
+    const ended = new Promise((r) => { finish = r; });
+    const last = () => k >= ex.steps.length - 1;
+    function show(i) {
+      clearTimeout(timer);
+      k = i;
+      const st = ex.steps[i];
+      body.innerHTML = st.html;
+      sayEl.textContent = (st.mix || [st.say]).filter((x) => typeof x === 'string').join(' ');
+      dots.forEach((d, j) => d.classList.toggle('on', j <= i));
+      next.textContent = last() ? `${TEACH_LINES.yourTurn} ▶` : 'Next ▶';
+      next.classList.toggle('go', last());
+      again.classList.toggle('hidden', !last());
+      const lit = (at, on) => body.querySelector(`.t-l[data-i="${at}"]`)?.classList.toggle('on', on);
+      // a letter sound plays while its letter lights up; with no recording on this device, the letter
+      // lights up alone, for the child to say
+      const steps = (st.mix || [st.say]).map((x) => (typeof x === 'string' ? x : { url: soundURL(x.snd), before: () => lit(x.at, true), after: () => lit(x.at, false), hold: 650, gap: x.gap ?? 350 }));
+      const me = i, t1 = performance.now(), chars = sayEl.textContent.length;
+      speakMix(steps).then((done) => {
+        // on to the next step after a breath (and time to read it, if nothing was said aloud)
+        const pause = Math.max(900, 1200 + chars * 45 - (performance.now() - t1));
+        if (done && k === me && !last()) timer = setTimeout(() => { if (k === me) show(me + 1); }, pause);
+      });
+    }
+    next.addEventListener('click', () => { if (last()) finish('done'); else show(k + 1); });
+    again.addEventListener('click', () => show(0));
+    $('.skip', box).addEventListener('click', () => finish(k >= ex.steps.length - 1 ? 'done' : 'skip'));
+    const arm = (x) => { if (x.type === 'exit') finish('exit'); else resolvePick = arm; }; // Home still works
+    resolvePick = arm;
+    show(0);
+    const how = await ended;
+    clearTimeout(timer);
+    resolvePick = null;
+    stopSpeech();
+    box.remove();
+    if (how !== 'exit') noteTaught(player, ex, how);
+    onQuestion(performance.now() - t0);
+    shown++;
+    return how;
+  }
+
   let item;
   while (!exiting && (item = E.nextItem(sess))) {
+    const pid = item.passage?.id;
+    if (!sess.placement && !(pid && pid === lastTaughtFor)) { // a passage's later questions don't get one
+      const ex = teachDue(player, item, { placement: sess.placement, shown, level: E.strandInfo(player, item.strand).mean, hi: E.SKILL[item.skill]?.hi });
+      lastTaughtFor = pid || null;
+      if (ex && (await teachFirst(ex)) === 'exit') break;
+    }
     const res = await playItem(item);
     if (res === 'exit') break;
     const p = item.passage;
@@ -333,6 +411,7 @@ export async function runRound(root, { player, subject, game, placement = null, 
     store.saveSoon();
   }
   stopSpeech();
+  spellState?.destroy?.();
   if (exiting) {
     if (sess.results.length) { const r = E.finishRound(sess, STICKERS); familyAdd(store.family, r.stars); store.save(); }
     skin.destroy();
