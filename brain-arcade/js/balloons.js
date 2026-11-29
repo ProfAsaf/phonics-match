@@ -32,7 +32,7 @@ export class Balloons extends Skin {
     const theme = themeOf(this.rec.theme);
     this.stage.innerHTML = `<div class="scene sky th-${theme.id}"><div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="hills"></div><div class="stars-bg"></div><div class="layer"></div>
       <div class="bub-count hidden" aria-label="Bubbles popped"><i class="bub-ico"></i><b>0</b></div>
-      ${themesFor(p.stars).length > 1 ? '<button class="bub-theme-btn" aria-label="Pick your bubbles">🎨</button>' : ''}<div class="bub-toast hidden"></div><div class="fx"></div></div>`;
+      ${themesFor(p.stars, this.rec).length > 1 ? '<button class="bub-theme-btn" aria-label="Pick your bubbles">🎨</button>' : ''}<div class="bub-toast hidden"></div><div class="fx"></div></div>`;
     this.scene = this.stage.querySelector('.scene');
     this.layer = this.stage.querySelector('.layer');
     this.fx = this.stage.querySelector('.fx');
@@ -100,8 +100,8 @@ export class Balloons extends Skin {
     const sheet = document.createElement('div');
     sheet.className = 'bub-sheet';
     sheet.innerHTML = `<div class="bs-card"><h3>Pick your bubbles</h3><div class="bs-list">${THEMES.map((t) => {
-      const open = (p.stars || 0) >= t.stars;
-      return `<button class="bs-theme th-${t.id}${t.id === this.rec.theme ? ' on' : ''}" data-id="${t.id}" ${open ? '' : 'disabled'}><span>${open ? t.icon : '🔒'}</span><b>${esc(t.name)}</b>${open ? '' : `<small>⭐ ${t.stars}</small>`}</button>`;
+      const open = themesFor(p.stars, this.rec).includes(t);
+      return `<button class="bs-theme th-${t.id}${t.id === this.rec.theme ? ' on' : ''}" data-id="${t.id}" ${open ? '' : 'disabled'}><span>${open ? t.icon : '🔒'}</span><b>${esc(t.name)}</b>${open ? '' : `<small>${t.team ? '🤝 team prize' : `⭐ ${t.stars}`}</small>`}</button>`;
     }).join('')}</div></div>`;
     this.scene.appendChild(sheet);
     sheet.addEventListener('click', (e) => {

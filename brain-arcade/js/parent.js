@@ -259,6 +259,7 @@ function editPlayer(player) {
         <option value="free" ${p.settings.chessMode === 'free' ? 'selected' : ''}>Free play: move any piece anywhere, nothing to lose</option>
         <option value="real" ${p.settings.chessMode === 'real' ? 'selected' : ''}>Real chess: beat each animal to unlock the next</option>
         <option value="open" ${p.settings.chessMode === 'open' ? 'selected' : ''}>Real chess, every animal open (for strong players)</option></select></label>
+      <label class="chk"><input type="checkbox" name="team" ${p.settings.team === false ? '' : 'checked'}> On the family team: team days, the weekly team quest and cheers (untick for a test player)</label>
       <details ${isNew ? 'open' : ''}><summary>School scores (optional, makes the first level check faster and more accurate)</summary>
         <p class="muted small">From the IXL LevelUp Diagnostic and mCLASS DIBELS reports. Leave blank what you don't have.</p>
         <h4>IXL math levels</h4>
@@ -306,7 +307,7 @@ function editPlayer(player) {
       name, grade: +fd.get('grade'), avatar: $('.av-pick.on', f)?.dataset.a || p.avatar, color: $('.col-pick.on', f)?.dataset.c || p.color,
       school: { ...(anyIxl ? { ixl: ixlNew } : {}), ...(anyDib ? { dibels: dibNew } : {}) },
     };
-    const settings = { ...p.settings, subjectMode: fd.get('subjectMode'), readAloud: fd.get('readAloud'), chessMode: fd.get('chessMode') || 'auto' };
+    const settings = { ...p.settings, subjectMode: fd.get('subjectMode'), readAloud: fd.get('readAloud'), chessMode: fd.get('chessMode') || 'auto', team: !!fd.get('team') };
     if (!isNew) { settings.focus = {}; for (const id of Object.keys(STRANDS)) if (fd.get('focus_' + id)) settings.focus[id] = true; }
     let target;
     if (isNew) target = store.addPlayer({ ...fields, settings });

@@ -7904,6 +7904,1206 @@
    "answer": 0,
    "sayOptions": false,
    "why": "\"permanent\" is the opposite of \"temporary\"."
+  },
+  {
+   "id": "v330",
+   "g": -1,
+   "type": "picture",
+   "prompt": "Tap the baby",
+   "say": "Tap the baby",
+   "options": [
+    {
+     "label": "baby",
+     "emoji": "👶"
+    },
+    {
+     "label": "cat",
+     "emoji": "🐱"
+    },
+    {
+     "label": "bike",
+     "emoji": "🚲"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "That is a baby."
+  },
+  {
+   "id": "v331",
+   "g": -0.99,
+   "type": "picture",
+   "prompt": "Tap the cookie",
+   "say": "Tap the cookie",
+   "options": [
+    {
+     "label": "dog",
+     "emoji": "🐶"
+    },
+    {
+     "label": "cookie",
+     "emoji": "🍪"
+    },
+    {
+     "label": "bus",
+     "emoji": "🚌"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "That is a cookie."
+  },
+  {
+   "id": "v332",
+   "g": -0.97,
+   "type": "picture",
+   "prompt": "Tap the bear",
+   "say": "Tap the bear",
+   "options": [
+    {
+     "label": "bike",
+     "emoji": "🚲"
+    },
+    {
+     "label": "house",
+     "emoji": "🏠"
+    },
+    {
+     "label": "bear",
+     "emoji": "🐻"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "That is a bear."
+  },
+  {
+   "id": "v333",
+   "g": -0.96,
+   "type": "picture",
+   "prompt": "Tap the cake",
+   "say": "Tap the cake",
+   "options": [
+    {
+     "label": "cake",
+     "emoji": "🎂"
+    },
+    {
+     "label": "fish",
+     "emoji": "🐟"
+    },
+    {
+     "label": "shoe",
+     "emoji": "👟"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "That is a cake."
+  },
+  {
+   "id": "v334",
+   "g": -0.94,
+   "type": "picture",
+   "prompt": "Tap the pizza",
+   "say": "Tap the pizza",
+   "options": [
+    {
+     "label": "cat",
+     "emoji": "🐱"
+    },
+    {
+     "label": "tree",
+     "emoji": "🌳"
+    },
+    {
+     "label": "pizza",
+     "emoji": "🍕"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "That is a pizza."
+  },
+  {
+   "id": "v335",
+   "g": -0.93,
+   "type": "picture",
+   "prompt": "Tap the book",
+   "say": "Tap the book",
+   "options": [
+    {
+     "label": "pig",
+     "emoji": "🐷"
+    },
+    {
+     "label": "book",
+     "emoji": "📖"
+    },
+    {
+     "label": "balloon",
+     "emoji": "🎈"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "That is a book."
+  },
+  {
+   "id": "v336",
+   "g": -0.91,
+   "type": "picture",
+   "prompt": "Tap the egg",
+   "say": "Tap the egg",
+   "options": [
+    {
+     "label": "egg",
+     "emoji": "🥚"
+    },
+    {
+     "label": "dog",
+     "emoji": "🐶"
+    },
+    {
+     "label": "shoe",
+     "emoji": "👟"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "That is an egg."
+  },
+  {
+   "id": "v337",
+   "g": -0.9,
+   "type": "picture",
+   "prompt": "Tap the heart",
+   "say": "Tap the heart",
+   "options": [
+    {
+     "label": "moon",
+     "emoji": "🌙"
+    },
+    {
+     "label": "heart",
+     "emoji": "❤️"
+    },
+    {
+     "label": "bus",
+     "emoji": "🚌"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "That is a heart."
+  },
+  {
+   "id": "v338",
+   "g": -0.89,
+   "type": "picture",
+   "prompt": "Tap the monkey",
+   "say": "Tap the monkey",
+   "options": [
+    {
+     "label": "apple",
+     "emoji": "🍎"
+    },
+    {
+     "label": "car",
+     "emoji": "🚗"
+    },
+    {
+     "label": "monkey",
+     "emoji": "🐒"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "That is a monkey."
+  },
+  {
+   "id": "v339",
+   "g": -0.87,
+   "type": "picture",
+   "prompt": "Tap the grapes",
+   "say": "Tap the grapes",
+   "options": [
+    {
+     "label": "grapes",
+     "emoji": "🍇"
+    },
+    {
+     "label": "cat",
+     "emoji": "🐱"
+    },
+    {
+     "label": "ball",
+     "emoji": "⚽"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "Those are grapes."
+  },
+  {
+   "id": "v340",
+   "g": -0.86,
+   "type": "picture",
+   "prompt": "Tap the ice cream",
+   "say": "Tap the ice cream",
+   "options": [
+    {
+     "label": "dog",
+     "emoji": "🐶"
+    },
+    {
+     "label": "bike",
+     "emoji": "🚲"
+    },
+    {
+     "label": "ice cream",
+     "emoji": "🍦"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "That is ice cream."
+  },
+  {
+   "id": "v341",
+   "g": -0.84,
+   "type": "picture",
+   "prompt": "Tap the lion",
+   "say": "Tap the lion",
+   "options": [
+    {
+     "label": "banana",
+     "emoji": "🍌"
+    },
+    {
+     "label": "lion",
+     "emoji": "🦁"
+    },
+    {
+     "label": "bus",
+     "emoji": "🚌"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "That is a lion."
+  },
+  {
+   "id": "v342",
+   "g": -0.83,
+   "type": "picture",
+   "prompt": "Tap the balloon",
+   "say": "Tap the balloon",
+   "options": [
+    {
+     "label": "balloon",
+     "emoji": "🎈"
+    },
+    {
+     "label": "cat",
+     "emoji": "🐱"
+    },
+    {
+     "label": "apple",
+     "emoji": "🍎"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "That is a balloon."
+  },
+  {
+   "id": "v343",
+   "g": -0.81,
+   "type": "function",
+   "prompt": "Which one do you drink from?",
+   "say": "Which one do you drink from?",
+   "options": [
+    {
+     "label": "shoe",
+     "emoji": "👟"
+    },
+    {
+     "label": "car",
+     "emoji": "🚗"
+    },
+    {
+     "label": "cup",
+     "emoji": "🥤"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "You drink from a cup."
+  },
+  {
+   "id": "v344",
+   "g": -0.8,
+   "type": "picture",
+   "prompt": "Tap the watermelon",
+   "say": "Tap the watermelon",
+   "options": [
+    {
+     "label": "fish",
+     "emoji": "🐟"
+    },
+    {
+     "label": "watermelon",
+     "emoji": "🍉"
+    },
+    {
+     "label": "bike",
+     "emoji": "🚲"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "That is a watermelon."
+  },
+  {
+   "id": "v345",
+   "g": -0.79,
+   "type": "picture",
+   "prompt": "Tap the cloud",
+   "say": "Tap the cloud",
+   "options": [
+    {
+     "label": "dog",
+     "emoji": "🐶"
+    },
+    {
+     "label": "bed",
+     "emoji": "🛏️"
+    },
+    {
+     "label": "cloud",
+     "emoji": "☁️"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "That is a cloud."
+  },
+  {
+   "id": "v346",
+   "g": -0.77,
+   "type": "picture",
+   "prompt": "Tap the corn",
+   "say": "Tap the corn",
+   "options": [
+    {
+     "label": "corn",
+     "emoji": "🌽"
+    },
+    {
+     "label": "cat",
+     "emoji": "🐱"
+    },
+    {
+     "label": "ball",
+     "emoji": "⚽"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "That is corn."
+  },
+  {
+   "id": "v347",
+   "g": -0.76,
+   "type": "picture",
+   "prompt": "Tap the pineapple",
+   "say": "Tap the pineapple",
+   "options": [
+    {
+     "label": "fish",
+     "emoji": "🐟"
+    },
+    {
+     "label": "pineapple",
+     "emoji": "🍍"
+    },
+    {
+     "label": "bus",
+     "emoji": "🚌"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "That is a pineapple."
+  },
+  {
+   "id": "v348",
+   "g": -0.74,
+   "type": "picture",
+   "prompt": "Tap the piano",
+   "say": "Tap the piano",
+   "options": [
+    {
+     "label": "pig",
+     "emoji": "🐷"
+    },
+    {
+     "label": "shoe",
+     "emoji": "👟"
+    },
+    {
+     "label": "piano",
+     "emoji": "🎹"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "That is a piano."
+  },
+  {
+   "id": "v349",
+   "g": -0.73,
+   "type": "picture",
+   "prompt": "Tap the shell",
+   "say": "Tap the shell",
+   "options": [
+    {
+     "label": "shell",
+     "emoji": "🐚"
+    },
+    {
+     "label": "dog",
+     "emoji": "🐶"
+    },
+    {
+     "label": "tree",
+     "emoji": "🌳"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "That is a shell from the beach."
+  },
+  {
+   "id": "v350",
+   "g": -0.71,
+   "type": "picture",
+   "prompt": "Tap the caterpillar",
+   "say": "Tap the caterpillar",
+   "options": [
+    {
+     "label": "cat",
+     "emoji": "🐱"
+    },
+    {
+     "label": "caterpillar",
+     "emoji": "🐛"
+    },
+    {
+     "label": "car",
+     "emoji": "🚗"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "That is a caterpillar."
+  },
+  {
+   "id": "v351",
+   "g": -0.7,
+   "type": "picture",
+   "prompt": "Tap the bathtub",
+   "say": "Tap the bathtub",
+   "options": [
+    {
+     "label": "pig",
+     "emoji": "🐷"
+    },
+    {
+     "label": "ball",
+     "emoji": "⚽"
+    },
+    {
+     "label": "bathtub",
+     "emoji": "🛁"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "That is a bathtub."
+  },
+  {
+   "id": "v352",
+   "g": -0.69,
+   "type": "picture",
+   "prompt": "Tap the trumpet",
+   "say": "Tap the trumpet",
+   "options": [
+    {
+     "label": "trumpet",
+     "emoji": "🎺"
+    },
+    {
+     "label": "hammer",
+     "emoji": "🔨"
+    },
+    {
+     "label": "cat",
+     "emoji": "🐱"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "That is a trumpet."
+  },
+  {
+   "id": "v353",
+   "g": -0.67,
+   "type": "picture",
+   "prompt": "Tap the broccoli",
+   "say": "Tap the broccoli",
+   "options": [
+    {
+     "label": "fish",
+     "emoji": "🐟"
+    },
+    {
+     "label": "broccoli",
+     "emoji": "🥦"
+    },
+    {
+     "label": "bike",
+     "emoji": "🚲"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "That is broccoli."
+  },
+  {
+   "id": "v354",
+   "g": -0.66,
+   "type": "category",
+   "prompt": "Which one is a bug?",
+   "say": "Which one is a bug?",
+   "options": [
+    {
+     "label": "pig",
+     "emoji": "🐷"
+    },
+    {
+     "label": "ant",
+     "emoji": "🐜"
+    },
+    {
+     "label": "horse",
+     "emoji": "🐴"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "An ant is a bug."
+  },
+  {
+   "id": "v355",
+   "g": -0.64,
+   "type": "function",
+   "prompt": "Which one do you use to carry sand at the beach?",
+   "say": "Which one do you use to carry sand at the beach?",
+   "options": [
+    {
+     "label": "sock",
+     "emoji": "🧦"
+    },
+    {
+     "label": "key",
+     "emoji": "🔑"
+    },
+    {
+     "label": "bucket",
+     "emoji": "🪣"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "A bucket can carry sand."
+  },
+  {
+   "id": "v356",
+   "g": -0.63,
+   "type": "function",
+   "prompt": "Which one does a doctor use to listen to your heart?",
+   "say": "Which one does a doctor use to listen to your heart?",
+   "options": [
+    {
+     "label": "stethoscope",
+     "emoji": "🩺"
+    },
+    {
+     "label": "hammer",
+     "emoji": "🔨"
+    },
+    {
+     "label": "spoon",
+     "emoji": "🥄"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "A doctor listens with a stethoscope."
+  },
+  {
+   "id": "v357",
+   "g": -0.61,
+   "type": "picture",
+   "prompt": "Tap the lemon",
+   "say": "Tap the lemon",
+   "options": [
+    {
+     "label": "lemon",
+     "emoji": "🍋"
+    },
+    {
+     "label": "dog",
+     "emoji": "🐶"
+    },
+    {
+     "label": "bed",
+     "emoji": "🛏️"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "That is a lemon."
+  },
+  {
+   "id": "v358",
+   "g": -0.6,
+   "type": "picture",
+   "prompt": "Tap the shower",
+   "say": "Tap the shower",
+   "options": [
+    {
+     "label": "ball",
+     "emoji": "⚽"
+    },
+    {
+     "label": "shower",
+     "emoji": "🚿"
+    },
+    {
+     "label": "apple",
+     "emoji": "🍎"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "That is a shower."
+  },
+  {
+   "id": "v359",
+   "g": -0.59,
+   "type": "picture",
+   "prompt": "Tap the orange",
+   "say": "Tap the orange",
+   "options": [
+    {
+     "label": "dog",
+     "emoji": "🐶"
+    },
+    {
+     "label": "bike",
+     "emoji": "🚲"
+    },
+    {
+     "label": "orange",
+     "emoji": "🍊"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "That is an orange."
+  },
+  {
+   "id": "v360",
+   "g": -0.57,
+   "type": "picture",
+   "prompt": "Tap the tooth",
+   "say": "Tap the tooth",
+   "options": [
+    {
+     "label": "cat",
+     "emoji": "🐱"
+    },
+    {
+     "label": "tooth",
+     "emoji": "🦷"
+    },
+    {
+     "label": "car",
+     "emoji": "🚗"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "That is a tooth."
+  },
+  {
+   "id": "v361",
+   "g": -0.56,
+   "type": "category",
+   "prompt": "Which one can you ride on?",
+   "say": "Which one can you ride on?",
+   "options": [
+    {
+     "label": "train",
+     "emoji": "🚂"
+    },
+    {
+     "label": "apple",
+     "emoji": "🍎"
+    },
+    {
+     "label": "spoon",
+     "emoji": "🥄"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "You can ride on a train."
+  },
+  {
+   "id": "v362",
+   "g": -0.54,
+   "type": "function",
+   "prompt": "Which one does a doctor use to check your temperature?",
+   "say": "Which one does a doctor use to check your temperature?",
+   "options": [
+    {
+     "label": "thermometer",
+     "emoji": "🌡️"
+    },
+    {
+     "label": "sock",
+     "emoji": "🧦"
+    },
+    {
+     "label": "apple",
+     "emoji": "🍎"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "A thermometer checks your temperature."
+  },
+  {
+   "id": "v363",
+   "g": -0.53,
+   "type": "function",
+   "prompt": "Which one do you climb to reach up high?",
+   "say": "Which one do you climb to reach up high?",
+   "options": [
+    {
+     "label": "apple",
+     "emoji": "🍎"
+    },
+    {
+     "label": "ladder",
+     "emoji": "🪜"
+    },
+    {
+     "label": "ball",
+     "emoji": "⚽"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "You climb a ladder."
+  },
+  {
+   "id": "v364",
+   "g": -0.51,
+   "type": "picture",
+   "prompt": "Tap the magnet",
+   "say": "Tap the magnet",
+   "options": [
+    {
+     "label": "dog",
+     "emoji": "🐶"
+    },
+    {
+     "label": "tree",
+     "emoji": "🌳"
+    },
+    {
+     "label": "magnet",
+     "emoji": "🧲"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "That is a magnet."
+  },
+  {
+   "id": "v365",
+   "g": -0.5,
+   "type": "category",
+   "prompt": "Which one hatches from an egg?",
+   "say": "Which one hatches from an egg?",
+   "options": [
+    {
+     "label": "cat",
+     "emoji": "🐱"
+    },
+    {
+     "label": "dog",
+     "emoji": "🐶"
+    },
+    {
+     "label": "chick",
+     "emoji": "🐥"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "A chick hatches from an egg."
+  },
+  {
+   "id": "v366",
+   "g": -0.49,
+   "type": "category",
+   "prompt": "Which one flies high in the sky?",
+   "say": "Which one flies high in the sky?",
+   "options": [
+    {
+     "label": "fish",
+     "emoji": "🐟"
+    },
+    {
+     "label": "kite",
+     "emoji": "🪁"
+    },
+    {
+     "label": "car",
+     "emoji": "🚗"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "A kite flies in the sky."
+  },
+  {
+   "id": "v367",
+   "g": -0.47,
+   "type": "picture",
+   "prompt": "Tap the crab",
+   "say": "Tap the crab",
+   "options": [
+    {
+     "label": "crab",
+     "emoji": "🦀"
+    },
+    {
+     "label": "bus",
+     "emoji": "🚌"
+    },
+    {
+     "label": "cat",
+     "emoji": "🐱"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "That is a crab."
+  },
+  {
+   "id": "v368",
+   "g": -0.46,
+   "type": "picture",
+   "prompt": "Tap the wave",
+   "say": "Tap the wave",
+   "options": [
+    {
+     "label": "wave",
+     "emoji": "🌊"
+    },
+    {
+     "label": "dog",
+     "emoji": "🐶"
+    },
+    {
+     "label": "key",
+     "emoji": "🔑"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "That is a wave in the sea."
+  },
+  {
+   "id": "v369",
+   "g": -0.44,
+   "type": "function",
+   "prompt": "Which one shows your face?",
+   "say": "Which one shows your face?",
+   "options": [
+    {
+     "label": "apple",
+     "emoji": "🍎"
+    },
+    {
+     "label": "mirror",
+     "emoji": "🪞"
+    },
+    {
+     "label": "sock",
+     "emoji": "🧦"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "A mirror shows your face."
+  },
+  {
+   "id": "v370",
+   "g": -0.43,
+   "type": "category",
+   "prompt": "Which one is soft?",
+   "say": "Which one is soft?",
+   "options": [
+    {
+     "label": "hammer",
+     "emoji": "🔨"
+    },
+    {
+     "label": "teddy bear",
+     "emoji": "🧸"
+    },
+    {
+     "label": "key",
+     "emoji": "🔑"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "A teddy bear is soft."
+  },
+  {
+   "id": "v371",
+   "g": -0.41,
+   "type": "category",
+   "prompt": "Which one is very loud?",
+   "say": "Which one is very loud?",
+   "options": [
+    {
+     "label": "teddy bear",
+     "emoji": "🧸"
+    },
+    {
+     "label": "fish",
+     "emoji": "🐟"
+    },
+    {
+     "label": "fire truck",
+     "emoji": "🚒"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "A fire truck is loud."
+  },
+  {
+   "id": "v372",
+   "g": -0.4,
+   "type": "category",
+   "prompt": "Which one is round?",
+   "say": "Which one is round?",
+   "options": [
+    {
+     "label": "ball",
+     "emoji": "⚽"
+    },
+    {
+     "label": "book",
+     "emoji": "📖"
+    },
+    {
+     "label": "key",
+     "emoji": "🔑"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "A ball is round."
+  },
+  {
+   "id": "v373",
+   "g": -0.39,
+   "type": "picture",
+   "prompt": "Tap the circle",
+   "say": "Tap the circle",
+   "options": [
+    {
+     "label": "triangle",
+     "emoji": "🔺"
+    },
+    {
+     "label": "square",
+     "emoji": "🟥"
+    },
+    {
+     "label": "circle",
+     "emoji": "🔴"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "That is a circle."
+  },
+  {
+   "id": "v374",
+   "g": -0.37,
+   "type": "picture",
+   "prompt": "Tap the square",
+   "say": "Tap the square",
+   "options": [
+    {
+     "label": "circle",
+     "emoji": "🔴"
+    },
+    {
+     "label": "square",
+     "emoji": "🟥"
+    },
+    {
+     "label": "triangle",
+     "emoji": "🔺"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "That is a square."
+  },
+  {
+   "id": "v375",
+   "g": -0.36,
+   "type": "category",
+   "prompt": "Which one is hot?",
+   "say": "Which one is hot?",
+   "options": [
+    {
+     "label": "fire",
+     "emoji": "🔥"
+    },
+    {
+     "label": "ice",
+     "emoji": "🧊"
+    },
+    {
+     "label": "snowman",
+     "emoji": "⛄"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "Fire is hot."
+  },
+  {
+   "id": "v376",
+   "g": -0.34,
+   "type": "opposite",
+   "prompt": "Which one is the opposite of hot?",
+   "say": "Which one is the opposite of hot?",
+   "options": [
+    {
+     "label": "sun",
+     "emoji": "☀️"
+    },
+    {
+     "label": "ice",
+     "emoji": "🧊"
+    },
+    {
+     "label": "fire",
+     "emoji": "🔥"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "Ice is cold, the opposite of hot."
+  },
+  {
+   "id": "v377",
+   "g": -0.33,
+   "type": "opposite",
+   "prompt": "Which one is the opposite of big?",
+   "say": "Which one is the opposite of big?",
+   "options": [
+    {
+     "label": "elephant",
+     "emoji": "🐘"
+    },
+    {
+     "label": "ant",
+     "emoji": "🐜"
+    },
+    {
+     "label": "whale",
+     "emoji": "🐋"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "An ant is small, the opposite of big."
+  },
+  {
+   "id": "v378",
+   "g": -0.31,
+   "type": "opposite",
+   "prompt": "Which one is the opposite of fast?",
+   "say": "Which one is the opposite of fast?",
+   "options": [
+    {
+     "label": "turtle",
+     "emoji": "🐢"
+    },
+    {
+     "label": "rocket",
+     "emoji": "🚀"
+    },
+    {
+     "label": "airplane",
+     "emoji": "✈️"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "A turtle is slow, the opposite of fast."
+  },
+  {
+   "id": "v379",
+   "g": -0.3,
+   "type": "opposite",
+   "prompt": "Which one is the opposite of tall?",
+   "say": "Which one is the opposite of tall?",
+   "options": [
+    {
+     "label": "giraffe",
+     "emoji": "🦒"
+    },
+    {
+     "label": "tree",
+     "emoji": "🌳"
+    },
+    {
+     "label": "mouse",
+     "emoji": "🐭"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "A mouse is short, the opposite of tall."
   }
  ]
 }

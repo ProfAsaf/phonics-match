@@ -36,6 +36,14 @@ export const GROWTH = { open: 'Look how much you know!', skill: 'You mastered a 
 export const TREASURE = { chest: 'A treasure chest! Tap it to open it.', found: 'You found a treasure!' };
 export const GARDEN_NEW = 'Something new is in the family garden!';
 export const BALLOON = { newTheme: 'You unlocked new bubbles!' };
+export const TEAM = {
+  day: 'Team day! Everyone played today, so everyone gets a team prize!',
+  quest: 'Team quest done! Everyone gets a special prize!',
+  prize: 'A team prize for you!',
+  cheered: 'Someone cheered for you!',
+  cheerSent: 'Cheer sent!',
+  itemHint: 'This one is a team prize. Play as a team to win it!',
+};
 export const VOICE_TEST = 'Hi! Which one rhymes with cat: dog, hat, or sun?';
 
 // ---- chess

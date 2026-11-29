@@ -41,6 +41,9 @@ export const BOARDS = [
   { id: 'sunset', name: 'Sunset', emoji: '🌅', stars: 700, l: '#fff4e6', d: '#ff8787', frame: '#c2255c', bg1: '#fff0f6', bg2: '#ffd8a8' },
   { id: 'night', name: 'Night sky', emoji: '🌙', stars: 900, l: '#bac8ff', d: '#4c6ef5', frame: '#141d4f', bg1: '#2b2f6a', bg2: '#0d1030' },
   { id: 'rainbow', name: 'Rainbow', emoji: '🌈', stars: 1200, l: '#fff9db', d: '#b197fc', frame: '#5f3dc4', bg1: '#fff0f6', bg2: '#d0ebff' },
+  // team prizes only (team.js)
+  { id: 'hearts', name: 'Hearts', emoji: '💗', stars: Infinity, team: true, l: '#fff0f6', d: '#f783ac', frame: '#a61e4d', bg1: '#fff5f9', bg2: '#fcc2d7' },
+  { id: 'team', name: 'Team', emoji: '🤝', stars: Infinity, team: true, l: '#e3fafc', d: '#3bc9db', frame: '#0b7285', bg1: '#f3fdff', bg2: '#c5f6fa' },
 ];
 
 // Badges for things done in chess (kept in player.chess.badges as id → when).
@@ -86,6 +89,6 @@ export function badgesFor(state, ev) {
 
 // Is the i-th animal open for a child with this win record ({ chick: { w, l, d }, ... })?
 export const isUnlocked = (rec, i) => i <= 0 || (rec?.[OPPONENTS[i - 1]?.id]?.w || 0) > 0;
-export const boardsOpen = (stars) => BOARDS.filter((b) => (stars || 0) >= b.stars);
+export const boardsOpen = (stars, state = null) => BOARDS.filter((b) => (b.team ? !!state?.teamBoards?.includes(b.id) : (stars || 0) >= b.stars));
 // The board to show: the one picked, if it's open; otherwise the plain wooden one.
-export const boardFor = (pickedId, stars) => boardsOpen(stars).find((b) => b.id === pickedId) || BOARDS[0];
+export const boardFor = (pickedId, stars, state = null) => boardsOpen(stars, state).find((b) => b.id === pickedId) || BOARDS[0];

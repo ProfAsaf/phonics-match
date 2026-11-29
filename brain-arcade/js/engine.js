@@ -389,7 +389,7 @@ export function finishRound(sess, stickerPool, now = Date.now()) {
     newStickers.push(s);
   }
   player.lastSubject = subject;
-  return { newStickers, finishedPlacement, correct: sess.results.filter((r) => r.correct).length, total: sess.results.length, stars: sess.stars, growth: { skills: learned, facts: sess.newFacts || [] } };
+  return { newStickers, finishedPlacement, correct: sess.results.filter((r) => r.correct).length, total: sess.results.length, stars: sess.stars, read: sess.readIds?.size || 0, growth: { skills: learned, facts: sess.newFacts || [] } };
 }
 
 // Growth since the subject's level check, in grade levels: overall and by strand (strands the

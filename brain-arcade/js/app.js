@@ -11,11 +11,12 @@ import { runRound } from './play.js';
 import { speak, stopSpeech, configureSpeech, unlockSpeech, loadClips, recordedVoice } from './speech.js';
 import { sfx, setSfx, unlockAudio } from './sfx.js';
 import { $, $$, esc, wait, holdToOpen, burst } from './ui.js';
-import { hiPickGame, HI_PICK_GAME, MATH_OR_READING, levelIntro, roundDone, NEW_STICKER, GROWTH, TREASURE, GARDEN_NEW } from './lines.js';
+import { hiPickGame, HI_PICK_GAME, MATH_OR_READING, levelIntro, roundDone, NEW_STICKER, GROWTH, TREASURE, GARDEN_NEW, TEAM } from './lines.js';
 import { showGrowth } from './growth-ui.js';
 import { growthMoment } from './growth.js';
 import { TREASURES, GARDEN, gardenCount, gardenNext, gardenSpot } from './family.js';
 import { FRIENDS } from './bubble-album.js';
+import { teamOn, todayStatus, questStatus, canCheer, sendCheer, takeCheers, openPrize, teamPlayers, TEAM_STICKERS } from './team.js';
 import { STICKER_PAGES } from './stickers.js';
 import { openParent } from './parent.js';
 import { pieceSVG } from './chess-pieces.js';
@@ -61,6 +62,7 @@ export function showPicker() {
     ${players.length ? `<p class="sub">Who's playing?</p>
     <div class="who">${players.map((p) => `<button class="who-btn" data-id="${p.id}" style="--c:${p.color}"><span class="av">${p.avatar}</span><b>${esc(p.name)}</b></button>`).join('')}</div>`
     : `<div class="welcome"><p>Welcome! A grown-up sets up a player for each child.</p><button class="btn primary big setup">Set up players</button><button class="btn ghost big setupcode">📋 Paste a setup code</button></div>`}
+    ${players.length ? teamHTML() : ''}
     ${players.length ? gardenHTML() : ''}
     ${players.length ? '<p class="hint">Grown-ups: hold ⚙️ for 2 seconds</p>' : ''}
   </div>`;
@@ -70,6 +72,18 @@ export function showPicker() {
   $('.setup', root)?.addEventListener('click', () => openParent(root, { onClose: showPicker, startWith: 'add' }));
   $('.setupcode', root)?.addEventListener('click', () => openParent(root, { onClose: showPicker, startWith: 'setup' }));
   $$('.who-btn', root).forEach((b) => b.addEventListener('click', () => { sfx.tap(); showHome(store.player(b.dataset.id)); }));
+}
+
+// The team: who has played today (everyone → a team prize each), and the week's quest.
+function teamHTML() {
+  if (!teamOn(store.data)) return '';
+  const td = todayStatus(store.data), qs = questStatus(store.data);
+  const who = td.team.map((p) => `<span class="tm-kid${p.played ? ' done' : ''}" title="${esc(p.name)}">${p.avatar}<i>${p.played ? '✓' : ''}</i></span>`).join('');
+  const quest = qs.team.map((p) => `<span class="tq-kid"><b>${p.avatar}</b><span class="tq-bar"><i style="width:${Math.round((100 * p.have) / p.need)}%"></i></span><small>${p.have}/${p.need}</small></span>`).join('');
+  return `<div class="team-panel">
+    <div class="tm-row"><b>🤝 Team today</b><span class="tm-kids">${who}</span><small>${td.done ? 'Team day! Everyone got a team prize 🎁' : 'When everyone plays today, everyone gets a team prize!'}</small></div>
+    <div class="tm-row tq"><b>${qs.quest.icon} Team quest</b><span class="tq-text">${esc(qs.text)} this week${qs.done ? ' · done! 🏆' : ''}</span><span class="tq-kids">${quest}</span></div>
+  </div>`;
 }
 
 // The family garden: everyone's stars together. Things that arrived since it was last shown pop in.
@@ -101,7 +115,40 @@ export function showHome(player) {
   $('.stars-btn', root).addEventListener('click', () => showStickers(player));
   $('.grow-btn', root).addEventListener('click', () => { sfx.tap(); showGrowth(root, player, { onBack: () => showHome(player) }); });
   $$('.game-tile', root).forEach((b) => b.addEventListener('click', () => { sfx.tap(); chooseSubject(player, b.dataset.g); }));
+  const cheers = takeCheers(player);
+  if (cheers.length || player.team?.prizes?.length) { store.saveSoon(); teamArrivals(player, cheers); return; }
   if (!player.greeted || Date.now() - player.greeted > 3600e3) { player.greeted = Date.now(); speak(recordedVoice().on && recordedVoice().clips ? HI_PICK_GAME : hiPickGame(player.name)); }
+}
+
+// Arriving home: cheers from brothers and sisters, then any team prizes to open, one by one.
+async function teamArrivals(player, cheers) {
+  const home = $('.screen.home', root);
+  const sheet = (html) => { const el = document.createElement('div'); el.className = 'sheet-wrap team-sheet'; el.innerHTML = `<div class="sheet">${html}</div>`; root.appendChild(el); return el; };
+  const tapped = (el, sel) => new Promise((r) => el.querySelector(sel).addEventListener('click', () => { sfx.tap(); r(); }, { once: true }));
+  if (cheers.length) {
+    const from = [...new Map(cheers.map((c) => [c.from, c])).values()];
+    const el = sheet(`<div class="cheer-got"><div class="cg-avs">${from.map((c) => `<span>${c.avatar}</span>`).join('')}</div><h2>🎉 ${esc(from.map((c) => c.name).join(' and '))} cheered for you!</h2><button class="btn primary big ok">Yay! 💛</button></div>`);
+    sfx.star();
+    speak(TEAM.cheered);
+    await tapped(el, '.ok');
+    el.remove();
+  }
+  while (player.team?.prizes?.length && document.body.contains(home)) {
+    const why = player.team.prizes[0];
+    const el = sheet(`<div class="tprize"><button class="tp-box">🎁</button><h2>A team prize for you!</h2><p>${why.why === 'quest' ? 'The team finished the team quest!' : 'Everyone played on the same day!'}</p><small>Tap the present</small></div>`);
+    speak(TEAM.prize);
+    await tapped(el, '.tp-box');
+    const r = openPrize(player);
+    store.save();
+    sfx.win();
+    el.querySelector('.tprize').innerHTML = `<div class="tp-open"><span class="tp-st">${r.sticker}</span>${r.item ? `<span class="tp-item">${r.item.icon}</span>` : ''}</div>
+      <h2>${r.item ? `${esc(r.item.name[0].toUpperCase() + r.item.name.slice(1))}!` : 'A team sticker!'}</h2>
+      <p>${r.item ? `And a team sticker ${r.sticker}${r.trophy ? ', and a team trophy 🏆' : ''}.` : `${r.sticker} goes in your sticker book, on the Team page.`}</p>
+      <button class="btn primary big ok">${r.more ? 'Next prize ▶' : 'Yay!'}</button>`;
+    burst(el, innerWidth / 2, innerHeight * 0.45, { n: 28, spread: 200 });
+    await tapped(el, '.ok');
+    el.remove();
+  }
 }
 
 function chooseSubject(player, game) {
@@ -166,6 +213,8 @@ async function showResults(player, res) {
     <div class="growth-moment hidden"></div>
     <button class="treasure hidden"></button>
     <div class="garden-news hidden"></div>
+    <div class="team-news hidden"></div>
+    ${cheerRow(player)}
     <div class="row"><button class="btn primary big again">${moreCheck ? 'Keep going' : 'Play again'}</button><button class="btn ghost big home">Home</button></div></div><div class="fx"></div></div>`;
   sfx.win();
   const fx = $('.fx', root);
@@ -179,7 +228,18 @@ async function showResults(player, res) {
   const gm = growthMoment(res.growth);
   const sticker = res.newStickers?.[0];
   const treasure = res.treasure, garden = res.garden?.length ? res.garden : null;
-  if (!sticker && !gm && !treasure && !garden) return;
+  $$('.cheer-btn', root).forEach((b) => b.addEventListener('click', () => {
+    const to = store.player(b.dataset.to);
+    const r = sendCheer(store.data, player, to);
+    if (!r.sent) return;
+    sfx.star();
+    b.disabled = true;
+    b.innerHTML = `💌 Sent to ${esc(to.name)}!`;
+    speak(r.questDone ? TEAM.quest : TEAM.cheerSent);
+    store.save();
+  }));
+  const team = res.team?.teamDay || res.team?.questDone ? res.team : null;
+  if (!sticker && !gm && !treasure && !garden && !team) return;
   await wait(1400);
   if (!here()) return;
   if (sticker) {
@@ -206,17 +266,39 @@ async function showResults(player, res) {
       speak(TREASURE.found);
     }, { once: false });
   }
+  if (team) {
+    const tn = $('.team-news', root);
+    tn.innerHTML = team.questDone ? '<b>🏆 Team quest done!</b><span>Everyone gets a special prize. Open it on your home screen!</span>' : '<b>🤝 Team day!</b><span>Everyone played today, so everyone gets a team prize!</span>';
+    tn.classList.remove('hidden');
+  }
   if (garden) {
     const gn = $('.garden-news', root);
     gn.innerHTML = `<span>${garden.map((g) => g.e).join(' ')}</span> ${garden.length > 1 ? 'New things are' : `${esc(garden[0].name[0].toUpperCase() + garden[0].name.slice(1))} is`} in the family garden!`;
     gn.classList.remove('hidden');
   }
   sfx.star();
-  for (const line of [sticker && NEW_STICKER, gm && (gm.kind === 'skill' ? GROWTH.skill : GROWTH.facts), treasure && TREASURE.chest, garden && GARDEN_NEW].filter(Boolean)) {
+  for (const line of [team && (team.questDone ? TEAM.quest : TEAM.day), sticker && NEW_STICKER, gm && (gm.kind === 'skill' ? GROWTH.skill : GROWTH.facts), treasure && TREASURE.chest, garden && GARDEN_NEW].filter(Boolean)) {
     await talking;
     if (!here()) return;
     talking = speak(line);
   }
+}
+
+// After a round: cheer for a brother or sister (once a day each).
+function cheerRow(player) {
+  if (!teamOn(store.data)) return '';
+  const others = teamPlayers(store.data).filter((p) => p.id !== player.id && canCheer(store.data, player, p));
+  if (!others.length) return '';
+  return `<div class="cheer-row"><small>Cheer someone on:</small>${others.map((p) => `<button class="cheer-btn" data-to="${p.id}">🎉 ${p.avatar} ${esc(p.name)}</button>`).join('')}</div>`;
+}
+
+// Team stickers and trophies, from team prizes.
+function teamPageHTML(player) {
+  const t = player.team || {};
+  const have = new Set(t.stickers || []);
+  if (!have.size && !(t.trophies || []).length) return '';
+  const trophies = (t.trophies || []).map((x) => `<span class="trophy" title="${esc(x.week)}">🏆<i>${x.icon}</i></span>`).join('');
+  return `<section class="tr-page team-page"><h3>🤝 Team stickers <span class="count">${have.size} of ${TEAM_STICKERS.length}</span></h3><div class="grid">${TEAM_STICKERS.map((e) => `<span class="slot-st ${have.has(e) ? 'got' : ''}">${have.has(e) ? e : '?'}</span>`).join('')}</div>${trophies ? `<h3>🏆 Team trophies</h3><div class="trophies">${trophies}</div>` : ''}</section>`;
 }
 
 // The treasures from the daily chests, on the first page of the sticker book.
@@ -240,7 +322,7 @@ function showStickers(player) {
   root.innerHTML = `<div class="screen book" style="--c:${player.color}">
     <header class="home-top"><button class="back">‹</button><div class="me"><b>${esc(player.name)}'s stickers</b></div><span class="count">${have.size}</span></header>
     <p class="next">⭐ ${next} more star${next === 1 ? '' : 's'} for a new sticker</p>
-    <div class="pages">${treasuresHTML(player)}${bubbleFriendsHTML(player)}${STICKER_PAGES.map((pg) => `<section><h3>${pg.name}</h3><div class="grid">${pg.items.map((s) => `<span class="slot-st ${have.has(s) ? 'got' : ''}">${have.has(s) ? s : '?'}</span>`).join('')}</div></section>`).join('')}</div></div>`;
+    <div class="pages">${teamPageHTML(player)}${treasuresHTML(player)}${bubbleFriendsHTML(player)}${STICKER_PAGES.map((pg) => `<section><h3>${pg.name}</h3><div class="grid">${pg.items.map((s) => `<span class="slot-st ${have.has(s) ? 'got' : ''}">${have.has(s) ? s : '?'}</span>`).join('')}</div></section>`).join('')}</div></div>`;
   $('.back', root).addEventListener('click', () => showHome(player));
 }
 

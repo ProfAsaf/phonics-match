@@ -10,6 +10,7 @@ import { $, esc, wait, optionInner, centerIn } from './ui.js';
 import { store } from './store.js';
 import { STICKERS } from './stickers.js';
 import { familyAdd, dailyTreasure } from './family.js';
+import { noteRound } from './team.js';
 
 export { sayTextOf };
 
@@ -261,6 +262,7 @@ export async function runRound(root, { player, subject, game, placement = null, 
   const result = E.finishRound(sess, STICKERS);
   result.garden = familyAdd(store.family, result.stars);
   result.treasure = dailyTreasure(player, E.dayKey());
+  result.team = noteRound(store.data, player, { ...result, game });
   store.save();
   skin.destroy();
   onDone?.({ ...result, placement: sess.placement, subject, game });

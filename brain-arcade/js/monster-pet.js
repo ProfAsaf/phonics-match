@@ -75,8 +75,13 @@ export const UNLOCKS = [
   { id: 'feather', kind: 'hat', emoji: '🪶', name: 'a feather', stars: 1700 },
   { id: 'fountain', kind: 'room', emoji: '⛲', name: 'a fountain', stars: 1850 },
   { id: 'rocketpet', kind: 'room', emoji: '🚀', name: 'a toy rocket', stars: 2000 },
+  // team prizes only (team.js)
+  { id: 'heartbow', kind: 'hat', emoji: '💝', name: 'a heart bow', stars: Infinity, team: true },
+  { id: 'teamtrophy', kind: 'room', emoji: '🏆', name: 'a team trophy', stars: Infinity, team: true },
 ];
-export const unlocked = (stars) => UNLOCKS.filter((u) => (stars || 0) >= u.stars);
+export const unlocked = (stars) => UNLOCKS.filter((u) => !u.team && (stars || 0) >= u.stars);
+// what a child can use: by stars, and the team prizes they won
+export const unlockedFor = (player) => [...unlocked(player?.stars), ...UNLOCKS.filter((u) => u.team && player?.pet?.teamItems?.includes(u.id))];
 
 // a small seeded random generator, so a monster always looks the same
 export function rng(seed) {
@@ -91,6 +96,7 @@ export function loadPet(player) {
   const p = (player.pet ||= {});
   p.family ||= [];
   p.seen ||= [];
+  p.teamItems ||= [];
   if (!p.cur) p.cur = newEgg();
   return p;
 }

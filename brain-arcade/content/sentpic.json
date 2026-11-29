@@ -2184,6 +2184,426 @@
    ],
    "answer": 1,
    "why": "A cricket chirps by rubbing its legs."
+  },
+  {
+   "id": "s105",
+   "g": 0.3,
+   "text": "I see a bag.",
+   "options": [
+    {
+     "label": "apple",
+     "emoji": "🍎"
+    },
+    {
+     "label": "bag",
+     "emoji": "🎒"
+    },
+    {
+     "label": "dog",
+     "emoji": "🐶"
+    }
+   ],
+   "answer": 1,
+   "why": "The words say a bag."
+  },
+  {
+   "id": "s106",
+   "g": 0.33,
+   "text": "It is a red heart.",
+   "options": [
+    {
+     "label": "carrot",
+     "emoji": "🥕"
+    },
+    {
+     "label": "banana",
+     "emoji": "🍌"
+    },
+    {
+     "label": "heart",
+     "emoji": "❤️"
+    }
+   ],
+   "answer": 2,
+   "why": "A heart is red."
+  },
+  {
+   "id": "s107",
+   "g": 0.35,
+   "text": "The fire is hot.",
+   "options": [
+    {
+     "label": "ice",
+     "emoji": "🧊"
+    },
+    {
+     "label": "fire",
+     "emoji": "🔥"
+    },
+    {
+     "label": "snowman",
+     "emoji": "⛄"
+    }
+   ],
+   "answer": 1,
+   "why": "Fire is hot."
+  },
+  {
+   "id": "s108",
+   "g": 0.38,
+   "text": "I see a bug.",
+   "options": [
+    {
+     "label": "bug",
+     "emoji": "🐛"
+    },
+    {
+     "label": "elephant",
+     "emoji": "🐘"
+    },
+    {
+     "label": "fish",
+     "emoji": "🐟"
+    }
+   ],
+   "answer": 0,
+   "why": "The words say a bug."
+  },
+  {
+   "id": "s109",
+   "g": 0.41,
+   "text": "I eat a big donut.",
+   "options": [
+    {
+     "label": "cat",
+     "emoji": "🐱"
+    },
+    {
+     "label": "donut",
+     "emoji": "🍩"
+    },
+    {
+     "label": "bike",
+     "emoji": "🚲"
+    }
+   ],
+   "answer": 1,
+   "why": "The words say a donut."
+  },
+  {
+   "id": "s110",
+   "g": 0.43,
+   "text": "I ride a scooter.",
+   "options": [
+    {
+     "label": "bed",
+     "emoji": "🛏️"
+    },
+    {
+     "label": "spoon",
+     "emoji": "🥄"
+    },
+    {
+     "label": "scooter",
+     "emoji": "🛴"
+    }
+   ],
+   "answer": 2,
+   "why": "You ride a scooter."
+  },
+  {
+   "id": "s111",
+   "g": 0.46,
+   "text": "I see a rainbow.",
+   "options": [
+    {
+     "label": "sun",
+     "emoji": "☀️"
+    },
+    {
+     "label": "rainbow",
+     "emoji": "🌈"
+    },
+    {
+     "label": "moon",
+     "emoji": "🌙"
+    }
+   ],
+   "answer": 1,
+   "why": "The words say a rainbow."
+  },
+  {
+   "id": "s112",
+   "g": 0.48,
+   "text": "Put on a sock.",
+   "options": [
+    {
+     "label": "sock",
+     "emoji": "🧦"
+    },
+    {
+     "label": "apple",
+     "emoji": "🍎"
+    },
+    {
+     "label": "car",
+     "emoji": "🚗"
+    }
+   ],
+   "answer": 0,
+   "why": "You put on a sock."
+  },
+  {
+   "id": "s113",
+   "g": 0.51,
+   "text": "A shell is on the sand.",
+   "options": [
+    {
+     "label": "car",
+     "emoji": "🚗"
+    },
+    {
+     "label": "apple",
+     "emoji": "🍎"
+    },
+    {
+     "label": "shell",
+     "emoji": "🐚"
+    }
+   ],
+   "answer": 2,
+   "why": "The words say a shell."
+  },
+  {
+   "id": "s114",
+   "g": 0.54,
+   "text": "A bird can fly up.",
+   "options": [
+    {
+     "label": "fish",
+     "emoji": "🐟"
+    },
+    {
+     "label": "turtle",
+     "emoji": "🐢"
+    },
+    {
+     "label": "bird",
+     "emoji": "🐦"
+    }
+   ],
+   "answer": 2,
+   "why": "A bird can fly."
+  },
+  {
+   "id": "s115",
+   "g": 0.56,
+   "text": "I wear them on my feet.",
+   "options": [
+    {
+     "label": "gloves",
+     "emoji": "🧤"
+    },
+    {
+     "label": "cap",
+     "emoji": "🧢"
+    },
+    {
+     "label": "boots",
+     "emoji": "🥾"
+    }
+   ],
+   "answer": 2,
+   "why": "Boots go on your feet."
+  },
+  {
+   "id": "s116",
+   "g": 0.59,
+   "text": "The goat eats grass.",
+   "options": [
+    {
+     "label": "goat",
+     "emoji": "🐐"
+    },
+    {
+     "label": "cat",
+     "emoji": "🐱"
+    },
+    {
+     "label": "fish",
+     "emoji": "🐟"
+    }
+   ],
+   "answer": 0,
+   "why": "The words say a goat."
+  },
+  {
+   "id": "s117",
+   "g": 0.62,
+   "text": "A hippo can swim.",
+   "options": [
+    {
+     "label": "giraffe",
+     "emoji": "🦒"
+    },
+    {
+     "label": "hen",
+     "emoji": "🐔"
+    },
+    {
+     "label": "hippo",
+     "emoji": "🦛"
+    }
+   ],
+   "answer": 2,
+   "why": "The words say a hippo."
+  },
+  {
+   "id": "s118",
+   "g": 0.64,
+   "text": "I put on my coat. It is cold.",
+   "options": [
+    {
+     "label": "apple",
+     "emoji": "🍎"
+    },
+    {
+     "label": "coat",
+     "emoji": "🧥"
+    },
+    {
+     "label": "hammer",
+     "emoji": "🔨"
+    }
+   ],
+   "answer": 1,
+   "why": "A coat keeps you warm."
+  },
+  {
+   "id": "s119",
+   "g": 0.67,
+   "text": "Dad has a big truck.",
+   "options": [
+    {
+     "label": "truck",
+     "emoji": "🚚"
+    },
+    {
+     "label": "cat",
+     "emoji": "🐱"
+    },
+    {
+     "label": "apple",
+     "emoji": "🍎"
+    }
+   ],
+   "answer": 0,
+   "why": "The words say truck."
+  },
+  {
+   "id": "s120",
+   "g": 0.69,
+   "text": "It is a pizza. Yum!",
+   "options": [
+    {
+     "label": "car",
+     "emoji": "🚗"
+    },
+    {
+     "label": "pizza",
+     "emoji": "🍕"
+    },
+    {
+     "label": "fish",
+     "emoji": "🐟"
+    }
+   ],
+   "answer": 1,
+   "why": "The words say a pizza."
+  },
+  {
+   "id": "s121",
+   "g": 0.72,
+   "text": "The king has a crown.",
+   "options": [
+    {
+     "label": "apple",
+     "emoji": "🍎"
+    },
+    {
+     "label": "crown",
+     "emoji": "👑"
+    },
+    {
+     "label": "car",
+     "emoji": "🚗"
+    }
+   ],
+   "answer": 1,
+   "why": "A king wears a crown."
+  },
+  {
+   "id": "s122",
+   "g": 0.75,
+   "text": "I eat corn.",
+   "options": [
+    {
+     "label": "chair",
+     "emoji": "🪑"
+    },
+    {
+     "label": "car",
+     "emoji": "🚗"
+    },
+    {
+     "label": "corn",
+     "emoji": "🌽"
+    }
+   ],
+   "answer": 2,
+   "why": "You eat corn."
+  },
+  {
+   "id": "s123",
+   "g": 0.77,
+   "text": "A fox has a big tail.",
+   "options": [
+    {
+     "label": "fish",
+     "emoji": "🐟"
+    },
+    {
+     "label": "turtle",
+     "emoji": "🐢"
+    },
+    {
+     "label": "fox",
+     "emoji": "🦊"
+    }
+   ],
+   "answer": 2,
+   "why": "A fox has a big tail."
+  },
+  {
+   "id": "s124",
+   "g": 0.8,
+   "text": "I can see a red car.",
+   "options": [
+    {
+     "label": "bus",
+     "emoji": "🚌"
+    },
+    {
+     "label": "car",
+     "emoji": "🚗"
+    },
+    {
+     "label": "bike",
+     "emoji": "🚲"
+    }
+   ],
+   "answer": 1,
+   "why": "The words say a car."
   }
  ]
 }

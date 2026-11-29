@@ -9,7 +9,8 @@ import { speak } from './speech.js';
 import { burst, centerIn, fitLabels, optionInner, esc } from './ui.js';
 import { Skin, Waits } from './skin.js';
 import { store } from './store.js';
-import { MENUS, menuOf, menusFor, traitOf, favourites, NAMES, UNLOCKS, HATCH, STAGES, loadPet, isEgg, stageOf, isGrown, feed, moveOut, newUnlocks, markSeen, unlocked, growthLine } from './monster-pet.js';
+import { MENUS, menuOf, menusFor, traitOf, favourites, NAMES, UNLOCKS, HATCH, STAGES, loadPet, isEgg, stageOf, isGrown, feed, moveOut, newUnlocks, markSeen, unlocked, unlockedFor, growthLine } from './monster-pet.js';
+import { TEAM } from './lines.js';
 import { monsterSVG, eggSVG, mouthAt } from './monster-art.js';
 import { MONSTER } from './lines.js';
 
@@ -75,7 +76,7 @@ export class MonsterGame extends Skin {
     this.tag.title = isEgg(m) ? `${m.warm || 0} of ${HATCH} to hatch` : st.name;
   }
   drawRoom() {
-    const have = unlocked(this.player?.stars).filter((u) => u.kind === 'room');
+    const have = unlockedFor(this.player).filter((u) => u.kind === 'room');
     this.stage.querySelector('.mdecos').innerHTML = have.map((u) => `<span class="mdeco d-${u.id}">${u.emoji}</span>`).join('');
   }
   banner(text, ms = 2200) {
@@ -320,16 +321,16 @@ export class MonsterGame extends Skin {
     const m = this.m, stars = this.player?.stars || 0;
     const hats = UNLOCKS.filter((u) => u.kind === 'hat');
     const c = this.cover(`<div class="cpanel mpanel"><div class="mp-pet">${monsterSVG(m, { cls: 'mini', big: true })}</div><h2>Dress up ${esc(m.name)}</h2>
-      <div class="mhats"><button class="mhat${m.hat ? '' : ' on'}" data-id="" aria-label="No hat">🚫</button>${hats.map((u) => (stars >= u.stars
+      <div class="mhats"><button class="mhat${m.hat ? '' : ' on'}" data-id="" aria-label="No hat">🚫</button>${hats.map((u) => (unlockedFor(this.player).includes(u)
       ? `<button class="mhat${m.hat === u.id ? ' on' : ''}" data-id="${u.id}" aria-label="${esc(u.name)}">${u.emoji}</button>`
-      : `<button class="mhat locked" data-id="${u.id}" aria-label="${esc(u.name)}, locked"><span>${u.emoji}</span><i>🔒${u.stars}⭐</i></button>`)).join('')}</div>
+      : `<button class="mhat locked" data-id="${u.id}" aria-label="${esc(u.name)}, locked"><span>${u.emoji}</span><i>${u.team ? '🤝' : `🔒${u.stars}⭐`}</i></button>`)).join('')}</div>
       <button class="btn primary big m-ok">Done</button></div>`);
     sfx.tap();
     for (;;) {
       const b = await this.tapIn(c, '.mhat, .m-ok');
       if (!b || b.classList.contains('m-ok')) break;
       const u = UNLOCKS.find((x) => x.id === b.dataset.id);
-      if (b.classList.contains('locked')) { sfx.bad(); this.say(MONSTER.earn(u.stars, u.name), true); continue; }
+      if (b.classList.contains('locked')) { sfx.bad(); this.say(u.team ? TEAM.itemHint : MONSTER.earn(u.stars, u.name), true); continue; }
       m.hat = b.dataset.id || null;
       store.saveSoon();
       c.querySelectorAll('.mhat').forEach((x) => x.classList.toggle('on', x === b));

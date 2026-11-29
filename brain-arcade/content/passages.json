@@ -8692,6 +8692,3250 @@
      "why": "The passage describes how flytraps and pitcher plants trap insects."
     }
    ]
+  },
+  {
+   "id": "p143",
+   "g": 0.8,
+   "title": "The Sweep Bot",
+   "emoji": "🤖",
+   "genre": "story",
+   "text": "Bot has a broom. Bot can sweep. It sweeps the mat. It sweeps the bed. Bot hits a pot. Clang! Bot does not stop. Go, Bot, go!",
+   "questions": [
+    {
+     "q": "What does Bot have?",
+     "options": [
+      "a broom",
+      "a big hat",
+      "a red bus"
+     ],
+     "answer": 0,
+     "type": "detail",
+     "why": "The story says Bot has a broom."
+    },
+    {
+     "q": "What does Bot hit?",
+     "options": [
+      "a bed",
+      "a pot",
+      "a mat"
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "The story says Bot hits a pot."
+    },
+    {
+     "q": "What sound does the pot make?",
+     "options": [
+      "Clang!",
+      "Pop! Pop!",
+      "Zip, zip!"
+     ],
+     "answer": 0,
+     "type": "detail",
+     "why": "The story says Clang! when Bot hits the pot."
+    }
+   ]
+  },
+  {
+   "id": "p144",
+   "g": 0.8,
+   "title": "Sand",
+   "emoji": "🏖️",
+   "genre": "info",
+   "text": "Sand is by the sea. Sand is hot in the sun. Sand can be wet. Kids dig in sand. Kids can make a big hill of sand.",
+   "questions": [
+    {
+     "q": "Where is sand?",
+     "options": [
+      "by the sea",
+      "in a big bus",
+      "on a soft bed"
+     ],
+     "answer": 0,
+     "type": "detail",
+     "why": "The text says sand is by the sea."
+    },
+    {
+     "q": "When is sand hot?",
+     "options": [
+      "in the rain",
+      "in the sun",
+      "at night"
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "The text says sand is hot in the sun."
+    },
+    {
+     "q": "What do kids do in sand?",
+     "options": [
+      "nap",
+      "sing",
+      "dig"
+     ],
+     "answer": 2,
+     "type": "detail",
+     "why": "The text says kids dig in sand."
+    }
+   ]
+  },
+  {
+   "id": "p145",
+   "g": 0.8,
+   "title": "A Crab on the Sand",
+   "emoji": "🦀",
+   "genre": "story",
+   "text": "A crab is on the sand. The crab can run. Run, run, run! A kid with a pail said, \"Hi, crab!\" The crab hid in a hole.",
+   "questions": [
+    {
+     "q": "Where is the crab?",
+     "options": [
+      "on the sand",
+      "in a bus",
+      "on a bed"
+     ],
+     "answer": 0,
+     "type": "detail",
+     "why": "The story says the crab is on the sand."
+    },
+    {
+     "q": "Who said hi?",
+     "options": [
+      "a hen",
+      "a kid",
+      "a little pup"
+     ],
+     "answer": 1,
+     "type": "character",
+     "why": "The story says a kid said hi."
+    },
+    {
+     "q": "Where did the crab hide?",
+     "options": [
+      "in a cup",
+      "in a hat",
+      "in a hole"
+     ],
+     "answer": 2,
+     "type": "detail",
+     "why": "The story says the crab hid in a hole."
+    }
+   ]
+  },
+  {
+   "id": "p146",
+   "g": 0.9,
+   "title": "Jin and the Tent",
+   "emoji": "⛺",
+   "genre": "story",
+   "text": "Jin and Dad set up a tent. It is big and tan. Jin got in. Dad got in. Then a bug got in! Jin said, \"Out, bug!\"",
+   "questions": [
+    {
+     "q": "What did they set up?",
+     "options": [
+      "a tent",
+      "a sled",
+      "a bus"
+     ],
+     "answer": 0,
+     "type": "detail",
+     "why": "The story says they set up a tent."
+    },
+    {
+     "q": "What color is the tent?",
+     "options": [
+      "red",
+      "tan",
+      "pink"
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "The story says the tent is big and tan."
+    },
+    {
+     "q": "Who got in last?",
+     "options": [
+      "Dad",
+      "Jin",
+      "a bug"
+     ],
+     "answer": 2,
+     "type": "sequence",
+     "why": "The story says a bug got in last."
+    }
+   ]
+  },
+  {
+   "id": "p147",
+   "g": 0.9,
+   "title": "Bats",
+   "emoji": "🦇",
+   "genre": "info",
+   "text": "Most bats nap in the day. They hang by their feet. At night, bats get up. Many bats catch bugs. One bat can eat lots of bugs.",
+   "questions": [
+    {
+     "q": "When do most bats nap?",
+     "options": [
+      "at night",
+      "in the day",
+      "never"
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "The text says most bats nap in the day."
+    },
+    {
+     "q": "How do bats hang?",
+     "options": [
+      "by a hat",
+      "by their feet",
+      "by a pan"
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "The text says bats hang by their feet."
+    },
+    {
+     "q": "What do many bats catch?",
+     "options": [
+      "hens",
+      "pots",
+      "bugs"
+     ],
+     "answer": 2,
+     "type": "detail",
+     "why": "The text says many bats catch bugs."
+    }
+   ]
+  },
+  {
+   "id": "p148",
+   "g": 0.9,
+   "title": "Gum on a Shoe",
+   "emoji": "👟",
+   "genre": "story",
+   "text": "Zed has gum on his shoe. It is stuck. Zed can not get it off. Gran has a plan. She gets ice. The gum gets hard. Pop! It is off.",
+   "questions": [
+    {
+     "q": "What is stuck on the shoe?",
+     "options": [
+      "mud",
+      "gum",
+      "a bug"
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "The story says Zed has gum on his shoe."
+    },
+    {
+     "q": "Who has a plan?",
+     "options": [
+      "Gran",
+      "Zed",
+      "Dad"
+     ],
+     "answer": 0,
+     "type": "character",
+     "why": "The story says Gran has a plan."
+    },
+    {
+     "q": "What did Gran get?",
+     "options": [
+      "a pan",
+      "a mop",
+      "ice"
+     ],
+     "answer": 2,
+     "type": "detail",
+     "why": "The story says Gran gets ice."
+    }
+   ]
+  },
+  {
+   "id": "p149",
+   "g": 1,
+   "title": "The Hot Dog Stand",
+   "emoji": "🌭",
+   "genre": "story",
+   "text": "Pam has a hot dog stand. A man sat down and said, \"A hot dog, please.\" Pam put it in a bun. The man ate it up. \"Yum!\" he said.",
+   "questions": [
+    {
+     "q": "What does Pam sell?",
+     "options": [
+      "hot dogs",
+      "ice cream",
+      "red hats",
+      "fresh fish"
+     ],
+     "answer": 0,
+     "type": "detail",
+     "why": "The story says Pam has a hot dog stand."
+    },
+    {
+     "q": "Where did Pam put the hot dog?",
+     "options": [
+      "in a cup",
+      "on a plate",
+      "in a bun",
+      "in a bag"
+     ],
+     "answer": 2,
+     "type": "detail",
+     "why": "The story says Pam put it in a bun."
+    },
+    {
+     "q": "What did the man say at the end?",
+     "options": [
+      "\"Yum!\"",
+      "\"Stop!\"",
+      "\"Help!\"",
+      "\"Look!\""
+     ],
+     "answer": 0,
+     "type": "detail",
+     "why": "The story says the man said, \"Yum!\""
+    }
+   ]
+  },
+  {
+   "id": "p150",
+   "g": 1,
+   "title": "Owls",
+   "emoji": "🦉",
+   "genre": "info",
+   "text": "Most owls are up at night. They have big eyes. An owl can turn its head to look back. Many owls eat mice and bugs. Most owls can fly with almost no sound.",
+   "questions": [
+    {
+     "q": "When are most owls up?",
+     "options": [
+      "in the morning",
+      "at lunch",
+      "at night",
+      "after school"
+     ],
+     "answer": 2,
+     "type": "detail",
+     "why": "The text says most owls are up at night."
+    },
+    {
+     "q": "What can an owl do with its head?",
+     "options": [
+      "turn it to look back",
+      "hide it deep in the sand",
+      "dip it in a pond",
+      "tuck it in a hole"
+     ],
+     "answer": 0,
+     "type": "detail",
+     "why": "The text says an owl can turn its head to look back."
+    },
+    {
+     "q": "What do many owls eat?",
+     "options": [
+      "nuts and seeds",
+      "mice and bugs",
+      "grass and leaves",
+      "jam and bread"
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "The text says many owls eat mice and bugs."
+    }
+   ]
+  },
+  {
+   "id": "p151",
+   "g": 1,
+   "title": "Kim and Jet",
+   "emoji": "🐀",
+   "genre": "story",
+   "text": "Kim has a pet rat. His name is Jet. Jet is gray and fast. He can sit on her hand. He likes to nibble a nut. Kim said, \"Jet is the best pet!\"",
+   "questions": [
+    {
+     "q": "What is the rat's name?",
+     "options": [
+      "Jet",
+      "Kim",
+      "Zip",
+      "Nut"
+     ],
+     "answer": 0,
+     "type": "detail",
+     "why": "The story says his name is Jet."
+    },
+    {
+     "q": "What does Jet like to nibble?",
+     "options": [
+      "a nut",
+      "a bun",
+      "a hat",
+      "a sock"
+     ],
+     "answer": 0,
+     "type": "detail",
+     "why": "The story says he likes to nibble a nut."
+    },
+    {
+     "q": "Where can Jet sit?",
+     "options": [
+      "on her hat",
+      "on a bus",
+      "on a log",
+      "on her hand"
+     ],
+     "answer": 3,
+     "type": "detail",
+     "why": "The story says he can sit on her hand."
+    }
+   ]
+  },
+  {
+   "id": "p152",
+   "g": 1.1,
+   "title": "The Moon",
+   "emoji": "🌙",
+   "genre": "info",
+   "text": "Look up at night. You may see the moon. Some nights it is big and round. Some nights it is a thin curve. The moon has no light of its own. The sun lights it up.",
+   "questions": [
+    {
+     "q": "Where do you look to see the moon?",
+     "options": [
+      "up in the sky",
+      "down in a hole",
+      "under the bed",
+      "in a cup"
+     ],
+     "answer": 0,
+     "type": "detail",
+     "why": "The text says to look up at night to see the moon."
+    },
+    {
+     "q": "What lights up the moon?",
+     "options": [
+      "a lamp",
+      "the sun",
+      "a fire",
+      "the sea"
+     ],
+     "answer": 1,
+     "type": "cause",
+     "why": "The text says the sun lights it up."
+    },
+    {
+     "q": "What can the moon look like some nights?",
+     "options": [
+      "a big red box",
+      "a long gray stick",
+      "a thin curve",
+      "a green dot"
+     ],
+     "answer": 2,
+     "type": "detail",
+     "why": "The text says some nights it is a thin curve."
+    }
+   ]
+  },
+  {
+   "id": "p153",
+   "g": 1.1,
+   "title": "Tam Paints a Plum",
+   "emoji": "🎨",
+   "genre": "story",
+   "text": "Tam has red paint. She has blue paint, too. She mixes them in a cup. Now it is purple! Tam paints a big purple plum. She adds a green stem. \"Yum!\" said Dad. Tam said, \"You can not eat it!\"",
+   "questions": [
+    {
+     "q": "What two colors does Tam mix?",
+     "options": [
+      "red and green",
+      "red and blue",
+      "blue and green",
+      "pink and tan"
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "The story says Tam mixes red paint and blue paint."
+    },
+    {
+     "q": "What color does the paint turn?",
+     "options": [
+      "green",
+      "orange",
+      "purple",
+      "pink"
+     ],
+     "answer": 2,
+     "type": "detail",
+     "why": "The story says, \"Now it is purple!\""
+    },
+    {
+     "q": "Why can Dad not eat the plum?",
+     "options": [
+      "It is too hot.",
+      "It is not ripe.",
+      "It fell in the mud.",
+      "It is a painting."
+     ],
+     "answer": 3,
+     "type": "inference",
+     "why": "Tam painted the plum, so it is not real food."
+    }
+   ]
+  },
+  {
+   "id": "p154",
+   "g": 1.1,
+   "title": "A Sub in the Sea",
+   "emoji": "🐠",
+   "genre": "story",
+   "text": "Fran got in a sub. It went down in the sea. She saw a fish. She saw a crab. Then she saw a big whale! \"Wow!\" said Fran.",
+   "questions": [
+    {
+     "q": "Where did the sub go?",
+     "options": [
+      "up a hill",
+      "down in the sea",
+      "on a track",
+      "in a pond"
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "The story says the sub went down in the sea."
+    },
+    {
+     "q": "What did Fran see last?",
+     "options": [
+      "a fish",
+      "a crab",
+      "a whale",
+      "a squid"
+     ],
+     "answer": 2,
+     "type": "sequence",
+     "why": "She saw a fish, then a crab, and last a big whale."
+    },
+    {
+     "q": "What did Fran say at the end?",
+     "options": [
+      "\"Wow!\"",
+      "\"Yuck!\"",
+      "\"Stop!\"",
+      "\"Help!\""
+     ],
+     "answer": 0,
+     "type": "detail",
+     "why": "The story says Fran said, \"Wow!\""
+    }
+   ]
+  },
+  {
+   "id": "p155",
+   "g": 1.2,
+   "title": "Seeds",
+   "emoji": "🌱",
+   "genre": "info",
+   "text": "Most seeds are small. Put a seed in the dirt. Add water. Soon it grows a root. Then a green shoot pops up. A seed can grow into a plant.",
+   "questions": [
+    {
+     "q": "Where do you put a seed?",
+     "options": [
+      "in the dirt",
+      "in a big drum",
+      "on a high shelf",
+      "on a red sled"
+     ],
+     "answer": 0,
+     "type": "detail",
+     "why": "The text says to put a seed in the dirt."
+    },
+    {
+     "q": "What does the text say to add?",
+     "options": [
+      "a hat",
+      "sand",
+      "water",
+      "wind"
+     ],
+     "answer": 2,
+     "type": "detail",
+     "why": "The text says to add water."
+    },
+    {
+     "q": "What pops up after the root?",
+     "options": [
+      "a green shoot",
+      "a little crab",
+      "a red sun hat",
+      "a mud pie"
+     ],
+     "answer": 0,
+     "type": "sequence",
+     "why": "The text says a green shoot pops up after the root."
+    }
+   ]
+  },
+  {
+   "id": "p156",
+   "g": 1.2,
+   "title": "The Red Sled",
+   "emoji": "🛷",
+   "genre": "story",
+   "text": "Nell has a red sled. Snow is on the hill. She sits on the sled and gives a push. Zip! Down she goes. At the end, she falls in the snow. Nell grins. \"Let us go again!\"",
+   "questions": [
+    {
+     "q": "What color is the sled?",
+     "options": [
+      "red",
+      "blue",
+      "tan",
+      "green"
+     ],
+     "answer": 0,
+     "type": "detail",
+     "why": "The story says Nell has a red sled."
+    },
+    {
+     "q": "What does Nell do first?",
+     "options": [
+      "She falls in the snow.",
+      "She sits on the sled.",
+      "She goes back up.",
+      "She grins and waves."
+     ],
+     "answer": 1,
+     "type": "sequence",
+     "why": "Nell sits on the sled and pushes before she zips down."
+    },
+    {
+     "q": "How does Nell feel at the end?",
+     "options": [
+      "sad",
+      "mad",
+      "shy",
+      "glad"
+     ],
+     "answer": 3,
+     "type": "character",
+     "why": "The story says Nell grins and wants to go again."
+    }
+   ]
+  },
+  {
+   "id": "p157",
+   "g": 1.2,
+   "title": "The Fox in the Snow",
+   "emoji": "🦊",
+   "genre": "story",
+   "text": "A fox is in the snow. The fox is hungry. It hears a mouse under the snow. The fox jumps up and dives in. Plop! The fox gets a snack.",
+   "questions": [
+    {
+     "q": "Where is the fox?",
+     "options": [
+      "in a tent",
+      "in the snow",
+      "in a ship",
+      "in a log"
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "The story says the fox is in the snow."
+    },
+    {
+     "q": "What does the fox hear?",
+     "options": [
+      "a bell",
+      "a drum",
+      "a mouse",
+      "a bus"
+     ],
+     "answer": 2,
+     "type": "detail",
+     "why": "The story says it hears a mouse under the snow."
+    },
+    {
+     "q": "Why does the fox dive in?",
+     "options": [
+      "to get a snack",
+      "to take a long nap",
+      "to find a red ball",
+      "to run back home"
+     ],
+     "answer": 0,
+     "type": "cause",
+     "why": "The fox is hungry and hears a mouse, so it dives in for a snack."
+    }
+   ]
+  },
+  {
+   "id": "p158",
+   "g": 1.3,
+   "title": "Wind",
+   "emoji": "💨",
+   "genre": "info",
+   "text": "You can not see wind. But you can see what it does. Wind can blow a kite up high. Wind can make leaves spin. Wind can push a sail on a ship.",
+   "questions": [
+    {
+     "q": "What can you not see?",
+     "options": [
+      "a kite",
+      "a leaf",
+      "the wind",
+      "a ship"
+     ],
+     "answer": 2,
+     "type": "detail",
+     "why": "The text says you can not see wind."
+    },
+    {
+     "q": "What can wind do to leaves?",
+     "options": [
+      "make them spin",
+      "make them turn red",
+      "make them sing songs",
+      "make them hot"
+     ],
+     "answer": 0,
+     "type": "detail",
+     "why": "The text says wind can make leaves spin."
+    },
+    {
+     "q": "What can wind push on a ship?",
+     "options": [
+      "a drum",
+      "a sail",
+      "a hat",
+      "a net"
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "The text says wind can push a sail on a ship."
+    }
+   ]
+  },
+  {
+   "id": "p159",
+   "g": 1.3,
+   "title": "The Late Bus",
+   "emoji": "🚌",
+   "genre": "story",
+   "text": "The bus is late. Cam and Dee sit on a bench. Cam hums a tune. Dee counts cars. Then the bus rolls up. \"Hop on!\" said the driver.",
+   "questions": [
+    {
+     "q": "Where do Cam and Dee sit?",
+     "options": [
+      "on a bench",
+      "on the bus",
+      "on a log",
+      "on a sled"
+     ],
+     "answer": 0,
+     "type": "detail",
+     "why": "The story says they sit on a bench."
+    },
+    {
+     "q": "What does Dee do?",
+     "options": [
+      "hums a tune",
+      "counts cars",
+      "naps",
+      "digs a hole"
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "The story says Dee counts cars."
+    },
+    {
+     "q": "Which of these happens last?",
+     "options": [
+      "Cam hums.",
+      "Dee counts cars.",
+      "They sit down.",
+      "The bus rolls up."
+     ],
+     "answer": 3,
+     "type": "sequence",
+     "why": "The bus rolls up at the end of the story."
+    }
+   ]
+  },
+  {
+   "id": "p160",
+   "g": 1.4,
+   "title": "Bugs on a Twig",
+   "emoji": "🐞",
+   "genre": "story",
+   "text": "Two bugs sat on a twig. \"It is my twig!\" said Red Bug. \"No, it is mine!\" said Big Bug. Then the wind blew the twig into the pond. The bugs held on tight. \"Let us share!\" they said. The twig sailed to shore.",
+   "questions": [
+    {
+     "q": "Where did the bugs sit?",
+     "options": [
+      "on a twig",
+      "on a hat",
+      "on a bus",
+      "on a hill"
+     ],
+     "answer": 0,
+     "type": "detail",
+     "why": "The story says two bugs sat on a twig."
+    },
+    {
+     "q": "Why did the twig go into the pond?",
+     "options": [
+      "Big Bug kicked it.",
+      "A frog pushed it.",
+      "The wind blew it.",
+      "Rain washed it."
+     ],
+     "answer": 2,
+     "type": "cause",
+     "why": "The story says the wind blew the twig into the pond."
+    },
+    {
+     "q": "What did the bugs say as they held on tight?",
+     "options": [
+      "\"Go away!\"",
+      "\"Let us share!\"",
+      "\"It is my twig!\"",
+      "\"Where is Red Bug?\""
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "The story says they said, \"Let us share!\""
+    }
+   ]
+  },
+  {
+   "id": "p161",
+   "g": 1.4,
+   "title": "Sami's First Day",
+   "emoji": "🏫",
+   "genre": "story",
+   "text": "It is Sami's first day at his new school. At lunch, a girl named Kit waves. \"Sit with us!\" she says. Sami sits down and opens his lunch box. He has a jam bun. Kit has a jam bun, too! They both grin.",
+   "questions": [
+    {
+     "q": "Who waves at Sami?",
+     "options": [
+      "Mom",
+      "Kit",
+      "Dad",
+      "Jin"
+     ],
+     "answer": 1,
+     "type": "character",
+     "why": "The story says a girl named Kit waves."
+    },
+    {
+     "q": "What does Sami have for lunch?",
+     "options": [
+      "a ham roll",
+      "a big plum",
+      "a hot dog",
+      "a jam bun"
+     ],
+     "answer": 3,
+     "type": "detail",
+     "why": "The story says he has a jam bun."
+    },
+    {
+     "q": "How do Sami and Kit feel at the end?",
+     "options": [
+      "sad",
+      "happy",
+      "mad",
+      "sleepy"
+     ],
+     "answer": 1,
+     "type": "inference",
+     "why": "They both grin, so they are happy."
+    }
+   ]
+  },
+  {
+   "id": "p162",
+   "g": 1.5,
+   "title": "The Mud Pie",
+   "emoji": "🥧",
+   "genre": "story",
+   "text": "Ada made a mud pie in the yard. She patted it flat and put a leaf on top. Her big brother asked, \"Is that for lunch?\" Ada giggled. \"No, it is for the worms.\" She set the pie by the fence.",
+   "questions": [
+    {
+     "q": "Where did Ada make the pie?",
+     "options": [
+      "in the kitchen",
+      "in the yard",
+      "at school",
+      "at the beach"
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "The story says she made it in the yard."
+    },
+    {
+     "q": "What did Ada put on top?",
+     "options": [
+      "a leaf",
+      "a stick",
+      "a rock",
+      "a flower"
+     ],
+     "answer": 0,
+     "type": "detail",
+     "why": "The story says she put a leaf on top."
+    },
+    {
+     "q": "Who is the pie for?",
+     "options": [
+      "her brother",
+      "her mom",
+      "the worms",
+      "her friend"
+     ],
+     "answer": 2,
+     "type": "detail",
+     "why": "Ada says the pie is for the worms."
+    },
+    {
+     "q": "Why did Ada giggle?",
+     "options": [
+      "She was sad.",
+      "She dropped the pie.",
+      "Her brother's question was silly.",
+      "Her brother ate the pie."
+     ],
+     "answer": 2,
+     "type": "inference",
+     "why": "A mud pie is not food, so asking if it was lunch was funny."
+    }
+   ]
+  },
+  {
+   "id": "p163",
+   "g": 1.5,
+   "title": "The Sun Hat",
+   "emoji": "👒",
+   "genre": "story",
+   "text": "Dee has a big yellow sun hat. At the beach, the wind took it. The hat rolled over the sand. It landed on top of a sand castle! Dee grinned. \"Now the castle has a hat!\" Then she put the hat back on.",
+   "questions": [
+    {
+     "q": "What color is the hat?",
+     "options": [
+      "red",
+      "yellow",
+      "green",
+      "pink"
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "The story says it is a big yellow sun hat."
+    },
+    {
+     "q": "Why did the hat roll away?",
+     "options": [
+      "The wind took it.",
+      "A crab took it.",
+      "Dee threw it far.",
+      "A wave took it."
+     ],
+     "answer": 0,
+     "type": "cause",
+     "why": "The story says the wind took the hat."
+    },
+    {
+     "q": "Where did the hat land?",
+     "options": [
+      "in the sea",
+      "on a sand castle",
+      "on top of a big rock",
+      "in a pail"
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "The story says it landed on top of a sand castle."
+    },
+    {
+     "q": "What did Dee do at the end?",
+     "options": [
+      "She went home.",
+      "She sat down.",
+      "She put the hat back on.",
+      "She built a bigger sand castle."
+     ],
+     "answer": 2,
+     "type": "sequence",
+     "why": "The story says she put the hat back on."
+    }
+   ]
+  },
+  {
+   "id": "p164",
+   "g": 1.6,
+   "title": "Drums",
+   "emoji": "🥁",
+   "genre": "info",
+   "text": "A drum makes a sound when you hit it. Hit it soft, and the sound is soft. Hit it hard, and the sound is loud. Some drums are small and some are big. You can hit a drum with sticks or with your hands.",
+   "questions": [
+    {
+     "q": "What makes a drum sound?",
+     "options": [
+      "You hit it.",
+      "You blow in it.",
+      "You wet it.",
+      "You turn it over."
+     ],
+     "answer": 0,
+     "type": "cause",
+     "why": "The text says a drum makes a sound when you hit it."
+    },
+    {
+     "q": "What happens if you hit a drum hard?",
+     "options": [
+      "The sound is soft.",
+      "The sound is loud.",
+      "There is no sound.",
+      "The drum gets small."
+     ],
+     "answer": 1,
+     "type": "cause",
+     "why": "The text says a hard hit makes a loud sound."
+    },
+    {
+     "q": "What can you hit a drum with?",
+     "options": [
+      "a spoon only",
+      "a long piece of string",
+      "sticks or your hands",
+      "your feet only"
+     ],
+     "answer": 2,
+     "type": "detail",
+     "why": "The text says you can use sticks or your hands."
+    },
+    {
+     "q": "What is this text mostly about?",
+     "options": [
+      "how a drum makes sounds",
+      "how to build a boat",
+      "why all bells are red",
+      "how to make a paper kite fly"
+     ],
+     "answer": 0,
+     "type": "main-idea",
+     "why": "The whole text tells about drum sounds."
+    }
+   ]
+  },
+  {
+   "id": "p165",
+   "g": 1.6,
+   "title": "Kangaroos",
+   "emoji": "🦘",
+   "genre": "info",
+   "text": "A kangaroo has big back legs and a long, strong tail. It hops to get around. Its tail helps it keep its balance. A kangaroo can hop very fast! A mother kangaroo has a pouch on her belly. Her baby is called a joey. The joey rides in the pouch and drinks milk there.",
+   "questions": [
+    {
+     "q": "How does a kangaroo get around?",
+     "options": [
+      "It swims.",
+      "It hops.",
+      "It flies.",
+      "It crawls."
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "The text says it hops to get around."
+    },
+    {
+     "q": "What helps a kangaroo keep its balance?",
+     "options": [
+      "its big ears",
+      "its soft fur",
+      "its long tail",
+      "its small paws"
+     ],
+     "answer": 2,
+     "type": "cause",
+     "why": "The text says its tail helps it keep its balance."
+    },
+    {
+     "q": "What does \"joey\" mean in this text?",
+     "options": [
+      "a mother kangaroo",
+      "a big back leg",
+      "a long tail",
+      "a baby kangaroo"
+     ],
+     "answer": 3,
+     "type": "vocab",
+     "why": "The text says her baby is called a joey."
+    },
+    {
+     "q": "Where does a joey ride?",
+     "options": [
+      "on top of its mother's back",
+      "in its mother's pouch",
+      "on a tree branch",
+      "in a nest of grass"
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "The text says the joey rides in the pouch."
+    }
+   ]
+  },
+  {
+   "id": "p166",
+   "g": 1.6,
+   "title": "The Last Piece",
+   "emoji": "🧩",
+   "genre": "story",
+   "text": "Ivan got a big puzzle of a ship. First, he did the edges. Then he got stuck. His sister Lea said, \"Let us sort the rest by color.\" They made a blue pile and a red pile. Soon there was just one hole left. But where was the last piece? Lea found it under the cat!",
+   "questions": [
+    {
+     "q": "What is the puzzle a picture of?",
+     "options": [
+      "a cat",
+      "a ship",
+      "a dog",
+      "a train"
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "The story says Ivan got a big puzzle of a ship."
+    },
+    {
+     "q": "What did Ivan do first?",
+     "options": [
+      "He did the edges.",
+      "He made a red pile.",
+      "He looked under the cat.",
+      "He sorted by color."
+     ],
+     "answer": 0,
+     "type": "sequence",
+     "why": "The story says first, he did the edges."
+    },
+    {
+     "q": "How did Lea want to sort the rest?",
+     "options": [
+      "by size",
+      "by shape",
+      "by color",
+      "by smell"
+     ],
+     "answer": 2,
+     "type": "detail",
+     "why": "Lea said, \"Let us sort the rest by color.\""
+    },
+    {
+     "q": "Where was the last piece?",
+     "options": [
+      "in the box",
+      "on the rug",
+      "in the blue pile",
+      "under the cat"
+     ],
+     "answer": 3,
+     "type": "detail",
+     "why": "The story says Lea found it under the cat."
+    }
+   ]
+  },
+  {
+   "id": "p167",
+   "g": 1.7,
+   "title": "Ants on the Trail",
+   "emoji": "🐜",
+   "genre": "info",
+   "text": "When an ant finds food, it can leave a smell on the ground. Other ants smell it and follow the trail. Soon, a long line of ants is walking to the food. Then they all carry crumbs back to the nest. That is teamwork!",
+   "questions": [
+    {
+     "q": "What does an ant leave on the ground?",
+     "options": [
+      "a smell",
+      "a web",
+      "a crumb",
+      "a leaf"
+     ],
+     "answer": 0,
+     "type": "detail",
+     "why": "The text says the ant leaves a smell on the ground."
+    },
+    {
+     "q": "Why do other ants follow the trail?",
+     "options": [
+      "They are sleepy.",
+      "They smell it.",
+      "They are cold.",
+      "They see a light."
+     ],
+     "answer": 1,
+     "type": "cause",
+     "why": "The text says other ants smell it and follow."
+    },
+    {
+     "q": "What do the ants do with the crumbs?",
+     "options": [
+      "hide them in a web",
+      "drop them in a pond",
+      "carry them to the nest",
+      "give them all to the bees"
+     ],
+     "answer": 2,
+     "type": "detail",
+     "why": "The text says they carry crumbs back to the nest."
+    },
+    {
+     "q": "Which of these tells what the text is mostly about?",
+     "options": [
+      "how ants find food as a team",
+      "how ants build a big hill",
+      "how ants fly far south",
+      "why ants like to eat jam"
+     ],
+     "answer": 0,
+     "type": "main-idea",
+     "why": "The text is about ants following a smell trail to food."
+    }
+   ]
+  },
+  {
+   "id": "p168",
+   "g": 1.7,
+   "title": "Shadows",
+   "emoji": "🌤️",
+   "genre": "info",
+   "text": "A shadow is a dark shape. You make one when you stand in the sun. Your body blocks the light. In the morning, your shadow is long. In the middle of the day, it is shortest. At night, the sun is down, so it makes no shadow.",
+   "questions": [
+    {
+     "q": "What is a shadow?",
+     "options": [
+      "a bright shape",
+      "a dark shape",
+      "a loud sound",
+      "a cold wind"
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "The text says a shadow is a dark shape."
+    },
+    {
+     "q": "Why do you make a shadow?",
+     "options": [
+      "Your body blocks the light.",
+      "The wind pushes you down.",
+      "The moon is out and round.",
+      "You are standing in a big puddle."
+     ],
+     "answer": 0,
+     "type": "cause",
+     "why": "The text says your body blocks the light."
+    },
+    {
+     "q": "When is your shadow shortest?",
+     "options": [
+      "early in the morning",
+      "late in the day, just before dinner",
+      "in the middle of the day",
+      "at night"
+     ],
+     "answer": 2,
+     "type": "detail",
+     "why": "The text says in the middle of the day, it is shortest."
+    },
+    {
+     "q": "What do you need to make a shadow?",
+     "options": [
+      "rain",
+      "light",
+      "snow",
+      "sand"
+     ],
+     "answer": 1,
+     "type": "inference",
+     "why": "A shadow needs light to be blocked, like sunlight."
+    }
+   ]
+  },
+  {
+   "id": "p169",
+   "g": 1.8,
+   "title": "The Library",
+   "emoji": "📚",
+   "genre": "info",
+   "text": "A library is a place full of books. You can sit and read there. You can also borrow a book. That means you take it home for a while. When you are done, you bring it back, so someone else can read it. The people who work there can help you find a good book. Many libraries have story time, too.",
+   "questions": [
+    {
+     "q": "What is a library full of?",
+     "options": [
+      "shoes",
+      "books",
+      "rocks",
+      "fish"
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "The text says a library is a place full of books."
+    },
+    {
+     "q": "What does \"borrow\" mean in this text?",
+     "options": [
+      "to give something away to a friend for good",
+      "to read something out loud",
+      "to take something home for a while",
+      "to buy something to keep"
+     ],
+     "answer": 2,
+     "type": "vocab",
+     "why": "The text says borrow means you take it home for a while."
+    },
+    {
+     "q": "Why do you bring a book back?",
+     "options": [
+      "so it can be fixed with tape",
+      "so someone else can read it",
+      "so it will not get wet in the rain",
+      "so the people there can count it"
+     ],
+     "answer": 1,
+     "type": "cause",
+     "why": "The text says you bring it back so someone else can read it."
+    },
+    {
+     "q": "What is this text mostly about?",
+     "options": [
+      "how people make books in a big factory",
+      "what you can do at a library",
+      "where paper comes from",
+      "why books have pages"
+     ],
+     "answer": 1,
+     "type": "main-idea",
+     "why": "The text tells about reading, borrowing and story time at a library."
+    }
+   ]
+  },
+  {
+   "id": "p170",
+   "g": 1.8,
+   "title": "Sea Turtles",
+   "emoji": "🐢",
+   "genre": "info",
+   "text": "Most sea turtles have a hard shell and four flippers. A sea turtle swims in the sea, but it has to come up to breathe air. A mother turtle comes onto the sand to lay her eggs. Then she goes back to the sea.",
+   "questions": [
+    {
+     "q": "What do most sea turtles have?",
+     "options": [
+      "soft, fluffy fur",
+      "big ears",
+      "wings",
+      "a hard shell"
+     ],
+     "answer": 3,
+     "type": "detail",
+     "why": "The text says most sea turtles have a hard shell."
+    },
+    {
+     "q": "Why does a sea turtle have to come up?",
+     "options": [
+      "to sleep on the sand",
+      "to look for shells",
+      "to breathe air",
+      "to find a friend"
+     ],
+     "answer": 2,
+     "type": "cause",
+     "why": "The text says it has to come up to breathe air."
+    },
+    {
+     "q": "Where does a mother turtle lay her eggs?",
+     "options": [
+      "on the sand",
+      "in a tree",
+      "in the deep sea",
+      "on a rock"
+     ],
+     "answer": 0,
+     "type": "detail",
+     "why": "The text says she comes onto the sand to lay her eggs."
+    },
+    {
+     "q": "What does she do after she lays the eggs?",
+     "options": [
+      "She stays to watch them hatch.",
+      "She goes back to the sea.",
+      "She sits on them all day.",
+      "She flies far away."
+     ],
+     "answer": 1,
+     "type": "sequence",
+     "why": "The text says she goes back to the sea."
+    }
+   ]
+  },
+  {
+   "id": "p171",
+   "g": 1.9,
+   "title": "Floating Ice",
+   "emoji": "🧊",
+   "genre": "info",
+   "text": "Ice floats on water. You can see this in a glass. The ice cubes bob at the top. Icebergs float, too. An iceberg is a huge chunk of ice in the sea. Most of an iceberg is under the water. Only the top pokes out.",
+   "questions": [
+    {
+     "q": "What does ice do on water?",
+     "options": [
+      "It floats.",
+      "It sinks down.",
+      "It spins round.",
+      "It boils up."
+     ],
+     "answer": 0,
+     "type": "detail",
+     "why": "The text says ice floats on water."
+    },
+    {
+     "q": "Where can you see ice float?",
+     "options": [
+      "in a shoe",
+      "in the sand",
+      "in a glass",
+      "in a hot pan"
+     ],
+     "answer": 2,
+     "type": "detail",
+     "why": "The text says you can see this in a glass."
+    },
+    {
+     "q": "When you see the top of an iceberg, what is under the water?",
+     "options": [
+      "nothing at all",
+      "most of the iceberg",
+      "a big ship that holds it up",
+      "a hot rock"
+     ],
+     "answer": 1,
+     "type": "inference",
+     "why": "The text says most of an iceberg is under the water."
+    },
+    {
+     "q": "What does \"chunk\" mean in this text?",
+     "options": [
+      "a tiny drop",
+      "a cold drink",
+      "a long line",
+      "a big piece"
+     ],
+     "answer": 3,
+     "type": "vocab",
+     "why": "A huge chunk of ice is a big piece of ice."
+    }
+   ]
+  },
+  {
+   "id": "p172",
+   "g": 1.9,
+   "title": "Giraffes",
+   "emoji": "🦒",
+   "genre": "info",
+   "text": "A giraffe is the tallest animal on land. It has long legs and a very long neck. The long neck helps it reach leaves high up in trees. Giraffes have brown spots on their coats. A baby giraffe is called a calf. It can stand up soon after it is born.",
+   "questions": [
+    {
+     "q": "What is the tallest animal on land?",
+     "options": [
+      "an elephant",
+      "a bear",
+      "a giraffe",
+      "a horse"
+     ],
+     "answer": 2,
+     "type": "detail",
+     "why": "The text says a giraffe is the tallest animal on land."
+    },
+    {
+     "q": "How does a long neck help a giraffe?",
+     "options": [
+      "It helps it swim in deep water.",
+      "It helps it reach leaves high up.",
+      "It helps it hide behind the tall grass.",
+      "It helps it dig for roots."
+     ],
+     "answer": 1,
+     "type": "cause",
+     "why": "The text says the long neck helps it reach leaves high up in trees."
+    },
+    {
+     "q": "What does \"calf\" mean in this text?",
+     "options": [
+      "a tall tree",
+      "a big brown spot",
+      "a long neck",
+      "a baby giraffe"
+     ],
+     "answer": 3,
+     "type": "vocab",
+     "why": "The text says a baby giraffe is called a calf."
+    },
+    {
+     "q": "What can a calf do soon after it is born?",
+     "options": [
+      "reach the top of a tree",
+      "stand up",
+      "run in a race",
+      "sleep in a nest"
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "The text says it can stand up soon after it is born."
+    }
+   ]
+  },
+  {
+   "id": "p173",
+   "g": 3,
+   "title": "The Crow and the Pitcher",
+   "emoji": "🐦",
+   "genre": "story",
+   "text": "On a hot summer day, a thirsty crow flew over the fields looking for water. At last she spotted a tall pitcher beside a farmhouse. She hopped onto its rim and peered inside. There was a little water at the bottom, but her beak could not reach it. The crow tried to tip the pitcher over, but it was too heavy. She almost flew away. Then she noticed a pile of small pebbles on the ground. One by one, she dropped the pebbles into the pitcher. Plink, plink, plink! With each pebble, the water crept a little higher. Soon it rose close enough to the top for her to drink. The crow drank until she was full.",
+   "questions": [
+    {
+     "q": "Where did the crow find water?",
+     "options": [
+      "in a muddy pond in the middle of a field",
+      "in a tall pitcher beside a farmhouse",
+      "in a puddle under an old tree",
+      "in a bucket next to a well"
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "The story says she spotted a tall pitcher beside a farmhouse."
+    },
+    {
+     "q": "Why could the crow not drink the water at first?",
+     "options": [
+      "The water was too hot to drink.",
+      "A farmer came out and shooed her away.",
+      "Her beak could not reach the low water.",
+      "The pitcher had a heavy lid on top."
+     ],
+     "answer": 2,
+     "type": "cause",
+     "why": "The water was at the bottom, and her beak could not reach it."
+    },
+    {
+     "q": "What does \"crept\" mean in this story?",
+     "options": [
+      "spilled over the top all at once",
+      "moved up slowly, a little at a time",
+      "turned very cold and froze into hard ice",
+      "splashed out onto the dry ground"
+     ],
+     "answer": 1,
+     "type": "vocab",
+     "why": "With each pebble, the water rose just a little."
+    },
+    {
+     "q": "Why did the water rise when the crow dropped in pebbles?",
+     "options": [
+      "The pebbles took up room and pushed the water up.",
+      "The pebbles melted in the hot sun and turned to water.",
+      "The pebbles made the pitcher grow taller and wider.",
+      "The pebbles soaked up the water like a sponge."
+     ],
+     "answer": 0,
+     "type": "inference",
+     "why": "Each pebble filled space at the bottom, so the water had to move higher."
+    },
+    {
+     "q": "What lesson does this story teach?",
+     "options": [
+      "If a job is hard, it is best to give up and fly away.",
+      "Clever thinking and steady work can solve a hard problem.",
+      "The biggest and strongest animals always win in the end.",
+      "Never drink from a pitcher that belongs to a farmer."
+     ],
+     "answer": 1,
+     "type": "main-idea",
+     "why": "The crow could not reach the water, but she thought of a plan and kept at it."
+    }
+   ]
+  },
+  {
+   "id": "p174",
+   "g": 3.1,
+   "title": "How a Seed Travels",
+   "emoji": "🌰",
+   "genre": "info",
+   "text": "A plant cannot walk, but its seeds can travel far. This matters because a seed that lands right under its parent plant has to compete for light and water. Different plants use different tricks to move their seeds. A dandelion seed has a tiny fluffy parachute, so the wind carries it across fields. Maple seeds have a wing that makes them spin like a helicopter as they fall. Burrs are covered in tiny hooks that catch on the fur of passing animals, and they ride along until they fall off. Some fruits, like berries, are eaten by birds. The seeds pass through the bird and drop to the ground, often far from the plant. Each way can carry a seed to a new place with room to grow.",
+   "questions": [
+    {
+     "q": "How do burrs travel to new places?",
+     "options": [
+      "They float away on the water in a stream.",
+      "They are eaten by birds and carried away.",
+      "They spin like a helicopter in the wind.",
+      "They catch on animal fur with tiny hooks."
+     ],
+     "answer": 3,
+     "type": "detail",
+     "why": "Burrs have tiny hooks that catch on fur."
+    },
+    {
+     "q": "Why is it a problem when a seed lands right under its parent plant?",
+     "options": [
+      "The big parent plant needs the same light and water.",
+      "The parent plant will drop heavy fruit on top of it.",
+      "Animals will always find the seed there and eat it.",
+      "The seed will be too cold to start growing there."
+     ],
+     "answer": 0,
+     "type": "cause",
+     "why": "The text says the seed has to compete for light and water."
+    },
+    {
+     "q": "What does \"compete\" mean in this passage?",
+     "options": [
+      "to work together to build something",
+      "to try to get the same thing as others",
+      "to move quickly from place to place",
+      "to hide away from the bright summer sunlight"
+     ],
+     "answer": 1,
+     "type": "vocab",
+     "why": "Seeds and the parent plant both need the same light and water."
+    },
+    {
+     "q": "Which seed would most likely travel farthest on a windy day?",
+     "options": [
+      "a burr stuck in a thick bush",
+      "a berry still hanging on its stem",
+      "a dandelion seed with a fluffy parachute",
+      "a maple seed that is stuck deep in the mud"
+     ],
+     "answer": 2,
+     "type": "inference",
+     "why": "A fluffy parachute lets the wind carry a seed a long way."
+    },
+    {
+     "q": "What is the main idea of this passage?",
+     "options": [
+      "Plants have different ways to send their seeds to new places.",
+      "Birds are the very best seed helpers that plants have in the wild.",
+      "Dandelions are the plants that grow in the most fields.",
+      "Seeds need wind in order to begin growing into plants."
+     ],
+     "answer": 0,
+     "type": "main-idea",
+     "why": "The passage gives several tricks plants use to spread seeds."
+    }
+   ]
+  },
+  {
+   "id": "p175",
+   "g": 3.1,
+   "title": "Felix and the Sub",
+   "emoji": "🏫",
+   "genre": "story",
+   "text": "On Thursday, Mr. Patel told the class, \"Tomorrow I will be away, so you will have a sub.\" Felix's eyes went wide. He pictured a yellow submarine parked outside the school, with a periscope on top. At dinner, he told his family about the underwater field trip. His big sister, Mara, laughed so hard she nearly dropped her fork. \"A sub is a substitute teacher,\" she said. \"That's someone who teaches when your teacher is away.\" Felix's cheeks turned warm, but then he laughed, too. The next morning, a cheerful teacher named Ms. Ruiz greeted the class. For science, she read them a book about the deep sea. \"I was hoping for a real submarine,\" Felix admitted. Ms. Ruiz grinned. \"Today, a book will have to do.\"",
+   "questions": [
+    {
+     "q": "What did Mr. Patel tell the class?",
+     "options": [
+      "They would ride in a real submarine.",
+      "They would have a sub the next day.",
+      "They would read a book about whales.",
+      "They would take a trip to the sea."
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "He said he would be away, so they would have a sub."
+    },
+    {
+     "q": "Why did Felix tell his family about an underwater field trip?",
+     "options": [
+      "He thought \"sub\" meant a submarine.",
+      "Mr. Patel had planned a trip to the sea.",
+      "His sister had played a joke on him.",
+      "He had read a book about the deep sea."
+     ],
+     "answer": 0,
+     "type": "cause",
+     "why": "He pictured a submarine when Mr. Patel said \"sub.\""
+    },
+    {
+     "q": "What does \"substitute teacher\" mean in this story?",
+     "options": [
+      "a teacher who comes in only to teach science lessons",
+      "a person whose job is to steer a submarine underwater",
+      "someone who teaches when the usual teacher is away",
+      "the oldest teacher in the whole school"
+     ],
+     "answer": 2,
+     "type": "vocab",
+     "why": "Mara says it is someone who teaches when your teacher is away."
+    },
+    {
+     "q": "Why did Felix's cheeks turn warm?",
+     "options": [
+      "He was sitting too close to the oven.",
+      "He was angry that his sister laughed.",
+      "He was excited about the field trip.",
+      "He felt embarrassed about his mix-up."
+     ],
+     "answer": 3,
+     "type": "inference",
+     "why": "He had told everyone about a trip that was not real, so he felt embarrassed."
+    },
+    {
+     "q": "What is this story mostly about?",
+     "options": [
+      "a boy who mixes up two meanings of a word",
+      "a class that takes a trip in a real submarine",
+      "a sister who plays a trick on her brother",
+      "a teacher who goes away for a whole year"
+     ],
+     "answer": 0,
+     "type": "main-idea",
+     "why": "Felix thought \"sub\" meant a submarine, but it meant a substitute teacher."
+    }
+   ]
+  },
+  {
+   "id": "p176",
+   "g": 3.2,
+   "title": "Chameleons",
+   "emoji": "🦎",
+   "genre": "info",
+   "text": "Many people think a chameleon changes color to hide, like a leaf. Scientists now think that color change is mostly about other things. A chameleon may turn brighter to show it is excited or ready to defend its branch, and darker colors can help it soak up warmth from the sun. Tiny cells in its skin change how light bounces off it. Chameleons have other amazing tools. Each eye can swivel on its own, so a chameleon can look at two different places at once. When it spots an insect, it shoots out a long, sticky tongue. Its feet grip branches like tongs, and its tail can wrap around a twig. These tools make chameleons well suited for life in the trees.",
+   "questions": [
+    {
+     "q": "What can each of a chameleon's eyes do?",
+     "options": [
+      "change color by itself, separately from the other eye",
+      "turn on its own to look a different way",
+      "grow longer so it can see from far away",
+      "close up when it is too bright outside"
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "Each eye can swivel on its own."
+    },
+    {
+     "q": "Why might a chameleon turn a darker color?",
+     "options": [
+      "to warn another chameleon away from its branch",
+      "to look like a leaf on a tree branch",
+      "to soak up more warmth from the sun",
+      "to hide from an insect it wants to eat"
+     ],
+     "answer": 2,
+     "type": "cause",
+     "why": "The text says darker colors help it soak up warmth."
+    },
+    {
+     "q": "What does \"swivel\" mean in this passage?",
+     "options": [
+      "to turn around from side to side",
+      "to fall down from a high branch",
+      "to shoot out and catch something",
+      "to shine in a bright color"
+     ],
+     "answer": 0,
+     "type": "vocab",
+     "why": "The eye turns so the chameleon can look two ways."
+    },
+    {
+     "q": "Why does the passage begin with what many people think?",
+     "options": [
+      "to show that chameleons cannot change color at all",
+      "to explain that leaves are the best place to hide",
+      "to set up a common idea that is not the whole story",
+      "to prove that scientists do not know why colors change"
+     ],
+     "answer": 2,
+     "type": "inference",
+     "why": "It names a common belief, and then the passage says color change is mostly about other things."
+    },
+    {
+     "q": "What is this passage mostly about?",
+     "options": [
+      "How a chameleon catches insects with its long tongue in trees",
+      "Why chameleons like to live in warm places with many trees",
+      "How chameleons hide from the larger animals that try to catch them",
+      "Body parts and color changes that help chameleons live in trees"
+     ],
+     "answer": 3,
+     "type": "main-idea",
+     "why": "The passage covers color change, eyes, tongue, feet and tail."
+    }
+   ]
+  },
+  {
+   "id": "p177",
+   "g": 3.3,
+   "title": "Saturn Through the Clouds",
+   "emoji": "🔭",
+   "genre": "story",
+   "text": "Every clear Friday night, Mr. Lim set up his telescope on the sidewalk and let neighbors take a look. This Friday, Aisha and her dad waited in line, but clouds covered most of the sky. \"Can we just go home?\" Aisha asked. Mr. Lim pointed to a small gap in the clouds. \"Give it ten minutes,\" he said. \"The wind is pushing them away.\" Aisha stamped her feet to stay warm. Slowly, the gap grew wider, and a bright, pale yellow dot appeared. Mr. Lim aimed his telescope at it. When Aisha looked through the eyepiece, she gasped. The dot was Saturn, and she could see its rings! \"It looks just like the pictures,\" she whispered. \"Next Friday,\" she told her dad, \"I'll wait as long as it takes.\"",
+   "questions": [
+    {
+     "q": "What did Mr. Lim do every clear Friday night?",
+     "options": [
+      "He took pictures of the clouds.",
+      "He set up a telescope for his neighbors.",
+      "He walked his dog around the block.",
+      "He taught a class about the planets."
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "The story says he set up his telescope on the sidewalk and let neighbors look."
+    },
+    {
+     "q": "Why did Mr. Lim tell Aisha to give it ten minutes?",
+     "options": [
+      "The wind was pushing the clouds away.",
+      "The telescope needed time to warm up.",
+      "Saturn only comes out very late at night.",
+      "He had to finish talking to a neighbor."
+     ],
+     "answer": 0,
+     "type": "cause",
+     "why": "He said the wind was pushing the clouds away."
+    },
+    {
+     "q": "What does \"gap\" mean in this story?",
+     "options": [
+      "a long line of people",
+      "a cold wind from the east",
+      "a bright light in the sky",
+      "an open space between things"
+     ],
+     "answer": 3,
+     "type": "vocab",
+     "why": "The gap in the clouds was an open space that grew wider."
+    },
+    {
+     "q": "How did Aisha's feelings change during the night?",
+     "options": [
+      "She went from feeling excited to bored and sleepy.",
+      "She felt cold and grumpy the whole night long.",
+      "She went from wanting to leave to feeling amazed.",
+      "She went from feeling happy to feeling upset."
+     ],
+     "answer": 2,
+     "type": "inference",
+     "why": "At first she wanted to go home, but she gasped when she saw Saturn."
+    },
+    {
+     "q": "What does Aisha mean when she says she will wait as long as it takes?",
+     "options": [
+      "She plans to stay outside all night next Friday.",
+      "She thinks Mr. Lim should set up his telescope much later.",
+      "She wants a telescope of her own for her birthday.",
+      "Seeing Saturn showed her that waiting can be worth it."
+     ],
+     "answer": 3,
+     "type": "inference",
+     "why": "Waiting for the clouds to move let her see Saturn, so now she knows waiting can pay off."
+    }
+   ]
+  },
+  {
+   "id": "p178",
+   "g": 3.4,
+   "title": "How a Sundial Tells Time",
+   "emoji": "☀️",
+   "genre": "info",
+   "text": "For thousands of years, people have told time with shadows. A sundial has a flat plate marked with hours and a pointed piece on top called a gnomon. When sunlight hits the gnomon, it casts a shadow on the plate. The sun seems to move across the sky because Earth is spinning, so the shadow slowly moves, too. In the morning, the shadow is long and points one way. At midday, when the sun is highest, the shadow is at its shortest. In the afternoon, it stretches long again and points the other way. By reading where the shadow falls, you can tell about what time it is. A sundial does not work on cloudy days or at night.",
+   "questions": [
+    {
+     "q": "What is the gnomon on a sundial?",
+     "options": [
+      "the flat plate with all the hour marks on it",
+      "the pointed piece that casts the shadow",
+      "the sun that is high in the sky",
+      "the hour that shows on the plate"
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "The text calls the pointed piece on top the gnomon."
+    },
+    {
+     "q": "Why does the shadow on a sundial move?",
+     "options": [
+      "Wind slowly pushes the gnomon along the flat plate.",
+      "Clouds drift in front of the sun all day.",
+      "The people who use it turn the plate by hand.",
+      "Earth spins, so the sun seems to cross the sky."
+     ],
+     "answer": 3,
+     "type": "cause",
+     "why": "The sun seems to move because Earth is spinning."
+    },
+    {
+     "q": "How is the shadow at midday different from the shadow in the morning?",
+     "options": [
+      "It is shorter.",
+      "It is longer.",
+      "It is a different color.",
+      "It is much harder to see."
+     ],
+     "answer": 0,
+     "type": "compare",
+     "why": "At midday the sun is highest and the shadow is shortest."
+    },
+    {
+     "q": "Why would a sundial be no help at night?",
+     "options": [
+      "The shadow would grow too long to fit on the plate.",
+      "Nobody wants to know the time at night.",
+      "There is no sunlight to make a shadow.",
+      "The gnomon falls over after the sun sets."
+     ],
+     "answer": 2,
+     "type": "inference",
+     "why": "A sundial needs sunlight for its shadow."
+    },
+    {
+     "q": "What is the main idea of this passage?",
+     "options": [
+      "Clocks are better than sundials in every single way.",
+      "A sundial uses a moving shadow to show the time.",
+      "The sun is highest in the sky at about noon.",
+      "People once told time by watching the stars."
+     ],
+     "answer": 1,
+     "type": "main-idea",
+     "why": "The passage explains how the shadow tells time."
+    }
+   ]
+  },
+  {
+   "id": "p179",
+   "g": 3.4,
+   "title": "The Science Fair Surprise",
+   "emoji": "🔬",
+   "genre": "story",
+   "text": "Sana's science fair project asked whether plants grow better with music. She put two bean plants on her windowsill, played music to one, and gave the other silence. After two weeks, the silent plant was taller! Sana was disappointed. Then her brother pointed out that the silent plant sat closer to the window. \"It got more sunlight,\" he said. Sana realized she had changed two things at once, so she could not tell what caused the difference. She started over, this time setting the plants side by side and giving them the same water and light. At the fair, she explained her mistake to the judges. They smiled and gave her a ribbon for showing how real scientists fix their experiments.",
+   "questions": [
+    {
+     "q": "What did Sana find after two weeks?",
+     "options": [
+      "Both plants had stopped growing.",
+      "The silent plant was taller.",
+      "The plant with music was taller.",
+      "Both plants had grown the same amount."
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "The text says the silent plant was taller."
+    },
+    {
+     "q": "What does \"disappointed\" mean in this story?",
+     "options": [
+      "sad that something did not turn out as hoped",
+      "proud of a school job that was done very, very well",
+      "worried that something important might break soon",
+      "angry at a person who was being unkind"
+     ],
+     "answer": 0,
+     "type": "vocab",
+     "why": "She expected the music plant to win."
+    },
+    {
+     "q": "Why did the silent plant grow taller?",
+     "options": [
+      "Silence is always better for bean plants than music.",
+      "It was closer to the window and got more sunlight.",
+      "Her brother gave it more water every day.",
+      "The music made the other plant stop growing."
+     ],
+     "answer": 1,
+     "type": "cause",
+     "why": "Her brother noticed it sat closer to the window."
+    },
+    {
+     "q": "What did Sana learn about doing a fair test?",
+     "options": [
+      "Plants grow best when kept in the dark.",
+      "A project is only good if it proves your idea.",
+      "Only one thing should be different between the plants.",
+      "It is always best to start with only one plant at first."
+     ],
+     "answer": 2,
+     "type": "inference",
+     "why": "She had changed two things at once, so she fixed it."
+    },
+    {
+     "q": "Why did the judges give Sana a ribbon?",
+     "options": [
+      "Her plants grew taller than any other plants at the fair.",
+      "She showed how to fix a mistake in an experiment.",
+      "She played the best music for her bean plants.",
+      "Her brother helped her make a very neat poster."
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "The ribbon was for showing how scientists fix their experiments."
+    }
+   ]
+  },
+  {
+   "id": "p180",
+   "g": 3.5,
+   "title": "Cuttlefish, Masters of Disguise",
+   "emoji": "🦑",
+   "genre": "info",
+   "text": "A cuttlefish may look like a plain, brownish lump on the sandy sea floor. Then a crab wanders past, and in less than a second the cuttlefish changes. Its skin can shift to match sand, stones, or seaweed. How does it do this? The skin is packed with tiny sacs of color called chromatophores. When muscles around a sac pull it wide, the color shows. When the muscles relax, the sac shrinks and the color nearly disappears. By controlling many sacs at once, the cuttlefish can make spots, stripes, and even moving waves of color. It can also raise little bumps on its skin to look rough like a rock. The cuttlefish uses this skill to hide from larger animals and to sneak up on prey. Once close, it shoots out two long tentacles and grabs the crab. If danger finds it anyway, it squirts a cloud of dark ink and darts away.",
+   "questions": [
+    {
+     "q": "What are chromatophores?",
+     "options": [
+      "tiny sacs of color in the skin",
+      "long tentacles used to catch food",
+      "muscles that help it swim away",
+      "bumps that look like rough rock"
+     ],
+     "answer": 0,
+     "type": "detail",
+     "why": "The text calls the sacs of color chromatophores."
+    },
+    {
+     "q": "How does a color sac show its color?",
+     "options": [
+      "It grows larger as the cuttlefish eats.",
+      "It fills up with ink from the cuttlefish.",
+      "It turns toward the light in the water.",
+      "Muscles around it pull it wide."
+     ],
+     "answer": 3,
+     "type": "cause",
+     "why": "When muscles pull the sac wide, the color shows."
+    },
+    {
+     "q": "What does \"darts\" mean in this passage?",
+     "options": [
+      "rests quietly on the sea floor",
+      "grows larger and larger in size",
+      "moves away quickly and suddenly",
+      "sinks slowly into the sand"
+     ],
+     "answer": 2,
+     "type": "vocab",
+     "why": "It squirts ink and then escapes fast."
+    },
+    {
+     "q": "Why is it helpful that a cuttlefish can change in less than a second?",
+     "options": [
+      "It can make its cloud of dark ink spread much farther away.",
+      "It can blend in before a crab or a bigger animal notices it.",
+      "It can swim faster than any crab that wanders across the sand.",
+      "It can stay hidden under the sand for days at a time."
+     ],
+     "answer": 1,
+     "type": "inference",
+     "why": "Changing fast lets it hide or sneak up before the other animal sees it."
+    },
+    {
+     "q": "What is this passage mostly about?",
+     "options": [
+      "Why crabs are afraid of other sea animals",
+      "How ink helps animals travel through water",
+      "What a cuttlefish likes to eat at the bottom of the sea",
+      "How a cuttlefish uses its skin to hide and hunt"
+     ],
+     "answer": 3,
+     "type": "main-idea",
+     "why": "The passage explains color sacs and how the cuttlefish uses its skin."
+    }
+   ]
+  },
+  {
+   "id": "p181",
+   "g": 3.6,
+   "title": "Nai Nai's Dumplings",
+   "emoji": "🥟",
+   "genre": "story",
+   "text": "Every winter holiday, Jin's grandmother, Nai Nai, made mushroom and cabbage dumplings, and Jin always watched her fingers fold each one. This year she was tired from a long trip, so she sat at the table and said, \"Jin, you make them. I will tell you what to do.\" Jin filled the wrappers as full as he could, pressed the edges together, and dropped them into the pot. But when he lifted them out, many had burst open, and the filling floated in the water. \"Too much filling, and the edges were dry,\" Nai Nai explained. She showed him how to use just a small spoonful and wet the edge with a fingertip of water so it would stick. The next batch stayed closed. Nai Nai had never written her recipe down, so Jin found a notebook and wrote, \"One small spoon. Wet the edge.\" That night, the family ate every dumpling, and Jin's notebook had its very first recipe.",
+   "questions": [
+    {
+     "q": "What went wrong with Jin's first dumplings?",
+     "options": [
+      "The wrappers were too hard to fold.",
+      "The water in the pot was too cold.",
+      "They were left in the pot for too long.",
+      "They burst open in the pot."
+     ],
+     "answer": 3,
+     "type": "detail",
+     "why": "Many had burst open and the filling floated in the water."
+    },
+    {
+     "q": "Why did the dumplings burst open?",
+     "options": [
+      "They had too much filling, and the edges were dry.",
+      "Nai Nai had forgotten to tell Jin what to do with the filling.",
+      "The cabbage was not cut into small enough pieces.",
+      "Jin dropped them into the pot too slowly."
+     ],
+     "answer": 0,
+     "type": "cause",
+     "why": "Nai Nai said there was too much filling and the edges were dry."
+    },
+    {
+     "q": "What does \"burst\" mean in this story?",
+     "options": [
+      "got very hot and began to bubble",
+      "broke open suddenly from the inside",
+      "stuck together in one big lump",
+      "turned a different color in the water"
+     ],
+     "answer": 1,
+     "type": "vocab",
+     "why": "The filling came out into the water."
+    },
+    {
+     "q": "Why did Jin write Nai Nai's tips in a notebook?",
+     "options": [
+      "His teacher asked him to write a recipe.",
+      "He wanted to sell the dumplings to others.",
+      "He wanted to remember what Nai Nai taught him.",
+      "Nai Nai had asked him to practice his writing."
+     ],
+     "answer": 2,
+     "type": "inference",
+     "why": "Nai Nai never wrote her recipe down, so Jin saved it."
+    },
+    {
+     "q": "What is the best lesson from this story?",
+     "options": [
+      "Cooking is always much easier when you rush through each step.",
+      "A good way to learn is to try, make mistakes, and listen.",
+      "Grandparents should always do the cooking themselves.",
+      "The more filling you add, the better food tastes."
+     ],
+     "answer": 1,
+     "type": "main-idea",
+     "why": "Jin tried, failed, learned from Nai Nai, and succeeded."
+    }
+   ]
+  },
+  {
+   "id": "p182",
+   "g": 3.7,
+   "title": "The Water Clock",
+   "emoji": "⏳",
+   "genre": "info",
+   "text": "People in ancient Egypt and Greece used water clocks to measure time. In Greece, they were even used to time how long a speaker could talk. A basic water clock was a bowl with a tiny hole near the bottom. Water dripped out of the hole into a second container, and lines were marked on the inside of the bowl. As the water level dropped past each line, another hour had passed. Unlike a sundial, a water clock worked at night and on cloudy days. It had a problem, though. When the bowl was full, the heavy water above pushed hard, and the water ran out fast. As the bowl emptied, there was less weight, and the water slowed to a trickle. This made the hours uneven. Clever makers improved it by shaping bowls wider at the top than at the bottom, so the level dropped at a steadier pace.",
+   "questions": [
+    {
+     "q": "How did people read the hours on a water clock?",
+     "options": [
+      "by counting every single drop that fell from the hole",
+      "by watching the water level pass lines in the bowl",
+      "by listening for a sound when the bowl was empty",
+      "by seeing how long a shadow was on the bowl"
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "Lines were marked inside the bowl, and the water level showed the hour."
+    },
+    {
+     "q": "How was a water clock better than a sundial?",
+     "options": [
+      "It was easier to carry from place to place.",
+      "It never needed anyone to fill it with water.",
+      "It worked at night and on cloudy days.",
+      "It showed the exact minute of the day."
+     ],
+     "answer": 2,
+     "type": "compare",
+     "why": "The text says it worked at night and on cloudy days."
+    },
+    {
+     "q": "Why did the water run out faster when the bowl was full?",
+     "options": [
+      "Heavy water above pushed down harder.",
+      "The hole got bigger when the bowl was full.",
+      "The lines on the bowl made it flow faster.",
+      "Warm air made the water move more quickly."
+     ],
+     "answer": 0,
+     "type": "cause",
+     "why": "More water meant more weight pushing it out."
+    },
+    {
+     "q": "What does \"trickle\" mean in this passage?",
+     "options": [
+      "a very loud rushing, roaring sound",
+      "a thick and sticky liquid",
+      "a small, slow flow of water",
+      "a large splash of water"
+     ],
+     "answer": 2,
+     "type": "vocab",
+     "why": "As the bowl emptied, the water slowed down."
+    },
+    {
+     "q": "If a bowl had straight sides and evenly spaced lines, which hours would go by the fastest?",
+     "options": [
+      "the first hours, while the bowl was still full",
+      "the last hours, when the bowl was nearly empty",
+      "the middle hours, when the bowl was half full",
+      "none, since every hour would take the same time"
+     ],
+     "answer": 0,
+     "type": "inference",
+     "why": "When the bowl was full, the water ran out fast, so the level passed the first lines quickly."
+    }
+   ]
+  },
+  {
+   "id": "p183",
+   "g": 3.8,
+   "title": "The Bird Feeder Problem",
+   "emoji": "🐦",
+   "genre": "story",
+   "text": "Mateo made a bird feeder from an empty milk carton, cutting a window in the side and filling it with seeds. He hung it from a branch and waited for birds. Instead, a squirrel scampered down the branch, leaned into the window, and stuffed its cheeks with seed. By afternoon, the feeder was empty. Mateo refilled it the next day, and the squirrel came back again. \"This isn't working,\" he sighed. His aunt said, \"Squirrels are great climbers, but smooth, slippery plastic is hard for them to grip.\" Mateo thought about that. He hung the feeder from a long string tied to a high branch, far from the trunk, and slid a plastic bowl upside down onto the string above the carton. When the squirrel tried to slide down the string, the bowl blocked its way. It chattered angrily and gave up. Within an hour, a small gray bird landed on the carton and began to peck at the seeds. Mateo grinned and wrote in his notebook, \"Day three: birds only.\"",
+   "questions": [
+    {
+     "q": "What did Mateo use to stop the squirrel?",
+     "options": [
+      "a tall fence made of cardboard",
+      "a plastic bowl on the string above the feeder",
+      "a bell that rang whenever the squirrel came near",
+      "a second feeder with seeds for squirrels"
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "He slid an upside-down plastic bowl onto the string."
+    },
+    {
+     "q": "Why did the bowl stop the squirrel?",
+     "options": [
+      "The squirrel was afraid of the color of the bowl.",
+      "The bowl made too much noise for the squirrel.",
+      "The squirrel could not get past the smooth bowl.",
+      "The bowl covered the seeds so it could not smell them."
+     ],
+     "answer": 2,
+     "type": "cause",
+     "why": "His aunt said smooth plastic is hard for squirrels to grip, and the bowl blocked the string."
+    },
+    {
+     "q": "What does \"scampered\" mean in this story?",
+     "options": [
+      "walked slowly and very carefully",
+      "ran quickly with small steps",
+      "sat quietly without moving",
+      "fell down from a high place"
+     ],
+     "answer": 1,
+     "type": "vocab",
+     "why": "The squirrel hurried down the branch."
+    },
+    {
+     "q": "What happened right before a bird landed on the feeder?",
+     "options": [
+      "Mateo cut a window in the carton.",
+      "Mateo refilled the feeder with seeds.",
+      "His aunt hung the feeder on a branch.",
+      "The squirrel gave up and left."
+     ],
+     "answer": 3,
+     "type": "sequence",
+     "why": "The squirrel chattered and gave up, and then within an hour a bird landed."
+    },
+    {
+     "q": "What did Mateo mean by writing \"birds only\"?",
+     "options": [
+      "His feeder was now doing the job he made it for.",
+      "He wanted to keep every kind of bird away.",
+      "He was going to build the squirrel a feeder of its own.",
+      "He planned to make a feeder only for small birds."
+     ],
+     "answer": 0,
+     "type": "inference",
+     "why": "The squirrel was stopped, and birds ate the seeds as he had hoped."
+    }
+   ]
+  },
+  {
+   "id": "p184",
+   "g": 3.8,
+   "title": "How Recycling Works",
+   "emoji": "♻️",
+   "genre": "info",
+   "text": "When you toss an aluminum can into a recycling bin, a long trip begins. A truck carries the cans to a sorting center, where machines and workers separate them from paper, glass, and plastic. Magnets pull out steel cans, but aluminum is not magnetic, so a different machine is used for those. The cans are crushed into big blocks and taken to a factory, where they are melted in a hot furnace. The melted metal is poured into long slabs, which are rolled into thin sheets and used to make new cans. Making a can from recycled aluminum takes much less energy than making a brand-new one. New aluminum has to be made from rock dug out of the ground. Aluminum can be melted down and made into new cans again and again. Recycling cans saves energy, and it also means fewer cans end up buried in landfills.",
+   "questions": [
+    {
+     "q": "What happens to cans right after they reach the sorting center?",
+     "options": [
+      "They are melted in a hot furnace at the factory.",
+      "They are rolled out into thin, flat sheets.",
+      "They are separated from other materials.",
+      "They are crushed into large, heavy blocks of metal."
+     ],
+     "answer": 2,
+     "type": "sequence",
+     "why": "Machines and workers separate them from paper, glass, and plastic first."
+    },
+    {
+     "q": "Why can magnets not be used to pull out aluminum cans?",
+     "options": [
+      "Aluminum is not magnetic.",
+      "Aluminum cans are too heavy to lift.",
+      "Magnets only work on paper and plastic.",
+      "Aluminum cans are made of steel."
+     ],
+     "answer": 0,
+     "type": "cause",
+     "why": "The text says aluminum is not magnetic."
+    },
+    {
+     "q": "What are \"slabs\" in this passage?",
+     "options": [
+      "tiny pieces of crushed paper",
+      "thick, flat pieces of metal",
+      "cans that are ready to be sold",
+      "machines that sort the trash"
+     ],
+     "answer": 1,
+     "type": "vocab",
+     "why": "The melted metal is poured into long slabs and rolled into sheets."
+    },
+    {
+     "q": "What is one reason recycling cans helps?",
+     "options": [
+      "Making new cans from old ones needs less energy.",
+      "Cans made from old cans last much longer than new ones.",
+      "Recycled cans are lighter than new cans.",
+      "Trucks use less fuel when they carry cans."
+     ],
+     "answer": 0,
+     "type": "detail",
+     "why": "The text says a can from recycled aluminum takes much less energy to make."
+    },
+    {
+     "q": "What is the main idea of this passage?",
+     "options": [
+      "Steel cans are much more useful than aluminum cans in the end.",
+      "Recycling trucks must travel a very long way each day.",
+      "Landfills are growing larger and larger every single year.",
+      "A recycled can goes through many steps to become a new one."
+     ],
+     "answer": 3,
+     "type": "main-idea",
+     "why": "The passage follows a can from the bin to becoming a new can."
+    }
+   ]
+  },
+  {
+   "id": "p185",
+   "g": 3.9,
+   "title": "The Rooftop Garden",
+   "emoji": "🌿",
+   "genre": "story",
+   "text": "Nia lived on the ninth floor of an apartment building, and she missed her grandfather's farm. There was no yard, only a flat gray roof that the building manager rarely used. \"Why not make a garden up there?\" Nia asked. The manager said the roof was too windy and too hot, and that plants would not survive. Nia did not give up. She asked her neighbors for old buckets and crates, and filled them with soil. She chose sturdy plants, like beans and herbs, and put the tallest pots on the windy side to block the breeze. Every evening, neighbors carried up watering cans. By midsummer, the roof was a green maze of vines, and the manager himself came up to taste a fresh green bean. \"I was wrong,\" he said, smiling. \"Can I plant some mint?\" Nia handed him a pot.",
+   "questions": [
+    {
+     "q": "What did the building manager first say about the roof?",
+     "options": [
+      "The roof was too windy and too hot for plants.",
+      "The roof was needed for a new parking spot soon.",
+      "The roof was a good place for a garden.",
+      "The roof was too small for even one bucket."
+     ],
+     "answer": 0,
+     "type": "detail",
+     "why": "He said plants would not survive there."
+    },
+    {
+     "q": "Why did Nia put the tallest pots on the windy side?",
+     "options": [
+      "to show the neighbors where the garden began",
+      "to keep the manager from walking there",
+      "to make the roof look neat and tidy",
+      "to block the breeze from the smaller plants"
+     ],
+     "answer": 3,
+     "type": "cause",
+     "why": "The text says the tall pots were there to block the breeze."
+    },
+    {
+     "q": "What does \"sturdy\" mean in this story?",
+     "options": [
+      "strong and able to handle wind and heat",
+      "tiny, light, and very easy to carry around the roof",
+      "bright and colorful like a flower",
+      "new and just planted in the soil"
+     ],
+     "answer": 0,
+     "type": "vocab",
+     "why": "She picked plants that could live on a windy, hot roof."
+    },
+    {
+     "q": "What does Nia's behavior show about her?",
+     "options": [
+      "She gives up as soon as an adult says no.",
+      "She is shy and does not ask anyone for help.",
+      "She is determined and gets others to join in.",
+      "She only cares about growing the biggest plants."
+     ],
+     "answer": 2,
+     "type": "character",
+     "why": "She did not give up and neighbors helped carry water."
+    },
+    {
+     "q": "Why did the manager ask to plant some mint?",
+     "options": [
+      "He wanted to move the whole garden to another roof.",
+      "He wanted to hide the green beans from all the others.",
+      "He wanted to show that plants could not grow there.",
+      "He saw that the garden worked and wanted to join it."
+     ],
+     "answer": 3,
+     "type": "inference",
+     "why": "He said \"I was wrong\" and then asked to take part."
+    }
+   ]
+  },
+  {
+   "id": "p186",
+   "g": 4,
+   "title": "Why Geese Fly in a V",
+   "emoji": "🪿",
+   "genre": "info",
+   "text": "If you watch a flock of geese flying south for the winter, you will often see them in a V shape. This is not just for show. As a goose flaps its wings, it pushes the air down and creates a swirl of air that rises behind and off to the sides of its wings. A bird flying in the right spot, just behind and to the side of the one in front, gets a little lift from this rising air, which helps it fly with less effort. That is a big help on a journey of hundreds of miles. The bird at the front, however, gets no such boost and works the hardest. The lead bird often changes during a long flight. Scientists think a tired leader drops back while another goose moves forward to take its place. Sharing the hardest job this way may help the whole flock travel farther before it needs to rest. Scientists also think the V helps geese see one another and stay together.",
+   "questions": [
+    {
+     "q": "Where does a goose get a little lift from the air?",
+     "options": [
+      "in front of the leader, where the air is very calm",
+      "far above the flock, where the wind is strong",
+      "just behind and to the side of the bird in front",
+      "at the very back of the line of geese"
+     ],
+     "answer": 2,
+     "type": "detail",
+     "why": "The rising air is behind and to the side of the front bird."
+    },
+    {
+     "q": "Why does the leader goose get tired?",
+     "options": [
+      "It flies without the lift that the others receive.",
+      "It is older and weaker than all of the other geese.",
+      "It carries food for the rest of the flock.",
+      "It has to flap harder to keep the others warm."
+     ],
+     "answer": 0,
+     "type": "cause",
+     "why": "The front bird gets no boost from the rising air."
+    },
+    {
+     "q": "What does \"effort\" mean in this passage?",
+     "options": [
+      "the loud honking sound a bird makes when it lands",
+      "the speed of a strong wind",
+      "the amount of work it takes to do something",
+      "the distance between two places"
+     ],
+     "answer": 2,
+     "type": "vocab",
+     "why": "Less effort means flying takes less work."
+    },
+    {
+     "q": "What would most likely happen if one goose had to lead the whole way?",
+     "options": [
+      "It would get more lift than any other goose in the flock.",
+      "The flock would fly much farther and would never need to stop at all.",
+      "The geese behind it would lose their lift and fall back.",
+      "It would tire quickly, and the flock would need to rest sooner."
+     ],
+     "answer": 3,
+     "type": "inference",
+     "why": "The front bird works hardest, so without turns it would tire, and the flock would have to stop sooner."
+    },
+    {
+     "q": "What is the main idea of this passage?",
+     "options": [
+      "Geese fly in a V because it helps them travel.",
+      "Geese have to fly south because winter is cold.",
+      "The leader of a flock is always the largest goose.",
+      "Scientists cannot explain how geese fly together."
+     ],
+     "answer": 0,
+     "type": "main-idea",
+     "why": "The passage explains how the V helps the geese."
+    }
+   ]
+  },
+  {
+   "id": "p187",
+   "g": 4.1,
+   "title": "The Rain Gauge",
+   "emoji": "🌧️",
+   "genre": "story",
+   "text": "Kwame cut the top off a plastic bottle, marked a ruler scale on the side, and set his homemade rain gauge beside the back door. After a big storm, he measured only half a centimeter of water. Yet the weather report on the radio said that more than twice that much rain had fallen across town. \"Either the radio is wrong, or my gauge is,\" Kwame told his sister Zuri. She had made a gauge, too, and hers, out in the middle of the yard, showed almost exactly what the radio said. Kwame went to look at his own. Right above it, the roof stuck out like a shelf, and it had been shielding the bottle from the falling rain. He carried the gauge to the open yard, away from the roof and the trees. The next time it rained, his reading matched his sister's. \"A tool can work perfectly,\" he wrote in his notebook, \"and still give the wrong answer if you put it in the wrong place.\"",
+   "questions": [
+    {
+     "q": "What did Kwame's first measurement show?",
+     "options": [
+      "no rain at all after a big storm",
+      "more than twice what the radio said",
+      "about half a centimeter of water",
+      "exactly what his sister's gauge showed"
+     ],
+     "answer": 2,
+     "type": "detail",
+     "why": "He measured only half a centimeter of water."
+    },
+    {
+     "q": "Why did Kwame's gauge collect so little rain?",
+     "options": [
+      "A roof above it blocked some of the falling rain.",
+      "The ruler marks on the side of the bottle were put on wrong.",
+      "The bottle had a small hole in the bottom.",
+      "Zuri had poured out some water from it."
+     ],
+     "answer": 0,
+     "type": "cause",
+     "why": "The roof stuck out above the gauge like a shelf."
+    },
+    {
+     "q": "What does \"shielding\" mean in this story?",
+     "options": [
+      "shining a bright light all over something else",
+      "washing something with clean water",
+      "filling something up to the very top",
+      "protecting something by standing in the way"
+     ],
+     "answer": 3,
+     "type": "vocab",
+     "why": "The roof kept the rain from falling into the bottle."
+    },
+    {
+     "q": "What did Kwame learn from the problem?",
+     "options": [
+      "He should always trust the radio over his own work.",
+      "Where you put a tool can change what it tells you.",
+      "A bottle is not a good thing to use as a gauge.",
+      "His sister makes better tools than he does."
+     ],
+     "answer": 1,
+     "type": "inference",
+     "why": "His notebook says a tool in the wrong place gives the wrong answer."
+    },
+    {
+     "q": "Why did Zuri's gauge help Kwame?",
+     "options": [
+      "It showed him how to cut a bottle the right way.",
+      "It hinted that something was wrong with his gauge.",
+      "It told him how much it had rained on the roof.",
+      "It was bigger than his gauge, so it caught more rain."
+     ],
+     "answer": 1,
+     "type": "inference",
+     "why": "Hers matched the radio, which made him check his own."
+    }
+   ]
+  },
+  {
+   "id": "p188",
+   "g": 4.1,
+   "title": "Layers of the Rainforest",
+   "emoji": "🦜",
+   "genre": "info",
+   "text": "A tropical rainforest is a warm, wet forest near the equator. A great deal of rain falls there each year. People often describe a rainforest as a building with several floors, called layers. At the very top, a few giant trees poke above the rest. Below them is the canopy, a thick roof of leaves and branches. Many monkeys, birds, and insects spend most of their lives up there. The canopy catches most of the sunlight, so the layers beneath it are shady. In the understory, young trees and broad-leaved plants grow slowly in the dim light, waiting for a chance to reach higher. At the bottom is the forest floor, which is dark and damp. Fallen leaves rot quickly there, and their nutrients go back into the soil. Because sunlight is so scarce near the ground, many plants have ways to get closer to it. Vines wrap around tree trunks and grow upward. Some plants even sprout high on branches and never touch the soil at all.",
+   "questions": [
+    {
+     "q": "What is the canopy?",
+     "options": [
+      "the dark, damp ground of the forest",
+      "a thick roof of leaves and branches",
+      "a few giant trees above all the rest",
+      "a layer of young trees in dim light"
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "The passage calls the canopy a thick roof of leaves and branches."
+    },
+    {
+     "q": "Why are the lower layers of a rainforest shady?",
+     "options": [
+      "Clouds cover the forest every day of the year.",
+      "Rotting leaves cover the whole forest floor.",
+      "Vines wrap tightly around every tree trunk.",
+      "The canopy catches most of the sunlight."
+     ],
+     "answer": 3,
+     "type": "cause",
+     "why": "The canopy catches most of the sunlight, so the layers beneath are shady."
+    },
+    {
+     "q": "What does \"scarce\" mean in this passage?",
+     "options": [
+      "there is very little of it",
+      "bright and warm",
+      "wet and heavy",
+      "high above the ground"
+     ],
+     "answer": 0,
+     "type": "vocab",
+     "why": "Little sunlight reaches the ground, so sunlight is scarce there."
+    },
+    {
+     "q": "What would most likely help a young understory tree grow faster?",
+     "options": [
+      "Monkeys carry soil up from the forest floor.",
+      "An old tree nearby falls and lets sunlight in.",
+      "More vines wrap around and around its thin trunk.",
+      "Its leaves drop off and rot on the ground."
+     ],
+     "answer": 1,
+     "type": "inference",
+     "why": "Young trees grow slowly in dim light, so more sunlight would help them grow."
+    },
+    {
+     "q": "What is this passage mostly about?",
+     "options": [
+      "why monkeys never leave the tops of the trees",
+      "how heavy rain forms over warm forests",
+      "how the layers of a rainforest are different",
+      "why vines are bad for the trees they climb"
+     ],
+     "answer": 2,
+     "type": "main-idea",
+     "why": "The passage moves from the treetops down to the floor, describing each layer."
+    }
+   ]
+  },
+  {
+   "id": "p189",
+   "g": 4.2,
+   "title": "The Pottery Wheel",
+   "emoji": "🏺",
+   "genre": "story",
+   "text": "Inés spent two hours shaping a tall clay vase on the pottery wheel. It was smooth and even, and she was proud of it. Ms. Dalton told the class that the pots would dry on a shelf for a week before they were baked in a very hot oven called a kiln. When Inés came back after the baking, her vase had cracked into pieces. \"What happened?\" she asked. Ms. Dalton picked up a piece from the bottom of the vase. It was much thicker than the sides. \"Water was still hiding in here,\" she said. \"The thin sides dried, but this thick bottom stayed damp inside. In the kiln, the water turned to steam, and the steam pushed the clay apart. Clay must be dry all the way through before it goes into the kiln.\" Inés was sad but curious. The next week, she made a new vase, trimmed its bottom thinner, and let it dry an extra week. This time it came out of the kiln whole. It was a little shorter than the first one, but she liked it even more.",
+   "questions": [
+    {
+     "q": "What is a kiln?",
+     "options": [
+      "a wheel that spins clay into a shape",
+      "a hot oven that bakes clay pots",
+      "a tool for cutting clay in half",
+      "a table for drying wet pots"
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "Ms. Dalton called it a very hot oven used to bake the pots."
+    },
+    {
+     "q": "Why did Inés's vase crack in the kiln?",
+     "options": [
+      "She had made the vase too tall and thin.",
+      "Ms. Dalton had set the kiln far too hot.",
+      "Water in its thick bottom turned to steam.",
+      "She had spun the wheel too fast while shaping it."
+     ],
+     "answer": 2,
+     "type": "cause",
+     "why": "Ms. Dalton said water in the damp bottom turned to steam and pushed the clay apart."
+    },
+    {
+     "q": "What does \"damp\" mean in this story?",
+     "options": [
+      "very hot",
+      "a little wet",
+      "thick and heavy",
+      "cracked into pieces"
+     ],
+     "answer": 1,
+     "type": "vocab",
+     "why": "The thin sides dried, but the bottom was still a little wet."
+    },
+    {
+     "q": "Why did Inés like the second vase even more?",
+     "options": [
+      "It was made without any help from her teacher at all.",
+      "It was a little shorter, so it was prettier.",
+      "It was bigger than the pots the others made.",
+      "It showed that she had learned from her mistake."
+     ],
+     "answer": 3,
+     "type": "inference",
+     "why": "She figured out what went wrong, and the new vase came out whole."
+    },
+    {
+     "q": "What is the best lesson from this story?",
+     "options": [
+      "Never make a vase taller than the ones your classmates make.",
+      "A teacher should always be the one to watch the kiln.",
+      "A failure can teach you how to do better next time.",
+      "Only very short pots can be baked safely in a kiln."
+     ],
+     "answer": 2,
+     "type": "main-idea",
+     "why": "Inés learned why her vase cracked and made a better one."
+    }
+   ]
+  },
+  {
+   "id": "p190",
+   "g": 4.2,
+   "title": "Maps Before Paper",
+   "emoji": "🗺️",
+   "genre": "info",
+   "text": "Long before there were paper maps, people found other ways to show where things were. Some of the oldest known maps were pressed into clay tablets in the Middle East thousands of years ago. Some showed fields and towns, which helped people keep track of land. In the Marshall Islands, in the Pacific Ocean, sailors made stick charts from palm ribs tied together with fiber. Far out on the ocean, they often could not see any land, so they had to read the water itself. The sticks showed how ocean swells bend and curve around islands, and small shells marked where islands lay. Many sailors memorized a chart before a trip rather than carrying it, and they felt the swells through their boats. The two kinds of maps look nothing alike, but both are tools for keeping track of places that people cannot see all at once.",
+   "questions": [
+    {
+     "q": "What did some of the oldest known maps show?",
+     "options": [
+      "fields and towns",
+      "the stars in the sky",
+      "paths through the forest",
+      "the shapes of oceans"
+     ],
+     "answer": 0,
+     "type": "detail",
+     "why": "The text says some clay tablet maps showed fields and towns."
+    },
+    {
+     "q": "Why did Marshall Islands sailors need stick charts?",
+     "options": [
+      "They could not read the words written on paper or clay.",
+      "Clay tablets were too heavy to carry.",
+      "Land was often out of sight, so they read the water.",
+      "Their boats had no sails to catch the wind."
+     ],
+     "answer": 2,
+     "type": "cause",
+     "why": "They often could not see land, so they had to read the ocean swells."
+    },
+    {
+     "q": "What did the small shells on a stick chart stand for?",
+     "options": [
+      "fish that lived near an island",
+      "places where islands lay",
+      "the sailors who made the chart",
+      "places where storms started"
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "The text says small shells marked where islands lay."
+    },
+    {
+     "q": "What does \"memorized\" mean in this passage?",
+     "options": [
+      "tied tightly together with long strong fiber",
+      "made out of palm wood",
+      "learned well enough to recall it later",
+      "left behind on the shore"
+     ],
+     "answer": 2,
+     "type": "vocab",
+     "why": "They learned the chart before the trip instead of carrying it."
+    },
+    {
+     "q": "What is the main idea of this passage?",
+     "options": [
+      "Clay is a better material for maps than palm ribs and shells.",
+      "Sailors in the Pacific made the best maps of all time long ago.",
+      "People made maps in different ways to track places.",
+      "Maps were first made for fields and towns, not for the ocean."
+     ],
+     "answer": 2,
+     "type": "main-idea",
+     "why": "The passage shows two very different kinds of maps that both help people keep track of places."
+    }
+   ]
+  },
+  {
+   "id": "p191",
+   "g": 4.3,
+   "title": "The Week of Secrets",
+   "emoji": "🎉",
+   "genre": "story",
+   "text": "All week, Amaya noticed something strange about her friends. When she walked up to Tasha and Luis at recess, they stopped talking and stuffed a folder into Tasha's backpack. On Wednesday, Luis asked what her favorite color was, and then he changed the subject so fast that Amaya felt confused. By Thursday, she was sure they were keeping a secret from her, and her stomach felt heavy. \"Maybe they don't want to be my friends anymore,\" she told her dad at dinner. Dad smiled. \"Isn't Friday a special day?\" he asked. Amaya thought about it. Friday was her birthday, but nobody at school had said a word about it. The next morning, when she opened the classroom door, a long banner in her favorite color, purple, stretched across the board. It said \"Happy Birthday, Amaya\" in giant bubble letters, with drawings of her favorite animal, the red panda. Tasha and Luis jumped up, grinning. \"We had to keep it a secret,\" Luis said. \"You almost caught us three times!\" Amaya laughed, and the heavy feeling in her stomach floated away.",
+   "questions": [
+    {
+     "q": "What did Tasha and Luis do when Amaya walked up at recess?",
+     "options": [
+      "They asked her to play tag with them.",
+      "They stopped talking and hid a folder.",
+      "They ran off to the swings without her.",
+      "They showed her a drawing of a red panda."
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "They stopped talking and stuffed a folder into Tasha's backpack."
+    },
+    {
+     "q": "Why did Luis ask about Amaya's favorite color?",
+     "options": [
+      "He wanted to paint his own room that color.",
+      "His teacher had asked him to find out.",
+      "He was choosing a new backpack to buy.",
+      "He needed to know it to make the banner."
+     ],
+     "answer": 3,
+     "type": "cause",
+     "why": "The banner was made in her favorite color, purple."
+    },
+    {
+     "q": "What does \"changed the subject\" mean in this story?",
+     "options": [
+      "began to talk about something else",
+      "moved to a new class at school",
+      "got a new folder for his papers",
+      "changed the color of something"
+     ],
+     "answer": 0,
+     "type": "vocab",
+     "why": "Luis quickly started talking about something different."
+    },
+    {
+     "q": "Why did Amaya think her friends did not want to be her friends?",
+     "options": [
+      "They had told her that they were moving away.",
+      "They would not sit with her at lunch all week.",
+      "They kept going quiet and hiding things from her.",
+      "Her dad told her that they were busy with homework."
+     ],
+     "answer": 2,
+     "type": "inference",
+     "why": "They stopped talking and hid things whenever she came near."
+    },
+    {
+     "q": "What is this story mostly about?",
+     "options": [
+      "a girl who forgets her own birthday",
+      "a girl who misreads her friends' kind secret",
+      "two friends who decide to leave a girl out",
+      "a class that makes a big banner for its teacher"
+     ],
+     "answer": 1,
+     "type": "main-idea",
+     "why": "Amaya thought her friends were leaving her out, but they were planning a surprise."
+    }
+   ]
+  },
+  {
+   "id": "p192",
+   "g": 4.3,
+   "title": "Earthworms and Soil",
+   "emoji": "🪱",
+   "genre": "info",
+   "text": "Gardeners love earthworms. As an earthworm moves through the ground, it eats soil along with bits of dead leaves and roots. After its body breaks this material down, it leaves behind castings, a crumbly material rich in the nutrients that plants need. In this way, worms recycle old plant matter into plant food. Their tunnels help, too. Tunnels let air and water seep deep into the soil, where roots can reach them. In hard, packed soil, roots struggle to spread, but in loose soil full of worm tunnels, they spread easily. Earthworms have no lungs. They breathe through their skin, which must stay damp. That is why worms stay in moist soil and avoid hot, dry places. A gardener who finds many worms in a bed of soil can feel pleased, since this is often a sign of healthy soil.",
+   "questions": [
+    {
+     "q": "What are castings?",
+     "options": [
+      "long tunnels dug deep into the soil by worms",
+      "dead leaves that fall to the ground",
+      "the crumbly material a worm leaves behind",
+      "the skin that a worm sheds"
+     ],
+     "answer": 2,
+     "type": "detail",
+     "why": "Castings are left behind after a worm breaks down soil and plant bits."
+    },
+    {
+     "q": "How do worm tunnels help plant roots?",
+     "options": [
+      "They let air and water seep down to the roots.",
+      "They hold the roots tightly in the soil all year.",
+      "They keep the soil dry and hard.",
+      "They move soil from deep down to the top."
+     ],
+     "answer": 0,
+     "type": "cause",
+     "why": "Tunnels let air and water seep deep where roots can reach them."
+    },
+    {
+     "q": "Why do worms avoid hot, dry places?",
+     "options": [
+      "They have no leaves or roots to eat in those dry places.",
+      "Their skin must stay damp for them to breathe.",
+      "The soil there is too hard for tunnels.",
+      "They are afraid of the bright sunlight."
+     ],
+     "answer": 1,
+     "type": "cause",
+     "why": "They breathe through damp skin."
+    },
+    {
+     "q": "What does \"recycle\" mean in this passage?",
+     "options": [
+      "to bury something deep in the ground",
+      "to wash something with clean water",
+      "to make old material useful again",
+      "to throw something away outside"
+     ],
+     "answer": 2,
+     "type": "vocab",
+     "why": "Worms turn old plant matter into plant food."
+    },
+    {
+     "q": "A garden has hard, dry soil and no worms. What would most likely help bring worms in?",
+     "options": [
+      "leaving the soil out to bake in the hot sun",
+      "packing the soil down hard and flat each day",
+      "keeping the soil damp and adding dead leaves",
+      "raking away every dead leaf and old root"
+     ],
+     "answer": 2,
+     "type": "inference",
+     "why": "Worms need damp soil and eat bits of dead leaves, so damp soil with leaves invites them."
+    }
+   ]
+  },
+  {
+   "id": "p193",
+   "g": 4.4,
+   "title": "The Time Capsule",
+   "emoji": "📦",
+   "genre": "story",
+   "text": "Mrs. Alvarez's class was making a time capsule to open in ten years, and each student could add one small item. Rosa could not decide. Most of her classmates were bringing toys or trading cards, but Rosa worried that a toy would not tell her much about this year. Then she asked herself a different question: what would I love to find if I opened a box from ten years ago? She would want to learn what an ordinary day was like. So Rosa drew a map of her walk to school, marking the bakery, the crossing guard's corner, and the puddle that never dried. Beside it she wrote a short note to her future self. When the class shared their items, some kids laughed at the funny ones, but Rosa's map made everyone quiet. \"That's our whole neighborhood,\" said Mrs. Alvarez. \"In ten years, a lot of it may look different.\" Rosa smiled and hoped that the puddle would still be there.",
+   "questions": [
+    {
+     "q": "What could each student add to the time capsule?",
+     "options": [
+      "a letter from a family member",
+      "one small item",
+      "a photo of the whole class",
+      "as many things as would fit"
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "Each student could add one small item."
+    },
+    {
+     "q": "Why did Rosa decide not to bring a toy?",
+     "options": [
+      "A toy would not tell much about everyday life.",
+      "She did not own any toys that were small enough.",
+      "Mrs. Alvarez had said that toys were not allowed.",
+      "She wanted to keep her toys for herself."
+     ],
+     "answer": 0,
+     "type": "cause",
+     "why": "She worried a toy would not tell her much about this year."
+    },
+    {
+     "q": "What does \"ordinary\" mean in this story?",
+     "options": [
+      "very special and rare",
+      "regular, not unusual",
+      "hard to understand",
+      "far away from home"
+     ],
+     "answer": 1,
+     "type": "vocab",
+     "why": "She wanted to learn what a normal day was like."
+    },
+    {
+     "q": "Why did Rosa's map make the class quiet?",
+     "options": [
+      "It was bigger than any of the items the others made.",
+      "It was drawn with the most colorful markers.",
+      "It made them think about how things might change.",
+      "It showed a place that none of them knew."
+     ],
+     "answer": 2,
+     "type": "inference",
+     "why": "Mrs. Alvarez said a lot of the neighborhood may look different in ten years."
+    },
+    {
+     "q": "What is this story mostly about?",
+     "options": [
+      "A girl who thinks ahead and picks a thoughtful item",
+      "A teacher who plans a big surprise for her whole class",
+      "A girl who loses her toy in a time capsule",
+      "A class that cannot agree on what to bring"
+     ],
+     "answer": 0,
+     "type": "main-idea",
+     "why": "Rosa asks a new question and chooses a map that records daily life."
+    }
+   ]
+  },
+  {
+   "id": "p194",
+   "g": 4.4,
+   "title": "Moths and Butterflies",
+   "emoji": "🦋",
+   "genre": "info",
+   "text": "At first glance, moths and butterflies look similar. Both have four wings covered in tiny scales, and both start life as caterpillars that later change inside a protective case. But careful observers can spot several differences. Butterflies usually fly by day, while most moths come out at night. A butterfly's antennae are thin with a small knob at the tip, while a moth's are often feathery or plain, without a knob. When resting, many butterflies hold their wings upright over their backs, while many moths spread their wings flat or fold them like a tent over their bodies. Moths also tend to have thicker, furrier bodies, which may help keep them warm in cool night air. Butterflies are often brightly colored, but many moths are brown or gray, which helps them blend into tree bark when they rest during the day. There are exceptions, though. Some moths fly by day and have bright colors. Nature rarely follows just one rule.",
+   "questions": [
+    {
+     "q": "How are moths and butterflies alike?",
+     "options": [
+      "Both have four wings covered in tiny scales.",
+      "Both have thick, furry bodies for the night.",
+      "Both fly only when it is dark outside.",
+      "Both have antennae with a knob at the tip."
+     ],
+     "answer": 0,
+     "type": "compare",
+     "why": "The first lines say both have four wings with tiny scales."
+    },
+    {
+     "q": "How do moths and butterflies differ in how they rest?",
+     "options": [
+      "Moths always rest by hanging upside down on tree leaves all day.",
+      "Many butterflies hold wings up; many moths spread them flat.",
+      "Butterflies fold their wings under their bodies like a tent.",
+      "Moths keep their wings pointing up, and butterflies spread them."
+     ],
+     "answer": 1,
+     "type": "compare",
+     "why": "Many butterflies hold wings upright; many moths spread them flat or tent-like."
+    },
+    {
+     "q": "Why might a brown or gray color help a moth?",
+     "options": [
+      "It helps it blend into tree bark by day.",
+      "It keeps the moth warm on a cool night.",
+      "It helps the moth find food in the dark.",
+      "It makes the moth look bigger to other animals."
+     ],
+     "answer": 0,
+     "type": "cause",
+     "why": "The text says the colors help them blend into bark when resting."
+    },
+    {
+     "q": "What does \"exceptions\" mean in this passage?",
+     "options": [
+      "rules that were made by scientists",
+      "cases that do not fit the usual pattern",
+      "bright colors that attract insects",
+      "wings that are covered in tiny colored scales"
+     ],
+     "answer": 1,
+     "type": "vocab",
+     "why": "Some moths fly by day, which breaks the usual pattern."
+    },
+    {
+     "q": "What does the last sentence suggest about nature?",
+     "options": [
+      "Scientists should stop using rules.",
+      "Moths and butterflies are exactly the same.",
+      "Most animals follow two or three rules.",
+      "A rule in nature may have exceptions."
+     ],
+     "answer": 3,
+     "type": "inference",
+     "why": "Exceptions show rules do not fit every case."
+    }
+   ]
+  },
+  {
+   "id": "p195",
+   "g": 4.5,
+   "title": "The Marble Run",
+   "emoji": "🔵",
+   "genre": "story",
+   "text": "Yuki and her brother Kenta spent Saturday building a marble run from cardboard tubes, tape, and a pile of shoeboxes. The plan was simple: the tubes, taped to the wall, would carry a marble from the top shelf all the way down to a cup on the floor. When they dropped the marble in, it rolled down the first tube, slowed down in the middle, and stopped. \"It's stuck,\" Kenta groaned. Yuki peered inside. Nothing blocked it. \"The tube is too flat,\" she said. \"The marble needs a steeper slope to keep moving.\" They tilted the middle tube lower, and this time the marble sped through. But it flew out at the bend and bounced across the room. \"Now it's going too fast,\" Kenta laughed. After some thought, Yuki added a curved piece of cardboard at the bend to guide the marble, and she made the last tube a little flatter to slow it down. The third try worked. The marble rolled, curved, slowed, and dropped into the cup. \"Each fix showed us the next problem,\" Yuki said, grinning.",
+   "questions": [
+    {
+     "q": "Why did the marble stop in the middle of the first tube?",
+     "options": [
+      "Something small was blocking the inside of the tube.",
+      "The tube was too flat to keep it moving.",
+      "The tape had made the tube too sticky.",
+      "The marble was too big to fit through."
+     ],
+     "answer": 1,
+     "type": "cause",
+     "why": "Yuki said the marble needed a steeper slope to keep moving."
+    },
+    {
+     "q": "What happened after they tilted the middle tube lower?",
+     "options": [
+      "The marble stopped right at the first bend of the run.",
+      "The marble stayed stuck in the tube.",
+      "The marble sped up and flew out at the bend.",
+      "The marble fell into the cup right away."
+     ],
+     "answer": 2,
+     "type": "sequence",
+     "why": "The marble sped through and then bounced out at the bend."
+    },
+    {
+     "q": "What does \"peered\" mean in this story?",
+     "options": [
+      "shouted loudly into something",
+      "looked closely at something",
+      "pulled something out slowly",
+      "tapped on something lightly"
+     ],
+     "answer": 1,
+     "type": "vocab",
+     "why": "Yuki looked inside the tube to see if anything blocked it."
+    },
+    {
+     "q": "What did Yuki mean by \"Each fix showed us the next problem\"?",
+     "options": [
+      "Fixing one problem helped them find the next one.",
+      "The tubes had to be taken apart again and again.",
+      "Every time they fixed it, the marble rolled backward.",
+      "They could not fix problems without Kenta's help."
+     ],
+     "answer": 0,
+     "type": "inference",
+     "why": "Making it steeper revealed it was too fast at the bend."
+    },
+    {
+     "q": "What is the best lesson from the story?",
+     "options": [
+      "Building anything fast is better than building it slowly.",
+      "Steady testing and small fixes can solve a problem.",
+      "Marbles roll best on flat surfaces made of cardboard.",
+      "The first idea is almost always the right one."
+     ],
+     "answer": 1,
+     "type": "main-idea",
+     "why": "They tried, tested, and fixed until it worked."
+    }
+   ]
+  },
+  {
+   "id": "p196",
+   "g": 4.5,
+   "title": "Why Ice Floats",
+   "emoji": "🧊",
+   "genre": "info",
+   "text": "Most substances take up less space when they freeze, so the solid form sinks in its own liquid. Water is a surprising exception. When water freezes, its tiny particles lock into a pattern that holds them slightly farther apart than before. The same amount of water becomes ice that takes up more room, which makes ice less dense than liquid water. Because it is lighter for its size, ice floats. This strange fact matters a great deal for living things. In winter, the surface of a pond freezes first, forming a lid of ice. The lid acts like a blanket, slowing the loss of heat from the water below. As a result, a deep pond usually does not freeze all the way to the bottom, and fish can survive in the cold water beneath the ice. If ice sank instead, it would pile up from the bottom, and a pond could freeze solid. That would make it much harder for pond animals to live through the winter.",
+   "questions": [
+    {
+     "q": "Why is water called a \"surprising exception\"?",
+     "options": [
+      "Most solids sink in their liquid, but ice floats.",
+      "Water is the only liquid in the world that can freeze.",
+      "Water gets heavier as it turns into ice.",
+      "Ice sinks to the bottom of a glass of water."
+     ],
+     "answer": 0,
+     "type": "inference",
+     "why": "Most substances sink when they freeze, but ice floats."
+    },
+    {
+     "q": "What happens to water's particles when it freezes?",
+     "options": [
+      "They move faster and spread far apart.",
+      "They lock into a looser pattern.",
+      "They squeeze closer together than before.",
+      "They turn into a different kind of liquid."
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "They lock into a pattern that holds them slightly farther apart."
+    },
+    {
+     "q": "How does the lid of ice help animals in a pond?",
+     "options": [
+      "It slows heat loss from the water below.",
+      "It adds food for fish to eat in winter.",
+      "It makes the water below move faster.",
+      "It keeps the sun from warming the water."
+     ],
+     "answer": 0,
+     "type": "cause",
+     "why": "The lid slows heat loss, so the pond rarely freezes to the bottom."
+    },
+    {
+     "q": "What does \"dense\" mean in this passage?",
+     "options": [
+      "packed tightly into the same space",
+      "having a bright color that is easy to see",
+      "having a surface that is slippery and cold",
+      "having a shape that is long and thin"
+     ],
+     "answer": 0,
+     "type": "vocab",
+     "why": "Ice is less dense because it takes up more room for the same water."
+    },
+    {
+     "q": "Why does the author say the lid of ice \"acts like a blanket\"?",
+     "options": [
+      "Both are soft and easy to fold up.",
+      "Both help keep warmth from escaping.",
+      "Both are thin and let light through.",
+      "Both are put on only at night."
+     ],
+     "answer": 1,
+     "type": "inference",
+     "why": "A blanket keeps you warm, and the ice slows the loss of heat from the water below."
+    }
+   ]
+  },
+  {
+   "id": "p197",
+   "g": 4.5,
+   "title": "Picking Teams",
+   "emoji": "🏃",
+   "genre": "story",
+   "text": "Every Friday, Coach Bell let two students choose teams for kickball, and this week Daniel was one of the captains. He already had a plan: pick his best friends first, then the strongest kickers. As he stood at the front of the gym, he noticed Leila leaning against the wall. She was usually picked near the end, and every Friday she stared at her shoes while the names were called. Daniel remembered his first week at this school, when he had been the new kid. He had waited and waited, pretending not to care, while everyone else was chosen. His face had burned the whole time. \"Leila,\" he called out first. A few kids looked surprised. Leila looked up as if she might have heard wrong, then jogged over with a small, shy smile. During the game, Daniel learned something he had not expected. Leila could not kick very far, but she watched the other team closely. She noticed that their kickers almost always aimed to the left, so she told Daniel's team where to stand. By the last inning, they had caught more fly balls than ever. After class, Leila said, \"Thanks for picking me.\" Daniel grinned. \"Thanks for the plan.\"",
+   "questions": [
+    {
+     "q": "What was Daniel's plan before he noticed Leila?",
+     "options": [
+      "to pick the new kids first so they felt welcome",
+      "to pick his best friends and then the strongest kickers",
+      "to let Coach Bell choose the teams for him",
+      "to pick the students who always watch the other team closely"
+     ],
+     "answer": 1,
+     "type": "detail",
+     "why": "He planned to pick his best friends first, then the strongest kickers."
+    },
+    {
+     "q": "Why did Daniel call Leila's name first?",
+     "options": [
+      "Coach Bell had told him to choose her first.",
+      "Leila was the strongest kicker in the class.",
+      "He remembered how it felt to wait to be picked.",
+      "Leila was one of his very best friends."
+     ],
+     "answer": 2,
+     "type": "cause",
+     "why": "He remembered waiting to be chosen when he was the new kid."
+    },
+    {
+     "q": "What does \"jogged\" mean in this story?",
+     "options": [
+      "walked slowly backward",
+      "hopped on one foot",
+      "stood very still",
+      "ran at an easy pace"
+     ],
+     "answer": 3,
+     "type": "vocab",
+     "why": "Leila moved over to his team at a light, easy run."
+    },
+    {
+     "q": "How did Leila most likely feel when Daniel called her name?",
+     "options": [
+      "surprised and happy",
+      "angry and upset",
+      "bored and sleepy",
+      "worried and sad"
+     ],
+     "answer": 0,
+     "type": "inference",
+     "why": "She looked up as if she had heard wrong, then smiled."
+    },
+    {
+     "q": "What is the best lesson from this story?",
+     "options": [
+      "The strongest kickers should always be picked first.",
+      "It is always best to play only with your oldest, closest friends.",
+      "Including someone who is often left out can help everyone.",
+      "Captains should let the coach choose the teams."
+     ],
+     "answer": 2,
+     "type": "main-idea",
+     "why": "Daniel was kind to Leila, and her idea helped the whole team."
+    }
+   ]
   }
  ]
 }

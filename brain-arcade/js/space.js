@@ -102,9 +102,9 @@ export function addFuel(t, now = Date.now()) {
 
 // ---- the garage: rocket parts bought with star dust (never lost once bought)
 export const PARTS = {
-  paint: [{ id: 'red', name: 'Red', cost: 0, c: '#fa5252' }, { id: 'blue', name: 'Blue', cost: 40, c: '#339af0' }, { id: 'green', name: 'Green', cost: 60, c: '#40c057' }, { id: 'purple', name: 'Purple', cost: 90, c: '#845ef7' }, { id: 'pink', name: 'Pink', cost: 120, c: '#f06595' }, { id: 'gold', name: 'Gold', cost: 300, c: '#fab005' }, { id: 'rainbow', name: 'Rainbow', cost: 500, c: '#fa5252', rainbow: true }],
+  paint: [{ id: 'team', name: 'Team colors', cost: 0, c: '#20c997', team: true }, { id: 'red', name: 'Red', cost: 0, c: '#fa5252' }, { id: 'blue', name: 'Blue', cost: 40, c: '#339af0' }, { id: 'green', name: 'Green', cost: 60, c: '#40c057' }, { id: 'purple', name: 'Purple', cost: 90, c: '#845ef7' }, { id: 'pink', name: 'Pink', cost: 120, c: '#f06595' }, { id: 'gold', name: 'Gold', cost: 300, c: '#fab005' }, { id: 'rainbow', name: 'Rainbow', cost: 500, c: '#fa5252', rainbow: true }],
   fins: [{ id: 'classic', name: 'Classic fins', cost: 0 }, { id: 'swept', name: 'Speedy fins', cost: 80 }, { id: 'stars', name: 'Star fins', cost: 150 }, { id: 'wings', name: 'Big wings', cost: 250 }],
-  flame: [{ id: 'orange', name: 'Orange flame', cost: 0, c: ['#ff922b', '#fff3bf'] }, { id: 'blue', name: 'Blue flame', cost: 100, c: ['#4dabf7', '#e7f5ff'] }, { id: 'green', name: 'Green flame', cost: 160, c: ['#51cf66', '#ebfbee'] }, { id: 'rainbow', name: 'Rainbow flame', cost: 400, c: ['#fa5252', '#ffd43b'], rainbow: true }],
+  flame: [{ id: 'sparkle', name: 'Sparkle flame', cost: 0, c: ['#ffd43b', '#ffffff'], team: true }, { id: 'orange', name: 'Orange flame', cost: 0, c: ['#ff922b', '#fff3bf'] }, { id: 'blue', name: 'Blue flame', cost: 100, c: ['#4dabf7', '#e7f5ff'] }, { id: 'green', name: 'Green flame', cost: 160, c: ['#51cf66', '#ebfbee'] }, { id: 'rainbow', name: 'Rainbow flame', cost: 400, c: ['#fa5252', '#ffd43b'], rainbow: true }],
   window: [{ id: 'round', name: 'Round window', cost: 0 }, { id: 'star', name: 'Star window', cost: 120 }, { id: 'heart', name: 'Heart window', cost: 120 }, { id: 'pilot', name: 'Alien pilot', cost: 220 }],
 };
 export const PART_KINDS = [['paint', '🎨 Paint'], ['fins', '🪽 Fins'], ['flame', '🔥 Flame'], ['window', '🪟 Window']];
@@ -115,7 +115,7 @@ export function usePart(t, kind, id) {
   const p = PARTS[kind]?.find((x) => x.id === id);
   if (!p) return false;
   if (!owns(t, kind, id)) {
-    if (wallet(t) < p.cost) return false;
+    if (p.team || wallet(t) < p.cost) return false; // team parts come only as team prizes
     t.spent += p.cost;
     t.owned.push(`${kind}:${id}`);
   }
@@ -123,7 +123,7 @@ export function usePart(t, kind, id) {
   return true;
 }
 // Something new the child can afford (for a dot on the garage button)?
-export const canBuy = (t) => Object.entries(PARTS).some(([kind, list]) => list.some((p) => !owns(t, kind, p.id) && p.cost <= wallet(t)));
+export const canBuy = (t) => Object.entries(PARTS).some(([kind, list]) => list.some((p) => !p.team && !owns(t, kind, p.id) && p.cost <= wallet(t)));
 
 // After each flight: steer well (no bumps, most stars) and the next flight gets harder; bump
 // into rocks and it gets easier.

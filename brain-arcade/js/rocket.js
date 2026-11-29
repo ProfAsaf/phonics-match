@@ -405,9 +405,9 @@ export class RocketGame extends Skin {
       c.querySelector('.rg-wallet').textContent = `★ ${wallet(t)} stars to spend`;
       c.querySelector('.rg-ship').innerHTML = rocketSVG(t.parts);
       c.querySelector('.rg-kinds').innerHTML = PART_KINDS.map(([kind, label]) => `<div class="rg-kind"><h3>${label}</h3><div class="rg-list">${PARTS[kind].map((p) => {
-        const have = owns(t, kind, p.id), on = t.parts[kind] === p.id, afford = wallet(t) >= p.cost;
+        const have = owns(t, kind, p.id), on = t.parts[kind] === p.id, afford = !p.team && wallet(t) >= p.cost;
         return `<button class="rg-part${on ? ' on' : ''}${have ? ' owned' : ''}" data-kind="${kind}" data-id="${p.id}" ${!have && !afford ? 'disabled' : ''}>
-          <span class="rg-pic">${rocketSVG({ ...t.parts, [kind]: p.id })}</span><b>${esc(p.name)}</b><small>${on ? '✓ on' : have ? 'tap to use' : `★ ${p.cost}`}</small></button>`;
+          <span class="rg-pic">${rocketSVG({ ...t.parts, [kind]: p.id })}</span><b>${esc(p.name)}</b><small>${on ? '✓ on' : have ? 'tap to use' : p.team ? '🤝 team prize' : `★ ${p.cost}`}</small></button>`;
       }).join('')}</div></div>`).join('');
     };
     draw();

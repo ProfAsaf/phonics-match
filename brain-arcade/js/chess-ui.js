@@ -14,7 +14,7 @@ const PUZZLE_OPP = { id: 'puzzles', name: 'Puzzles', emoji: '🧩', level: 0, bl
 import { pieceSVG } from './chess-pieces.js';
 import { sfx } from './sfx.js';
 import { speak, speakParts } from './speech.js';
-import { CHESS, chessResult } from './lines.js';
+import { CHESS, chessResult, TEAM } from './lines.js';
 import { store } from './store.js';
 import { optionInner, burst, centerIn, fitLabels, esc, confirmBox } from './ui.js';
 
@@ -172,7 +172,7 @@ export class ChessGame {
     this.wrap.style.setProperty('--bh', bar + 'px');
   }
   applyBoard() {
-    const b = boardFor(this.state.board, this.player.stars);
+    const b = boardFor(this.state.board, this.player.stars, this.state);
     this.theme = b;
     const st = this.scene.style;
     st.setProperty('--sq-l', b.l);
@@ -183,7 +183,7 @@ export class ChessGame {
   }
   // Stars from right answers open new boards: show off the newest one and switch to it.
   async newBoards() {
-    const s = this.state, open = boardsOpen(this.player.stars);
+    const s = this.state, open = boardsOpen(this.player.stars, this.state);
     const seen = (s.boardsSeen ||= ['wood']);
     const fresh = open.filter((b) => !seen.includes(b.id));
     if (!fresh.length) return;
@@ -614,9 +614,10 @@ export class ChessGame {
       const blurb = o.adaptive ? `Matches your level · now ${this.dragonRating()}` : o.blurb;
       return `<button class="cp-opp${o.id === sug.id ? ' sugg' : ''}" data-id="${o.id}"><span class="cp-em">${o.emoji}</span><span class="cp-txt"><b>${o.name}</b><small>${esc(blurb)}</small></span><span class="cp-side"><span class="cp-top">${rating(o)}${lv(o)}</span>${w ? `<span class="cp-w">🏆 ${w}</span>` : o.id === sug.id ? '<span class="cp-next">Try me!</span>' : ''}</span></button>`;
     }).join('');
+    const openBoards = boardsOpen(stars, s);
     const boards = BOARDS.map((b) => {
-      const open = stars >= b.stars;
-      return `<button class="cp-board${open ? '' : ' locked'}${b.id === this.theme.id ? ' on' : ''}" data-b="${b.id}" style="${swatch(b)}" aria-label="${b.name} board">${open ? '' : `<i>🔒${b.stars}⭐</i>`}</button>`;
+      const open = openBoards.includes(b);
+      return `<button class="cp-board${open ? '' : ' locked'}${b.id === this.theme.id ? ' on' : ''}" data-b="${b.id}" style="${swatch(b)}" aria-label="${b.name} board">${open ? '' : `<i>${b.team ? '🤝' : `🔒${b.stars}⭐`}</i>`}</button>`;
     }).join('');
     const P = s.puzzle || { solved: 0 };
     const puzzles = `<button class="cp-opp cp-puzzles" data-id="puzzles"><span class="cp-em">🧩</span><span class="cp-txt"><b>Puzzles</b><small>Find checkmate in one move${P.solved ? ` · ${P.solved} solved` : ''}</small></span></button>`;
@@ -629,7 +630,7 @@ export class ChessGame {
       const bb = e.target.closest('.cp-board');
       if (bb) {
         const b = BOARDS.find((x) => x.id === bb.dataset.b);
-        if (bb.classList.contains('locked')) { sfx.bad(); speak(CHESS.boardLocked(b.stars, b.name)); return; }
+        if (bb.classList.contains('locked')) { sfx.bad(); speak(b.team ? TEAM.itemHint : CHESS.boardLocked(b.stars, b.name)); return; }
         sfx.tap();
         s.board = b.id;
         this.applyBoard();

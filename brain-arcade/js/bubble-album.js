@@ -39,9 +39,13 @@ export const THEMES = [
   { id: 'candy', name: 'Candy bubbles', icon: '🍬', stars: 320, tints: [[255, 120, 190], [200, 120, 255], [255, 170, 120]] },
   { id: 'space', name: 'Space bubbles', icon: '🚀', stars: 520, tints: [[150, 130, 255], [90, 200, 255], [255, 120, 220]] },
   { id: 'jelly', name: 'Jelly bubbles', icon: '🍮', stars: 800, tints: [[255, 90, 120], [120, 220, 90], [255, 200, 60]], thick: true },
+  // team prizes only (team.js)
+  { id: 'hearts', name: 'Heart bubbles', icon: '💗', team: true, tints: [[255, 105, 180], [255, 150, 200], [230, 80, 140]] },
+  { id: 'party', name: 'Party bubbles', icon: '🎉', team: true, tints: [[255, 99, 99], [255, 212, 59], [81, 207, 102], [77, 171, 247], [151, 117, 250], [255, 146, 43]] },
 ];
 export const themeOf = (id) => THEMES.find((t) => t.id === id) || THEMES[0];
-export const themesFor = (stars) => THEMES.filter((t) => (stars || 0) >= t.stars);
+// the themes a child can use: by stars, and the team ones they won (rec.teamThemes)
+export const themesFor = (stars, rec = null) => THEMES.filter((t) => (t.team ? !!rec?.teamThemes?.includes(t.id) : (stars || 0) >= t.stars));
 
 // The child's Balloon Pop record (saved in player.balloons).
 export function loadRecord(player) {
@@ -49,10 +53,11 @@ export function loadRecord(player) {
   r.total ??= 0; r.rounds ??= 0; r.best ??= 0; r.golden ??= 0;
   r.friends ||= {};
   r.themesSeen ||= ['soap'];
-  if (!themesFor(player.stars).some((t) => t.id === r.theme)) r.theme = 'soap';
+  r.teamThemes ||= [];
+  if (!themesFor(player.stars, r).some((t) => t.id === r.theme)) r.theme = 'soap';
   return r;
 }
 // Themes unlocked since the child last played (to show off once).
 export function newThemes(player, rec) {
-  return themesFor(player.stars).filter((t) => !rec.themesSeen.includes(t.id));
+  return themesFor(player.stars, rec).filter((t) => !rec.themesSeen.includes(t.id));
 }

@@ -6,7 +6,7 @@ const INK = '#2b2d42';
 let uid = 0;
 
 // The rocket, from the parts on it (trip.parts): paint, fins, flame and window.
-const part = (kind, id) => PARTS[kind].find((p) => p.id === id) || PARTS[kind][0];
+const part = (kind, id) => PARTS[kind].find((p) => p.id === id) || PARTS[kind].find((p) => !p.team);
 const star5 = (x, y, R) => Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? R * 0.45 : R; return `${(x + r * Math.cos(a)).toFixed(1)},${(y + r * Math.sin(a)).toFixed(1)}`; }).join(' ');
 export function rocketSVG(parts = {}) {
   const id = ++uid;

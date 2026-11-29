@@ -78,6 +78,12 @@ Fingerpaint's Bubbles game is the same idea, as free play.
   The results card shows what was learned that round ("New skill mastered!", or "You learned something new!" with the facts).
 - **Daily treasure** (`js/family.js`). The first finished round each day opens a treasure chest: one of 40 treasures (8 rare), collected on the first page of the sticker book. Missing a day costs nothing.
 - **The family garden**, on the who's-playing screen: every child's stars together grow one garden, a new plant or animal every 100 stars (40 in all). Everyone helps, so nobody is compared.
+- **Team play** (`js/team.js`): rewards each child gets when all of them do something, so cheering each other on pays off.
+  - *Team day*: when everyone on the team finishes a round on the same day, each child gets a team prize (a team sticker; a page of 36 that only team prizes fill).
+  - *The week's team quest* (Monday to Sunday, one of six in turn: questions, stories, cheers, stars, different games, new things learned): each child has their own goal (smaller for Pre-K). When all of them reach it, each gets a special prize for the game they play most (team-only heart and party bubbles, a heart bow and a team trophy for the monster, team colors and a sparkle flame for the rocket, hearts and team chess boards) and a team trophy.
+  - *Cheers*: after a round a child can cheer a brother or sister (once a day each); the cheer pops up on their home screen.
+  - The who's-playing screen shows who has played today and everyone's progress on the quest; prizes are opened on each child's home screen.
+  - The team is every player still on it (Edit player → "On the family team"; untick a test player) who has played in the last two weeks; it needs at least two.
 
 ## The voice
 
@@ -162,6 +168,7 @@ node tools/ui-test.mjs rocket    # Rocket Ride at real speed: steering, arriving
 node tools/ui-test.mjs voice     # rounds read aloud: how many lines came from the recorded voice
 node tools/ui-test.mjs growth    # the growth page (from simulated weeks of play), results card, treasure, garden, themes, garage, report
 node tools/ui-test.mjs puzzles   # chess puzzles: solving, a miss, badges
+node tools/ui-test.mjs team      # team play: cheers, a team day, team prizes
 ```
 Add `iphone` or `ipadL` to run a scenario at another size. To keep it short, the full run lets out one big bubble per burst (two sizes) and flies faster; the `balloons` and `rocket` scenarios play them for real.
 
