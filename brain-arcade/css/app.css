@@ -77,6 +77,8 @@ input, select, textarea { font-family: inherit; font-size: 16px; -webkit-user-se
 @keyframes up { from { transform: translateY(40px); opacity: 0; } }
 @keyframes fadeIn { from { opacity: 0; } }
 .subject-pick { text-align: center; }
+.subject-pick .link.cancel { min-height: 48px; min-width: 96px; font-size: 18px; }
+.story-card .hear { min-height: 52px; font-size: 18px; padding: 10px 18px; }
 .subject-pick p { font-size: 26px; margin: 4px 0 16px; }
 .subj { width: min(42vw, 260px); height: 190px; border: 0; border-radius: 28px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; position: relative; box-shadow: 0 8px 0 rgba(0,0,0,.15); }
 .subj span { font-size: 64px; font-weight: 700; letter-spacing: 2px; }
@@ -105,7 +107,7 @@ input, select, textarea { font-family: inherit; font-size: 16px; -webkit-user-se
   .growth-moment, .treasure, .team-news, .garden-news, .cheer-row { margin-bottom: 8px; }
   .growth-moment b, .team-news b { font-size: 18px; } .growth-moment span, .team-news span { font-size: 15px; }
   .treasure { padding: 6px 12px; } .treasure .chest { font-size: 34px; } .treasure b { font-size: 17px; }
-  .cheer-btn { font-size: 15px; padding: 5px 10px; }
+  .cheer-btn { font-size: 15px; padding: 5px 12px; min-height: 44px; }
 }
 .results .fx { position: fixed; inset: 0; pointer-events: none; }
 
@@ -118,7 +120,7 @@ input, select, textarea { font-family: inherit; font-size: 16px; -webkit-user-se
 .slot-st.got { background: #fff9db; color: inherit; box-shadow: 0 0 0 2px #ffe066 inset; }
 
 /* ---- the kids' growth page (growth-ui.js) */
-.today .grow-btn { border: 0; background: #fff; border-radius: 18px; padding: 8px 14px; font: inherit; font-size: 18px; font-weight: 700; color: #2b8a3e; box-shadow: 0 3px 0 #d3f9d8; }
+.today .grow-btn { border: 0; background: #fff; border-radius: 18px; padding: 8px 16px; min-height: 48px; font: inherit; font-size: 18px; font-weight: 700; color: #2b8a3e; box-shadow: 0 3px 0 #d3f9d8; }
 .growth { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 14%, #fff) 0%, var(--bg) 40%); }
 .growth > .home-top { position: sticky; top: 0; z-index: 5; margin: calc(-16px - var(--safe-t)) -16px 12px; padding: calc(10px + var(--safe-t)) 16px 10px; background: color-mix(in srgb, var(--c) 14%, #fff); }
 .growth .g-sprout { font-size: 30px; }
@@ -211,7 +213,7 @@ button.g-card:active { transform: scale(.99); }
 .team-news b { font-size: 20px; color: #1864ab; } .team-news span { font-size: 16px; }
 .cheer-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin: 0 0 12px; }
 .cheer-row small { flex-basis: 100%; color: var(--muted); font-size: 14px; }
-.cheer-btn { border: 0; border-radius: 16px; background: #fff0f6; color: #a61e4d; font: inherit; font-weight: 700; font-size: 16px; padding: 6px 12px; box-shadow: 0 3px 0 #fcc2d7; }
+.cheer-btn { border: 0; border-radius: 16px; background: #fff0f6; color: #a61e4d; font: inherit; font-weight: 700; font-size: 16px; padding: 6px 14px; min-height: 46px; box-shadow: 0 3px 0 #fcc2d7; }
 .cheer-btn:disabled { background: #ebfbee; color: #2b8a3e; box-shadow: none; }
 .team-sheet .sheet { text-align: center; }
 .cheer-got .cg-avs { font-size: 56px; }
@@ -245,7 +247,7 @@ button.g-card:active { transform: scale(.99); }
 .qpanel { grid-area: q; margin: 0 12px 10px; background: #fff; border-radius: 22px; padding: 12px 14px; box-shadow: 0 6px 0 rgba(0,0,0,.07); display: flex; flex-direction: column; gap: 8px; max-height: 46dvh; overflow: auto; z-index: 4; position: relative; }
 .ribbon { align-self: center; font-size: 13px; background: #f3f0ff; color: #5f3dc4; padding: 3px 12px; border-radius: 12px; }
 .qtop { display: flex; align-items: flex-start; gap: 10px; }
-.speak { flex: none; width: 50px; height: 50px; border-radius: 50%; border: 0; background: #e7f5ff; font-size: 24px; box-shadow: 0 3px 0 #c5e3fa; }
+.speak { flex: none; width: 56px; height: 56px; border-radius: 50%; border: 0; background: #e7f5ff; font-size: 24px; box-shadow: 0 3px 0 #c5e3fa; }
 .speak:active { transform: translateY(2px); }
 .prompt { font-size: clamp(22px, 2.4vw + 12px, 34px); font-weight: 600; line-height: 1.2; padding-top: 6px; flex: 1; }
 .prompt.long { font-size: clamp(18px, 1.6vw + 11px, 26px); font-weight: 500; }
@@ -258,7 +260,7 @@ button.g-card:active { transform: scale(.99); }
 .visual .qsvg.graph { height: 26dvh; max-height: 260px; }
 .visual .qsvg.nline, .visual .qsvg.ruler { width: min(100%, 520px); max-height: none; }
 .qtools { display: flex; justify-content: flex-end; margin-top: -4px; }
-.notsure { border: 0; background: #f8f9fa; color: #6c757d; border-radius: 14px; padding: 6px 12px; font-size: 16px; }
+.notsure { border: 0; background: #f8f9fa; color: #6c757d; border-radius: 14px; padding: 6px 14px; font-size: 17px; min-height: 44px; }
 .placing .notsure { background: #f3f0ff; color: #5f3dc4; }
 .bigtext { font-size: clamp(30px, 4vw + 14px, 56px); font-weight: 700; text-align: center; line-height: 1.25; }
 .bigtext.read { font-family: var(--read); letter-spacing: .5px; }

@@ -9,7 +9,9 @@ import { learn, recordMastery } from './growth.js';
 
 const DAY = 86400000;
 const STATUS_OFFSET = { above: 0.5, at: 0.1, below: -0.4, wellbelow: -0.9 };
-export const PLACEMENT_MAX = (player) => (player.grade < 0 ? 14 : player.grade === 0 ? 20 : 30);
+const hasSchool = (player, subject) => (subject === 'math' ? Object.entries(player.school?.ixl || {}).some(([k, v]) => k !== 'date' && Number.isFinite(v))
+  : subject === 'reading' ? Object.keys(player.school?.dibels || {}).some((k) => !['date', 'grade'].includes(k)) : false);
+export const PLACEMENT_MAX = (player, subject) => (player.grade < 0 ? 14 : player.grade === 0 ? 20 : hasSchool(player, subject) ? 20 : 30);
 export const roundLength = (player, settings) => settings?.roundLength || (player.grade <= 0 ? 8 : 10);
 export const dayKey = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const dayNum = (t = Date.now()) => Math.floor((t - new Date(t).getTimezoneOffset() * 60000) / DAY);
@@ -121,12 +123,12 @@ function strandPlacementDone(player, strandId) {
 export function placementDone(player, subject) {
   const sub = ensureSubject(player, subject);
   if (sub.placed) return true;
-  if (sub.placement.n >= PLACEMENT_MAX(player)) return true;
+  if (sub.placement.n >= PLACEMENT_MAX(player, subject)) return true;
   return SUBJECTS[subject].strands.every((id) => strandPlacementDone(player, id));
 }
 export function placementProgress(player, subject) {
   const sub = ensureSubject(player, subject);
-  return { n: sub.placement.n, max: PLACEMENT_MAX(player) };
+  return { n: sub.placement.n, max: PLACEMENT_MAX(player, subject) };
 }
 // The level check comes in rounds of 10: 3 rounds from 1st grade up, 2 for Pre-K and K.
 export function placementRounds(player, subject) {
@@ -159,7 +161,7 @@ export function newSession(player, subject, { rng = Math.random, settings = {}, 
   const isPlacement = placement ?? !placementDone(player, subject);
   return {
     player, subject, rng, settings, placement: isPlacement, started: now,
-    length: isPlacement ? Math.min(10, Math.max(4, PLACEMENT_MAX(player) - sub.placement.n)) : roundLength(player, settings),
+    length: isPlacement ? Math.min(10, Math.max(4, PLACEMENT_MAX(player, subject) - sub.placement.n)) : roundLength(player, settings),
     i: 0, queue: [], keys: new Set(), results: [], strandsUsed: [], skillsUsed: {}, stars: 0,
   };
 }
