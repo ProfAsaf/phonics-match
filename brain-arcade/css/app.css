@@ -1120,9 +1120,9 @@ summary { font-weight: 600; font-size: 16px; padding: 4px 0; }
 .t-frac { display: inline-flex; flex-direction: column; align-items: stretch; line-height: 1.1; vertical-align: middle; }
 .t-frac i { font-style: normal; display: block; min-width: 1.4em; text-align: center; }
 .t-frac i:first-child { border-bottom: 5px solid var(--ink); padding-bottom: 2px; }
-.t-match { display: flex; flex-direction: column; gap: 6px; font-size: 20px; font-weight: 600; }
+.t-match { display: flex; flex-direction: column; gap: 6px; font-size: clamp(18px, 2vw, 24px); font-weight: 600; }
 .t-match > div { display: flex; align-items: center; gap: 8px; }
-.t-match .egroup { font-size: 18px; flex-wrap: nowrap; gap: 1px; }
+.t-match .egroup { font-size: clamp(18px, 3vw, 30px); flex-wrap: nowrap; gap: 1px; }
 .t-match > div { gap: 4px !important; }
 .t-match > div > b { min-width: 40px; }
 .t-extra .egroup { background: #fff4e6; border-radius: 10px; box-shadow: 0 0 0 3px #ffa94d; }
