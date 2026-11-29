@@ -14,6 +14,8 @@ import { soundsInfo, importSounds, clearImportedSounds } from './sounds.js';
 import { readSeries, checkDue, STEP_NAMES, READS } from './readaloud-core.js';
 import { readAloudShown } from './readaloud.js';
 import { chessSummary } from './chess-rewards.js';
+import { reviewSummary } from './review.js';
+import { speedSummary } from './speed.js';
 import { GAMES } from './games.js';
 
 const AVATARS = ['🦊', '🐼', '🐯', '🦁', '🐸', '🐵', '🐨', '🐧', '🦄', '🐙', '🦖', '🐶', '🐱', '🐰', '🐻', '🐲'];
@@ -197,6 +199,8 @@ function activityTab(player, tb) {
     ${gamesHTML(player)}
     ${areasHTML(player)}
     ${taughtHTML(player)}
+    ${reviewHTML(player)}
+    ${speedHTML(player)}
     ${chessHTML(player)}
     <h4>Recent answers</h4>
     <ul class="recent">${(player.log || []).slice(-25).reverse().map((l) => `<li class="${l.ok ? 'ok' : 'miss'}"><span>${l.ok ? '✓' : l.dk ? '🤔' : '✗'}</span><b>${esc(skillName(l.s))}</b><small>${gradeLabel(l.b)} · ${Math.round(l.ms / 100) / 10}s</small></li>`).join('') || '<li class="muted">No answers yet.</li>'}</ul>`;
@@ -229,6 +233,25 @@ function taughtHTML(player) {
     return `<li><b>${esc(E.SKILL[id]?.name || id)}</b><small>${r.n === 1 ? 'once' : `${r.n} times`}, last on ${when}${r.skips ? ` (skipped ${r.skips === 1 ? 'once' : `${r.skips} times`})` : ''}${a.length ? ` · since then ${ok} of ${a.length} right` : ''}</small></li>`;
   }).join('')}</ul>
     <p class="muted small">A short example of how to work it out, before a question on a skill that is new to ${esc(player.name)}, or after two misses in a row on it. Edit player can turn them off.</p>`;
+}
+
+// Spaced review (review.js): missed questions waiting to come back, and how the comebacks went.
+function reviewHTML(player) {
+  const r = reviewSummary(player);
+  if (!r.waiting && !r.round.n && !r.day.n && !r.done) return '';
+  const pct = (x) => (x.n ? ` (${x.ok} of ${x.n} right)` : '');
+  return `<h4>Coming back (missed questions)</h4>
+    <p class="small">${r.waiting} waiting${r.dueNow ? `, ${r.dueNow} due now` : ''}. In the last two weeks: ${r.round.n} second chances in the same round${pct(r.round)}, ${r.day.n} back on a later day${pct(r.day)}.${r.done ? ` ${r.done} learned (right twice, days apart).` : ''}</p>
+    <p class="muted small">A question missed on the first try comes back two questions later, then the next day, and 4 days after that; right both times, it's done. One from an earlier day a round. Questions well above the child's level (asked now and then as a stretch) aren't kept.</p>`;
+}
+
+// Speed rounds (speed.js): one minute of easy questions, best and recent scores.
+function speedHTML(player) {
+  const all = speedSummary(player);
+  const rows = Object.entries(all).filter(([, x]) => x.runs);
+  if (!rows.length) return '';
+  return `<h4>Speed rounds (right in one minute)</h4><ul class="taught">${rows.map(([s, x]) => `<li><b>${s === 'math' ? '🔢 Math facts' : '📖 Reading'}: best ${x.best}</b><small>${x.runs} round${x.runs === 1 ? '' : 's'} · last ${x.recent.join(', ')}${x.runs >= 6 ? ` · first three averaged ${Math.round(x.firstAvg)}, last five ${Math.round(x.lastAvg)}` : ''}${x.acc != null ? ` · ${Math.round(100 * x.acc)}% right lately` : ''}</small></li>`).join('')}</ul>
+    <p class="muted small">Easy questions a step below ${esc(player.name)}'s level, as many as they can in a minute. They build speed: ${player.grade <= 2 ? 'reading words at a glance, which the school measures in a minute too' : 'facts and sentences read at a glance'}. Personal bests only. Edit player can turn it off.</p>`;
 }
 
 // Which games the child picks, and for how long: what is holding them.
@@ -340,6 +363,9 @@ function editPlayer(player) {
         <option value="auto" ${!['on', 'off'].includes(p.settings.typeAnswers) ? 'selected' : ''}>Automatic (a number pad for math facts from Kindergarten, the letter keys for spelling from 1st grade)</option>
         <option value="on" ${p.settings.typeAnswers === 'on' ? 'selected' : ''}>On at any grade</option>
         <option value="off" ${p.settings.typeAnswers === 'off' ? 'selected' : ''}>Off: pick from answer choices</option></select></label>
+      <label>⚡ Speed round on the home screen <select name="speed">
+        <option value="auto" ${p.settings.speed !== 'off' ? 'selected' : ''}>On (from Kindergarten)</option>
+        <option value="off" ${p.settings.speed === 'off' ? 'selected' : ''}>Off</option></select></label>
       <label>👀 Show how first <select name="teach">
         <option value="on" ${p.settings.teach !== 'off' ? 'selected' : ''}>On: a short worked example when a skill is new, or after two misses</option>
         <option value="off" ${p.settings.teach === 'off' ? 'selected' : ''}>Off</option></select></label>
@@ -370,7 +396,7 @@ function editPlayer(player) {
   $$('.st-chip', f).forEach((b) => b.addEventListener('click', () => { const on = b.classList.contains('on'); $$(`.st-chip[data-m="${b.dataset.m}"]`, f).forEach((x) => x.classList.remove('on')); if (!on) b.classList.add('on'); }));
   $('.restart', f)?.addEventListener('click', async () => {
     if (!(await confirmBox(`Start ${p.name} over? This erases their answers, levels, history, stars, stickers and chess games. School scores and settings stay.`, { ok: 'Start over', danger: true }))) return;
-    for (const k of ['subjects', 'skills', 'history', 'log', 'days', 'seen', 'fluency', 'readAloud', 'lastSubject', 'greeted', 'chess', 'taught']) delete player[k];
+    for (const k of ['subjects', 'skills', 'history', 'log', 'days', 'seen', 'fluency', 'readAloud', 'lastSubject', 'greeted', 'chess', 'taught', 'review', 'reviewDone', 'speed', 'fast']) delete player[k];
     player.stars = 0;
     player.stickers = [];
     E.reseed(player);
@@ -396,7 +422,7 @@ function editPlayer(player) {
       name, grade: +fd.get('grade'), avatar: $('.av-pick.on', f)?.dataset.a || p.avatar, color: $('.col-pick.on', f)?.dataset.c || p.color,
       school: { ...(anyIxl ? { ixl: ixlNew } : {}), ...(anyDib ? { dibels: dibNew } : {}) },
     };
-    const settings = { ...p.settings, subjectMode: fd.get('subjectMode'), readAloud: fd.get('readAloud'), readToMe: fd.get('readToMe') || 'auto', typeAnswers: fd.get('typeAnswers') || 'auto', teach: fd.get('teach') || 'on', chessMode: fd.get('chessMode') || 'auto', team: !!fd.get('team') };
+    const settings = { ...p.settings, subjectMode: fd.get('subjectMode'), readAloud: fd.get('readAloud'), readToMe: fd.get('readToMe') || 'auto', typeAnswers: fd.get('typeAnswers') || 'auto', teach: fd.get('teach') || 'on', speed: fd.get('speed') || 'auto', chessMode: fd.get('chessMode') || 'auto', team: !!fd.get('team') };
     if (!isNew) { settings.focus = {}; for (const id of Object.keys(STRANDS)) if (fd.get('focus_' + id)) settings.focus[id] = true; }
     let target;
     if (isNew) target = store.addPlayer({ ...fields, settings });

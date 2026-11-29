@@ -11,6 +11,8 @@ import { runRound } from './play.js';
 import { speak, stopSpeech, configureSpeech, unlockSpeech, loadClips, recordedVoice } from './speech.js';
 import { loadSounds, hasSound } from './sounds.js';
 import { openReadAloud, readAloudShown } from './readaloud.js';
+import { openSpeed } from './speed-ui.js';
+import { speedShown } from './speed.js';
 import { sfx, setSfx, unlockAudio } from './sfx.js';
 import { $, $$, esc, wait, holdToOpen, burst } from './ui.js';
 import { hiPickGame, HI_PICK_GAME, MATH_OR_READING, levelIntro, roundDone, NEW_STICKER, GROWTH, TREASURE, GARDEN_NEW, TEAM } from './lines.js';
@@ -116,7 +118,7 @@ export function showHome(player) {
       <button class="stars-btn" aria-label="Sticker book">⭐ <b>${player.stars || 0}</b> <span class="book">📒</span></button>
     </header>
     <div class="games">${Object.entries(GAMES).map(([id, g]) => `<button class="game-tile gt-${id}" data-g="${id}">${GAME_ART[id](player)}<b>${g.name}</b></button>`).join('')}</div>
-    ${readAloudShown(player) ? '<button class="ra-tile"><span>📖👂</span><b>Read to me</b><small>Read a story to a grown-up</small></button>' : ''}
+    <div class="extra-tiles">${readAloudShown(player) ? '<button class="ra-tile"><span>📖👂</span><b>Read to me</b><small>Read a story to a grown-up</small></button>' : ''}${speedShown(player) ? '<button class="sp-tile"><span>⚡</span><b>Speed round</b><small>How many in one minute?</small></button>' : ''}</div>
     ${todayBadges(player)}
   </div>`;
   $('.back', root).addEventListener('click', showPicker);
@@ -124,6 +126,7 @@ export function showHome(player) {
   $('.grow-btn', root).addEventListener('click', () => { sfx.tap(); showGrowth(root, player, { onBack: () => showHome(player) }); });
   $$('.game-tile', root).forEach((b) => b.addEventListener('click', () => { sfx.tap(); chooseSubject(player, b.dataset.g); }));
   $('.ra-tile', root)?.addEventListener('click', () => { sfx.tap(); openReadAloud(root, player, { onHome: () => showHome(player) }); });
+  $('.sp-tile', root)?.addEventListener('click', () => { sfx.tap(); openSpeed(root, player, { onHome: () => showHome(player) }); });
   const cheers = takeCheers(player);
   if (cheers.length || player.team?.prizes?.length) { store.saveSoon(); teamArrivals(player, cheers); return; }
   if (!player.greeted || Date.now() - player.greeted > 3600e3) { player.greeted = Date.now(); speak(recordedVoice().on && recordedVoice().clips ? HI_PICK_GAME : hiPickGame(player.name)); }

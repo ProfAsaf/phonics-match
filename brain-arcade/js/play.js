@@ -114,7 +114,8 @@ export async function runRound(root, { player, subject, game, placement = null, 
     current = item;
     el.play.classList.remove('starting'); // the question card stays hidden while a game opens (its menus, a new egg...)
     skin.ask?.(item);
-    el.prompt.innerHTML = esc(item.prompt);
+    // a missed question coming back (review.js) says so
+    el.prompt.innerHTML = (item.again ? `<span class="again-tag">🔁 ${item.again === 'round' ? 'One more time' : 'From before'}</span>` : '') + esc(item.prompt);
     el.prompt.classList.toggle('long', item.prompt.length > 70);
     const p = item.passage;
     el.passage.classList.toggle('hidden', !p);
@@ -399,7 +400,7 @@ export async function runRound(root, { player, subject, game, placement = null, 
   let item;
   while (!exiting && (item = E.nextItem(sess))) {
     const pid = item.passage?.id;
-    if (!sess.placement && !(pid && pid === lastTaughtFor)) { // a passage's later questions don't get one
+    if (!sess.placement && !item.again && !(pid && pid === lastTaughtFor)) { // not a passage's later questions, nor a question coming back (it checks what stuck)
       const ex = teachDue(player, item, { placement: sess.placement, shown, level: E.strandInfo(player, item.strand).mean, hi: E.SKILL[item.skill]?.hi });
       lastTaughtFor = pid || null;
       if (ex && (await teachFirst(ex)) === 'exit') break;

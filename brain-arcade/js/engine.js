@@ -7,6 +7,7 @@ import { expectedNow, schoolYearFraction } from './scale.js';
 import { shuffle, weighted, normal, pick } from './rng.js';
 import { learn, recordMastery } from './growth.js';
 import { typingFor, asDigits } from './typing.js';
+import { noteMiss, noteReview, takeReview, fromSnapshot } from './review.js';
 
 const DAY = 86400000;
 const STATUS_OFFSET = { above: 0.5, at: 0.1, below: -0.4, wellbelow: -0.9 };
@@ -278,9 +279,13 @@ function finishItem(sess, skill, item, b) {
 export function nextItem(sess) {
   if (sess.i >= sess.length && !sess.queue.length) return null;
   let item = sess.queue.shift();
+  const forced = globalThis.__BA_TEST?.skills; // the UI test asks for given skills
+  if (!item) { // a missed question coming back (review.js): this round's second chance, or one from an earlier day
+    const r = takeReview(sess, sess.started, (id) => !forced?.length || forced.includes(id));
+    if (r) item = { ...fromSnapshot(r.snap, sess.rng, r.again), id: ++itemSeq };
+  }
   if (!item) {
     const seen = new Set([...(sess.player.seen || []).slice(-150), ...sess.keys]);
-    const forced = globalThis.__BA_TEST?.skills; // the UI test asks for given skills
     for (let attempt = 0; attempt < 8 && !item; attempt++) {
       const want = forced?.length ? SKILL[forced[(sess.i + attempt) % forced.length]] : null;
       const strandId = want ? want.strand : chooseStrand(sess);
@@ -325,22 +330,32 @@ export function answer(sess, item, response, now = Date.now()) {
   if (item.scored) return { correct, scored: false };
   item.scored = true;
   const { player } = sess;
-  const ss = st8(player, item.strand);
-  const lp = lpOf(ss);
-  M.drift(lp, 0.04);
-  const slip = player.grade < 1 ? 0.08 : 0.05;
-  M.observe(lp, item.b, correct, { a: item.a ?? M.DEFAULT_A, c: response.dontKnow ? 0 : item.c, slip });
-  ss.lp = M.pack(lp);
-  ss.n++;
-  ss.last = now;
-  ss.generic = false;
-  // per-skill record
-  player.skills ||= {};
-  const sk = (player.skills[item.skill] ||= { n: 0, ok: 0, recent: [] });
-  sk.n++; sk.ok += correct ? 1 : 0; sk.last = now;
-  sk.recent = [...sk.recent.slice(-7), correct ? 1 : 0];
+  // A second chance in the same round (review.js) comes right after the answer was shown, so it says
+  // nothing new about the child's level: no change to the estimate, the skill's record or the growth
+  // page. A question from an earlier day counts like any other.
+  const fresh = item.again !== 'round';
+  const levelBefore = fresh && !correct ? strandInfo(player, item.strand).mean : null;
+  if (fresh) {
+    const ss = st8(player, item.strand);
+    const lp = lpOf(ss);
+    M.drift(lp, 0.04);
+    const slip = player.grade < 1 ? 0.08 : 0.05;
+    M.observe(lp, item.b, correct, { a: item.a ?? M.DEFAULT_A, c: response.dontKnow ? 0 : item.c, slip });
+    ss.lp = M.pack(lp);
+    ss.n++;
+    ss.last = now;
+    ss.generic = false;
+    // per-skill record
+    player.skills ||= {};
+    const sk = (player.skills[item.skill] ||= { n: 0, ok: 0, recent: [] });
+    sk.n++; sk.ok += correct ? 1 : 0; sk.last = now;
+    sk.recent = [...sk.recent.slice(-7), correct ? 1 : 0];
+  }
+  // missed questions come back; ones from before move on to a longer gap
+  if (item.again === 'day') noteReview(player, item, correct, now);
+  else if (!correct) noteMiss(sess, item, now, { stretch: levelBefore != null && item.b > levelBefore + 0.3 });
   // what was asked, so content isn't repeated soon
-  player.seen = [...(player.seen || []).slice(-299), item.key];
+  if (!item.again) player.seen = [...(player.seen || []).slice(-299), item.key];
   // daily activity
   player.days ||= {};
   const d = (player.days[dayKey(now)] ||= { q: 0, ok: 0, ms: 0, math: 0, reading: 0 });
@@ -352,14 +367,14 @@ export function answer(sess, item, response, now = Date.now()) {
     sub.placement.strands[item.strand] = (sub.placement.strands[item.strand] || 0) + 1;
   }
   // a short answer log (for the parent's "recent answers")
-  player.log = [...(player.log || []).slice(-199), { t: now, s: item.skill, b: Math.round(item.b * 100) / 100, ok: correct ? 1 : 0, ms: response.ms | 0, dk: response.dontKnow ? 1 : 0 }];
+  player.log = [...(player.log || []).slice(-199), { t: now, s: item.skill, b: Math.round(item.b * 100) / 100, ok: correct ? 1 : 0, ms: response.ms | 0, dk: response.dontKnow ? 1 : 0, ...(item.again ? { ag: item.again[0] } : {}) }];
   const star = sess.placement || correct ? 1 : 0;
   sess.stars += star;
   player.stars = (player.stars || 0) + star;
   sess.results.push({ correct, skill: item.skill, strand: item.strand, b: item.b, ms: response.ms, dontKnow: !!response.dontKnow });
   // the child's collections (letters, facts, words, stories) for the growth page
-  const fresh = learn(player, item, correct, sess, now);
-  if (fresh.length) (sess.newFacts ||= []).push(...fresh);
+  const learned = fresh ? learn(player, item, correct, sess, now) : [];
+  if (learned.length) (sess.newFacts ||= []).push(...learned);
   return { correct, scored: true, star };
 }
 

@@ -36,7 +36,7 @@ export function showGrowth(root, player, { onBack }) {
     const c = cols.find((x) => x.id === el.dataset.id);
     sfx.tap();
     speak(c.say);
-    if (c.table || c.words) openDetail(root, c);
+    if (c.table || c.words) openDetail(root, c, player);
   }));
   speak(GROWTH.open);
 }
@@ -56,7 +56,8 @@ function colHTML(c, player) {
   const count = `<span class="g-count"><b>${c.have}</b>${c.total ? ` of ${c.total}` : ''}</span>`;
   let body;
   if (c.table) {
-    body = `<div class="g-mini" style="--n:${c.table.cols.length}">${c.table.rows.map((r) => c.table.cols.map((col) => `<i class="${lvl(c.counts[c.table.id(r, col)])}"></i>`).join('')).join('')}</div>`;
+    const fast = player.fast?.[c.id] || {};
+    body = `<div class="g-mini" style="--n:${c.table.cols.length}">${c.table.rows.map((r) => c.table.cols.map((col) => { const id = c.table.id(r, col); return `<i class="${lvl(c.counts[id])}${fast[id] ? ' fast' : ''}"></i>`; }).join('')).join('')}</div>`;
   } else if (c.words) {
     const ws = sortedFacts(c.counts).slice(0, 18);
     body = ws.length ? `<div class="g-words">${ws.map((w) => `<span class="${lvl(w.n)}">${esc(w.id)}</span>`).join('')}${c.have > ws.length ? '<span class="more">…</span>' : ''}</div>` : '<p class="muted">Not yet. Keep playing!</p>';
@@ -77,19 +78,22 @@ function storiesHTML(sum) {
 }
 
 // The whole collection: a table for adding and times, otherwise every fact or word.
-function openDetail(root, c) {
+// fast (⚡): right within a few seconds in a speed round (speed.js)
+function openDetail(root, c, player) {
   const el = document.createElement('div');
   el.className = 'sheet-wrap';
+  const fast = player?.fast?.[c.id] || {};
+  const anyFast = Object.keys(fast).length > 0;
   let body;
   if (c.table?.grid) {
     const t = c.table;
-    body = `<div class="g-tablewrap"><table class="g-table"><tr><th>${c.id === 'add' ? '+' : '×'}</th>${t.cols.map((x) => `<th>${x}</th>`).join('')}</tr>${t.rows.map((r) => `<tr><th>${r}</th>${t.cols.map((col) => { const n = c.counts[t.id(r, col)] || 0; return `<td class="${lvl(n)}">${n ? t.show(r, col) : ''}</td>`; }).join('')}</tr>`).join('')}</table></div>`;
+    body = `<div class="g-tablewrap"><table class="g-table"><tr><th>${c.id === 'add' ? '+' : '×'}</th>${t.cols.map((x) => `<th>${x}</th>`).join('')}</tr>${t.rows.map((r) => `<tr><th>${r}</th>${t.cols.map((col) => { const id = t.id(r, col), n = c.counts[id] || 0; return `<td class="${lvl(n)}">${n ? t.show(r, col) : ''}${fast[id] ? '<sup>⚡</sup>' : ''}</td>`; }).join('')}</tr>`).join('')}</table></div>`;
   } else {
     const fs = sortedFacts(c.counts).filter((f) => !c.table || c.table.rows.some((r) => c.table.cols.some((col) => c.table.id(r, col) === f.id)));
-    body = fs.length ? `<div class="g-words big">${fs.map((f) => `<span class="${lvl(f.n)}">${esc(c.label(f.id))}</span>`).join('')}</div>` : '<p class="muted">Not yet. Keep playing!</p>';
+    body = fs.length ? `<div class="g-words big">${fs.map((f) => `<span class="${lvl(f.n)}">${esc(c.label(f.id))}${fast[f.id] ? ' ⚡' : ''}</span>`).join('')}</div>` : '<p class="muted">Not yet. Keep playing!</p>';
   }
   el.innerHTML = `<div class="sheet g-sheet"><button class="x" aria-label="Close">✕</button><h3>${c.icon} ${esc(c.name)} <span class="g-count"><b>${c.have}</b>${c.total ? ` of ${c.total}` : ''}</span></h3>
-    ${body}<p class="muted small"><i class="key full"></i> right two times or more · <i class="key half"></i> right once (get it right again to make it dark)</p></div>`;
+    ${body}<p class="muted small"><i class="key full"></i> right two times or more · <i class="key half"></i> right once (get it right again to make it dark)${anyFast ? ' · ⚡ fast in a speed round' : ''}</p></div>`;
   root.appendChild(el);
   el.addEventListener('click', (e) => { if (e.target === el || e.target.closest('.x')) { stopSpeech(); el.remove(); } });
 }

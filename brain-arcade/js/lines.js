@@ -85,6 +85,15 @@ export const HINTS = {
   listen: 'Think back to the story. Tap the speaker to hear it again.',
 };
 
+// ---- the speed round (speed-ui.js)
+export const SPEED = {
+  pick: 'Math or reading?',
+  intro: 'How many can you get right in one minute? Go as fast as you can, and if you miss one, just keep going!',
+  go: 'Ready, set, go!',
+  time: (n) => `Time! You got ${n} right.`,
+  best: "That's your new best!",
+};
+
 // ---- worked examples (teach.js): the card's own lines
 export const TEACH = {
   watch: "Let's see how!",

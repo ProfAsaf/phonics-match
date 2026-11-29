@@ -1,0 +1,74 @@
+// Play together (🤝 on the who's-playing screen): two or three children on one iPad, in Balloon Pop.
+// They take turns, each with their own questions at their own level, in the subject each picks;
+// every right answer lets out bubbles that everyone pops together, into a family bubble album. After
+// a first miss the hint shows for everyone, and a right second try earns a teamwork heart. Each
+// child's answers count for them as in any round; playing together also gives each of them a team
+// prize once a day. Picking who plays, and their subjects, is here; the round is play.js (seats).
+import { store } from './store.js';
+import * as E from './engine.js';
+import { speak, stopSpeech } from './speech.js';
+import { TOGETHER } from './lines.js';
+import { sfx } from './sfx.js';
+import { $, $$, esc } from './ui.js';
+
+export const PER_TURNS = { 2: 5, 3: 4 }; // questions each: 10 or 12 in all
+
+// Who can play a subject together: the level check for it is done (a team round never runs one).
+export const canPlay = (player, subject) => E.placementDone(player, subject);
+
+// The players picked, and the subject each plays: [{ player, subject }].
+export function openTogether(root, { onStart, onBack }) {
+  stopSpeech();
+  const players = store.players;
+  const pickedSubject = (p) => (canPlay(p, p.lastSubject === 'math' ? 'reading' : 'math') ? (p.lastSubject === 'math' ? 'reading' : 'math') : canPlay(p, 'math') ? 'math' : 'reading');
+  const chosen = new Map(); // id -> subject
+  root.innerHTML = `<div class="screen together"><header class="home-top"><button class="back" aria-label="Back">‹</button><div class="me"><b>🤝 Play together</b></div><span></span></header>
+    <p class="tg-sub">${esc(TOGETHER.who)}</p>
+    <div class="tg-who">${players.map((p) => {
+      const any = canPlay(p, 'math') || canPlay(p, 'reading');
+      return `<div class="tg-kid${any ? '' : ' locked'}" data-id="${p.id}" style="--c:${p.color}"><button class="tg-pick" ${any ? '' : 'disabled'}><span class="av">${p.avatar}</span><b>${esc(p.name)}</b>${any ? '<i class="tg-check">✓</i>' : '<small>Do a level check first</small>'}</button>
+        <div class="tg-subj hidden">${['math', 'reading'].map((s) => `<button class="tg-s" data-s="${s}" ${canPlay(p, s) ? '' : 'disabled'}>${s === 'math' ? '🔢 Math' : '📖 Reading'}</button>`).join('')}</div></div>`;
+    }).join('')}</div>
+    <div class="tg-go"><p class="tg-game">🎈 Balloon Pop: take turns, and pop the bubbles together!</p><button class="btn primary big go" disabled>Let's play! ▶</button></div></div>`;
+  speak(TOGETHER.who);
+  const go = $('.go', root);
+  const draw = () => {
+    $$('.tg-kid', root).forEach((k) => {
+      const on = chosen.has(k.dataset.id);
+      k.classList.toggle('on', on);
+      $('.tg-subj', k).classList.toggle('hidden', !on);
+      $$('.tg-s', k).forEach((b) => b.classList.toggle('sel', on && chosen.get(k.dataset.id) === b.dataset.s));
+    });
+    go.disabled = chosen.size < 2;
+  };
+  $$('.tg-kid', root).forEach((k) => {
+    const p = store.player(k.dataset.id);
+    $('.tg-pick', k).addEventListener('click', () => {
+      sfx.tap();
+      if (chosen.has(p.id)) chosen.delete(p.id);
+      else if (chosen.size < 3) chosen.set(p.id, pickedSubject(p));
+      draw();
+    });
+    $$('.tg-s', k).forEach((b) => b.addEventListener('click', () => { sfx.tap(); chosen.set(p.id, b.dataset.s); draw(); }));
+  });
+  $('.back', root).addEventListener('click', () => { stopSpeech(); onBack(); });
+  go.addEventListener('click', () => {
+    if (chosen.size < 2) return;
+    sfx.tap();
+    stopSpeech();
+    onStart([...chosen].map(([id, subject]) => ({ player: store.player(id), subject })));
+  });
+  draw();
+}
+
+// A pretend player for the shared game: the youngest child's grade (big bubbles for a Pre-K child),
+// the most stars among them (bubble themes), and the family's own bubble record and album.
+export function partyPlayer(players) {
+  const fam = store.family;
+  return {
+    id: 'party', name: 'Team', avatar: '🤝', color: '#20c997',
+    grade: Math.min(...players.map((p) => p.grade ?? 1)),
+    stars: Math.max(...players.map((p) => p.stars || 0)),
+    settings: {}, balloons: (fam.party ||= {}),
+  };
+}
