@@ -2,7 +2,10 @@
 // sky (off the edges and off each other) until the child pops them all. Every pop splits a bubble
 // into three smaller ones, three sizes down, so a burst ends as a little field of small bubbles to
 // swipe through, with bubble-wrap snaps. Nothing pops by itself; each burst is finite (3 big
-// bubbles make 39 pops). A few bubbles have a little friend inside. Fingerpaint's Bubbles game
+// bubbles make 39 pops). A few bubbles have a little friend inside (the game keeps an album of them).
+// Now and then a burst has a golden bubble: it and its pieces are gold, hold rarer friends, and
+// every golden pop sets off the bubbles around it. The tints come from the child's bubble theme.
+// Fingerpaint's Bubbles game
 // (fingerpainting/modes/bubbles.html) is the same idea, as free play. All drawn on one canvas:
 // dozens of DOM nodes moving every frame would stutter on an older iPad.
 import { sfx } from './sfx.js';
@@ -15,15 +18,17 @@ const SPLIT = 0.58; // a child bubble's size, as a part of its parent's
 
 const rand = (a, b) => a + Math.random() * (b - a);
 
-function bubbleSprite(tint) {
+const GOLD = [255, 196, 40];
+function bubbleSprite(tint, { thick = false, gold = false } = {}) {
   const c = document.createElement('canvas');
   c.width = c.height = SPRITE;
   const g = c.getContext('2d'), r = SPRITE / 2;
   g.translate(r, r);
   const [R, G, B] = tint;
+  const k = gold ? 2.6 : thick ? 3.2 : 1; // golden and jelly bubbles are more solid
   const body = g.createRadialGradient(0, 0, 0, 0, 0, r);
-  body.addColorStop(0, `rgba(${R},${G},${B},0.06)`);
-  body.addColorStop(0.68, `rgba(${R},${G},${B},0.16)`);
+  body.addColorStop(0, `rgba(${R},${G},${B},${0.06 * k})`);
+  body.addColorStop(0.68, `rgba(${R},${G},${B},${0.16 * k})`);
   body.addColorStop(0.88, 'rgba(255,255,255,0.32)');
   body.addColorStop(0.965, 'rgba(255,255,255,0.88)');
   body.addColorStop(1, 'rgba(255,255,255,0)');
@@ -54,23 +59,29 @@ function emojiSprite(ch) {
   return c;
 }
 
-let sprites = null; // shared by every field: [bubble tints], Map(friend → sprite)
-function getSprites() {
-  if (!sprites) sprites = { tints: TINTS.map(bubbleSprite), friends: new Map() };
-  return sprites;
+// shared by every field: the bubbles of each theme (made when first used), the golden bubble, and friends
+const themeSprites = new Map(), friendSprites = new Map();
+let goldSprite = null;
+function spritesFor(theme) {
+  const id = theme?.id || 'soap';
+  if (!themeSprites.has(id)) themeSprites.set(id, (theme?.tints || TINTS).map((t) => bubbleSprite(t, { thick: !!theme?.thick })));
+  return themeSprites.get(id);
 }
 function friendSprite(ch) {
-  const s = getSprites();
-  if (!s.friends.has(ch)) s.friends.set(ch, emojiSprite(ch));
-  return s.friends.get(ch);
+  if (!friendSprites.has(ch)) friendSprites.set(ch, emojiSprite(ch));
+  return friendSprites.get(ch);
 }
 
 export class BubbleField {
-  // host: a positioned element the canvas fills. big: bigger, slower bubbles (Pre-K).
-  constructor(host, { onPop, big = false } = {}) {
+  // host: a positioned element the canvas fills. big: bigger, slower bubbles (Pre-K). theme: { id,
+  // tints, thick }. pickFriend(gold): the friend for a new bubble; onFriend(friend, gold): one was freed.
+  constructor(host, { onPop, big = false, theme = null, pickFriend = null, onFriend = null } = {}) {
     this.host = host;
     this.onPop = onPop;
     this.big = big;
+    this.pickFriend = pickFriend;
+    this.onFriend = onFriend;
+    this.setTheme(theme);
     this.canvas = document.createElement('canvas');
     this.canvas.className = 'bubbles';
     host.appendChild(this.canvas);
@@ -111,6 +122,8 @@ export class BubbleField {
     c.addEventListener('pointercancel', this.onUp);
   }
 
+  setTheme(theme) { this.theme = theme; this.tints = spritesFor(theme); if (this.list) this.draw(); }
+
   resize() {
     const r = this.host.getBoundingClientRect();
     this.dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -136,7 +149,7 @@ export class BubbleField {
 
   // Let out a few big bubbles at (x, y), in the host's coordinates: 3 for a right answer, 2 after
   // a second try (amount 0.5). Resolves when the child has popped every one, and every piece.
-  burst(x, y, { amount = 1 } = {}) {
+  burst(x, y, { amount = 1, gold = false } = {}) {
     if (!this.W || !this.H) return Promise.resolve();
     const fast = !!window.__BA_TEST?.fast; // the long UI test plays a smaller burst
     this.sizes = this.sizeSteps(fast);
@@ -144,18 +157,19 @@ export class BubbleField {
     for (let i = 0; i < n; i++) {
       const a = Math.PI / 2 + (i - (n - 1) / 2) * 1.1 + rand(-0.25, 0.25) + (a0 - Math.PI) * 0.1; // out and down: the balloons float high
       const v = rand(230, 300) * this.speedK;
-      this.list.push(this.bubble(x + Math.cos(a) * r * 0.3, y + Math.sin(a) * r * 0.3, Math.cos(a) * v, Math.sin(a) * v, 0, Math.floor(Math.random() * TINTS.length), 0.15));
+      this.list.push(this.bubble(x + Math.cos(a) * r * 0.3, y + Math.sin(a) * r * 0.3, Math.cos(a) * v, Math.sin(a) * v, 0, Math.floor(Math.random() * this.tints.length), 0.15, gold && i === 0));
     }
     this.canvas.classList.add('live');
     this.go();
     return new Promise((resolve) => this.waiters.push(resolve));
   }
-  bubble(x, y, vx, vy, g, tint, immune) {
+  bubble(x, y, vx, vy, g, tint, immune, gold = false) {
     const r = this.sizes[g];
+    const hasFriend = g < this.sizes.length - 1 && Math.random() < (gold ? 0.5 : 0.14);
     return {
-      x: Math.min(Math.max(r, x), this.W - r), y: Math.min(Math.max(r, y), this.H - r), vx, vy, r, g, tint,
+      x: Math.min(Math.max(r, x), this.W - r), y: Math.min(Math.max(r, y), this.H - r), vx, vy, r, g, tint: tint % this.tints.length, gold,
       immune: this.clock + immune, born: this.clock, ph: rand(0, TAU), wf: rand(0.5, 1.1), sq: 0, sqa: 0,
-      friend: g < this.sizes.length - 1 && Math.random() < 0.14 ? FRIENDS[Math.floor(Math.random() * FRIENDS.length)] : null,
+      friend: hasFriend ? (this.pickFriend ? this.pickFriend(gold) : FRIENDS[Math.floor(Math.random() * FRIENDS.length)]) : null,
     };
   }
 
@@ -195,15 +209,20 @@ export class BubbleField {
       const a0 = rand(0, TAU);
       for (let j = 0; j < 3; j++) {
         const a = a0 + (j * TAU) / 3 + rand(-0.3, 0.3), v = rand(210, 290) * this.speedK;
-        const c = this.bubble(u.x + Math.cos(a) * u.r * 0.35, u.y + Math.sin(a) * u.r * 0.35, Math.cos(a) * v + u.vx * 0.3, Math.sin(a) * v + u.vy * 0.3, u.g + 1, u.tint, 0.24);
+        const c = this.bubble(u.x + Math.cos(a) * u.r * 0.35, u.y + Math.sin(a) * u.r * 0.35, Math.cos(a) * v + u.vx * 0.3, Math.sin(a) * v + u.vy * 0.3, u.g + 1, u.tint, 0.24, u.gold);
         c.sq = 0.25; c.sqa = a;
         this.list.push(c);
       }
     }
     this.total++;
     const t = performance.now();
-    if (t - this.lastSound > 16) { this.lastSound = t; sfx.snap(last ? u.g / last : 1); }
-    if (u.friend) setTimeout(() => sfx.friend(), 90);
+    if (t - this.lastSound > 16) { this.lastSound = t; u.gold ? sfx.star() : sfx.snap(last ? u.g / last : 1); }
+    if (u.friend) { setTimeout(() => sfx.friend(), 90); this.onFriend?.(u.friend, u.gold); }
+    if (u.gold) { // a golden pop sets off the plain bubbles around it, a moment later
+      this.fx.push({ kind: 'wave', x: u.x, y: u.y, r: u.r, t0: now });
+      const reach = u.r * 2.8;
+      setTimeout(() => { for (const v of this.list.slice()) if (!v.gold && this.clock >= v.immune && Math.hypot(v.x - u.x, v.y - u.y) < reach + v.r) this.pop(v); }, 90);
+    }
     this.onPop?.(this.total);
   }
 
@@ -262,7 +281,7 @@ export class BubbleField {
     for (const f of this.fx) {
       if (f.kind === 'drop') { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 520 * dt; }
     }
-    this.fx = this.fx.filter((f) => now - f.t0 < (f.kind === 'friend' ? 1.15 : f.kind === 'ring' ? 0.22 : 0.38));
+    this.fx = this.fx.filter((f) => now - f.t0 < (f.kind === 'friend' ? 1.15 : f.kind === 'ring' ? 0.22 : f.kind === 'wave' ? 0.45 : 0.38));
   }
 
   draw() {
@@ -270,7 +289,8 @@ export class BubbleField {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, this.canvas.width, this.canvas.height);
     g.setTransform(s, 0, 0, s, 0, 0);
-    const sp = getSprites();
+    const tints = this.tints;
+    if (!goldSprite) goldSprite = bubbleSprite(GOLD, { gold: true });
     const few = this.list.length > 0 && this.list.length <= 3 && this.list.every((u) => u.g > 0); // the last few small ones glow, so they're easy to find
     for (const u of this.list) {
       const age = now - u.born;
@@ -279,6 +299,11 @@ export class BubbleField {
         const k = 0.5 + 0.5 * Math.sin(now * 4 + u.ph), glow = g.createRadialGradient(u.x, u.y, rr * 0.6, u.x, u.y, rr * 1.8);
         glow.addColorStop(0, `rgba(255,255,255,${0.35 + 0.25 * k})`); glow.addColorStop(1, 'rgba(255,255,255,0)');
         g.fillStyle = glow; g.beginPath(); g.arc(u.x, u.y, rr * 1.8, 0, TAU); g.fill();
+      }
+      if (u.gold) { // a warm shimmer around golden bubbles
+        const k = 0.5 + 0.5 * Math.sin(now * 5 + u.ph), glow = g.createRadialGradient(u.x, u.y, rr * 0.7, u.x, u.y, rr * 1.6);
+        glow.addColorStop(0, `rgba(255,212,59,${0.35 + 0.25 * k})`); glow.addColorStop(1, 'rgba(255,212,59,0)');
+        g.fillStyle = glow; g.beginPath(); g.arc(u.x, u.y, rr * 1.6, 0, TAU); g.fill();
       }
       g.save();
       g.translate(u.x, u.y);
@@ -291,7 +316,7 @@ export class BubbleField {
       }
       const w = 0.035 * Math.sin(now * 2.2 + u.ph);
       g.scale(1 + w, 1 - w);
-      g.drawImage(sp.tints[u.tint], -rr, -rr, rr * 2, rr * 2);
+      g.drawImage(u.gold ? goldSprite : tints[u.tint % tints.length], -rr, -rr, rr * 2, rr * 2);
       g.restore();
     }
     for (const f of this.fx) {
@@ -302,6 +327,12 @@ export class BubbleField {
         g.strokeStyle = '#fff';
         g.lineWidth = 2.5 * (1 - p) + 0.5;
         g.beginPath(); g.arc(f.x, f.y, f.r * (1 + 0.4 * p), 0, TAU); g.stroke();
+      } else if (f.kind === 'wave') {
+        const p = t / 0.45;
+        g.globalAlpha = 0.7 * (1 - p);
+        g.strokeStyle = '#ffd43b';
+        g.lineWidth = 6 * (1 - p) + 1;
+        g.beginPath(); g.arc(f.x, f.y, f.r * (1 + 1.8 * p), 0, TAU); g.stroke();
       } else if (f.kind === 'drop') {
         g.globalAlpha = Math.max(0, 1 - t / 0.38);
         g.fillStyle = '#fff';

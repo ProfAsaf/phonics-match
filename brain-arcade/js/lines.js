@@ -32,6 +32,10 @@ export function roundDone({ doneCheck, moreCheck, left, correct, total }) {
   return { title, line, say: `${title} ${line}` };
 }
 export const NEW_STICKER = 'You got a new sticker!';
+export const GROWTH = { open: 'Look how much you know!', skill: 'You mastered a new skill!', facts: 'You learned something new!' };
+export const TREASURE = { chest: 'A treasure chest! Tap it to open it.', found: 'You found a treasure!' };
+export const GARDEN_NEW = 'Something new is in the family garden!';
+export const BALLOON = { newTheme: 'You unlocked new bubbles!' };
 export const VOICE_TEST = 'Hi! Which one rhymes with cat: dog, hat, or sun?';
 
 // ---- chess
@@ -48,6 +52,11 @@ export const CHESS = {
   oppLocked: (prev, name) => `Beat ${prev} to unlock ${name}!`,
   unlocked: (name) => `You unlocked ${name}!`,
   dragon: (after, note) => `Dragon's level is now ${after}. ${note}`,
+  puzzle: 'Find checkmate in one move!',
+  puzzleSolved: 'Checkmate! You solved it!',
+  puzzleAgain: 'Not checkmate. Look again!',
+  puzzleShow: 'Here is the checkmate.',
+  badge: 'You earned a badge!',
 };
 export const DRAW_WHY = {
   stalemate: "Stalemate! The king can't move but isn't in check, so it's a draw.",

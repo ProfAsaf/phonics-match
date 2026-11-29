@@ -8,6 +8,7 @@ let C = null;
 export function setContent(content) { C = prepare(content); }
 export const contentReady = () => !!C;
 export const milestonesFor = (strandId) => C?.milestones?.[strandId] || null;
+export const sightWordTotal = () => C?.sightwords?.words?.length || 0;
 
 // Kindergarten–1st grade phonics steps (from the Phonics Match word bank) on the grade scale.
 export const STEP_G = {
@@ -400,7 +401,7 @@ const comp = [
       const yes = { label: 'True', emoji: '👍', say: 'true' }, no = { label: 'Silly', emoji: '👎', say: 'silly' };
       return {
         prompt: 'True or silly?', say: 'Read it. Is it true, or silly?', readingTest: true,
-        visual: { html: big(it.text, 'read sentence') }, options: it.answer ? [yes, no] : [no, yes], fixedOrder: true,
+        visual: { html: big(it.text, 'read sentence') }, options: it.answer ? [yes, no] : [no, yes], fixedOrder: true, rightAt: it.answer ? 0 : 1,
         why: it.answer ? 'That sentence is true.' : 'That sentence is silly. It could not really happen.', key: `tf${it.id}`, b: it.g, a: 1.6, timed: true,
       };
     },
@@ -424,7 +425,9 @@ const comp = [
       const p = nearest(C.passages?.passages || [], b, rng, ctx?.recent, (x) => `ps${x.id}`, { spread: 0.35 });
       if (!p) return null;
       const passage = { id: p.id, title: p.title, text: p.text, emoji: p.emoji, mode: 'read' };
-      const qs = p.questions.slice(0, 3);
+      // three questions at a time; read again, a passage asks its next ones (wrapping round)
+      const times = ctx?.player?.reads?.[p.id]?.n || 0, nq = p.questions.length;
+      const qs = nq <= 3 ? p.questions : [0, 1, 2].map((j) => p.questions[(times * 3 + j) % nq]);
       const items = qs.map((q) => ({
         passage, prompt: q.q, say: q.q, readingTest: true,
         options: [{ label: q.options[q.answer] }, ...q.options.filter((_, i) => i !== q.answer).map((l) => ({ label: l }))],

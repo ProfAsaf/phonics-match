@@ -1,19 +1,45 @@
 // Drawings for Rocket Ride: the rocket, a planet for each stop, and the alien friends. SVG strings,
 // in the same chunky outlined style as the pet monsters.
-import { rng } from './space.js';
+import { rng, PARTS } from './space.js';
 
 const INK = '#2b2d42';
 let uid = 0;
 
-export const ROCKET_SVG = `<svg viewBox="0 0 60 112" class="rocket-svg" aria-hidden="true">
-  <g class="r-flame"><path d="M 20 82 Q 30 116 40 82 Z" fill="#ff922b"/><path d="M 25 82 Q 30 101 35 82 Z" fill="#fff3bf"/></g>
-  <path d="M 17 56 L 4 84 Q 10 86 18 80 Z M 43 56 L 56 84 Q 50 86 42 80 Z" fill="#fa5252" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+// The rocket, from the parts on it (trip.parts): paint, fins, flame and window.
+const part = (kind, id) => PARTS[kind].find((p) => p.id === id) || PARTS[kind][0];
+const star5 = (x, y, R) => Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? R * 0.45 : R; return `${(x + r * Math.cos(a)).toFixed(1)},${(y + r * Math.sin(a)).toFixed(1)}`; }).join(' ');
+export function rocketSVG(parts = {}) {
+  const id = ++uid;
+  const paint = part('paint', parts.paint), flame = part('flame', parts.flame), fins = parts.fins || 'classic', win = parts.window || 'round';
+  const col = paint.rainbow ? `url(#rb${id})` : paint.c;
+  const defs = paint.rainbow || flame.rainbow ? `<defs><linearGradient id="rb${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b6b"/><stop offset=".25" stop-color="#ffd43b"/><stop offset=".5" stop-color="#51cf66"/><stop offset=".75" stop-color="#4dabf7"/><stop offset="1" stop-color="#9775fa"/></linearGradient></defs>` : '';
+  const flames = flame.rainbow
+    ? `<path d="M 19 82 Q 30 118 41 82 Z" fill="#fa5252"/><path d="M 22 82 Q 30 110 38 82 Z" fill="#ffd43b"/><path d="M 25 82 Q 30 101 35 82 Z" fill="#4dabf7"/>`
+    : `<path d="M 20 82 Q 30 116 40 82 Z" fill="${flame.c[0]}"/><path d="M 25 82 Q 30 101 35 82 Z" fill="${flame.c[1]}"/>`;
+  const finPath = {
+    classic: 'M 17 56 L 4 84 Q 10 86 18 80 Z M 43 56 L 56 84 Q 50 86 42 80 Z',
+    swept: 'M 17 50 L 1 90 L 18 80 Z M 43 50 L 59 90 L 42 80 Z',
+    stars: 'M 17 56 L 4 84 Q 10 86 18 80 Z M 43 56 L 56 84 Q 50 86 42 80 Z',
+    wings: 'M 17 46 C -4 52 -8 78 0 88 L 18 78 Z M 43 46 C 64 52 68 78 60 88 L 42 78 Z',
+  }[fins] || '';
+  const finStars = fins === 'stars' ? `<polygon points="${star5(8, 80, 5)}" fill="#ffd43b" stroke="${INK}" stroke-width="1.5"/><polygon points="${star5(52, 80, 5)}" fill="#ffd43b" stroke="${INK}" stroke-width="1.5"/>` : '';
+  const windowArt = {
+    round: `<circle cx="30" cy="44" r="8.5" fill="#74c0fc" stroke="${INK}" stroke-width="3.5"/><circle cx="27" cy="41" r="2.6" fill="#fff"/>`,
+    star: `<polygon points="${star5(30, 45, 11)}" fill="#74c0fc" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><circle cx="27" cy="42" r="2" fill="#fff"/>`,
+    heart: `<path d="M 30 54 C 18 45 20 34 26 35 C 28 35 30 37 30 39 C 30 37 32 35 34 35 C 40 34 42 45 30 54 Z" fill="#ff8fab" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`,
+    pilot: `<circle cx="30" cy="44" r="9.5" fill="#74c0fc" stroke="${INK}" stroke-width="3.5"/><circle cx="30" cy="46" r="6" fill="#8ce99a" stroke="${INK}" stroke-width="1.5"/><circle cx="28" cy="45" r="1.4" fill="${INK}"/><circle cx="32" cy="45" r="1.4" fill="${INK}"/><path d="M 30 40 L 30 36" stroke="${INK}" stroke-width="1.5"/><circle cx="30" cy="35" r="1.6" fill="#ffd43b"/>`,
+  }[win] || '';
+  return `<svg viewBox="0 0 60 112" class="rocket-svg" aria-hidden="true">${defs}
+  <g class="r-flame">${flames}</g>
+  <path d="${finPath}" fill="${col}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>${finStars}
   <path d="M 30 4 C 45 18 47 44 44 82 L 16 82 C 13 44 15 18 30 4 Z" fill="#f8f9fa" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
-  <path d="M 30 4 C 37 11 41 18 43 27 L 17 27 C 19 18 23 11 30 4 Z" fill="#fa5252" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
-  <path d="M 15.5 66 L 44.5 66" stroke="#fa5252" stroke-width="6"/>
-  <circle cx="30" cy="44" r="8.5" fill="#74c0fc" stroke="${INK}" stroke-width="3.5"/><circle cx="27" cy="41" r="2.6" fill="#fff"/>
+  <path d="M 30 4 C 37 11 41 18 43 27 L 17 27 C 19 18 23 11 30 4 Z" fill="${col}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M 15.5 66 L 44.5 66" stroke="${col}" stroke-width="6"/>
+  ${windowArt}
   <path d="M 30 82 L 30 74" stroke="${INK}" stroke-width="3" opacity=".25"/>
 </svg>`;
+}
+export const ROCKET_SVG = rocketSVG();
 
 // Planets: a disc with its own markings, clipped to the disc, with an outline. Size: viewBox 100.
 const PL = {
@@ -37,6 +63,23 @@ const PL = {
   robot: { c: ['#dee2e6', '#868e96'], f: () => `<path d="M 0 36 H 100 M 0 66 H 100 M 34 0 V 36 M 66 36 V 66 M 40 66 V 100" stroke="#495057" stroke-width="2.5"/>${[[18, 18], [80, 50], [24, 82], [58, 20]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#495057"/>`).join('')}<circle cx="50" cy="52" r="7" fill="#ffd43b" stroke="#495057" stroke-width="2"/>` },
   rainbow: { c: ['#fff', '#fff'], f: () => ['#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c', '#4dabf7', '#9775fa'].map((col, i) => `<rect x="0" y="${i * 17}" width="100" height="17" fill="${col}"/>`).join('') },
   music: { c: ['#c3fae8', '#20c997'], f: () => `<text x="30" y="46" font-size="26" fill="#087f5b" opacity=".75">♪</text><text x="56" y="76" font-size="30" fill="#087f5b" opacity=".75">♫</text>` },
+  // deep space
+  mercury: { c: ['#d6cfc7', '#8c8278'], f: (r) => craters(r, '#776d63', 9) },
+  venus: { c: ['#fff1c2', '#e0a33e'], f: () => `<path d="M -4 30 Q 30 20 60 32 T 104 28 M -4 52 Q 34 44 64 56 T 104 50 M -4 74 Q 30 66 62 78 T 104 72" fill="none" stroke="#fff" stroke-width="7" opacity=".45" stroke-linecap="round"/>` },
+  phobos: { c: ['#b8a99a', '#6e5f52'], blob: true, f: (r) => craters(r, '#5c4e42', 5) },
+  io: { c: ['#fff3a3', '#e0b31f'], f: () => `${[[30, 34, 6, '#e8590c'], [62, 28, 4, '#c92a2a'], [54, 62, 7, '#e8590c'], [26, 70, 4, '#5c3d1e'], [76, 54, 5, '#c92a2a']].map(([x, y, rr, c]) => `<circle cx="${x}" cy="${y}" r="${rr}" fill="${c}" opacity=".8"/>`).join('')}` },
+  ganymede: { c: ['#d0c6b8', '#7d7062'], f: () => `<path d="M 10 40 Q 40 30 70 44 L 90 70 Q 60 60 30 76 Z" fill="#a69886" opacity=".7"/><circle cx="66" cy="30" r="6" fill="#fff" opacity=".6"/>` },
+  callisto: { c: ['#a39383', '#4e4237'], f: (r) => `${craters(r, '#2e261f', 10)}${craters(rng(9), '#e9e1d6', 6)}` },
+  enceladus: { c: ['#ffffff', '#c5e9f7'], plume: true, f: () => `<path d="M 30 70 L 40 60 M 44 74 L 52 62 M 58 76 L 64 66" stroke="#74c0fc" stroke-width="3" stroke-linecap="round"/>` },
+  miranda: { c: ['#e3e0ee', '#8d87a8'], f: () => `<path d="M 10 30 L 40 44 L 30 70 L 60 80 M 50 10 L 70 40 L 92 46" fill="none" stroke="#5f5880" stroke-width="3.5" opacity=".7"/>` },
+  triton: { c: ['#ffe3ec', '#c98fa6'], f: () => `<path d="M 0 60 Q 50 50 100 62 V 100 H 0 Z" fill="#fff" opacity=".45"/>${[[30, 40], [62, 34], [46, 54]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#7a4d5f" opacity=".6"/>`).join('')}` },
+  charon: { c: ['#cfc9c2', '#7a726b'], f: () => `<ellipse cx="50" cy="14" rx="26" ry="12" fill="#8b3a2b" opacity=".6"/>` },
+  halley: { c: ['#f1fbff', '#99e9f2'], tail: true, f: () => `<circle cx="40" cy="40" r="8" fill="#fff" opacity=".8"/>` },
+  polaris: { c: ['#ffffff', '#ffe066'], star: true, f: () => `<circle cx="50" cy="50" r="14" fill="#fff" opacity=".7"/>` },
+  sirius: { c: ['#ffffff', '#74c0fc'], star: true, f: () => `<circle cx="50" cy="50" r="16" fill="#fff" opacity=".8"/>` },
+  betelgeuse: { c: ['#ffc9a8', '#e03131'], star: true, f: () => `<circle cx="34" cy="58" r="9" fill="#c92a2a" opacity=".5"/><circle cx="64" cy="36" r="7" fill="#c92a2a" opacity=".45"/>` },
+  orion: { c: ['#e5dbff', '#cc5de8'], f: () => `<path d="M 0 40 Q 30 20 60 40 T 110 30 V 100 H 0 Z" fill="#f783ac" opacity=".45"/><path d="M -10 70 Q 30 50 70 66 T 110 60" fill="none" stroke="#fff" stroke-width="6" opacity=".35"/>${[[30, 30], [62, 52], [46, 76], [76, 28]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.5" fill="#fff"/>`).join('')}` },
+  andromeda: { c: ['#d0bfff', '#364fc7'], f: () => `<ellipse cx="50" cy="50" rx="44" ry="15" fill="#fff" opacity=".35" transform="rotate(-25 50 50)"/><ellipse cx="50" cy="50" rx="24" ry="8" fill="#fff" opacity=".5" transform="rotate(-25 50 50)"/><circle cx="50" cy="50" r="6" fill="#fff"/>` },
 };
 function craters(r, col, n) {
   let s = '';

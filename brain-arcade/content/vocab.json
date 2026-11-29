@@ -4783,6 +4783,3127 @@
    "answer": 0,
    "sayOptions": false,
    "why": "A poem is made of verses. A book is made of chapters."
+  },
+  {
+   "id": "v200",
+   "g": -1,
+   "type": "picture",
+   "prompt": "Tap the sock",
+   "say": "Tap the sock",
+   "options": [
+    {
+     "label": "sock",
+     "emoji": "🧦"
+    },
+    {
+     "label": "tree",
+     "emoji": "🌳"
+    },
+    {
+     "label": "flower",
+     "emoji": "🌻"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "That is a sock. Look for the sock."
+  },
+  {
+   "id": "v201",
+   "g": -1,
+   "type": "picture",
+   "prompt": "Tap the hand",
+   "say": "Tap the hand",
+   "options": [
+    {
+     "label": "foot",
+     "emoji": "🦶"
+    },
+    {
+     "label": "ear",
+     "emoji": "👂"
+    },
+    {
+     "label": "hand",
+     "emoji": "✋"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "That is a hand. Look for the hand."
+  },
+  {
+   "id": "v202",
+   "g": -0.9,
+   "type": "picture",
+   "prompt": "Tap the eye",
+   "say": "Tap the eye",
+   "options": [
+    {
+     "label": "nose",
+     "emoji": "👃"
+    },
+    {
+     "label": "eye",
+     "emoji": "👁️"
+    },
+    {
+     "label": "ear",
+     "emoji": "👂"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "That is an eye. Look for the eye."
+  },
+  {
+   "id": "v203",
+   "g": -0.9,
+   "type": "picture",
+   "prompt": "Tap the tree",
+   "say": "Tap the tree",
+   "options": [
+    {
+     "label": "house",
+     "emoji": "🏠"
+    },
+    {
+     "label": "flower",
+     "emoji": "🌻"
+    },
+    {
+     "label": "tree",
+     "emoji": "🌳"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "That is a tree. Look for the tree."
+  },
+  {
+   "id": "v204",
+   "g": -0.8,
+   "type": "picture",
+   "prompt": "Tap the house",
+   "say": "Tap the house",
+   "options": [
+    {
+     "label": "house",
+     "emoji": "🏠"
+    },
+    {
+     "label": "boat",
+     "emoji": "⛵"
+    },
+    {
+     "label": "tree",
+     "emoji": "🌳"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "That is a house. Look for the house."
+  },
+  {
+   "id": "v205",
+   "g": -0.8,
+   "type": "picture",
+   "prompt": "Tap the nose",
+   "say": "Tap the nose",
+   "options": [
+    {
+     "label": "ear",
+     "emoji": "👂"
+    },
+    {
+     "label": "mouth",
+     "emoji": "👄"
+    },
+    {
+     "label": "nose",
+     "emoji": "👃"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "That is a nose. Look for the nose."
+  },
+  {
+   "id": "v206",
+   "g": -0.7,
+   "type": "picture",
+   "prompt": "Tap the flower",
+   "say": "Tap the flower",
+   "options": [
+    {
+     "label": "tree",
+     "emoji": "🌳"
+    },
+    {
+     "label": "flower",
+     "emoji": "🌻"
+    },
+    {
+     "label": "apple",
+     "emoji": "🍎"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "That is a flower. Look for the flower."
+  },
+  {
+   "id": "v207",
+   "g": -0.7,
+   "type": "function",
+   "prompt": "Which one do you hear with?",
+   "say": "Which one do you hear with?",
+   "options": [
+    {
+     "label": "eye",
+     "emoji": "👁️"
+    },
+    {
+     "label": "ear",
+     "emoji": "👂"
+    },
+    {
+     "label": "mouth",
+     "emoji": "👄"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "You hear with your ears."
+  },
+  {
+   "id": "v208",
+   "g": -0.6,
+   "type": "picture",
+   "prompt": "Tap the foot",
+   "say": "Tap the foot",
+   "options": [
+    {
+     "label": "hand",
+     "emoji": "✋"
+    },
+    {
+     "label": "foot",
+     "emoji": "🦶"
+    },
+    {
+     "label": "ear",
+     "emoji": "👂"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "That is a foot. Look for the foot."
+  },
+  {
+   "id": "v209",
+   "g": -0.6,
+   "type": "function",
+   "prompt": "Which one do you sit on?",
+   "say": "Which one do you sit on?",
+   "options": [
+    {
+     "label": "chair",
+     "emoji": "🪑"
+    },
+    {
+     "label": "apple",
+     "emoji": "🍎"
+    },
+    {
+     "label": "shoe",
+     "emoji": "👟"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "You sit on a chair."
+  },
+  {
+   "id": "v210",
+   "g": -0.5,
+   "type": "category",
+   "prompt": "Which one can you drink?",
+   "say": "Which one can you drink?",
+   "options": [
+    {
+     "label": "bread",
+     "emoji": "🍞"
+    },
+    {
+     "label": "milk",
+     "emoji": "🥛"
+    },
+    {
+     "label": "car",
+     "emoji": "🚗"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "You can drink milk."
+  },
+  {
+   "id": "v211",
+   "g": -0.5,
+   "type": "picture",
+   "prompt": "Tap the red one",
+   "say": "Tap the red one",
+   "options": [
+    {
+     "label": "blue",
+     "emoji": "🔵"
+    },
+    {
+     "label": "green",
+     "emoji": "🟢"
+    },
+    {
+     "label": "red",
+     "emoji": "🔴"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "That one is red. Look for red."
+  },
+  {
+   "id": "v212",
+   "g": -0.4,
+   "type": "picture",
+   "prompt": "Tap the snowman",
+   "say": "Tap the snowman",
+   "options": [
+    {
+     "label": "snowman",
+     "emoji": "⛄"
+    },
+    {
+     "label": "rainbow",
+     "emoji": "🌈"
+    },
+    {
+     "label": "cloud",
+     "emoji": "☁️"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "That is a snowman. Look for the snowman."
+  },
+  {
+   "id": "v213",
+   "g": -0.4,
+   "type": "picture",
+   "prompt": "Tap the yellow one",
+   "say": "Tap the yellow one",
+   "options": [
+    {
+     "label": "yellow",
+     "emoji": "🟡"
+    },
+    {
+     "label": "blue",
+     "emoji": "🔵"
+    },
+    {
+     "label": "red",
+     "emoji": "🔴"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "That one is yellow. Look for yellow."
+  },
+  {
+   "id": "v214",
+   "g": -0.3,
+   "type": "function",
+   "prompt": "Which one keeps your hands warm?",
+   "say": "Which one keeps your hands warm?",
+   "options": [
+    {
+     "label": "sock",
+     "emoji": "🧦"
+    },
+    {
+     "label": "gloves",
+     "emoji": "🧤"
+    },
+    {
+     "label": "cap",
+     "emoji": "🧢"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "Gloves keep your hands warm."
+  },
+  {
+   "id": "v215",
+   "g": -0.3,
+   "type": "picture",
+   "prompt": "Tap the airplane",
+   "say": "Tap the airplane",
+   "options": [
+    {
+     "label": "train",
+     "emoji": "🚂"
+    },
+    {
+     "label": "bike",
+     "emoji": "🚲"
+    },
+    {
+     "label": "airplane",
+     "emoji": "✈️"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "That is an airplane. Look for the airplane."
+  },
+  {
+   "id": "v216",
+   "g": -0.2,
+   "type": "function",
+   "prompt": "Which one do you use to wash your hands?",
+   "say": "Which one do you use to wash your hands?",
+   "options": [
+    {
+     "label": "soap",
+     "emoji": "🧼"
+    },
+    {
+     "label": "pencil",
+     "emoji": "✏️"
+    },
+    {
+     "label": "spoon",
+     "emoji": "🥄"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "You wash your hands with soap."
+  },
+  {
+   "id": "v217",
+   "g": -0.2,
+   "type": "picture",
+   "prompt": "Tap the rainbow",
+   "say": "Tap the rainbow",
+   "options": [
+    {
+     "label": "cloud",
+     "emoji": "☁️"
+    },
+    {
+     "label": "rainbow",
+     "emoji": "🌈"
+    },
+    {
+     "label": "star",
+     "emoji": "⭐"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "That is a rainbow. Look for the rainbow."
+  },
+  {
+   "id": "v218",
+   "g": -0.1,
+   "type": "category",
+   "prompt": "Which one is a pet?",
+   "say": "Which one is a pet?",
+   "options": [
+    {
+     "label": "lion",
+     "emoji": "🦁"
+    },
+    {
+     "label": "shark",
+     "emoji": "🦈"
+    },
+    {
+     "label": "dog",
+     "emoji": "🐶"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "A dog can be a pet."
+  },
+  {
+   "id": "v219",
+   "g": -0.1,
+   "type": "picture",
+   "prompt": "Tap the bike",
+   "say": "Tap the bike",
+   "options": [
+    {
+     "label": "bus",
+     "emoji": "🚌"
+    },
+    {
+     "label": "boat",
+     "emoji": "⛵"
+    },
+    {
+     "label": "bike",
+     "emoji": "🚲"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "That is a bike. Look for the bike."
+  },
+  {
+   "id": "v220",
+   "g": 0,
+   "type": "function",
+   "prompt": "Which one do you carry to school on your back?",
+   "say": "Which one do you carry to school on your back?",
+   "options": [
+    {
+     "label": "backpack",
+     "emoji": "🎒"
+    },
+    {
+     "label": "spoon",
+     "emoji": "🥄"
+    },
+    {
+     "label": "ball",
+     "emoji": "⚽"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "You carry a backpack on your back."
+  },
+  {
+   "id": "v221",
+   "g": 0,
+   "type": "picture",
+   "prompt": "Tap the fire truck",
+   "say": "Tap the fire truck",
+   "options": [
+    {
+     "label": "bike",
+     "emoji": "🚲"
+    },
+    {
+     "label": "airplane",
+     "emoji": "✈️"
+    },
+    {
+     "label": "fire truck",
+     "emoji": "🚒"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "That is a fire truck. Look for the fire truck."
+  },
+  {
+   "id": "v222",
+   "g": 0,
+   "type": "opposite",
+   "prompt": "What is the opposite of stop?",
+   "say": "What is the opposite of stop?",
+   "options": [
+    {
+     "label": "hop"
+    },
+    {
+     "label": "go"
+    },
+    {
+     "label": "eat"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": true,
+   "why": "Stop and go are opposites."
+  },
+  {
+   "id": "v223",
+   "g": 0.1,
+   "type": "category",
+   "prompt": "Which one goes on the water?",
+   "say": "Which one goes on the water?",
+   "options": [
+    {
+     "label": "car",
+     "emoji": "🚗"
+    },
+    {
+     "label": "boat",
+     "emoji": "⛵"
+    },
+    {
+     "label": "bike",
+     "emoji": "🚲"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "A boat goes on the water."
+  },
+  {
+   "id": "v224",
+   "g": 0.1,
+   "type": "picture",
+   "prompt": "Tap the tractor",
+   "say": "Tap the tractor",
+   "options": [
+    {
+     "label": "train",
+     "emoji": "🚂"
+    },
+    {
+     "label": "bike",
+     "emoji": "🚲"
+    },
+    {
+     "label": "tractor",
+     "emoji": "🚜"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "That is a tractor. Look for the tractor."
+  },
+  {
+   "id": "v225",
+   "g": 0.1,
+   "type": "function",
+   "prompt": "Which one gives you light at night?",
+   "say": "Which one gives you light at night?",
+   "options": [
+    {
+     "label": "flashlight",
+     "emoji": "🔦"
+    },
+    {
+     "label": "spoon",
+     "emoji": "🥄"
+    },
+    {
+     "label": "sock",
+     "emoji": "🧦"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "A flashlight makes light."
+  },
+  {
+   "id": "v226",
+   "g": 0.2,
+   "type": "picture",
+   "prompt": "Tap the mouth",
+   "say": "Tap the mouth",
+   "options": [
+    {
+     "label": "ear",
+     "emoji": "👂"
+    },
+    {
+     "label": "mouth",
+     "emoji": "👄"
+    },
+    {
+     "label": "nose",
+     "emoji": "👃"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "That is a mouth. Look for the mouth."
+  },
+  {
+   "id": "v227",
+   "g": 0.2,
+   "type": "opposite",
+   "prompt": "What is the opposite of tall?",
+   "say": "What is the opposite of tall?",
+   "options": [
+    {
+     "label": "fast"
+    },
+    {
+     "label": "short"
+    },
+    {
+     "label": "loud"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": true,
+   "why": "Tall and short are opposites."
+  },
+  {
+   "id": "v228",
+   "g": 0.2,
+   "type": "function",
+   "prompt": "Which one do you use to eat noodles?",
+   "say": "Which one do you use to eat noodles?",
+   "options": [
+    {
+     "label": "chopsticks",
+     "emoji": "🥢"
+    },
+    {
+     "label": "hammer",
+     "emoji": "🔨"
+    },
+    {
+     "label": "broom",
+     "emoji": "🧹"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "You eat noodles with chopsticks."
+  },
+  {
+   "id": "v229",
+   "g": 0.3,
+   "type": "picture",
+   "prompt": "Tap the happy face",
+   "say": "Tap the happy face",
+   "options": [
+    {
+     "label": "sleepy",
+     "emoji": "😴"
+    },
+    {
+     "label": "happy",
+     "emoji": "😊"
+    },
+    {
+     "label": "sad",
+     "emoji": "😢"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "That face is happy. Happy faces smile."
+  },
+  {
+   "id": "v230",
+   "g": 0.3,
+   "type": "category",
+   "prompt": "Which animal likes cold snow and ice?",
+   "say": "Which animal likes cold snow and ice?",
+   "options": [
+    {
+     "label": "camel",
+     "emoji": "🐪"
+    },
+    {
+     "label": "monkey",
+     "emoji": "🐒"
+    },
+    {
+     "label": "penguin",
+     "emoji": "🐧"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "Penguins live in the cold."
+  },
+  {
+   "id": "v231",
+   "g": 0.3,
+   "type": "opposite",
+   "prompt": "What is the opposite of clean?",
+   "say": "What is the opposite of clean?",
+   "options": [
+    {
+     "label": "dirty"
+    },
+    {
+     "label": "wet"
+    },
+    {
+     "label": "new"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": true,
+   "why": "Clean and dirty are opposites."
+  },
+  {
+   "id": "v232",
+   "g": 0.4,
+   "type": "picture",
+   "prompt": "Tap the sleepy face",
+   "say": "Tap the sleepy face",
+   "options": [
+    {
+     "label": "happy",
+     "emoji": "😊"
+    },
+    {
+     "label": "sleepy",
+     "emoji": "😴"
+    },
+    {
+     "label": "surprised",
+     "emoji": "😮"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "That face is sleepy. Sleepy eyes close."
+  },
+  {
+   "id": "v233",
+   "g": 0.4,
+   "type": "function",
+   "prompt": "Which one do you wear on your legs?",
+   "say": "Which one do you wear on your legs?",
+   "options": [
+    {
+     "label": "pants",
+     "emoji": "👖"
+    },
+    {
+     "label": "gloves",
+     "emoji": "🧤"
+    },
+    {
+     "label": "cap",
+     "emoji": "🧢"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "You wear pants on your legs."
+  },
+  {
+   "id": "v234",
+   "g": 0.4,
+   "type": "picture",
+   "prompt": "Tap the snail",
+   "say": "Tap the snail",
+   "options": [
+    {
+     "label": "ant",
+     "emoji": "🐜"
+    },
+    {
+     "label": "ladybug",
+     "emoji": "🐞"
+    },
+    {
+     "label": "snail",
+     "emoji": "🐌"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "That is a snail. Look for the snail."
+  },
+  {
+   "id": "v235",
+   "g": 0.5,
+   "type": "picture",
+   "prompt": "Tap the surprised face",
+   "say": "Tap the surprised face",
+   "options": [
+    {
+     "label": "surprised",
+     "emoji": "😮"
+    },
+    {
+     "label": "sad",
+     "emoji": "😢"
+    },
+    {
+     "label": "happy",
+     "emoji": "😊"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "That face is surprised. Its mouth is open wide."
+  },
+  {
+   "id": "v236",
+   "g": 0.5,
+   "type": "function",
+   "prompt": "Which one does a painter use?",
+   "say": "Which one does a painter use?",
+   "options": [
+    {
+     "label": "hammer",
+     "emoji": "🔨"
+    },
+    {
+     "label": "paintbrush",
+     "emoji": "🖌️"
+    },
+    {
+     "label": "scissors",
+     "emoji": "✂️"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "A painter uses a paintbrush."
+  },
+  {
+   "id": "v237",
+   "g": 0.5,
+   "type": "picture",
+   "prompt": "Tap the snowflake",
+   "say": "Tap the snowflake",
+   "options": [
+    {
+     "label": "sun",
+     "emoji": "☀️"
+    },
+    {
+     "label": "snowflake",
+     "emoji": "❄️"
+    },
+    {
+     "label": "drop",
+     "emoji": "💧"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "That is a snowflake. Look for the snowflake."
+  },
+  {
+   "id": "v238",
+   "g": 0.6,
+   "type": "category",
+   "prompt": "Which one is very cold?",
+   "say": "Which one is very cold?",
+   "options": [
+    {
+     "label": "ice",
+     "emoji": "🧊"
+    },
+    {
+     "label": "fire",
+     "emoji": "🔥"
+    },
+    {
+     "label": "sun",
+     "emoji": "☀️"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "Ice is very cold."
+  },
+  {
+   "id": "v239",
+   "g": 0.6,
+   "type": "opposite",
+   "prompt": "What is the opposite of asleep?",
+   "say": "What is the opposite of asleep?",
+   "options": [
+    {
+     "label": "awake"
+    },
+    {
+     "label": "quiet"
+    },
+    {
+     "label": "tired"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": true,
+   "why": "Asleep and awake are opposites."
+  },
+  {
+   "id": "v240",
+   "g": 0.6,
+   "type": "picture",
+   "prompt": "Tap the helicopter",
+   "say": "Tap the helicopter",
+   "options": [
+    {
+     "label": "airplane",
+     "emoji": "✈️"
+    },
+    {
+     "label": "helicopter",
+     "emoji": "🚁"
+    },
+    {
+     "label": "rocket",
+     "emoji": "🚀"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "That is a helicopter. Look for the helicopter."
+  },
+  {
+   "id": "v241",
+   "g": 0.6,
+   "type": "function",
+   "prompt": "Which one makes honey?",
+   "say": "Which one makes honey?",
+   "options": [
+    {
+     "label": "cow",
+     "emoji": "🐄"
+    },
+    {
+     "label": "bee",
+     "emoji": "🐝"
+    },
+    {
+     "label": "fish",
+     "emoji": "🐟"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "Bees make honey."
+  },
+  {
+   "id": "v242",
+   "g": 0.7,
+   "type": "function",
+   "prompt": "Which one does a firefighter drive?",
+   "say": "Which one does a firefighter drive?",
+   "options": [
+    {
+     "label": "tractor",
+     "emoji": "🚜"
+    },
+    {
+     "label": "boat",
+     "emoji": "⛵"
+    },
+    {
+     "label": "fire truck",
+     "emoji": "🚒"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "A firefighter drives a fire truck."
+  },
+  {
+   "id": "v243",
+   "g": 0.7,
+   "type": "category",
+   "prompt": "Which animal has a long trunk?",
+   "say": "Which animal has a long trunk?",
+   "options": [
+    {
+     "label": "owl",
+     "emoji": "🦉"
+    },
+    {
+     "label": "elephant",
+     "emoji": "🐘"
+    },
+    {
+     "label": "pig",
+     "emoji": "🐷"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "An elephant has a long trunk."
+  },
+  {
+   "id": "v244",
+   "g": 0.7,
+   "type": "synonym",
+   "prompt": "Which word means almost the same as sleepy?",
+   "say": "Which word means almost the same as sleepy?",
+   "options": [
+    {
+     "label": "loud"
+    },
+    {
+     "label": "tired"
+    },
+    {
+     "label": "silly"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": true,
+   "why": "Sleepy and tired mean almost the same thing."
+  },
+  {
+   "id": "v245",
+   "g": 0.7,
+   "type": "function",
+   "prompt": "Which one do you hit with sticks to make music?",
+   "say": "Which one do you hit with sticks to make music?",
+   "options": [
+    {
+     "label": "drum",
+     "emoji": "🥁"
+    },
+    {
+     "label": "piano",
+     "emoji": "🎹"
+    },
+    {
+     "label": "guitar",
+     "emoji": "🎸"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "You hit a drum with sticks."
+  },
+  {
+   "id": "v246",
+   "g": 0.8,
+   "type": "synonym",
+   "prompt": "Which word means almost the same as little?",
+   "say": "Which word means almost the same as little?",
+   "options": [
+    {
+     "label": "huge"
+    },
+    {
+     "label": "small"
+    },
+    {
+     "label": "fast"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": true,
+   "why": "Little and small mean almost the same thing."
+  },
+  {
+   "id": "v247",
+   "g": 0.8,
+   "type": "opposite",
+   "prompt": "What is the opposite of sink?",
+   "say": "What is the opposite of sink?",
+   "options": [
+    {
+     "label": "hide"
+    },
+    {
+     "label": "melt"
+    },
+    {
+     "label": "float"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": true,
+   "why": "Sink and float are opposites."
+  },
+  {
+   "id": "v248",
+   "g": 0.8,
+   "type": "category",
+   "prompt": "Which one do farmers grow in a field?",
+   "say": "Which one do farmers grow in a field?",
+   "options": [
+    {
+     "label": "corn",
+     "emoji": "🌽"
+    },
+    {
+     "label": "shoes",
+     "emoji": "👟"
+    },
+    {
+     "label": "cars",
+     "emoji": "🚗"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "Farmers grow corn in a field."
+  },
+  {
+   "id": "v249",
+   "g": 0.8,
+   "type": "picture",
+   "prompt": "Tap the penguin",
+   "say": "Tap the penguin",
+   "options": [
+    {
+     "label": "duck",
+     "emoji": "🦆"
+    },
+    {
+     "label": "owl",
+     "emoji": "🦉"
+    },
+    {
+     "label": "penguin",
+     "emoji": "🐧"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "That is a penguin. Look for the penguin."
+  },
+  {
+   "id": "v250",
+   "g": 1,
+   "type": "opposite",
+   "prompt": "What is the opposite of come?",
+   "say": "What is the opposite of come?",
+   "options": [
+    {
+     "label": "run"
+    },
+    {
+     "label": "go"
+    },
+    {
+     "label": "jump"
+    },
+    {
+     "label": "sit"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "\"go\" is the opposite of \"come\"."
+  },
+  {
+   "id": "v251",
+   "g": 1,
+   "type": "category",
+   "prompt": "Which one is a kind of fruit?",
+   "say": "Which one is a kind of fruit?",
+   "options": [
+    {
+     "label": "carrot"
+    },
+    {
+     "label": "bread"
+    },
+    {
+     "label": "milk"
+    },
+    {
+     "label": "pear"
+    }
+   ],
+   "answer": 3,
+   "sayOptions": false,
+   "why": "A pear is a fruit that grows on a tree."
+  },
+  {
+   "id": "v252",
+   "g": 1.1,
+   "type": "synonym",
+   "prompt": "Which word means almost the same as nice?",
+   "say": "Which word means almost the same as nice?",
+   "options": [
+    {
+     "label": "noisy"
+    },
+    {
+     "label": "heavy"
+    },
+    {
+     "label": "kind"
+    },
+    {
+     "label": "tall"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "\"kind\" means almost the same as \"nice\"."
+  },
+  {
+   "id": "v253",
+   "g": 1.1,
+   "type": "opposite",
+   "prompt": "What is the opposite of first?",
+   "say": "What is the opposite of first?",
+   "options": [
+    {
+     "label": "last"
+    },
+    {
+     "label": "next"
+    },
+    {
+     "label": "early"
+    },
+    {
+     "label": "second"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "\"last\" is the opposite of \"first\"."
+  },
+  {
+   "id": "v254",
+   "g": 1.2,
+   "type": "opposite",
+   "prompt": "What is the opposite of win?",
+   "say": "What is the opposite of win?",
+   "options": [
+    {
+     "label": "cheer"
+    },
+    {
+     "label": "race"
+    },
+    {
+     "label": "lose"
+    },
+    {
+     "label": "play"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "\"lose\" is the opposite of \"win\"."
+  },
+  {
+   "id": "v255",
+   "g": 1.2,
+   "type": "synonym",
+   "prompt": "Which word means almost the same as mad?",
+   "say": "Which word means almost the same as mad?",
+   "options": [
+    {
+     "label": "angry"
+    },
+    {
+     "label": "sleepy"
+    },
+    {
+     "label": "silly"
+    },
+    {
+     "label": "tired"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "\"angry\" means almost the same as \"mad\"."
+  },
+  {
+   "id": "v256",
+   "g": 1.3,
+   "type": "category",
+   "prompt": "Which one is a kind of bird?",
+   "say": "Which one is a kind of bird?",
+   "options": [
+    {
+     "label": "whale"
+    },
+    {
+     "label": "ant"
+    },
+    {
+     "label": "frog"
+    },
+    {
+     "label": "robin"
+    }
+   ],
+   "answer": 3,
+   "sayOptions": false,
+   "why": "A robin is a bird with wings and feathers."
+  },
+  {
+   "id": "v257",
+   "g": 1.3,
+   "type": "opposite",
+   "prompt": "What is the opposite of above?",
+   "say": "What is the opposite of above?",
+   "options": [
+    {
+     "label": "beside"
+    },
+    {
+     "label": "across"
+    },
+    {
+     "label": "below"
+    },
+    {
+     "label": "over"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "\"below\" is the opposite of \"above\"."
+  },
+  {
+   "id": "v258",
+   "g": 1.4,
+   "type": "synonym",
+   "prompt": "Which word means almost the same as pick?",
+   "say": "Which word means almost the same as pick?",
+   "options": [
+    {
+     "label": "carry"
+    },
+    {
+     "label": "drop"
+    },
+    {
+     "label": "choose"
+    },
+    {
+     "label": "build"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "\"choose\" means almost the same as \"pick\"."
+  },
+  {
+   "id": "v259",
+   "g": 1.4,
+   "type": "category",
+   "prompt": "Which one is a kind of clothing?",
+   "say": "Which one is a kind of clothing?",
+   "options": [
+    {
+     "label": "kettle"
+    },
+    {
+     "label": "jacket"
+    },
+    {
+     "label": "pillow"
+    },
+    {
+     "label": "ladder"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "You wear a jacket, so it is clothing."
+  },
+  {
+   "id": "v260",
+   "g": 1.4,
+   "type": "opposite",
+   "prompt": "What is the opposite of buy?",
+   "say": "What is the opposite of buy?",
+   "options": [
+    {
+     "label": "sell"
+    },
+    {
+     "label": "pay"
+    },
+    {
+     "label": "shop"
+    },
+    {
+     "label": "spend"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "\"sell\" is the opposite of \"buy\"."
+  },
+  {
+   "id": "v261",
+   "g": 1.5,
+   "type": "homophone",
+   "prompt": "Which word fits the blank?",
+   "context": "Last night, we ___ pizza for dinner.",
+   "say": "Last night, we blank pizza for dinner. Which word fits the blank?",
+   "options": [
+    {
+     "label": "eight"
+    },
+    {
+     "label": "eat"
+    },
+    {
+     "label": "at"
+    },
+    {
+     "label": "ate"
+    }
+   ],
+   "answer": 3,
+   "sayOptions": false,
+   "why": "\"ate\" is the word that fits the sentence."
+  },
+  {
+   "id": "v262",
+   "g": 1.5,
+   "type": "prefix",
+   "prompt": "What does unkind mean?",
+   "say": "What does unkind mean?",
+   "options": [
+    {
+     "label": "very kind"
+    },
+    {
+     "label": "kind again"
+    },
+    {
+     "label": "kind to all"
+    },
+    {
+     "label": "not kind"
+    }
+   ],
+   "answer": 3,
+   "sayOptions": false,
+   "why": "Unkind means not kind."
+  },
+  {
+   "id": "v263",
+   "g": 1.6,
+   "type": "opposite",
+   "prompt": "What is the opposite of wide?",
+   "say": "What is the opposite of wide?",
+   "options": [
+    {
+     "label": "long"
+    },
+    {
+     "label": "thick"
+    },
+    {
+     "label": "narrow"
+    },
+    {
+     "label": "tall"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "\"narrow\" is the opposite of \"wide\"."
+  },
+  {
+   "id": "v264",
+   "g": 1.6,
+   "type": "synonym",
+   "prompt": "Which word means almost the same as jump?",
+   "say": "Which word means almost the same as jump?",
+   "options": [
+    {
+     "label": "crawl"
+    },
+    {
+     "label": "leap"
+    },
+    {
+     "label": "slip"
+    },
+    {
+     "label": "spin"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "\"leap\" means almost the same as \"jump\"."
+  },
+  {
+   "id": "v265",
+   "g": 1.7,
+   "type": "suffix",
+   "prompt": "What does joyful mean?",
+   "say": "What does joyful mean?",
+   "options": [
+    {
+     "label": "full of joy"
+    },
+    {
+     "label": "without joy"
+    },
+    {
+     "label": "joy again"
+    },
+    {
+     "label": "a little joy"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "Joyful means full of joy."
+  },
+  {
+   "id": "v266",
+   "g": 1.7,
+   "type": "homophone",
+   "prompt": "Which word fits the blank?",
+   "context": "We can ___ the whales from the boat.",
+   "say": "We can blank the whales from the boat. Which word fits the blank?",
+   "options": [
+    {
+     "label": "see"
+    },
+    {
+     "label": "sea"
+    },
+    {
+     "label": "saw"
+    },
+    {
+     "label": "she"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "\"see\" is the word that fits the sentence."
+  },
+  {
+   "id": "v267",
+   "g": 1.8,
+   "type": "suffix",
+   "prompt": "What does painter mean?",
+   "say": "What does painter mean?",
+   "options": [
+    {
+     "label": "a tool for painting"
+    },
+    {
+     "label": "to paint again"
+    },
+    {
+     "label": "a place for paint"
+    },
+    {
+     "label": "a person who paints"
+    }
+   ],
+   "answer": 3,
+   "sayOptions": false,
+   "why": "Painter means a person who paints."
+  },
+  {
+   "id": "v268",
+   "g": 1.8,
+   "type": "synonym",
+   "prompt": "Which word means almost the same as mend?",
+   "say": "Which word means almost the same as mend?",
+   "options": [
+    {
+     "label": "break"
+    },
+    {
+     "label": "drop"
+    },
+    {
+     "label": "fix"
+    },
+    {
+     "label": "wash"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "\"fix\" means almost the same as \"mend\"."
+  },
+  {
+   "id": "v269",
+   "g": 1.8,
+   "type": "opposite",
+   "prompt": "What is the opposite of frown?",
+   "say": "What is the opposite of frown?",
+   "options": [
+    {
+     "label": "sniff"
+    },
+    {
+     "label": "smile"
+    },
+    {
+     "label": "stare"
+    },
+    {
+     "label": "nod"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "\"smile\" is the opposite of \"frown\"."
+  },
+  {
+   "id": "v270",
+   "g": 1.9,
+   "type": "category",
+   "prompt": "Which one is a kind of tool?",
+   "say": "Which one is a kind of tool?",
+   "options": [
+    {
+     "label": "carrot"
+    },
+    {
+     "label": "hammer"
+    },
+    {
+     "label": "pillow"
+    },
+    {
+     "label": "puddle"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "A hammer is a tool that people use to build things."
+  },
+  {
+   "id": "v271",
+   "g": 1.9,
+   "type": "prefix",
+   "prompt": "What does rewrite mean?",
+   "say": "What does rewrite mean?",
+   "options": [
+    {
+     "label": "write again"
+    },
+    {
+     "label": "not write"
+    },
+    {
+     "label": "write badly"
+    },
+    {
+     "label": "write before"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "Rewrite means write again."
+  },
+  {
+   "id": "v272",
+   "g": 2,
+   "type": "context",
+   "prompt": "What does delicious mean?",
+   "context": "The soup smelled delicious, so everyone asked for more.",
+   "say": "The soup smelled delicious, so everyone asked for more. What does delicious mean?",
+   "options": [
+    {
+     "label": "tasting very bad"
+    },
+    {
+     "label": "smelling very smoky"
+    },
+    {
+     "label": "feeling very warm"
+    },
+    {
+     "label": "tasting very good"
+    }
+   ],
+   "answer": 3,
+   "sayOptions": false,
+   "why": "In the sentence, delicious means tasting very good."
+  },
+  {
+   "id": "v273",
+   "g": 2,
+   "type": "multimeaning",
+   "prompt": "In \"A fly landed on the apple,\" what is a fly?",
+   "say": "In \"A fly landed on the apple,\" what is a fly?",
+   "options": [
+    {
+     "label": "a kind of bird"
+    },
+    {
+     "label": "a zipper on pants"
+    },
+    {
+     "label": "a small insect"
+    },
+    {
+     "label": "a way to travel by air"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "A fly that lands on an apple is a small insect with wings."
+  },
+  {
+   "id": "v274",
+   "g": 2.1,
+   "type": "synonym",
+   "prompt": "Which word means almost the same as pal?",
+   "say": "Which word means almost the same as pal?",
+   "options": [
+    {
+     "label": "neighbor"
+    },
+    {
+     "label": "teacher"
+    },
+    {
+     "label": "friend"
+    },
+    {
+     "label": "stranger"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "\"friend\" means almost the same as \"pal\"."
+  },
+  {
+   "id": "v275",
+   "g": 2.1,
+   "type": "suffix",
+   "prompt": "What does colorful mean?",
+   "say": "What does colorful mean?",
+   "options": [
+    {
+     "label": "without color"
+    },
+    {
+     "label": "full of color"
+    },
+    {
+     "label": "color again"
+    },
+    {
+     "label": "a little color"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "Colorful means full of color."
+  },
+  {
+   "id": "v276",
+   "g": 2.2,
+   "type": "homophone",
+   "prompt": "Which word fits the blank?",
+   "context": "Mia ___ the answer right away.",
+   "say": "Mia blank the answer right away. Which word fits the blank?",
+   "options": [
+    {
+     "label": "knew"
+    },
+    {
+     "label": "new"
+    },
+    {
+     "label": "now"
+    },
+    {
+     "label": "known"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "\"knew\" is the word that fits the sentence."
+  },
+  {
+   "id": "v277",
+   "g": 2.2,
+   "type": "opposite",
+   "prompt": "What is the opposite of tidy?",
+   "say": "What is the opposite of tidy?",
+   "options": [
+    {
+     "label": "neat"
+    },
+    {
+     "label": "tiny"
+    },
+    {
+     "label": "empty"
+    },
+    {
+     "label": "messy"
+    }
+   ],
+   "answer": 3,
+   "sayOptions": false,
+   "why": "\"messy\" is the opposite of \"tidy\"."
+  },
+  {
+   "id": "v278",
+   "g": 2.2,
+   "type": "context",
+   "prompt": "What does tremble mean?",
+   "context": "The little mouse began to tremble in the cold wind.",
+   "say": "The little mouse began to tremble in the cold wind. What does tremble mean?",
+   "options": [
+    {
+     "label": "to sleep deeply"
+    },
+    {
+     "label": "to run away fast"
+    },
+    {
+     "label": "to sing softly"
+    },
+    {
+     "label": "to shake a little"
+    }
+   ],
+   "answer": 3,
+   "sayOptions": false,
+   "why": "In the sentence, tremble means to shake a little."
+  },
+  {
+   "id": "v279",
+   "g": 2.3,
+   "type": "multimeaning",
+   "prompt": "In \"Flowers bloom in the spring,\" what is spring?",
+   "say": "In \"Flowers bloom in the spring,\" what is spring?",
+   "options": [
+    {
+     "label": "a coil of metal"
+    },
+    {
+     "label": "a place where water comes from the ground"
+    },
+    {
+     "label": "a season of the year"
+    },
+    {
+     "label": "a big jump"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "Flowers bloom in the spring season."
+  },
+  {
+   "id": "v280",
+   "g": 2.3,
+   "type": "synonym",
+   "prompt": "Which word means almost the same as silent?",
+   "say": "Which word means almost the same as silent?",
+   "options": [
+    {
+     "label": "gentle"
+    },
+    {
+     "label": "quiet"
+    },
+    {
+     "label": "sleepy"
+    },
+    {
+     "label": "empty"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "\"quiet\" means almost the same as \"silent\"."
+  },
+  {
+   "id": "v281",
+   "g": 2.4,
+   "type": "homophone",
+   "prompt": "Which word fits the blank?",
+   "context": "A big brown ___ walked into the woods.",
+   "say": "A big brown blank walked into the woods. Which word fits the blank?",
+   "options": [
+    {
+     "label": "bear"
+    },
+    {
+     "label": "bare"
+    },
+    {
+     "label": "bar"
+    },
+    {
+     "label": "beat"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "\"bear\" is the word that fits the sentence."
+  },
+  {
+   "id": "v282",
+   "g": 2.4,
+   "type": "context",
+   "prompt": "What does narrow mean?",
+   "context": "The bridge was so narrow that only one person could cross at a time.",
+   "say": "The bridge was so narrow that only one person could cross at a time. What does narrow mean?",
+   "options": [
+    {
+     "label": "not wide"
+    },
+    {
+     "label": "very old"
+    },
+    {
+     "label": "covered in snow"
+    },
+    {
+     "label": "full of cars"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "In the sentence, narrow means not wide."
+  },
+  {
+   "id": "v283",
+   "g": 2.5,
+   "type": "prefix",
+   "prompt": "What does dislike mean?",
+   "say": "What does dislike mean?",
+   "options": [
+    {
+     "label": "like a lot"
+    },
+    {
+     "label": "like again"
+    },
+    {
+     "label": "like first"
+    },
+    {
+     "label": "not like"
+    }
+   ],
+   "answer": 3,
+   "sayOptions": false,
+   "why": "Dislike means not like."
+  },
+  {
+   "id": "v284",
+   "g": 2.5,
+   "type": "multimeaning",
+   "prompt": "In \"The nail went into the wood,\" what is a nail?",
+   "say": "In \"The nail went into the wood,\" what is a nail?",
+   "options": [
+    {
+     "label": "a part of a finger"
+    },
+    {
+     "label": "a kind of hammer"
+    },
+    {
+     "label": "a thin metal pin"
+    },
+    {
+     "label": "a piece of tape"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "A nail that goes into wood is a thin metal pin."
+  },
+  {
+   "id": "v285",
+   "g": 2.6,
+   "type": "homophone",
+   "prompt": "Which word fits the blank?",
+   "context": "Ava brushed her ___ before school.",
+   "say": "Ava brushed her blank before school. Which word fits the blank?",
+   "options": [
+    {
+     "label": "hare"
+    },
+    {
+     "label": "hair"
+    },
+    {
+     "label": "hear"
+    },
+    {
+     "label": "her"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "\"hair\" is the word that fits the sentence."
+  },
+  {
+   "id": "v286",
+   "g": 2.6,
+   "type": "multimeaning",
+   "prompt": "In \"Duck! The ball is coming!\" what does duck mean?",
+   "say": "In \"Duck! The ball is coming!\" what does duck mean?",
+   "options": [
+    {
+     "label": "a bird that swims"
+    },
+    {
+     "label": "to bend down quickly"
+    },
+    {
+     "label": "a kind of toy"
+    },
+    {
+     "label": "a loud sound"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "When a ball is coming, duck means to bend down quickly."
+  },
+  {
+   "id": "v287",
+   "g": 2.6,
+   "type": "analogy",
+   "prompt": "Fish is to swim as bird is to ___.",
+   "say": "Fish is to swim as bird is to blank.",
+   "options": [
+    {
+     "label": "fly"
+    },
+    {
+     "label": "nest"
+    },
+    {
+     "label": "feather"
+    },
+    {
+     "label": "dig"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "A fish swims and a bird flies."
+  },
+  {
+   "id": "v288",
+   "g": 2.7,
+   "type": "prefix",
+   "prompt": "What does preschool mean?",
+   "say": "What does preschool mean?",
+   "options": [
+    {
+     "label": "a school after dinner"
+    },
+    {
+     "label": "not a school"
+    },
+    {
+     "label": "a school again"
+    },
+    {
+     "label": "a school before kindergarten"
+    }
+   ],
+   "answer": 3,
+   "sayOptions": false,
+   "why": "Preschool means a school before kindergarten."
+  },
+  {
+   "id": "v289",
+   "g": 2.7,
+   "type": "context",
+   "prompt": "What does gloomy mean?",
+   "context": "The rainy day felt gloomy, so we stayed inside and played games.",
+   "say": "The rainy day felt gloomy, so we stayed inside and played games. What does gloomy mean?",
+   "options": [
+    {
+     "label": "bright and cheerful"
+    },
+    {
+     "label": "warm and sunny"
+    },
+    {
+     "label": "dull, dim and sad"
+    },
+    {
+     "label": "loud and busy"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "In the sentence, gloomy means dull, dim and sad."
+  },
+  {
+   "id": "v290",
+   "g": 2.8,
+   "type": "context",
+   "prompt": "What does anxious mean?",
+   "context": "Rosa felt anxious before her first piano show.",
+   "say": "Rosa felt anxious before her first piano show. What does anxious mean?",
+   "options": [
+    {
+     "label": "calm and sleepy"
+    },
+    {
+     "label": "proud and loud"
+    },
+    {
+     "label": "nervous and worried"
+    },
+    {
+     "label": "bored and tired"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "In the sentence, anxious means nervous and worried."
+  },
+  {
+   "id": "v291",
+   "g": 2.8,
+   "type": "opposite",
+   "prompt": "What is the opposite of borrow?",
+   "say": "What is the opposite of borrow?",
+   "options": [
+    {
+     "label": "keep"
+    },
+    {
+     "label": "lend"
+    },
+    {
+     "label": "buy"
+    },
+    {
+     "label": "count"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "\"lend\" is the opposite of \"borrow\"."
+  },
+  {
+   "id": "v292",
+   "g": 2.9,
+   "type": "synonym",
+   "prompt": "Which word means almost the same as assist?",
+   "say": "Which word means almost the same as assist?",
+   "options": [
+    {
+     "label": "help"
+    },
+    {
+     "label": "ask"
+    },
+    {
+     "label": "watch"
+    },
+    {
+     "label": "follow"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "\"help\" means almost the same as \"assist\"."
+  },
+  {
+   "id": "v293",
+   "g": 2.9,
+   "type": "suffix",
+   "prompt": "What does fearless mean?",
+   "say": "What does fearless mean?",
+   "options": [
+    {
+     "label": "full of fear"
+    },
+    {
+     "label": "fear again"
+    },
+    {
+     "label": "a little fear"
+    },
+    {
+     "label": "without fear"
+    }
+   ],
+   "answer": 3,
+   "sayOptions": false,
+   "why": "Fearless means without fear."
+  },
+  {
+   "id": "v294",
+   "g": 2.9,
+   "type": "multimeaning",
+   "prompt": "In \"Nora is the star of the school play,\" what is a star?",
+   "say": "In \"Nora is the star of the school play,\" what is a star?",
+   "options": [
+    {
+     "label": "a bright point in the sky"
+    },
+    {
+     "label": "a shape with five points"
+    },
+    {
+     "label": "a kind of costume"
+    },
+    {
+     "label": "the main performer"
+    }
+   ],
+   "answer": 3,
+   "sayOptions": false,
+   "why": "In a play, the star is the main performer."
+  },
+  {
+   "id": "v295",
+   "g": 3,
+   "type": "analogy",
+   "prompt": "Wheel is to car as wing is to ___.",
+   "say": "Wheel is to car as wing is to blank.",
+   "options": [
+    {
+     "label": "road"
+    },
+    {
+     "label": "pilot"
+    },
+    {
+     "label": "airplane"
+    },
+    {
+     "label": "sky"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "A wheel is a part of a car, and a wing is a part of an airplane."
+  },
+  {
+   "id": "v296",
+   "g": 3,
+   "type": "homophone",
+   "prompt": "Which word fits the blank?",
+   "context": "Rosa ___ a card to her cousin.",
+   "say": "Rosa blank a card to her cousin. Which word fits the blank?",
+   "options": [
+    {
+     "label": "cent"
+    },
+    {
+     "label": "sent"
+    },
+    {
+     "label": "scent"
+    },
+    {
+     "label": "send"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "\"sent\" is the word that fits the sentence."
+  },
+  {
+   "id": "v297",
+   "g": 3.1,
+   "type": "multimeaning",
+   "prompt": "In \"The pilot will land the plane,\" what does land mean?",
+   "say": "In \"The pilot will land the plane,\" what does land mean?",
+   "options": [
+    {
+     "label": "to come down to the ground"
+    },
+    {
+     "label": "a country or area"
+    },
+    {
+     "label": "dry ground, not water"
+    },
+    {
+     "label": "a farm field"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "A pilot lands a plane by bringing it down to the ground."
+  },
+  {
+   "id": "v298",
+   "g": 3.1,
+   "type": "context",
+   "prompt": "What does cautious mean?",
+   "context": "The scientist was cautious when she picked up the hot glass.",
+   "say": "The scientist was cautious when she picked up the hot glass. What does cautious mean?",
+   "options": [
+    {
+     "label": "careful to avoid trouble"
+    },
+    {
+     "label": "eager to show it off"
+    },
+    {
+     "label": "too tired to move"
+    },
+    {
+     "label": "afraid of being seen"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "In the sentence, cautious means careful to avoid trouble."
+  },
+  {
+   "id": "v299",
+   "g": 3.2,
+   "type": "multimeaning",
+   "prompt": "In \"Rosa found a spot on her shirt,\" what is a spot?",
+   "say": "In \"Rosa found a spot on her shirt,\" what is a spot?",
+   "options": [
+    {
+     "label": "a place to sit"
+    },
+    {
+     "label": "a funny joke"
+    },
+    {
+     "label": "a loud noise"
+    },
+    {
+     "label": "a small mark"
+    }
+   ],
+   "answer": 3,
+   "sayOptions": false,
+   "why": "A spot on a shirt is a small mark."
+  },
+  {
+   "id": "v300",
+   "g": 3.2,
+   "type": "suffix",
+   "prompt": "What does breakable mean?",
+   "say": "What does breakable mean?",
+   "options": [
+    {
+     "label": "not broken"
+    },
+    {
+     "label": "broken again"
+    },
+    {
+     "label": "able to be broken"
+    },
+    {
+     "label": "full of breaks"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "Breakable means able to be broken."
+  },
+  {
+   "id": "v301",
+   "g": 3.3,
+   "type": "opposite",
+   "prompt": "What is the opposite of ascend?",
+   "say": "What is the opposite of ascend?",
+   "options": [
+    {
+     "label": "climb"
+    },
+    {
+     "label": "descend"
+    },
+    {
+     "label": "rise"
+    },
+    {
+     "label": "hop"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "\"descend\" is the opposite of \"ascend\"."
+  },
+  {
+   "id": "v302",
+   "g": 3.3,
+   "type": "prefix",
+   "prompt": "What does semicircle mean?",
+   "say": "What does semicircle mean?",
+   "options": [
+    {
+     "label": "a full circle"
+    },
+    {
+     "label": "half of a circle"
+    },
+    {
+     "label": "two circles"
+    },
+    {
+     "label": "a tiny circle"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "Semicircle means half of a circle."
+  },
+  {
+   "id": "v303",
+   "g": 3.3,
+   "type": "context",
+   "prompt": "What does parched mean?",
+   "context": "The traveler was parched after walking through the desert all day.",
+   "say": "The traveler was parched after walking through the desert all day. What does parched mean?",
+   "options": [
+    {
+     "label": "very thirsty and dry"
+    },
+    {
+     "label": "very tired and sleepy"
+    },
+    {
+     "label": "very hot and sweaty"
+    },
+    {
+     "label": "very happy and proud"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "In the sentence, parched means very thirsty and dry."
+  },
+  {
+   "id": "v304",
+   "g": 3.4,
+   "type": "synonym",
+   "prompt": "Which word means almost the same as marvelous?",
+   "say": "Which word means almost the same as marvelous?",
+   "options": [
+    {
+     "label": "ordinary"
+    },
+    {
+     "label": "enormous"
+    },
+    {
+     "label": "dangerous"
+    },
+    {
+     "label": "wonderful"
+    }
+   ],
+   "answer": 3,
+   "sayOptions": false,
+   "why": "\"wonderful\" means almost the same as \"marvelous\"."
+  },
+  {
+   "id": "v305",
+   "g": 3.4,
+   "type": "context",
+   "prompt": "What does curious mean?",
+   "context": "The kitten was curious, so it sniffed every corner of the room.",
+   "say": "The kitten was curious, so it sniffed every corner of the room. What does curious mean?",
+   "options": [
+    {
+     "label": "afraid of loud sounds"
+    },
+    {
+     "label": "ready for a long nap"
+    },
+    {
+     "label": "wanting to find out more"
+    },
+    {
+     "label": "hungry for dinner"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "In the sentence, curious means wanting to find out more."
+  },
+  {
+   "id": "v306",
+   "g": 3.5,
+   "type": "analogy",
+   "prompt": "Hungry is to eat as tired is to ___.",
+   "say": "Hungry is to eat as tired is to blank.",
+   "options": [
+    {
+     "label": "run"
+    },
+    {
+     "label": "wake"
+    },
+    {
+     "label": "sleep"
+    },
+    {
+     "label": "dream"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "When you are hungry you eat, and when you are tired you sleep."
+  },
+  {
+   "id": "v307",
+   "g": 3.5,
+   "type": "multimeaning",
+   "prompt": "In \"A sheet of paper blew across the yard,\" what is a sheet?",
+   "say": "In \"A sheet of paper blew across the yard,\" what is a sheet?",
+   "options": [
+    {
+     "label": "a cover for a bed"
+    },
+    {
+     "label": "a thin, flat piece"
+    },
+    {
+     "label": "a kind of wind"
+    },
+    {
+     "label": "a big wave"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "A sheet of paper is a thin, flat piece."
+  },
+  {
+   "id": "v308",
+   "g": 3.6,
+   "type": "synonym",
+   "prompt": "Which word means almost the same as conceal?",
+   "say": "Which word means almost the same as conceal?",
+   "options": [
+    {
+     "label": "hide"
+    },
+    {
+     "label": "show"
+    },
+    {
+     "label": "guard"
+    },
+    {
+     "label": "find"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "\"hide\" means almost the same as \"conceal\"."
+  },
+  {
+   "id": "v309",
+   "g": 3.6,
+   "type": "homophone",
+   "prompt": "Which word fits the blank?",
+   "context": "The family ___ their bikes to the park.",
+   "say": "The family blank their bikes to the park. Which word fits the blank?",
+   "options": [
+    {
+     "label": "road"
+    },
+    {
+     "label": "rod"
+    },
+    {
+     "label": "ride"
+    },
+    {
+     "label": "rode"
+    }
+   ],
+   "answer": 3,
+   "sayOptions": false,
+   "why": "\"rode\" is the word that fits the sentence."
+  },
+  {
+   "id": "v310",
+   "g": 3.7,
+   "type": "context",
+   "prompt": "What does bland mean?",
+   "context": "Because the soup was bland, Omar added a pinch of salt.",
+   "say": "Because the soup was bland, Omar added a pinch of salt. What does bland mean?",
+   "options": [
+    {
+     "label": "too hot to eat"
+    },
+    {
+     "label": "very spicy"
+    },
+    {
+     "label": "hard to chew"
+    },
+    {
+     "label": "having very little flavor"
+    }
+   ],
+   "answer": 3,
+   "sayOptions": false,
+   "why": "In the sentence, bland means having very little flavor."
+  },
+  {
+   "id": "v311",
+   "g": 3.7,
+   "type": "opposite",
+   "prompt": "What is the opposite of maximum?",
+   "say": "What is the opposite of maximum?",
+   "options": [
+    {
+     "label": "medium"
+    },
+    {
+     "label": "major"
+    },
+    {
+     "label": "minimum"
+    },
+    {
+     "label": "middle"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "\"minimum\" is the opposite of \"maximum\"."
+  },
+  {
+   "id": "v312",
+   "g": 3.7,
+   "type": "suffix",
+   "prompt": "What does movement mean?",
+   "say": "What does movement mean?",
+   "options": [
+    {
+     "label": "able to move"
+    },
+    {
+     "label": "the act of moving"
+    },
+    {
+     "label": "move again"
+    },
+    {
+     "label": "without moving"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "Movement means the act of moving."
+  },
+  {
+   "id": "v313",
+   "g": 3.8,
+   "type": "context",
+   "prompt": "What does abandoned mean?",
+   "context": "The old barn was abandoned, and nobody had used it for years.",
+   "say": "The old barn was abandoned, and nobody had used it for years. What does abandoned mean?",
+   "options": [
+    {
+     "label": "left empty and unused"
+    },
+    {
+     "label": "filled with animals"
+    },
+    {
+     "label": "painted a bright red"
+    },
+    {
+     "label": "owned by a farmer"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "In the sentence, abandoned means left empty and unused."
+  },
+  {
+   "id": "v314",
+   "g": 3.8,
+   "type": "multimeaning",
+   "prompt": "In \"The mayor will address the crowd at noon,\" what does address mean?",
+   "say": "In \"The mayor will address the crowd at noon,\" what does address mean?",
+   "options": [
+    {
+     "label": "to speak to a group"
+    },
+    {
+     "label": "where a person lives"
+    },
+    {
+     "label": "to fix a problem"
+    },
+    {
+     "label": "to write a letter"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "A mayor who addresses a crowd speaks to the group."
+  },
+  {
+   "id": "v315",
+   "g": 3.9,
+   "type": "context",
+   "prompt": "What does stranded mean?",
+   "context": "The hikers were stranded on the island until a boat came to pick them up.",
+   "say": "The hikers were stranded on the island until a boat came to pick them up. What does stranded mean?",
+   "options": [
+    {
+     "label": "very excited to explore"
+    },
+    {
+     "label": "proud of what they did"
+    },
+    {
+     "label": "tired from a long swim"
+    },
+    {
+     "label": "stuck with no way to leave"
+    }
+   ],
+   "answer": 3,
+   "sayOptions": false,
+   "why": "In the sentence, stranded means stuck with no way to leave."
+  },
+  {
+   "id": "v316",
+   "g": 3.9,
+   "type": "analogy",
+   "prompt": "Pebble is to boulder as puddle is to ___.",
+   "say": "Pebble is to boulder as puddle is to blank.",
+   "options": [
+    {
+     "label": "rain"
+    },
+    {
+     "label": "boot"
+    },
+    {
+     "label": "lake"
+    },
+    {
+     "label": "drop"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "A pebble is a small rock and a boulder is a big one; a puddle is small water and a lake is big water."
+  },
+  {
+   "id": "v317",
+   "g": 4,
+   "type": "synonym",
+   "prompt": "Which word means almost the same as peculiar?",
+   "say": "Which word means almost the same as peculiar?",
+   "options": [
+    {
+     "label": "familiar"
+    },
+    {
+     "label": "strange"
+    },
+    {
+     "label": "careful"
+    },
+    {
+     "label": "ordinary"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "\"strange\" means almost the same as \"peculiar\"."
+  },
+  {
+   "id": "v318",
+   "g": 4,
+   "type": "analogy",
+   "prompt": "Orchestra is to musicians as team is to ___.",
+   "say": "Orchestra is to musicians as team is to blank.",
+   "options": [
+    {
+     "label": "coach"
+    },
+    {
+     "label": "players"
+    },
+    {
+     "label": "stadium"
+    },
+    {
+     "label": "games"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "An orchestra is a group of musicians, and a team is a group of players."
+  },
+  {
+   "id": "v319",
+   "g": 4.1,
+   "type": "suffix",
+   "prompt": "What does dangerous mean?",
+   "say": "What does dangerous mean?",
+   "options": [
+    {
+     "label": "full of danger"
+    },
+    {
+     "label": "without danger"
+    },
+    {
+     "label": "danger again"
+    },
+    {
+     "label": "a little danger"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "Dangerous means full of danger."
+  },
+  {
+   "id": "v320",
+   "g": 4.1,
+   "type": "context",
+   "prompt": "What does gradually mean?",
+   "context": "The shy boy gradually gained confidence, one small step at a time.",
+   "say": "The shy boy gradually gained confidence, one small step at a time. What does gradually mean?",
+   "options": [
+    {
+     "label": "suddenly and loudly"
+    },
+    {
+     "label": "only on weekends"
+    },
+    {
+     "label": "by accident"
+    },
+    {
+     "label": "slowly, little by little"
+    }
+   ],
+   "answer": 3,
+   "sayOptions": false,
+   "why": "In the sentence, gradually means slowly, little by little."
+  },
+  {
+   "id": "v321",
+   "g": 4.1,
+   "type": "multimeaning",
+   "prompt": "In \"The sound of the bell carried across the valley,\" what does carried mean?",
+   "say": "In \"The sound of the bell carried across the valley,\" what does carried mean?",
+   "options": [
+    {
+     "label": "was lifted by a person"
+    },
+    {
+     "label": "was packed in a box"
+    },
+    {
+     "label": "traveled a long way"
+    },
+    {
+     "label": "was loaded onto a boat"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "A sound that carried across a valley traveled a long way."
+  },
+  {
+   "id": "v322",
+   "g": 4.2,
+   "type": "prefix",
+   "prompt": "What does subzero mean?",
+   "say": "What does subzero mean?",
+   "options": [
+    {
+     "label": "above zero"
+    },
+    {
+     "label": "exactly zero"
+    },
+    {
+     "label": "below zero"
+    },
+    {
+     "label": "zero again"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "Subzero means below zero."
+  },
+  {
+   "id": "v323",
+   "g": 4.2,
+   "type": "synonym",
+   "prompt": "Which word means almost the same as diminish?",
+   "say": "Which word means almost the same as diminish?",
+   "options": [
+    {
+     "label": "multiply"
+    },
+    {
+     "label": "decrease"
+    },
+    {
+     "label": "polish"
+    },
+    {
+     "label": "discover"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "\"decrease\" means almost the same as \"diminish\"."
+  },
+  {
+   "id": "v324",
+   "g": 4.3,
+   "type": "context",
+   "prompt": "What does plausible mean?",
+   "context": "Lily's explanation for being late was plausible, so her teacher believed her.",
+   "say": "Lily's explanation for being late was plausible, so her teacher believed her. What does plausible mean?",
+   "options": [
+    {
+     "label": "seeming likely to be true"
+    },
+    {
+     "label": "told in a loud voice"
+    },
+    {
+     "label": "too long to finish"
+    },
+    {
+     "label": "full of funny jokes"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "In the sentence, plausible means seeming likely to be true."
+  },
+  {
+   "id": "v325",
+   "g": 4.3,
+   "type": "analogy",
+   "prompt": "Whisper is to shout as drizzle is to ___.",
+   "say": "Whisper is to shout as drizzle is to blank.",
+   "options": [
+    {
+     "label": "puddle"
+    },
+    {
+     "label": "umbrella"
+    },
+    {
+     "label": "cloud"
+    },
+    {
+     "label": "downpour"
+    }
+   ],
+   "answer": 3,
+   "sayOptions": false,
+   "why": "A whisper is a soft sound and a shout is a loud one; a drizzle is light rain and a downpour is heavy rain."
+  },
+  {
+   "id": "v326",
+   "g": 4.4,
+   "type": "homophone",
+   "prompt": "Which word fits the blank?",
+   "context": "The school ___ welcomed all the new students.",
+   "say": "The school blank welcomed all the new students. Which word fits the blank?",
+   "options": [
+    {
+     "label": "principle"
+    },
+    {
+     "label": "prince"
+    },
+    {
+     "label": "principally"
+    },
+    {
+     "label": "principal"
+    }
+   ],
+   "answer": 3,
+   "sayOptions": false,
+   "why": "\"principal\" is the word that fits the sentence."
+  },
+  {
+   "id": "v327",
+   "g": 4.4,
+   "type": "multimeaning",
+   "prompt": "In \"Please bear with me while I find my notes,\" what does bear mean?",
+   "say": "In \"Please bear with me while I find my notes,\" what does bear mean?",
+   "options": [
+    {
+     "label": "to carry a heavy load"
+    },
+    {
+     "label": "a large furry animal"
+    },
+    {
+     "label": "to be patient"
+    },
+    {
+     "label": "to grow fruit"
+    }
+   ],
+   "answer": 2,
+   "sayOptions": false,
+   "why": "Bear with me means be patient while I look."
+  },
+  {
+   "id": "v328",
+   "g": 4.5,
+   "type": "context",
+   "prompt": "What does arduous mean?",
+   "context": "The explorers' journey was arduous, with steep mountains and little food.",
+   "say": "The explorers' journey was arduous, with steep mountains and little food. What does arduous mean?",
+   "options": [
+    {
+     "label": "short and easy"
+    },
+    {
+     "label": "very difficult and tiring"
+    },
+    {
+     "label": "quiet and peaceful"
+    },
+    {
+     "label": "new and exciting"
+    }
+   ],
+   "answer": 1,
+   "sayOptions": false,
+   "why": "In the sentence, arduous means very difficult and tiring."
+  },
+  {
+   "id": "v329",
+   "g": 4.5,
+   "type": "opposite",
+   "prompt": "What is the opposite of temporary?",
+   "say": "What is the opposite of temporary?",
+   "options": [
+    {
+     "label": "permanent"
+    },
+    {
+     "label": "ordinary"
+    },
+    {
+     "label": "brief"
+    },
+    {
+     "label": "recent"
+    }
+   ],
+   "answer": 0,
+   "sayOptions": false,
+   "why": "\"permanent\" is the opposite of \"temporary\"."
   }
  ]
 }

@@ -3,12 +3,19 @@
 // smaller ones (bubbles.js). When the last one is gone, the next balloons float up. A second-try
 // answer lets out two. During a level check every answer does (there is no right or wrong shown
 // then), and a question answered on a card or by spelling gets a surprise balloon that pops by
-// itself. The round ends with a count of the bubbles popped, and the best round is kept.
+// itself. Friends freed from bubbles go into the child's album (bubble-album.js), about one burst
+// in seven has a golden bubble, and stars unlock bubble themes (🎨). The round ends with the bubbles
+// popped, the friends found, and the totals so far.
 import { sfx } from './sfx.js';
 import { wait, burst, centerIn, fitLabels, optionInner, esc } from './ui.js';
 import { Skin, Waits, COLORS } from './skin.js';
 import { BubbleField } from './bubbles.js';
 import { store } from './store.js';
+import { FRIENDS, THEMES, pickFriend, themeOf, themesFor, loadRecord, newThemes, rarityOf } from './bubble-album.js';
+import { speak } from './speech.js';
+import { BALLOON } from './lines.js';
+
+const GOLD_CHANCE = 1 / 7;
 
 export class Balloons extends Skin {
   maxWord = 8;
@@ -18,14 +25,31 @@ export class Balloons extends Skin {
     this.w = new Waits();
   }
   start() {
-    this.stage.innerHTML = `<div class="scene sky"><div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="hills"></div><div class="layer"></div>
-      <div class="bub-count hidden" aria-label="Bubbles popped"><i class="bub-ico"></i><b>0</b></div><div class="fx"></div></div>`;
+    const p = this.player || { stars: 0 };
+    this.rec = loadRecord(p);
+    this.newFriends = [];
+    this.goldens = 0;
+    const theme = themeOf(this.rec.theme);
+    this.stage.innerHTML = `<div class="scene sky th-${theme.id}"><div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="hills"></div><div class="stars-bg"></div><div class="layer"></div>
+      <div class="bub-count hidden" aria-label="Bubbles popped"><i class="bub-ico"></i><b>0</b></div>
+      ${themesFor(p.stars).length > 1 ? '<button class="bub-theme-btn" aria-label="Pick your bubbles">🎨</button>' : ''}<div class="bub-toast hidden"></div><div class="fx"></div></div>`;
     this.scene = this.stage.querySelector('.scene');
     this.layer = this.stage.querySelector('.layer');
     this.fx = this.stage.querySelector('.fx');
     this.countEl = this.stage.querySelector('.bub-count');
-    this.field = new BubbleField(this.scene, { big: (this.player?.grade ?? 1) < 0, onPop: (n) => this.counted(n) });
-    if (window.__BA_TEST) window.__BA_TEST.bubbles = { spots: () => this.field.spots(), count: () => this.field.count(), sizes: () => this.field.sizes.slice(), popped: () => this.field.total, busy: () => this.busy };
+    this.field = new BubbleField(this.scene, {
+      big: (p.grade ?? 1) < 0, theme, onPop: (n) => this.counted(n),
+      pickFriend: (gold) => pickFriend(this.rec.friends, { gold }), onFriend: (e) => this.freed(e),
+    });
+    this.stage.querySelector('.bub-theme-btn')?.addEventListener('click', () => this.pickTheme());
+    const fresh = newThemes(p, this.rec);
+    if (fresh.length) { // new bubbles to try: say so once
+      this.rec.themesSeen.push(...fresh.map((t) => t.id));
+      store.saveSoon();
+      this.toast(`${fresh[fresh.length - 1].icon} New bubbles: ${fresh[fresh.length - 1].name}! Tap 🎨 to try them.`, 3800);
+      speak(BALLOON.newTheme);
+    }
+    if (window.__BA_TEST) window.__BA_TEST.bubbles = { spots: () => this.field.spots(), count: () => this.field.count(), sizes: () => this.field.sizes.slice(), popped: () => this.field.total, busy: () => this.busy, friends: () => ({ ...this.rec.friends }), goldens: () => this.goldens };
   }
   show(item) {
     this.clear();
@@ -46,6 +70,52 @@ export class Balloons extends Skin {
     });
     this.round++;
     fitLabels(this.stage);
+  }
+
+  // A friend freed from a bubble joins the album; a new one gets a cheer.
+  freed(e) {
+    const f = this.rec.friends;
+    const isNew = !f[e];
+    f[e] = (f[e] || 0) + 1;
+    if (isNew) {
+      this.newFriends.push(e);
+      this.toast(`<span class="bt-friend">${e}</span> New friend${rarityOf(e) === 2 ? ' (a rare one!)' : ''}!`, 1600);
+    }
+    store.saveSoon();
+  }
+  toast(html, ms = 1600) {
+    const t = this.stage.querySelector('.bub-toast');
+    if (!t) return;
+    t.innerHTML = html;
+    t.classList.remove('hidden', 'show');
+    void t.offsetWidth;
+    t.classList.add('show');
+    clearTimeout(this.toastT);
+    this.toastT = setTimeout(() => t.classList.add('hidden'), ms);
+  }
+  // 🎨: the bubble themes, with the locked ones showing how many stars they need
+  pickTheme() {
+    if (this.scene.querySelector('.bub-sheet')) return;
+    const p = this.player || { stars: 0 };
+    const sheet = document.createElement('div');
+    sheet.className = 'bub-sheet';
+    sheet.innerHTML = `<div class="bs-card"><h3>Pick your bubbles</h3><div class="bs-list">${THEMES.map((t) => {
+      const open = (p.stars || 0) >= t.stars;
+      return `<button class="bs-theme th-${t.id}${t.id === this.rec.theme ? ' on' : ''}" data-id="${t.id}" ${open ? '' : 'disabled'}><span>${open ? t.icon : '🔒'}</span><b>${esc(t.name)}</b>${open ? '' : `<small>⭐ ${t.stars}</small>`}</button>`;
+    }).join('')}</div></div>`;
+    this.scene.appendChild(sheet);
+    sheet.addEventListener('click', (e) => {
+      const b = e.target.closest('.bs-theme');
+      if (b && !b.disabled) {
+        sfx.tap();
+        this.rec.theme = b.dataset.id;
+        store.saveSoon();
+        const t = themeOf(b.dataset.id);
+        this.field.setTheme(t);
+        this.scene.className = this.scene.className.replace(/\bth-\S+/, `th-${t.id}`);
+      }
+      if (b || e.target === sheet) sheet.remove();
+    });
   }
 
   counted(n) {
@@ -72,7 +142,9 @@ export class Balloons extends Skin {
     if (this.w.aborted) return;
     this.busy = true;
     burst(this.fx, c.x, c.y, { n: 10, spread: 70 });
-    await this.w.until((done) => this.field.burst(c.x, c.y, { amount }).then(() => done(true)));
+    const gold = Math.random() < GOLD_CHANCE;
+    if (gold) { this.goldens++; this.rec.golden++; }
+    await this.w.until((done) => this.field.burst(c.x, c.y, { amount, gold }).then(() => done(true)));
     this.busy = false;
   }
   markRight(i, { tries = 0 } = {}) { return this.popOut(i, tries ? 0.5 : 1); }
@@ -115,17 +187,19 @@ export class Balloons extends Skin {
     }
     const n = this.field.total;
     if (n && this.player) {
-      const rec = (this.player.balloons ||= { best: 0, total: 0, rounds: 0 });
-      const best = n > rec.best && rec.rounds > 0;
+      const rec = this.rec;
       rec.best = Math.max(rec.best, n);
       rec.total += n;
       rec.rounds++;
       store.saveSoon();
+      const found = Object.keys(rec.friends).length;
       const card = document.createElement('div');
       card.className = 'bub-done';
-      card.innerHTML = `<i class="bub-ico big"></i><b>${n}</b><span>bubble${n === 1 ? '' : 's'} popped!</span>${best ? '<em>🏆 New record!</em>' : rec.rounds > 1 ? `<small>Best: ${esc(rec.best)}</small>` : ''}`;
+      card.innerHTML = `<i class="bub-ico big"></i><b>${n}</b><span>bubble${n === 1 ? '' : 's'} popped!</span>
+        ${this.newFriends.length ? `<em>New friend${this.newFriends.length > 1 ? 's' : ''}: ${this.newFriends.join(' ')}</em>` : ''}
+        <small>🫧 ${rec.total.toLocaleString()} popped in all · album ${found} of ${FRIENDS.length}</small>`;
       this.scene.appendChild(card);
-      await wait(2600);
+      await wait(this.newFriends.length ? 3200 : 2600);
     } else await wait(1800);
   }
   destroy() {

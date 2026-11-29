@@ -14,6 +14,7 @@ export const store = {
     if (!this.data || !Array.isArray(this.data.players)) this.data = { version: 1, players: [], settings: {} };
     this.data.settings = { ...DEFAULT_SETTINGS, ...this.data.settings };
     for (const p of this.data.players) p.settings = { ...DEFAULT_PLAYER_SETTINGS, ...p.settings };
+    this.data.family ||= { stars: this.data.players.reduce((a, p) => a + (p.stars || 0), 0) };
     try { navigator.storage?.persist?.(); } catch { /* not supported */ }
     return this.data;
   },
@@ -23,6 +24,7 @@ export const store = {
   },
   saveSoon() { clearTimeout(this._t); this._t = setTimeout(() => this.save(), 400); },
   get settings() { return this.data.settings; },
+  get family() { return this.data.family; },
   get players() { return this.data.players; },
   player(id) { return this.data.players.find((p) => p.id === id); },
   addPlayer(fields) {

@@ -9,6 +9,7 @@ import { sfx } from './sfx.js';
 import { $, esc, wait, optionInner, centerIn } from './ui.js';
 import { store } from './store.js';
 import { STICKERS } from './stickers.js';
+import { familyAdd, dailyTreasure } from './family.js';
 
 export { sayTextOf };
 
@@ -25,6 +26,7 @@ function autoSay(item, player) {
 export async function runRound(root, { player, subject, game, placement = null, onExit, onDone }) {
   const settings = store.settings;
   const sess = E.newSession(player, subject, { settings: { ...settings, focus: { [player.id]: player.settings?.focus || {} } }, placement });
+  sess.game = game;
   const lc = E.placementRounds(player, subject);
   root.innerHTML = `
   <div class="play g-${game}${sess.placement ? ' placing' : ''} starting">
@@ -247,7 +249,7 @@ export async function runRound(root, { player, subject, game, placement = null, 
   }
   stopSpeech();
   if (exiting) {
-    if (sess.results.length) { E.finishRound(sess, STICKERS); store.save(); }
+    if (sess.results.length) { const r = E.finishRound(sess, STICKERS); familyAdd(store.family, r.stars); store.save(); }
     skin.destroy();
     onExit?.();
     return;
@@ -257,6 +259,8 @@ export async function runRound(root, { player, subject, game, placement = null, 
   el.spell.classList.add('hidden');
   await skin.finish();
   const result = E.finishRound(sess, STICKERS);
+  result.garden = familyAdd(store.family, result.stars);
+  result.treasure = dailyTreasure(player, E.dayKey());
   store.save();
   skin.destroy();
   onDone?.({ ...result, placement: sess.placement, subject, game });

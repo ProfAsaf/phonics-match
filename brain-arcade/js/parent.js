@@ -10,6 +10,7 @@ import { setSfx, sfx } from './sfx.js';
 import { $, $$, esc, toast, confirmBox, wait } from './ui.js';
 import { loadFluency, fluencyNorm, fluencyGE } from './fluency.js';
 import { chessSummary } from './chess-rewards.js';
+import { GAMES } from './games.js';
 
 const AVATARS = ['🦊', '🐼', '🐯', '🦁', '🐸', '🐵', '🐨', '🐧', '🦄', '🐙', '🦖', '🐶', '🐱', '🐰', '🐻', '🐲'];
 const COLORS = ['#ff6b6b', '#ffa94d', '#f7c531', '#51cf66', '#4dabf7', '#9775fa', '#f783ac', '#20c997'];
@@ -103,19 +104,24 @@ function report(player, tab = 'math') {
   const placed = E.placementDone(player, subject);
   const answered = SUBJECTS[subject].strands.reduce((a, id) => a + player.subjects[subject].strands[id].n, 0);
   const ixlOverall = subject === 'math' && Number.isFinite(player.school?.ixl?.overall) ? player.school.ixl.overall : null;
+  const gs = E.growthSince(player, subject);
+  const when = (t) => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  const learned = Object.values(player.mastered || {}).filter((m) => !m.k && STRANDS[m.s]?.subject === subject).sort((a, b) => b.t - a.t);
   tb.innerHTML = `
     <div class="overall" style="--sc:${stO.color}">
       <div><small>Overall ${subject} level</small><b>${answered ? levelText(o.mean) : 'Not measured yet'}</b>
       ${answered ? `<span class="chip" style="background:${stO.color}">${stO.label}</span>` : ''}</div>
       <div class="ov-meta">${placed ? `Level check done${player.subjects[subject].placedAt ? ' ' + new Date(player.subjects[subject].placedAt).toLocaleDateString() : ''}` : `Level check: ${pp.n} of about ${pp.max} questions`}
       · ${answered} answers${ixlOverall ? ` · school IXL (Sept): ${ixlOverall}` : ''}</div>
+      ${gs && gs.overall != null ? `<div class="ov-growth">${delta(gs.overall)} points since the level check${gs.since ? ` on ${when(gs.since)}` : ''}${learned.length ? ` · ${learned.length} skill${learned.length === 1 ? '' : 's'} learned` : ''}</div>` : ''}
     </div>
     <div class="legend"><span><i class="lg-dot"></i> estimate (band = likely range)</span><span><i class="lg-exp"></i> typical for grade now</span><span><i class="lg-base"></i> from school scores</span></div>
     <div class="strands">${SUBJECTS[subject].strands.map((id) => {
       const st = STRANDS[id], info = E.strandInfo(player, id);
       const txt = info.state === 'mastered' ? '<span class="ok">Mastered ✓</span>' : info.state === 'notyet' ? '<span class="muted">Not started yet</span>' : info.n === 0 ? `<span class="muted">${info.generic ? 'Not measured yet' : 'Starting guess: ' + levelText(info.mean)}</span>` : `<b>${levelText(info.mean)}</b>${info.sd > 0.45 ? ' <span class="muted">(still measuring)</span>' : ''}`;
-      return `<button class="strand" data-id="${id}"><div class="s-head"><span>${st.name}</span><span>${txt}</span></div>${barSVG(info, st, ex, info.state === 'level' || info.state === 'measuring' ? baselineFor(player, id) : null)}</button>`;
+      return `<button class="strand" data-id="${id}"><div class="s-head"><span>${st.name}</span><span>${txt}${gs?.strands[id] != null ? ' ' + delta(gs.strands[id]) : ''}</span></div>${barSVG(info, st, ex, info.state === 'level' || info.state === 'measuring' ? baselineFor(player, id) : null)}</button>`;
     }).join('')}</div>
+    ${learned.length ? `<div class="learned-sum"><h4>Skills learned since the level check (${learned.length})</h4><p class="muted small">${learned.map((m) => `${esc(m.n)} (${when(m.t)})`).join(' · ')}</p></div>` : ''}
     <div class="p-actions"><button class="btn redo">Redo the ${subject} level check</button></div>
     ${subject === 'reading' ? fluencySummary(player) : ''}`;
   $$('.strand', tb).forEach((b) => b.addEventListener('click', () => strandSheet(player, b.dataset.id)));
@@ -124,6 +130,13 @@ function report(player, tab = 'math') {
       E.restartPlacement(player, subject); store.save(); report(player, subject);
     }
   });
+}
+
+// A change in level on the report's 100-points-a-grade scale: ▲ 30, ▼ 10, or ±0.
+function delta(d) {
+  const pts = Math.round(d * 100);
+  if (Math.abs(pts) < 5) return '<span class="dlt same">±0</span>';
+  return `<span class="dlt ${pts > 0 ? 'up' : 'down'}">${pts > 0 ? '▲' : '▼'} ${Math.abs(pts)}</span>`;
 }
 
 function sparkSVG(hist) {
@@ -175,9 +188,29 @@ function activityTab(player, tb) {
     <div class="stats"><div><b>${wq}</b><small>questions this week</small></div><div><b>${wq ? Math.round((wok / wq) * 100) : 0}%</b><small>right on the first try</small></div><div><b>${Math.round(wms / 60000)}</b><small>minutes answering</small></div><div><b>${streak}</b><small>day streak</small></div></div>
     <svg viewBox="0 0 300 110" class="daybars">${list.map((x, i) => `<rect x="${8 + i * 20.5}" y="${92 - (x.q / maxQ) * 80}" width="15" height="${(x.q / maxQ) * 80}" rx="3" fill="#4dabf7"/><rect x="${8 + i * 20.5}" y="${92 - (x.ok / maxQ) * 80}" width="15" height="${(x.ok / maxQ) * 80}" rx="3" fill="#1c7ed6"/><text x="${15.5 + i * 20.5}" y="104" font-size="7.5" text-anchor="middle" fill="#8a93a6">${x.d.getDate()}</text>`).join('')}</svg>
     <p class="muted small">Light bars: questions per day. Dark: right on the first try.</p>
+    ${gamesHTML(player)}
     ${chessHTML(player)}
     <h4>Recent answers</h4>
     <ul class="recent">${(player.log || []).slice(-25).reverse().map((l) => `<li class="${l.ok ? 'ok' : 'miss'}"><span>${l.ok ? '✓' : l.dk ? '🤔' : '✗'}</span><b>${esc(skillName(l.s))}</b><small>${gradeLabel(l.b)} · ${Math.round(l.ms / 100) / 10}s</small></li>`).join('') || '<li class="muted">No answers yet.</li>'}</ul>`;
+}
+
+// Which games the child picks, and for how long: what is holding them.
+function gamesHTML(player) {
+  const all = player.games || {};
+  const week = {};
+  const today = new Date();
+  for (let k = 0; k < 7; k++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - k);
+    for (const [id, n] of Object.entries(player.days?.[E.dayKey(d.getTime())]?.g || {})) week[id] = (week[id] || 0) + n;
+  }
+  const ids = Object.keys(GAMES).filter((id) => all[id]?.rounds).sort((a, b) => all[b].rounds - all[a].rounds);
+  if (!ids.length) return '<h4>Games picked</h4><p class="muted small">Which games get picked shows up here after a round or two.</p>';
+  const max = Math.max(...ids.map((id) => all[id].rounds));
+  return `<h4>Games picked</h4><ul class="gamepicks">${ids.map((id) => {
+    const g = all[id];
+    return `<li><span class="gp-name">${GAMES[id].icon} ${GAMES[id].name}</span><span class="gp-bar"><i style="width:${Math.round((100 * g.rounds) / max)}%"></i></span><small>${g.rounds} round${g.rounds === 1 ? '' : 's'} · ${Math.round(g.ms / 60000)} min${week[id] ? ` · ${week[id]} this week` : ''}</small></li>`;
+  }).join('')}</ul>`;
 }
 
 // Chess: games and wins by animal, and Dragon's rating, which sits near the child's playing strength.

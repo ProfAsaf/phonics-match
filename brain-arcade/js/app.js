@@ -11,7 +11,11 @@ import { runRound } from './play.js';
 import { speak, stopSpeech, configureSpeech, unlockSpeech, loadClips, recordedVoice } from './speech.js';
 import { sfx, setSfx, unlockAudio } from './sfx.js';
 import { $, $$, esc, wait, holdToOpen, burst } from './ui.js';
-import { hiPickGame, HI_PICK_GAME, MATH_OR_READING, levelIntro, roundDone, NEW_STICKER } from './lines.js';
+import { hiPickGame, HI_PICK_GAME, MATH_OR_READING, levelIntro, roundDone, NEW_STICKER, GROWTH, TREASURE, GARDEN_NEW } from './lines.js';
+import { showGrowth } from './growth-ui.js';
+import { growthMoment } from './growth.js';
+import { TREASURES, GARDEN, gardenCount, gardenNext, gardenSpot } from './family.js';
+import { FRIENDS } from './bubble-album.js';
 import { STICKER_PAGES } from './stickers.js';
 import { openParent } from './parent.js';
 import { pieceSVG } from './chess-pieces.js';
@@ -57,17 +61,28 @@ export function showPicker() {
     ${players.length ? `<p class="sub">Who's playing?</p>
     <div class="who">${players.map((p) => `<button class="who-btn" data-id="${p.id}" style="--c:${p.color}"><span class="av">${p.avatar}</span><b>${esc(p.name)}</b></button>`).join('')}</div>`
     : `<div class="welcome"><p>Welcome! A grown-up sets up a player for each child.</p><button class="btn primary big setup">Set up players</button><button class="btn ghost big setupcode">📋 Paste a setup code</button></div>`}
+    ${players.length ? gardenHTML() : ''}
     ${players.length ? '<p class="hint">Grown-ups: hold ⚙️ for 2 seconds</p>' : ''}
   </div>`;
+  const fam = store.family;
+  if (players.length && (fam.shown ?? 0) < gardenCount(fam.stars)) { fam.shown = gardenCount(fam.stars); store.saveSoon(); }
   holdToOpen($('.gear', root), 1800, () => openParent(root, { onClose: showPicker }));
   $('.setup', root)?.addEventListener('click', () => openParent(root, { onClose: showPicker, startWith: 'add' }));
   $('.setupcode', root)?.addEventListener('click', () => openParent(root, { onClose: showPicker, startWith: 'setup' }));
   $$('.who-btn', root).forEach((b) => b.addEventListener('click', () => { sfx.tap(); showHome(store.player(b.dataset.id)); }));
 }
 
+// The family garden: everyone's stars together. Things that arrived since it was last shown pop in.
+function gardenHTML() {
+  const fam = store.family, n = gardenCount(fam.stars), fresh = fam.shown ?? 0, next = gardenNext(fam.stars);
+  const things = GARDEN.slice(0, n).map((g, i) => { const p = gardenSpot(i); return `<span class="gd-item${i >= fresh ? ' new' : ''}" style="left:${p.x}%;top:${p.y}%" title="${esc(g.name)}">${g.e}</span>`; }).join('');
+  return `<div class="garden"><div class="gd-scene">${things}${n ? '' : '<span class="gd-empty">Every star you all earn helps the garden grow!</span>'}</div>
+    <p class="gd-cap">🌻 Our family garden · ⭐ ${fam.stars.toLocaleString()}${next ? ` · next ${next.e} at ${next.at.toLocaleString()}` : ' · all grown!'}</p></div>`;
+}
+
 function todayBadges(player) {
   const d = player.days?.[E.dayKey()] || {};
-  return `<div class="today"><span class="${d.math ? 'done' : ''}">🔢 Math ${d.math ? '✓' : ''}</span><span class="${d.reading ? 'done' : ''}">📖 Reading ${d.reading ? '✓' : ''}</span></div>`;
+  return `<div class="today"><span class="${d.math ? 'done' : ''}">🔢 Math ${d.math ? '✓' : ''}</span><span class="${d.reading ? 'done' : ''}">📖 Reading ${d.reading ? '✓' : ''}</span><button class="grow-btn">🌱 My growth</button></div>`;
 }
 
 export function showHome(player) {
@@ -84,6 +99,7 @@ export function showHome(player) {
   </div>`;
   $('.back', root).addEventListener('click', showPicker);
   $('.stars-btn', root).addEventListener('click', () => showStickers(player));
+  $('.grow-btn', root).addEventListener('click', () => { sfx.tap(); showGrowth(root, player, { onBack: () => showHome(player) }); });
   $$('.game-tile', root).forEach((b) => b.addEventListener('click', () => { sfx.tap(); chooseSubject(player, b.dataset.g); }));
   if (!player.greeted || Date.now() - player.greeted > 3600e3) { player.greeted = Date.now(); speak(recordedVoice().on && recordedVoice().clips ? HI_PICK_GAME : hiPickGame(player.name)); }
 }
@@ -147,21 +163,75 @@ async function showResults(player, res) {
     <div class="res-card"><div class="res-stars">${'⭐'.repeat(Math.min(res.stars, 12))}</div>
     <h2>${title}</h2><p>${line}</p>
     <div class="new-sticker hidden"></div>
+    <div class="growth-moment hidden"></div>
+    <button class="treasure hidden"></button>
+    <div class="garden-news hidden"></div>
     <div class="row"><button class="btn primary big again">${moreCheck ? 'Keep going' : 'Play again'}</button><button class="btn ghost big home">Home</button></div></div><div class="fx"></div></div>`;
   sfx.win();
   const fx = $('.fx', root);
   burst(fx, innerWidth / 2, innerHeight * 0.3, { n: 30, spread: 220 });
-  speak(sayDone);
+  let talking = speak(sayDone);
   $('.again', root).addEventListener('click', () => startGame(player, res.game, res.subject));
   $('.home', root).addEventListener('click', () => showHome(player));
-  if (res.newStickers?.length) {
-    await wait(1400);
+  // then a new sticker, and what was learned this round (shown together; their lines are spoken in turn)
+  const card = $('.res-card', root);
+  const here = () => document.body.contains(card);
+  const gm = growthMoment(res.growth);
+  const sticker = res.newStickers?.[0];
+  const treasure = res.treasure, garden = res.garden?.length ? res.garden : null;
+  if (!sticker && !gm && !treasure && !garden) return;
+  await wait(1400);
+  if (!here()) return;
+  if (sticker) {
     const ns = $('.new-sticker', root);
-    ns.innerHTML = `<span class="sticker pop">${res.newStickers[0]}</span><b>New sticker!</b>`;
+    ns.innerHTML = `<span class="sticker pop">${sticker}</span><b>New sticker!</b>`;
     ns.classList.remove('hidden');
-    sfx.star();
-    speak(NEW_STICKER);
   }
+  if (gm) {
+    const g = $('.growth-moment', root);
+    g.innerHTML = `<b>${gm.icon} ${esc(gm.title)}</b><span>${gm.items.map(esc).join(' · ')}${gm.more ? ` · +${gm.more} more` : ''}</span>`;
+    g.classList.remove('hidden');
+    g.addEventListener('click', () => showGrowth(root, player, { onBack: () => showHome(player) }));
+  }
+  if (treasure) {
+    const tb = $('.treasure', root);
+    tb.innerHTML = '<span class="chest">🎁</span><b>Daily treasure!</b><small>Tap to open</small>';
+    tb.classList.remove('hidden');
+    tb.addEventListener('click', () => {
+      if (tb.classList.contains('open')) return;
+      tb.classList.add('open');
+      sfx.win();
+      tb.innerHTML = `<span class="chest found ${treasure.r ? 'rare' : ''}">${treasure.e}</span><b>You found ${esc(treasure.name)}!</b><small>${treasure.isNew ? `Treasure ${treasure.n} of ${TREASURES.length}` : 'Another one!'}${treasure.r ? ' · a rare one ✨' : ''}</small>`;
+      burst($('.fx', root), innerWidth / 2, tb.getBoundingClientRect().top + 30, { n: 24, spread: 160 });
+      speak(TREASURE.found);
+    }, { once: false });
+  }
+  if (garden) {
+    const gn = $('.garden-news', root);
+    gn.innerHTML = `<span>${garden.map((g) => g.e).join(' ')}</span> ${garden.length > 1 ? 'New things are' : `${esc(garden[0].name[0].toUpperCase() + garden[0].name.slice(1))} is`} in the family garden!`;
+    gn.classList.remove('hidden');
+  }
+  sfx.star();
+  for (const line of [sticker && NEW_STICKER, gm && (gm.kind === 'skill' ? GROWTH.skill : GROWTH.facts), treasure && TREASURE.chest, garden && GARDEN_NEW].filter(Boolean)) {
+    await talking;
+    if (!here()) return;
+    talking = speak(line);
+  }
+}
+
+// The treasures from the daily chests, on the first page of the sticker book.
+function treasuresHTML(player) {
+  const have = new Set((player.treasures || []).map((x) => x.e));
+  if (!have.size) return '<section class="tr-page"><h3>🎁 Treasures</h3><p class="muted">Finish a game each day to open a treasure chest!</p></section>';
+  return `<section class="tr-page"><h3>🎁 Treasures <span class="count">${have.size} of ${TREASURES.length}</span></h3><div class="grid">${TREASURES.map((t) => `<span class="slot-st ${have.has(t.e) ? 'got' : ''} ${t.r ? 'rare' : ''}" title="${have.has(t.e) ? esc(t.name) : ''}">${have.has(t.e) ? t.e : '?'}</span>`).join('')}</div></section>`;
+}
+
+// Balloon Pop's album: the friends freed from bubbles (rare ones glow).
+function bubbleFriendsHTML(player) {
+  const f = player.balloons?.friends || {};
+  const n = Object.keys(f).length;
+  if (!n) return '';
+  return `<section class="tr-page"><h3>🫧 Bubble friends <span class="count">${n} of ${FRIENDS.length}</span></h3><div class="grid">${FRIENDS.map((x) => `<span class="slot-st ${f[x.e] ? 'got' : ''} ${x.r === 2 ? 'rare' : ''}">${f[x.e] ? x.e : '?'}</span>`).join('')}</div></section>`;
 }
 
 function showStickers(player) {
@@ -170,7 +240,7 @@ function showStickers(player) {
   root.innerHTML = `<div class="screen book" style="--c:${player.color}">
     <header class="home-top"><button class="back">‹</button><div class="me"><b>${esc(player.name)}'s stickers</b></div><span class="count">${have.size}</span></header>
     <p class="next">⭐ ${next} more star${next === 1 ? '' : 's'} for a new sticker</p>
-    <div class="pages">${STICKER_PAGES.map((pg) => `<section><h3>${pg.name}</h3><div class="grid">${pg.items.map((s) => `<span class="slot-st ${have.has(s) ? 'got' : ''}">${have.has(s) ? s : '?'}</span>`).join('')}</div></section>`).join('')}</div></div>`;
+    <div class="pages">${treasuresHTML(player)}${bubbleFriendsHTML(player)}${STICKER_PAGES.map((pg) => `<section><h3>${pg.name}</h3><div class="grid">${pg.items.map((s) => `<span class="slot-st ${have.has(s) ? 'got' : ''}">${have.has(s) ? s : '?'}</span>`).join('')}</div></section>`).join('')}</div></div>`;
   $('.back', root).addEventListener('click', () => showHome(player));
 }
 

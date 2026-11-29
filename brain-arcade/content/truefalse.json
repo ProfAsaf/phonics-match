@@ -1032,6 +1032,366 @@
    "g": 4,
    "text": "Scissors are safe to toss around the classroom, even though they are sharp.",
    "answer": false
+  },
+  {
+   "id": "t173",
+   "g": 0.3,
+   "text": "A cat can nap.",
+   "answer": true
+  },
+  {
+   "id": "t174",
+   "g": 0.4,
+   "text": "A bus can sing.",
+   "answer": false
+  },
+  {
+   "id": "t175",
+   "g": 0.4,
+   "text": "A hen has a beak.",
+   "answer": true
+  },
+  {
+   "id": "t176",
+   "g": 0.5,
+   "text": "A cup can eat a cat.",
+   "answer": false
+  },
+  {
+   "id": "t177",
+   "g": 0.6,
+   "text": "A bee can sting.",
+   "answer": true
+  },
+  {
+   "id": "t178",
+   "g": 0.6,
+   "text": "A fish can run up a hill.",
+   "answer": false
+  },
+  {
+   "id": "t179",
+   "g": 0.7,
+   "text": "A rabbit has long ears.",
+   "answer": true
+  },
+  {
+   "id": "t180",
+   "g": 0.7,
+   "text": "Ice is hot.",
+   "answer": false
+  },
+  {
+   "id": "t181",
+   "g": 0.8,
+   "text": "We hear with our ears.",
+   "answer": true
+  },
+  {
+   "id": "t182",
+   "g": 0.9,
+   "text": "A frog can drive a train.",
+   "answer": false
+  },
+  {
+   "id": "t183",
+   "g": 0.9,
+   "text": "A sock goes on your foot.",
+   "answer": true
+  },
+  {
+   "id": "t184",
+   "g": 1,
+   "text": "The moon is made of cheese.",
+   "answer": false
+  },
+  {
+   "id": "t185",
+   "g": 1.1,
+   "text": "A dog has ten tails.",
+   "answer": false
+  },
+  {
+   "id": "t186",
+   "g": 1.1,
+   "text": "A rooster crows in the morning.",
+   "answer": true
+  },
+  {
+   "id": "t187",
+   "g": 1.2,
+   "text": "An elephant can fit inside a lunch box.",
+   "answer": false
+  },
+  {
+   "id": "t188",
+   "g": 1.2,
+   "text": "A lemon tastes sour.",
+   "answer": true
+  },
+  {
+   "id": "t189",
+   "g": 1.3,
+   "text": "A cat can bark like a dog.",
+   "answer": false
+  },
+  {
+   "id": "t190",
+   "g": 1.4,
+   "text": "A turtle can run faster than a race car.",
+   "answer": false
+  },
+  {
+   "id": "t191",
+   "g": 1.4,
+   "text": "A snowman is made of hot lava.",
+   "answer": false
+  },
+  {
+   "id": "t192",
+   "g": 1.5,
+   "text": "A library lets you borrow books.",
+   "answer": true
+  },
+  {
+   "id": "t193",
+   "g": 1.6,
+   "text": "A sandwich is a kind of building.",
+   "answer": false
+  },
+  {
+   "id": "t194",
+   "g": 1.6,
+   "text": "A giraffe has a very long neck.",
+   "answer": true
+  },
+  {
+   "id": "t195",
+   "g": 1.7,
+   "text": "A jacket helps keep you warm.",
+   "answer": true
+  },
+  {
+   "id": "t196",
+   "g": 1.7,
+   "text": "A bat is a bird that lays eggs.",
+   "answer": false
+  },
+  {
+   "id": "t197",
+   "g": 1.8,
+   "text": "We have day and night because the sun turns off at night.",
+   "answer": false
+  },
+  {
+   "id": "t198",
+   "g": 1.9,
+   "text": "A square has three sides.",
+   "answer": false
+  },
+  {
+   "id": "t199",
+   "g": 1.9,
+   "text": "Earth has one moon.",
+   "answer": true
+  },
+  {
+   "id": "t200",
+   "g": 2,
+   "text": "Spiders spin webs to catch food.",
+   "answer": true
+  },
+  {
+   "id": "t201",
+   "g": 2.1,
+   "text": "The sun rises in the west and sets in the east.",
+   "answer": false
+  },
+  {
+   "id": "t202",
+   "g": 2.1,
+   "text": "A cow can lay eggs like a hen.",
+   "answer": false
+  },
+  {
+   "id": "t203",
+   "g": 2.2,
+   "text": "A recipe tells you how to make a food.",
+   "answer": true
+  },
+  {
+   "id": "t204",
+   "g": 2.2,
+   "text": "A magnet can pick up a plastic spoon.",
+   "answer": false
+  },
+  {
+   "id": "t205",
+   "g": 2.3,
+   "text": "A snake is a kind of insect with six legs.",
+   "answer": false
+  },
+  {
+   "id": "t206",
+   "g": 2.4,
+   "text": "A spider is an insect with six legs.",
+   "answer": false
+  },
+  {
+   "id": "t207",
+   "g": 2.4,
+   "text": "A cloud is made of tiny drops of water.",
+   "answer": true
+  },
+  {
+   "id": "t208",
+   "g": 2.5,
+   "text": "Oceans are full of fresh water that you can drink.",
+   "answer": false
+  },
+  {
+   "id": "t209",
+   "g": 2.6,
+   "text": "The Earth is flat like a pancake.",
+   "answer": false
+  },
+  {
+   "id": "t210",
+   "g": 2.6,
+   "text": "Penguins live near the North Pole with polar bears.",
+   "answer": false
+  },
+  {
+   "id": "t211",
+   "g": 2.7,
+   "text": "A tadpole grows into a butterfly.",
+   "answer": false
+  },
+  {
+   "id": "t212",
+   "g": 2.7,
+   "text": "When water boils, it turns into steam.",
+   "answer": true
+  },
+  {
+   "id": "t213",
+   "g": 2.8,
+   "text": "A baby dog is called a calf.",
+   "answer": false
+  },
+  {
+   "id": "t214",
+   "g": 2.9,
+   "text": "A violin is played with a bow.",
+   "answer": true
+  },
+  {
+   "id": "t215",
+   "g": 2.9,
+   "text": "A whale is a kind of fish.",
+   "answer": false
+  },
+  {
+   "id": "t216",
+   "g": 3,
+   "text": "The Sun is a star.",
+   "answer": true
+  },
+  {
+   "id": "t217",
+   "g": 3.1,
+   "text": "We have day and night because the Earth spins.",
+   "answer": true
+  },
+  {
+   "id": "t218",
+   "g": 3.1,
+   "text": "Reptiles like lizards have soft fur.",
+   "answer": false
+  },
+  {
+   "id": "t219",
+   "g": 3.2,
+   "text": "Mars is known as the red planet.",
+   "answer": true
+  },
+  {
+   "id": "t220",
+   "g": 3.2,
+   "text": "An echo is a sound that bounces back to you.",
+   "answer": true
+  },
+  {
+   "id": "t221",
+   "g": 3.3,
+   "text": "Mammals feed their babies milk.",
+   "answer": true
+  },
+  {
+   "id": "t222",
+   "g": 3.4,
+   "text": "Earth is the third planet from the Sun.",
+   "answer": true
+  },
+  {
+   "id": "t223",
+   "g": 3.4,
+   "text": "A solid keeps its shape, but a liquid takes the shape of its container.",
+   "answer": true
+  },
+  {
+   "id": "t224",
+   "g": 3.5,
+   "text": "Rain, snow, and hail are all kinds of precipitation.",
+   "answer": true
+  },
+  {
+   "id": "t225",
+   "g": 3.6,
+   "text": "Most plants make their own food using sunlight.",
+   "answer": true
+  },
+  {
+   "id": "t226",
+   "g": 3.6,
+   "text": "Mount Everest is found at the bottom of the ocean.",
+   "answer": false
+  },
+  {
+   "id": "t227",
+   "g": 3.7,
+   "text": "Light travels faster than sound, so we see lightning before we hear thunder.",
+   "answer": true
+  },
+  {
+   "id": "t228",
+   "g": 3.7,
+   "text": "A hot air balloon rises because the air inside it is heated.",
+   "answer": true
+  },
+  {
+   "id": "t229",
+   "g": 3.8,
+   "text": "The Pacific Ocean is the smallest ocean on Earth.",
+   "answer": false
+  },
+  {
+   "id": "t230",
+   "g": 3.9,
+   "text": "A peninsula is land that is surrounded by water on every side.",
+   "answer": false
+  },
+  {
+   "id": "t231",
+   "g": 3.9,
+   "text": "A hurricane is a powerful storm that forms over warm ocean water.",
+   "answer": true
+  },
+  {
+   "id": "t232",
+   "g": 4,
+   "text": "Sound can travel through empty space the way light can.",
+   "answer": false
   }
  ]
 }

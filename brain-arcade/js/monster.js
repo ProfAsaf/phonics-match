@@ -9,7 +9,7 @@ import { speak } from './speech.js';
 import { burst, centerIn, fitLabels, optionInner, esc } from './ui.js';
 import { Skin, Waits } from './skin.js';
 import { store } from './store.js';
-import { MENUS, menuOf, NAMES, UNLOCKS, HATCH, STAGES, loadPet, isEgg, stageOf, isGrown, feed, moveOut, newUnlocks, markSeen, unlocked, growthLine } from './monster-pet.js';
+import { MENUS, menuOf, menusFor, traitOf, favourites, NAMES, UNLOCKS, HATCH, STAGES, loadPet, isEgg, stageOf, isGrown, feed, moveOut, newUnlocks, markSeen, unlocked, growthLine } from './monster-pet.js';
 import { monsterSVG, eggSVG, mouthAt } from './monster-art.js';
 import { MONSTER } from './lines.js';
 
@@ -111,7 +111,8 @@ export class MonsterGame extends Skin {
   }
   async eggIntro() {
     this.phase = 'egg';
-    const c = this.cover(`<div class="cpanel mpanel"><div class="mp-pet">${eggSVG(this.m, { cls: 'mini' })}</div><h2>A monster egg!</h2><p>Answer questions to keep it warm. After ${HATCH} answers, it hatches!</p><button class="btn primary big m-ok">OK!</button></div>`);
+    const t = traitOf(this.m.trait);
+    const c = this.cover(`<div class="cpanel mpanel"><div class="mp-pet">${eggSVG(this.m, { cls: 'mini' })}</div><h2>${t ? `✨ ${t.egg}` : 'A monster egg!'}</h2>${t ? '<p><b>A rare egg! Something special will hatch.</b></p>' : ''}<p>Answer questions to keep it warm. After ${HATCH} answers, it hatches!</p><button class="btn primary big m-ok">OK!</button></div>`);
     this.say(MONSTER.eggIntro(HATCH));
     await this.tapIn(c, '.m-ok');
     this.closeCover(c);
@@ -121,7 +122,7 @@ export class MonsterGame extends Skin {
     const m = this.m, last = this.pet.menu;
     const c = this.cover(`<div class="cpanel mpanel"><div class="mp-pet">${monsterSVG(m, { cls: 'mini', big: true })}</div>
       <h2>What should ${esc(m.name)} eat ${first ? 'first' : 'today'}?</h2>
-      <div class="mmenus">${MENUS.map((x) => `<button class="mmenu${x.id === last ? ' last' : ''}" data-id="${x.id}"><span>${x.foods.slice(0, 3).join('')}</span><b>${x.name}</b></button>`).join('')}</div>
+      <div class="mmenus">${(() => { const open = menusFor(this.player?.stars), next = MENUS.find((x) => !open.includes(x)); return [...open, ...(next ? [next] : [])].map((x) => open.includes(x) ? `<button class="mmenu${x.id === last ? ' last' : ''}" data-id="${x.id}"><span>${x.foods.slice(0, 3).join('')}</span><b>${x.name}</b></button>` : `<button class="mmenu locked" disabled><span>🔒</span><b>${x.name}</b><small>⭐ ${x.stars}</small></button>`).join(''); })()}</div>
       <p class="mp-note">What it eats most changes how it grows!</p></div>`);
     this.say(MONSTER.menu(m.name, first));
     const b = await this.tapIn(c, '.mmenu');
@@ -145,7 +146,7 @@ export class MonsterGame extends Skin {
     const who = isEgg(this.m) ? 'your monster' : esc(this.m.name || 'your monster');
     const hat = items.some((u) => u.kind === 'hat');
     const c = this.cover(`<div class="cpanel mpanel"><h2>New things for ${who}!</h2>
-      <div class="mnew">${items.map((u) => `<div><span>${u.emoji}</span><b>${esc(u.name)}</b><i>${u.kind === 'hat' ? 'to wear' : 'for its room'}</i></div>`).join('')}</div>
+      <div class="mnew${items.length > 4 ? ' many' : ''}">${items.slice(0, 8).map((u) => `<div><span>${u.emoji}</span><b>${esc(u.name)}</b><i>${u.kind === 'hat' ? 'to wear' : u.kind === 'menu' ? 'a new menu!' : 'for its room'}</i></div>`).join('')}${items.length > 8 ? `<div class="more"><b>+${items.length - 8} more</b></div>` : ''}</div>
       <p class="mp-note">You earned ${items.length > 1 ? 'them' : 'it'} with ⭐ stars.${hat && !isEgg(this.m) ? ' Tap 👒 to try on hats.' : ''}</p><button class="btn primary big m-ok">Yay!</button></div>`);
     sfx.star();
     await this.tapIn(c, '.m-ok');
@@ -245,7 +246,8 @@ export class MonsterGame extends Skin {
     this.phase = 'name';
     let pool = shuffle(NAMES);
     const names = () => { if (pool.length < 3) pool = shuffle(NAMES); return pool.splice(0, 3); };
-    const c = this.cover(`<div class="cpanel mpanel"><div class="mp-pet">${monsterSVG(this.m, { cls: 'mini', big: true })}</div><h2>It hatched! What's its name?</h2>
+    const t = traitOf(this.m.trait);
+    const c = this.cover(`<div class="cpanel mpanel"><div class="mp-pet">${monsterSVG(this.m, { cls: 'mini', big: true })}</div><h2>It hatched! What's its name?</h2>${t ? `<p class="mp-note">✨ A rare monster, with ${t.name}!</p>` : ''}
       <div class="mnames"></div><button class="btn ghost m-more">🔀 Other names</button></div>`);
     const fill = () => { c.querySelector('.mnames').innerHTML = names().map((n) => `<button class="btn big m-name" data-n="${esc(n)}">${esc(n)}</button>`).join(''); };
     fill();
@@ -343,12 +345,26 @@ export class MonsterGame extends Skin {
     this.phase = 'house';
     const fam = this.pet.family;
     const who = isEgg(this.m) ? 'your monster' : esc(this.m.name || 'your monster');
-    const c = this.cover(`<div class="cpanel mpanel mhouse-panel"><h2>🏰 Monster Castle</h2>
-      ${fam.length ? `<div class="mfam">${fam.map((f) => `<div>${monsterSVG(f, { cls: 'mini', big: true })}<b>${esc(f.name || '')}</b></div>`).join('')}</div>`
+    // the grown-ups wander about the castle hall; tap one and it jumps and says hello
+    const shown = fam.slice(-12);
+    const walkers = shown.map((f, i) => {
+      const fav = favourites(f)[0];
+      return `<button class="mwalker" data-i="${i}" style="--x:${8 + ((i * 37) % 76)}%;--y:${i % 2 ? 6 : 26}%;--dur:${9 + ((i * 7) % 8)}s;--del:-${(i * 1.7) % 6}s"><span class="mw-say">${esc(f.name || '')} ${fav ? fav.emoji : ''}</span>${monsterSVG(f, { cls: 'mini', big: true })}</button>`;
+    }).join('');
+    const rare = fam.filter((f) => f.trait).length;
+    const c = this.cover(`<div class="cpanel mpanel mhouse-panel"><h2>🏰 Monster Castle${fam.length ? ` <small>${fam.length} monster${fam.length === 1 ? '' : 's'}${rare ? ` · ${rare} rare ✨` : ''}</small>` : ''}</h2>
+      ${fam.length ? `<div class="mhall"><div class="mh-wall">🏰</div>${walkers}</div>${fam.length > shown.length ? `<p class="mp-note">and ${fam.length - shown.length} more in the towers</p>` : ''}`
         : `<p>When ${who} grows up, it will move in here.</p>`}
       <button class="btn primary big m-ok">Back</button></div>`);
     sfx.tap();
-    await this.tapIn(c, '.m-ok');
+    for (;;) {
+      const b = await this.tapIn(c, '.m-ok, .mwalker');
+      if (!b || b.classList.contains('m-ok')) break;
+      sfx.giggle();
+      b.classList.remove('jump');
+      void b.offsetWidth;
+      b.classList.add('jump');
+    }
     this.closeCover(c);
     this.phase = back;
   }

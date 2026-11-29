@@ -4,6 +4,8 @@
 import { int, pick, shuffle, chance, lerpT, sample } from '../rng.js';
 import * as S from '../svg.js';
 
+const range = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);
+
 export const NAMES = [
   ['Mia', 'she', 'her'], ['Ben', 'he', 'his'], ['Ava', 'she', 'her'], ['Sam', 'he', 'his'], ['Max', 'he', 'his'],
   ['Lily', 'she', 'her'], ['Omar', 'he', 'his'], ['Rosa', 'she', 'her'], ['Kai', 'he', 'his'], ['Nora', 'she', 'her'],
@@ -24,18 +26,18 @@ const MINUS = '−';
 const nOpts = (b) => (b < -0.4 ? 3 : 4);
 const num = (v, extra = {}) => ({ label: fmtN(v), value: v, ...extra });
 
-// Unique numeric options with the answer first.
+// Unique numeric options with the answer first. The distractors are the candidates given (likely
+// mistakes) and then the nearest numbers, split above and below the answer at random, so when the
+// options are shown in order the answer can be anywhere among them (not a pattern to learn).
 function numOpts(rng, ans, cands, n, { min = 0, max = Infinity } = {}) {
-  const out = [ans];
-  const seen = new Set([ans]);
-  for (const c of shuffle(rng, cands)) {
-    if (out.length >= n) break;
-    if (Number.isFinite(c) && c >= min && c <= max && !seen.has(c)) { seen.add(c); out.push(c); }
-  }
-  for (let d = 1; out.length < n && d < 1000; d++) {
-    for (const c of [ans + d, ans - d]) if (out.length < n && c >= min && c <= max && !seen.has(c)) { seen.add(c); out.push(c); }
-  }
-  return out;
+  const ok = (c) => Number.isFinite(c) && c >= min && c <= max && c !== ans;
+  const pool = shuffle(rng, [...new Set(cands.filter(ok))]);
+  const near = (dir) => { const out = []; for (let d = 1; out.length < n && d < 1000; d++) if (ok(ans + dir * d)) out.push(ans + dir * d); return out; };
+  const L = [...new Set([...pool.filter((c) => c < ans), ...near(-1)])];
+  const H = [...new Set([...pool.filter((c) => c > ans), ...near(1)])];
+  let nb = Math.min(Math.floor(rng() * n), L.length), na = n - 1 - nb;
+  if (na > H.length) { na = H.length; nb = Math.min(L.length, n - 1 - na); }
+  return [ans, ...L.slice(0, nb), ...H.slice(0, na)];
 }
 const numItem = (rng, ans, cands, n, o = {}) => numOpts(rng, ans, cands, n, o).map((v) => num(v));
 const person = (rng) => { const [name, p, pos] = pick(rng, NAMES); return { name, p, P: p[0].toUpperCase() + p.slice(1), pos }; };
@@ -712,16 +714,52 @@ const nf = [
     id: 'nf.equalparts', strand: 'nf', name: 'Equal parts (halves, fourths, thirds)', lo: 1.0, hi: 2.4,
     gen(b, rng) {
       const t = lerpT(b, 1.0, 2.4);
-      const n = t < 0.4 ? 2 : t < 0.7 ? 4 : 3;
+      const n = t < 0.35 ? 2 : t < 0.65 ? pick(rng, [2, 4]) : pick(rng, [2, 3, 4]);
       const word = { 2: 'halves', 3: 'thirds', 4: 'fourths' }[n];
-      const shape = pick(rng, n === 3 ? ['rect', 'circle'] : ['rect', 'circle']);
+      const one = { 2: 'one half', 3: 'one third', 4: 'one fourth' }[n];
+      const shape = pick(rng, ['rect', 'circle', 'bar']);
       const col = randColor(rng);
-      const unequal = { 2: [[1, 2], [2, 3]], 3: [[1, 1, 2], [1, 2, 3]], 4: [[1, 1, 1, 2], [1, 2, 2, 3]] }[n];
-      const others = [{ parts: pick(rng, unequal) }, { parts: n === 2 ? 3 : n === 3 ? 4 : 3 }, { parts: n === 2 ? 4 : 2 }];
+      const unequal = pick(rng, { 2: [[1, 2], [2, 3], [1, 3]], 3: [[1, 1, 2], [1, 2, 3], [2, 2, 1]], 4: [[1, 1, 1, 2], [1, 2, 2, 3], [2, 1, 1, 2]] }[n]);
+      const pic = (parts, shaded = 0) => ({ label: '', svg: S.fractionSVG({ shape, parts, shaded, color: col }) });
+      const kind = pick(rng, t < 0.3 ? ['which', 'equal', 'count'] : ['which', 'equal', 'count', 'name', 'shaded']);
+      if (kind === 'equal') {
+        const eq = chance(rng, 0.5);
+        const yes = { label: 'Yes', emoji: '👍', say: 'yes' }, no = { label: 'No', emoji: '👎', say: 'no' };
+        return {
+          prompt: 'Are the parts equal?', say: 'Is this shape cut into equal parts?', visual: { svg: pic(eq ? n : unequal).svg },
+          options: eq ? [yes, no] : [no, yes], fixedOrder: true, rightAt: eq ? 0 : 1,
+          why: eq ? `All ${n} parts are the same size, so they are equal parts.` : 'The parts are not all the same size, so they are not equal parts.', key: `eqe${eq ? n : unequal.join('')}${shape}`,
+        };
+      }
+      if (kind === 'count') {
+        const m = pick(rng, t < 0.5 ? [2, 3, 4] : [2, 3, 4, 6, 8]);
+        return {
+          prompt: 'How many equal parts?', say: 'How many equal parts is the shape cut into?', visual: { svg: pic(m).svg },
+          options: numItem(rng, m, [m - 1, m + 1, m + 2, m * 2], 3, { min: 2 }), sortOptions: true,
+          why: `Count the parts: there are ${m}.`, key: `eqc${m}${shape}`,
+        };
+      }
+      if (kind === 'name') {
+        const names = ['one half', 'one third', 'one fourth'];
+        return {
+          prompt: 'What is the shaded part called?', say: 'The shape is cut into equal parts. What is the shaded part called?', visual: { svg: pic(n, 1).svg },
+          options: [one, ...names.filter((x) => x !== one)].map((l) => ({ label: l })),
+          why: `The shape has ${n} equal parts, and one is shaded: ${one}.`, key: `eqn${n}${shape}`,
+        };
+      }
+      if (kind === 'shaded') {
+        const m = n === 2 ? 4 : 2;
+        return {
+          prompt: `Which shows ${one} shaded?`, say: `Which shape has ${one} shaded?`,
+          options: [pic(n, 1), pic(m, 1), pic(unequal, 1)],
+          why: `${one[0].toUpperCase() + one.slice(1)} means one of ${n} equal parts.`, key: `eqs${n}${shape}${unequal.join('')}`,
+        };
+      }
+      const others = [unequal, n === 2 ? 3 : n === 3 ? 4 : 3, n === 2 ? 4 : 2];
       return {
         prompt: `Which shape shows ${word}?`, say: `Which shape is cut into ${word}, ${n} equal parts?`,
-        options: [{ label: '', svg: S.fractionSVG({ shape, parts: n, shaded: 0, color: col }) }, ...others.slice(0, 3).map((o) => ({ label: '', svg: S.fractionSVG({ shape, parts: o.parts, shaded: 0, color: col }) }))],
-        why: `${word[0].toUpperCase() + word.slice(1)} means ${n} parts that are all the same size.`, key: `eq${n}${shape}`,
+        options: [pic(n), ...others.map((p) => pic(p))],
+        why: `${word[0].toUpperCase() + word.slice(1)} means ${n} parts that are all the same size.`, key: `eqw${n}${shape}${unequal.join('')}`,
       };
     },
   },
@@ -729,13 +767,25 @@ const nf = [
     id: 'nf.name', strand: 'nf', name: 'Name the fraction', lo: 2.2, hi: 3.4,
     gen(b, rng) {
       const t = lerpT(b, 2.2, 3.4);
-      const n = pick(rng, t < 0.5 ? [2, 3, 4] : [3, 4, 6, 8]), k = t < 0.5 ? 1 : int(rng, 1, n - 1);
-      const shape = pick(rng, ['rect', 'circle', 'bar']);
+      const n = pick(rng, t < 0.5 ? [2, 3, 4] : [3, 4, 6, 8]), k = t < 0.25 ? 1 : int(rng, 1, n - 1);
+      const shape = pick(rng, ['rect', 'circle', 'bar']), col = randColor(rng);
+      if (chance(rng, 0.35)) { // the other way round: which picture shows the fraction?
+        const pic = (parts, shaded) => ({ label: '', svg: S.fractionSVG({ shape, parts, shaded, color: col }) });
+        const wrong = [[n, n - k], [n + 1, k], [n - 1 > 1 ? n - 1 : n + 2, Math.min(k, n - 2 > 0 ? n - 2 : 1)]].filter(([d, s]) => !(d === n && s === k) && s > 0 && s < d);
+        const seen = new Set([`${n}/${k}`]);
+        const opts = [pic(n, k), ...wrong.filter(([d, s]) => (seen.has(`${d}/${s}`) ? false : seen.add(`${d}/${s}`))).map(([d, s]) => pic(d, s))].slice(0, 3);
+        if (opts.length >= 2) {
+          return {
+            prompt: `Which shows ${k}/${n}?`, say: `Which shape has ${fracSay(k, n)} shaded?`,
+            options: opts, why: `${k}/${n} means ${k} of ${n} equal parts are shaded.`, key: `fnp${k}/${n}${shape}`,
+          };
+        }
+      }
       const opts = [frac(k, n), frac(n - k === k ? (k + 1) % n || 1 : n - k, n), frac(k, n + 1 === 5 ? 6 : n + 1), frac(Math.max(1, n - k), Math.max(2, k === n - k ? n + 2 : n))];
       if (k !== n - k && n - k > 0) opts.push(frac(k, n - k));
       const seen = new Set(); const uniq = opts.filter((o) => (seen.has(o.label) ? false : seen.add(o.label)));
       return {
-        prompt: 'What fraction is shaded?', say: 'What fraction of the shape is shaded?', visual: { svg: S.fractionSVG({ shape, parts: n, shaded: k, color: randColor(rng) }) },
+        prompt: 'What fraction is shaded?', say: 'What fraction of the shape is shaded?', visual: { svg: S.fractionSVG({ shape, parts: n, shaded: k, color: col }) },
         options: uniq.slice(0, 4), why: `${k} of the ${n} equal parts ${k === 1 ? 'is' : 'are'} shaded: ${k}/${n}.`, key: `fn${k}/${n}${shape}`,
       };
     },
@@ -744,14 +794,31 @@ const nf = [
     id: 'nf.numberline', strand: 'nf', name: 'Fractions on a number line', lo: 3.0, hi: 3.8,
     gen(b, rng) {
       const t = lerpT(b, 3.0, 3.8);
-      const n = pick(rng, [2, 3, 4, 6, 8]), k = t < 0.45 ? 1 : int(rng, 1, n - 1);
-      const opts = [frac(k, n), frac(k, n + 1), frac(Math.min(k + 1, n), n === k + 1 ? n + 1 : n), frac(n - k === k ? k + 1 : n - k, n)];
-      const seen = new Set(); const uniq = opts.filter((o) => (seen.has(o.label) || o.frac[0] === 0 ? false : seen.add(o.label)));
+      const n = pick(rng, t < 0.3 ? [2, 3, 4] : [2, 3, 4, 6, 8]);
+      const kind = n >= 3 && chance(rng, 0.35) ? 'where' : t >= 0.5 && chance(rng, 0.35) ? 'past1' : 'dot';
+      if (kind === 'where') { // three labelled points: which one is at k/n?
+        const spots = sample(rng, range(1, n - 1), Math.min(3, n - 1));
+        const k = spots[0];
+        const letters = shuffle(rng, ['A', 'B', 'C']).slice(0, spots.length);
+        const sorted = [...spots].sort((x, y) => x - y);
+        const name = (s) => letters[sorted.indexOf(s)];
+        return {
+          prompt: `Which point is at ${k}/${n}?`, say: `Which point is at ${fracSay(k, n)}?`,
+          visual: { svg: S.numberLineSVG({ min: 0, max: 1, div: n, labels: 'whole', points: sorted.map((s) => ({ v: s / n, label: name(s) })) }) },
+          options: [name(k), ...spots.slice(1).map(name)].map((l) => ({ label: l, say: l })),
+          why: `From 0 to 1 is cut into ${n} equal parts. ${k}/${n} is ${k} part${k > 1 ? 's' : ''} from 0: point ${name(k)}.`, key: `flw${k}/${n}${sorted.join('')}`,
+        };
+      }
+      const max = kind === 'past1' ? 2 : 1;
+      const k = kind === 'past1' ? int(rng, n + 1, 2 * n - 1) : t < 0.3 && n > 2 && chance(rng, 0.5) ? 1 : int(rng, 1, n - 1);
+      const opts = [frac(k, n), frac(k, n + 1), frac(k + 1, n), frac(k - 1, n), frac(n - k === k ? k + 1 : Math.abs(n - k) || k + 2, n)];
+      const seen = new Set(); const uniq = opts.filter((o) => (seen.has(o.label) || o.frac[0] <= 0 ? false : seen.add(o.label)));
       while (uniq.length < 3) { const extra = frac(1, uniq.length + 6); if (!seen.has(extra.label)) { seen.add(extra.label); uniq.push(extra); } }
       return {
         prompt: 'What fraction is at the dot?', say: 'What fraction is at the dot on the number line?',
-        visual: { svg: S.numberLineSVG({ min: 0, max: 1, div: n, labels: 'whole', points: [{ v: k / n }] }) },
-        options: uniq.slice(0, 4), why: `From 0 to 1 is cut into ${n} equal parts. The dot is ${k} part${k > 1 ? 's' : ''} from 0: ${k}/${n}.`, key: `fl${k}/${n}`,
+        visual: { svg: S.numberLineSVG({ min: 0, max, div: n, labels: 'whole', points: [{ v: k / n }] }) },
+        options: [uniq[0], ...shuffle(rng, uniq.slice(1)).slice(0, 3)],
+        why: `Each whole is cut into ${n} equal parts. The dot is ${k} part${k > 1 ? 's' : ''} from 0: ${k}/${n}.`, key: `fl${k}/${n}`,
       };
     },
   },
@@ -840,11 +907,20 @@ const md = [
     id: 'md.compare', strand: 'md', name: 'Compare size and length', lo: -0.9, hi: 0.4,
     gen(b, rng) {
       const t = lerpT(b, -0.9, 0.4);
-      if (t < 0.4) {
-        const pairs = [['🐘', '🐭', 'bigger', 'The elephant is much bigger than the mouse.'], ['🐳', '🐟', 'bigger', 'The whale is bigger.'], ['🦒', '🐢', 'taller', 'The giraffe is taller.'], ['🏠', '🐕', 'bigger', 'The house is bigger.'], ['🐭', '🐻', 'smaller', 'The mouse is smaller.'], ['🐜', '🐄', 'smaller', 'The ant is smaller.']];
-        const [big, small, word, why] = pick(rng, pairs);
-        const ans = word === 'smaller' ? big : big;
-        return { prompt: `Which one is ${word}?`, say: `Which one is ${word}?`, options: [{ label: '', emoji: ans }, { label: '', emoji: small }], why, key: `sz${big}${small}` };
+      if (t < 0.25 || (t < 0.45 && chance(rng, 0.5))) {
+        // [the big one, the small one, big word, small word]; the pictures are the same size, the things aren't
+        const pairs = [['🐘', '🐭'], ['🐳', '🐟'], ['🏠', '🐕'], ['🐻', '🐭'], ['🐄', '🐜'], ['🐴', '🐰'], ['🚌', '🚲'], ['🌳', '🌷'], ['✈️', '🐦'], ['🦕', '🦎'], ['🐋', '🦀'], ['🍉', '🍒'], ['🚂', '🚗'], ['🐯', '🐱'], ['🐮', '🐔'], ['🚢', '⛵'], ['🍎', '🫐'], ['🐶', '🐜'], ['🦒', '🐢', 'taller', 'shorter'], ['🌲', '🌼', 'taller', 'shorter'], ['🏢', '🏠', 'taller', 'shorter'], ['🦒', '🐇', 'taller', 'shorter']];
+        const [bigE, smallE, bw = 'bigger', sw = 'smaller'] = pick(rng, pairs);
+        const askBig = chance(rng, 0.5), word = askBig ? bw : sw, ans = askBig ? bigE : smallE;
+        return { prompt: `Which one is ${word}?`, say: `Which one is ${word}?`, options: [{ label: '', emoji: ans }, { label: '', emoji: askBig ? smallE : bigE }], why: `Think about the real things, not the pictures: that one is much ${word}.`, key: `sz${bigE}${smallE}${word}` };
+      }
+      if (t < 0.6 && chance(rng, 0.6)) { // the same picture three times: which is the biggest?
+        const e = pick(rng, ['🍎', '⚽', '🐶', '⭐', '🎈', '🐟', '🍪', '🌸', '🚗', '🐸', '🧸', '🍩']);
+        const biggest = chance(rng, 0.5);
+        const sizes = [34, 56, 84];
+        const pic = (px) => ({ label: '', svg: `<svg viewBox="0 0 100 100" class="qsvg"><text x="50" y="54" font-size="${px}" text-anchor="middle" dominant-baseline="middle">${e}</text></svg>`, value: px });
+        const ans = biggest ? 84 : 34;
+        return { prompt: `Which one is the ${biggest ? 'biggest' : 'smallest'}?`, say: `Which one is the ${biggest ? 'biggest' : 'smallest'}?`, options: [pic(ans), ...sizes.filter((s) => s !== ans).map(pic)], why: `Look at how much space each one takes up.`, key: `sz3${e}${biggest}` };
       }
       const max = 8, lens = sample(rng, [2, 3, 4, 5, 6, 7, 8], 3);
       const kind = pick(rng, ['pencil', 'crayon', 'ribbon', 'worm']);

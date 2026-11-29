@@ -7,7 +7,10 @@ import {
   Chess, FreeBoard, chooseMove, playerFor, OPPONENTS, START_FEN, WHITE, BLACK, PAWN, KNIGHT, BISHOP, ROOK, QUEEN,
   F_CAP, F_EP, F_CASTLE_K, F_CASTLE_Q, F_PROMO, mFrom, mTo, mFlags, mPromo, sqName,
 } from './chess.js';
-import { BOARDS, isUnlocked, boardsOpen, boardFor, DRAGON_START, dragonAfter } from './chess-rewards.js';
+import { BOARDS, BADGES, badgesFor, isUnlocked, boardsOpen, boardFor, DRAGON_START, dragonAfter } from './chess-rewards.js';
+import { PUZZLES } from './chess-puzzles.js';
+
+const PUZZLE_OPP = { id: 'puzzles', name: 'Puzzles', emoji: '🧩', level: 0, blurb: 'Find checkmate in one move' };
 import { pieceSVG } from './chess-pieces.js';
 import { sfx } from './sfx.js';
 import { speak, speakParts } from './speech.js';
@@ -94,6 +97,8 @@ export class ChessGame {
       this.last = s.free?.last || null;
     } else {
       this.opp = OPPONENTS.find((o) => o.id === s.opp) || OPPONENTS[0];
+      this.puzzleMode = s.mode === 'puzzles';
+      if (this.puzzleMode) { this.opp = PUZZLE_OPP; s.fen = this.puzzleFen(); }
       if (s.fen) { try { this.game = new Chess(s.fen); } catch { this.game = null; } }
       if (this.game && this.game.outcome(this.repeats())) this.game = null;
       if (!this.game) s.fen = null;
@@ -104,7 +109,7 @@ export class ChessGame {
   save() {
     const s = this.state;
     if (this.free) s.free = this.game ? { ...this.game.save(), last: this.last } : null;
-    else { s.fen = this.game ? this.game.fen() : null; s.opp = this.opp.id; s.last = this.last; }
+    else { s.fen = this.game ? this.game.fen() : null; if (!this.puzzleMode) s.opp = this.opp.id; s.last = this.last; }
     store.saveSoon();
   }
 
@@ -228,11 +233,11 @@ export class ChessGame {
     const set = (bar, sel, v, html = false) => { const e = bar.querySelector(sel); if (html) e.innerHTML = v; else e.textContent = v; };
     set(this.oppBar, '.cav', this.opp.emoji);
     set(this.oppBar, '.cnm', this.opp.name);
-    set(this.oppBar, '.clvl', this.free ? '' : this.opp.adaptive ? String(this.dragonRating()) : '★'.repeat(this.opp.level));
+    set(this.oppBar, '.clvl', this.free ? '' : this.puzzleMode ? `${this.state.puzzle?.solved || 0} solved` : this.opp.adaptive ? String(this.dragonRating()) : '★'.repeat(this.opp.level));
     this.oppBar.querySelector('.clvl').classList.toggle('num', !this.free && !!this.opp.adaptive);
     set(this.meBar, '.cav', this.player.avatar || '🙂');
     set(this.meBar, '.cnm', this.player.name);
-    const c = this.captured();
+    const c = this.puzzleMode ? { byWhite: '', byBlack: '', adv: 0 } : this.captured(); // a puzzle starts mid-game: nothing was "caught"
     set(this.oppBar, '.ccap', c.byBlack, true);
     set(this.meBar, '.ccap', c.byWhite, true);
     set(this.meBar, '.cadv', this.free ? (this.game ? `${16 - this.game.count(BLACK)}/16` : '') : c.adv > 0 ? `+${c.adv}` : '');
@@ -257,7 +262,7 @@ export class ChessGame {
     me.textContent = op.textContent = '';
     this.meBar.classList.toggle('turn', kind === 'yours' || kind === 'incheck');
     this.oppBar.classList.toggle('turn', kind === 'thinking');
-    if (kind === 'yours') me.textContent = 'Your move!';
+    if (kind === 'yours') me.textContent = this.puzzleMode ? 'Mate in one!' : 'Your move!';
     else if (kind === 'incheck') { me.textContent = 'Check!'; me.classList.add('red'); }
     else if (kind === 'thinking') op.textContent = this.free ? 'hopping…' : 'thinking…';
   }
@@ -327,6 +332,11 @@ export class ChessGame {
     for (;;) {
       if (this.aborted) return;
       if (!this.game) { await this.newGame(); continue; }
+      if (this.puzzleMode) {
+        const r = await this.puzzleTurn();
+        if (r === 'new') { this.game = null; this.last = null; this.save(); continue; }
+        return;
+      }
       if (this.game.turn === BLACK) { await this.robotTurn(); continue; }
       const r = await this.kidTurn();
       if (!r) return;
@@ -356,6 +366,74 @@ export class ChessGame {
     return 'moved';
   }
   dragonRating() { return this.state.dragon?.r ?? DRAGON_START; }
+
+  // ------------------------------------------------------------ puzzles: find the checkmate (two tries)
+  puzzleFen() { const P = (this.state.puzzle ||= { i: 0, solved: 0 }); return PUZZLES[P.i % PUZZLES.length][0]; }
+  async puzzleTurn() {
+    const s = this.state, P = (s.puzzle ||= { i: 0, solved: 0 });
+    const [fen, sol] = PUZZLES[P.i % PUZZLES.length];
+    const reset = () => { this.game = new Chess(fen); this.last = null; this.renderAll(); };
+    if (this.game.fen() !== fen) reset();
+    this.saidTurn = true;
+    this.flash('🧩 Find checkmate in one move!');
+    speak(CHESS.puzzle);
+    clearTimeout(this.flashT);
+    this.flashT = setTimeout(() => { if (this.flashEl.textContent.startsWith('🧩')) this.flash(''); }, 2200); // then out of the way of the pieces
+    let solved = false;
+    for (let tries = 0; tries < 2 && !solved; tries++) {
+      const r = await this.kidTurn();
+      if (!r || r === 'new') return r;
+      if (this.game.outcome()?.result === 'checkmate') {
+        solved = true;
+        P.solved++;
+        sfx.win();
+        const rr = this.fx.getBoundingClientRect();
+        burst(this.fx, rr.width / 2, rr.height * 0.4, { n: 30, spread: 200 });
+        this.flash(`Checkmate! ${P.solved} puzzle${P.solved === 1 ? '' : 's'} solved ⭐`);
+        speak(CHESS.puzzleSolved);
+        this.award(badgesFor(s, { puzzles: P.solved }));
+      } else {
+        sfx.bad();
+        this.flash(tries ? 'Here is the checkmate:' : 'Not checkmate. Look again!');
+        speak(tries ? CHESS.puzzleShow : CHESS.puzzleAgain);
+        if (!(await this.sleep(1100))) return null;
+        reset();
+        if (tries) { if (!(await this.sleep(400))) return null; await this.play(sol); }
+      }
+    }
+    P.i++;
+    this.save();
+    store.saveSoon();
+    if (!(await this.sleep(1700))) return null;
+    this.game = new Chess(this.puzzleFen()); // the next one, ready for the next right answer
+    this.last = null;
+    this.renderAll();
+    this.flash('');
+    return 'moved';
+  }
+
+  // ------------------------------------------------------------ badges
+  award(ids) {
+    if (!ids?.length) return;
+    const s = this.state;
+    s.badges ||= {};
+    for (const id of ids) s.badges[id] = Date.now();
+    (this.newBadges ||= []).push(...ids);
+    const b = BADGES.find((x) => x.id === ids[ids.length - 1]);
+    this.toast(`🏅 New badge: ${b.icon} ${b.name}!`);
+    sfx.star();
+    store.saveSoon();
+  }
+  toast(text) {
+    let t = this.scene.querySelector('.ctoast');
+    if (!t) { t = document.createElement('div'); t.className = 'ctoast'; this.scene.appendChild(t); }
+    t.textContent = text;
+    t.classList.remove('show');
+    void t.offsetWidth;
+    t.classList.add('show');
+    clearTimeout(this.toastT);
+    this.toastT = setTimeout(() => t.classList.remove('show'), 2600);
+  }
   // Ask the engine for the animal's move (in the worker when there is one).
   think(params) {
     const fen = this.game.fen(), seen = this.state.keys.slice();
@@ -390,6 +468,7 @@ export class ChessGame {
   async play(m, dropped = false) {
     const g = this.game, from = mFrom(m), to = mTo(m), fl = mFlags(m);
     const mover = g.board[from];
+    if (!this.free && !(mover & 8)) this.award(badgesFor(this.state, { castle: !!(fl & (F_CASTLE_K | F_CASTLE_Q)), promote: !!(fl & F_PROMO), ep: !!(fl & F_EP) }));
     const capSq = fl & F_EP ? to + (mover & 8 ? 16 : -16) : fl & F_CAP ? to : -1;
     const el = this.pcs.get(from);
     g.make(m);
@@ -455,6 +534,11 @@ export class ChessGame {
       this.state.games = (this.state.games || 0) + 1;
       this.state.keys = [];
     }
+    if (kind === 'win' || kind === 'caught') {
+      const last = !this.free && this.last ? this.game.board[this.last[1]] & 7 : 0;
+      const moves = this.free ? 99 : +this.game.fen().split(' ')[5] || 0;
+      this.award(badgesFor(this.state, { kind, opp: this.opp.id, mateBy: { [KNIGHT]: 'knight', [PAWN]: 'pawn' }[last] || '', moves, dragonBefore: dragon?.before ?? 0 }));
+    }
     this.game = null;
     this.last = null;
     this.save();
@@ -475,6 +559,11 @@ export class ChessGame {
       const note = up ? 'It will play stronger next time!' : down ? 'It will go a little easier next time.' : 'It stays the same.';
       extra += `<div class="cr-rating"><span>${o.emoji}</span><span>Dragon's level <b>${dragon.before}</b> ${up || down ? `→ <b class="${up ? 'up' : 'down'}">${dragon.after}</b>` : ''}</span><small>${note}</small></div>`;
       sayMore.push(CHESS.dragon(dragon.after, note));
+    }
+    const fresh = (this.newBadges || []).splice(0);
+    if (fresh.length) {
+      extra += `<div class="cr-badges">${fresh.map((id) => { const b = BADGES.find((x) => x.id === id); return `<span><i>${b.icon}</i>${esc(b.name)}</span>`; }).join('')}</div>`;
+      sayMore.push(CHESS.badge);
     }
     const cover = this.cover(`<div class="cpanel cres ${kind}"><div class="cr-big">${big}</div><h2>${esc(title)}</h2><p>${esc(line)}</p>${extra}<button class="btn primary big cgo">New game ▶</button></div>`);
     if (kind === 'win' || kind === 'caught') {
@@ -501,8 +590,10 @@ export class ChessGame {
     } else {
       const pick = await this.pickOpponent();
       if (!pick) return;
+      this.puzzleMode = pick === PUZZLE_OPP;
+      this.state.mode = this.puzzleMode ? 'puzzles' : 'game';
       this.opp = pick;
-      this.game = new Chess(START_FEN);
+      this.game = new Chess(this.puzzleMode ? this.puzzleFen() : START_FEN);
       this.state.keys = [this.game.key()];
     }
     this.last = null;
@@ -527,9 +618,14 @@ export class ChessGame {
       const open = stars >= b.stars;
       return `<button class="cp-board${open ? '' : ' locked'}${b.id === this.theme.id ? ' on' : ''}" data-b="${b.id}" style="${swatch(b)}" aria-label="${b.name} board">${open ? '' : `<i>🔒${b.stars}⭐</i>`}</button>`;
     }).join('');
-    const cover = this.cover(`<div class="cpanel cpick"><h2>Who do you want to play?</h2><div class="cp-list">${opps}</div><div class="cp-boards"><span>Board</span>${boards}</div><p class="cp-note">You play white and go first. Answer a question to make each move. Beat an animal to unlock the next one!</p></div>`);
+    const P = s.puzzle || { solved: 0 };
+    const puzzles = `<button class="cp-opp cp-puzzles" data-id="puzzles"><span class="cp-em">🧩</span><span class="cp-txt"><b>Puzzles</b><small>Find checkmate in one move${P.solved ? ` · ${P.solved} solved` : ''}</small></span></button>`;
+    const have = s.badges || {};
+    const shelf = `<div class="cp-badges"><button class="cp-bbtn">🏅 Badges <b>${Object.keys(have).length}</b> of ${BADGES.length} ▾</button><div class="cp-blist">${BADGES.map((b) => `<span class="${have[b.id] ? 'got' : ''}"><i>${b.icon}</i>${esc(b.name)}</span>`).join('')}</div></div>`;
+    const cover = this.cover(`<div class="cpanel cpick"><h2>Who do you want to play?</h2><div class="cp-list">${opps}${puzzles}</div><div class="cp-boards"><span>Board</span>${boards}</div>${shelf}<p class="cp-note">You play white and go first. Answer a question to make each move. Beat an animal to unlock the next one!</p></div>`);
     speak(CHESS.whoToPlay);
     return this.until((done) => cover.addEventListener('click', (e) => {
+      if (e.target.closest('.cp-bbtn')) { sfx.tap(); cover.querySelector('.cp-badges').classList.toggle('open'); return; }
       const bb = e.target.closest('.cp-board');
       if (bb) {
         const b = BOARDS.find((x) => x.id === bb.dataset.b);
@@ -552,7 +648,7 @@ export class ChessGame {
         return;
       }
       sfx.tap();
-      done(OPPONENTS.find((o) => o.id === ob.dataset.id));
+      done(ob.dataset.id === 'puzzles' ? PUZZLE_OPP : OPPONENTS.find((o) => o.id === ob.dataset.id));
     })).then((v) => { cover.remove(); return v; });
   }
   async askNewGame() {
@@ -676,6 +772,8 @@ export class ChessGame {
       phase: () => (this.moveDone ? 'move' : this.status),
       moves: () => (this.moveDone ? this.legal.map((m) => [sqName(mFrom(m)), sqName(mTo(m)), mFlags(m)]) : []),
       fen: () => this.game?.fen() || null,
+      puzzle: () => (this.puzzleMode ? { ...(this.state.puzzle || {}), sol: PUZZLES[(this.state.puzzle?.i || 0) % PUZZLES.length][1] } : null),
+      badges: () => Object.keys(this.state.badges || {}),
     };
   }
 }

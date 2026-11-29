@@ -8,8 +8,8 @@ import { speak } from './speech.js';
 import { burst, centerIn, fitLabels, optionInner, esc } from './ui.js';
 import { Skin, Waits, COLORS } from './skin.js';
 import { store } from './store.js';
-import { STOPS, PRETEND, loadTrip, target, from, addFuel, pilotAfter, flightPlan } from './space.js';
-import { ROCKET_SVG, planetSVG, alienSVG } from './space-art.js';
+import { STOPS, PRETEND, DEEP, loadTrip, target, from, addFuel, pilotAfter, flightPlan, PARTS, PART_KINDS, wallet, owns, usePart, canBuy } from './space.js';
+import { rocketSVG, planetSVG, alienSVG } from './space-art.js';
 import { ROCKET } from './lines.js';
 
 const TAU = Math.PI * 2;
@@ -71,10 +71,11 @@ export class RocketGame extends Skin {
       <div class="rdest"></div>
       <div class="rbar"><span class="rb-from"></span><span class="rb-pips"></span><span class="rb-to"></span></div>
       <canvas class="rfly"></canvas>
-      <div class="rship">${ROCKET_SVG}</div>
+      <div class="rship">${rocketSVG(this.trip.parts)}</div>
       <div class="layer"></div>
       <div class="rdust" aria-label="Stars grabbed"><b>★</b><span>0</span></div>
       <button class="mbtn rmap" aria-label="Space map">🗺️</button>
+      <button class="mbtn rgarage${canBuy(this.trip) ? ' has-new' : ''}" aria-label="Rocket garage">🔧</button>
       <div class="rhint hidden">👆 Drag to steer!</div>
       <div class="mbanner hidden"></div><div class="fx"></div></div>`;
     const q = (s) => this.stage.querySelector(s);
@@ -89,6 +90,7 @@ export class RocketGame extends Skin {
     this.hint = q('.rhint');
     this.dustEl = q('.rdust span');
     q('.rmap').addEventListener('click', () => this.map());
+    q('.rgarage').addEventListener('click', () => this.garage());
     this.bindSteering();
     this.resize();
     this.ro = new ResizeObserver(() => this.resize());
@@ -148,7 +150,7 @@ export class RocketGame extends Skin {
   async intro() {
     this.phase = 'intro';
     const s = target(this.trip);
-    const c = this.cover(`<div class="cpanel rpanel"><div class="rp-art">${planetSVG(s.id)}<div class="rp-ship">${ROCKET_SVG}</div></div><h2>Let's fly to ${esc(s.name)}!</h2>
+    const c = this.cover(`<div class="cpanel rpanel"><div class="rp-art">${planetSVG(s.id)}<div class="rp-ship">${rocketSVG(this.trip.parts)}</div></div><h2>Let's fly to ${esc(s.name)}!</h2>
       <p>Every answer fills your rocket with fuel. Then steer: grab the stars ★ and dodge the rocks!</p><button class="btn primary big r-ok">Blast off! 🚀</button></div>`);
     this.say(ROCKET.intro(s.name));
     await this.tapIn(c, '.r-ok');
@@ -372,11 +374,13 @@ export class RocketGame extends Skin {
     this.phase = 'map';
     const t = this.trip;
     const met = new Map(t.friends.map((f) => [`${f.stop}:${f.lap}`, f]));
+    const last = new Map(t.friends.map((f) => [f.stop, f])); // the latest friend at each stop
+    const head = (i) => (i === 0 ? '<h3 class="rm-sec">Our solar system</h3>' : i === PRETEND ? '<h3 class="rm-sec">Pretend planets</h3>' : i === DEEP ? '<h3 class="rm-sec">Deep space</h3>' : '');
     const tiles = STOPS.map((s, i) => {
-      const f = met.get(`${s.id}:${t.lap}`) || (t.lap > 1 && i < PRETEND ? met.get(`${s.id}:1`) : null);
+      const f = met.get(`${s.id}:${t.lap}`) || last.get(s.id) || null;
       const here = i === t.leg;
-      const known = f || here || i <= t.leg + 1 || (t.lap > 1 && i < PRETEND);
-      return `<div class="rm-stop${here ? ' here' : ''}${f ? ' met' : ''}${s.pretend && known ? ' pretend' : ''}">
+      const known = f || here || (i <= t.leg + 1 && (t.lap === 1 || i >= PRETEND)) || (t.lap > 1 && i < PRETEND);
+      return `${head(i)}<div class="rm-stop${here ? ' here' : ''}${f ? ' met' : ''}${s.pretend && known ? ' pretend' : ''}">
         <div class="rm-pl">${known ? planetSVG(s.id, { cls: 'mini' }) : '<span class="rm-q">?</span>'}${f ? `<span class="rm-al">${alienSVG(f, { cls: 'mini' })}</span>` : ''}</div>
         <b>${known ? esc(s.short || s.name) : '???'}</b>${f ? `<i>${esc(f.name)}</i>` : here ? `<i>🚀 ${t.fuel}/${s.dist}</i>` : s.pretend && known ? '<i>pretend</i>' : ''}</div>`;
     }).join('');
@@ -385,6 +389,41 @@ export class RocketGame extends Skin {
       <div class="rm-stops">${tiles}</div><button class="btn primary big r-ok">Back</button></div>`);
     sfx.tap();
     await this.tapIn(c, '.r-ok');
+    this.closeCover(c);
+    this.phase = back;
+  }
+
+  // 🔧 the garage: rocket parts bought with the stars grabbed while flying
+  async garage() {
+    if (this.coverOpen || this.busy || this.flying) return;
+    const back = this.phase;
+    this.phase = 'garage';
+    const t = this.trip;
+    const c = this.cover(`<div class="cpanel rpanel rgarage-panel"><h2>🔧 Rocket garage</h2><p class="mp-note"><b class="rg-wallet"></b></p>
+      <div class="rg-ship"></div><div class="rg-kinds"></div><button class="btn primary big r-ok">Done</button></div>`);
+    const draw = () => {
+      c.querySelector('.rg-wallet').textContent = `★ ${wallet(t)} stars to spend`;
+      c.querySelector('.rg-ship').innerHTML = rocketSVG(t.parts);
+      c.querySelector('.rg-kinds').innerHTML = PART_KINDS.map(([kind, label]) => `<div class="rg-kind"><h3>${label}</h3><div class="rg-list">${PARTS[kind].map((p) => {
+        const have = owns(t, kind, p.id), on = t.parts[kind] === p.id, afford = wallet(t) >= p.cost;
+        return `<button class="rg-part${on ? ' on' : ''}${have ? ' owned' : ''}" data-kind="${kind}" data-id="${p.id}" ${!have && !afford ? 'disabled' : ''}>
+          <span class="rg-pic">${rocketSVG({ ...t.parts, [kind]: p.id })}</span><b>${esc(p.name)}</b><small>${on ? '✓ on' : have ? 'tap to use' : `★ ${p.cost}`}</small></button>`;
+      }).join('')}</div></div>`).join('');
+    };
+    draw();
+    sfx.tap();
+    for (;;) {
+      const b = await this.tapIn(c, '.r-ok, .rg-part');
+      if (!b || b.classList.contains('r-ok')) break;
+      const bought = !owns(t, b.dataset.kind, b.dataset.id);
+      if (usePart(t, b.dataset.kind, b.dataset.id)) {
+        if (bought) { sfx.win(); const r = b.getBoundingClientRect(); burst(this.fx, r.left + r.width / 2 - this.fx.getBoundingClientRect().left, r.top - this.fx.getBoundingClientRect().top, { n: 14, spread: 90 }); }
+        store.saveSoon();
+        this.ship.innerHTML = rocketSVG(t.parts);
+        draw();
+      }
+    }
+    this.stage.querySelector('.rgarage')?.classList.toggle('has-new', canBuy(t));
     this.closeCover(c);
     this.phase = back;
   }

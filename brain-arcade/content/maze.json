@@ -1068,6 +1068,726 @@
    ],
    "answer": 1,
    "why": "Some people supported it and others opposed it."
+  },
+  {
+   "id": "m090",
+   "g": 0.8,
+   "text": "The hen sat on the ___.",
+   "options": [
+    "nest",
+    "moon",
+    "fast"
+   ],
+   "answer": 0,
+   "why": "A hen sits on a nest."
+  },
+  {
+   "id": "m091",
+   "g": 0.9,
+   "text": "I can ___ the big red ball.",
+   "options": [
+    "nap",
+    "green",
+    "kick"
+   ],
+   "answer": 2,
+   "why": "You can kick a ball."
+  },
+  {
+   "id": "m092",
+   "g": 0.9,
+   "text": "A frog can hop and ___.",
+   "options": [
+    "drive",
+    "swim",
+    "wet"
+   ],
+   "answer": 1,
+   "why": "A frog can hop and swim."
+  },
+  {
+   "id": "m093",
+   "g": 1,
+   "text": "The bus is big and ___.",
+   "options": [
+    "sleepy",
+    "yellow",
+    "run"
+   ],
+   "answer": 1,
+   "why": "A bus can be big and yellow."
+  },
+  {
+   "id": "m094",
+   "g": 1.1,
+   "text": "Dad can ___ the pot on the stove.",
+   "options": [
+    "stir",
+    "sing",
+    "soft"
+   ],
+   "answer": 0,
+   "why": "Dad stirs the pot to mix the food."
+  },
+  {
+   "id": "m095",
+   "g": 1.1,
+   "text": "The sun comes up in the ___.",
+   "options": [
+    "spoon",
+    "quickly",
+    "morning"
+   ],
+   "answer": 2,
+   "why": "The sun comes up in the morning."
+  },
+  {
+   "id": "m096",
+   "g": 1.2,
+   "text": "I hear a bird ___ in the tree.",
+   "options": [
+    "melt",
+    "green",
+    "sing"
+   ],
+   "answer": 2,
+   "why": "Birds sing in trees."
+  },
+  {
+   "id": "m097",
+   "g": 1.2,
+   "text": "We read a ___ at bedtime.",
+   "options": [
+    "rock",
+    "book",
+    "gently"
+   ],
+   "answer": 1,
+   "why": "You read a book, not a rock."
+  },
+  {
+   "id": "m098",
+   "g": 1.3,
+   "text": "The snow was cold on my ___.",
+   "options": [
+    "toes",
+    "clouds",
+    "slowly"
+   ],
+   "answer": 0,
+   "why": "Snow can feel cold on your toes."
+  },
+  {
+   "id": "m099",
+   "g": 1.4,
+   "text": "My dog wags his tail when he is ___.",
+   "options": [
+    "happy",
+    "square",
+    "tail"
+   ],
+   "answer": 0,
+   "why": "A dog wags his tail when he is happy."
+  },
+  {
+   "id": "m100",
+   "g": 1.4,
+   "text": "Please close the ___ when you leave.",
+   "options": [
+    "grass",
+    "gently",
+    "door"
+   ],
+   "answer": 2,
+   "why": "You close a door."
+  },
+  {
+   "id": "m101",
+   "g": 1.5,
+   "text": "The kitchen smells sweet because the cookies are ___.",
+   "options": [
+    "barking",
+    "baking",
+    "oven"
+   ],
+   "answer": 1,
+   "why": "Cookies are baking, which makes the kitchen smell sweet."
+  },
+  {
+   "id": "m102",
+   "g": 1.6,
+   "text": "Ben rode his bike down the long, ___ road.",
+   "options": [
+    "sleepy",
+    "straight",
+    "quickly"
+   ],
+   "answer": 1,
+   "why": "A road can be long and straight."
+  },
+  {
+   "id": "m103",
+   "g": 1.6,
+   "text": "It is raining, so Mia grabbed her ___.",
+   "options": [
+    "raincoat",
+    "giraffe",
+    "happily"
+   ],
+   "answer": 0,
+   "why": "A raincoat keeps you dry in the rain."
+  },
+  {
+   "id": "m104",
+   "g": 1.7,
+   "text": "The baby bird is too small to ___ yet.",
+   "options": [
+    "bake",
+    "wing",
+    "fly"
+   ],
+   "answer": 2,
+   "why": "A baby bird is too small to fly."
+  },
+  {
+   "id": "m105",
+   "g": 1.7,
+   "text": "After the long race, the runners were very ___.",
+   "options": [
+    "wooden",
+    "quickly",
+    "tired"
+   ],
+   "answer": 2,
+   "why": "Runners are tired after a long race."
+  },
+  {
+   "id": "m106",
+   "g": 1.8,
+   "text": "Please ___ quietly in the library.",
+   "options": [
+    "float",
+    "whisper",
+    "library"
+   ],
+   "answer": 1,
+   "why": "In a library you whisper to stay quiet."
+  },
+  {
+   "id": "m107",
+   "g": 1.9,
+   "text": "Max wore a heavy coat because it was ___ outside.",
+   "options": [
+    "freezing",
+    "juicy",
+    "quickly"
+   ],
+   "answer": 0,
+   "why": "You wear a heavy coat when it is freezing."
+  },
+  {
+   "id": "m108",
+   "g": 1.9,
+   "text": "The airplane landed on the runway, and the passengers got ___.",
+   "options": [
+    "off",
+    "peach",
+    "slowly"
+   ],
+   "answer": 0,
+   "why": "Passengers get off the plane after it lands."
+  },
+  {
+   "id": "m109",
+   "g": 2,
+   "text": "Rosa was ___ when she found her missing mitten.",
+   "options": [
+    "wooden",
+    "quickly",
+    "happy"
+   ],
+   "answer": 2,
+   "why": "Rosa was happy to find her mitten."
+  },
+  {
+   "id": "m110",
+   "g": 2.1,
+   "text": "Sam planted a tiny seed. Every day he gave it water. Soon it grew into a ___.",
+   "options": [
+    "stone",
+    "flower",
+    "quickly"
+   ],
+   "answer": 1,
+   "why": "A seed with water grows into a flower."
+  },
+  {
+   "id": "m111",
+   "g": 2.1,
+   "text": "The bell rang at noon. The children ran out to the playground for ___.",
+   "options": [
+    "chimney",
+    "recess",
+    "quietly"
+   ],
+   "answer": 1,
+   "why": "Children go out to play at recess."
+  },
+  {
+   "id": "m112",
+   "g": 2.2,
+   "text": "Nina's team scored the last goal. The crowd stood up and ___.",
+   "options": [
+    "cheered",
+    "stirred",
+    "cheerful"
+   ],
+   "answer": 0,
+   "why": "A crowd cheers when a team scores."
+  },
+  {
+   "id": "m113",
+   "g": 2.2,
+   "text": "It was a hot summer day. The kids ran through the sprinkler to stay ___.",
+   "options": [
+    "wooden",
+    "coolly",
+    "cool"
+   ],
+   "answer": 2,
+   "why": "The water kept them cool on a hot day."
+  },
+  {
+   "id": "m114",
+   "g": 2.3,
+   "text": "Lucas could not swim at first. His mom taught him a little each day. Soon he could ___ across the pool.",
+   "options": [
+    "skate",
+    "slowly",
+    "swim"
+   ],
+   "answer": 2,
+   "why": "After lessons, Lucas could swim across the pool."
+  },
+  {
+   "id": "m115",
+   "g": 2.4,
+   "text": "Anya wanted to see the stars. She waited until the sun had set and it was ___.",
+   "options": [
+    "noon",
+    "night",
+    "nightly"
+   ],
+   "answer": 1,
+   "why": "Stars show up at night."
+  },
+  {
+   "id": "m116",
+   "g": 2.4,
+   "text": "Wind blew the leaves off the trees. They fell to the ground and made a big ___.",
+   "options": [
+    "pile",
+    "wheel",
+    "softly"
+   ],
+   "answer": 0,
+   "why": "Fallen leaves make a big pile."
+  },
+  {
+   "id": "m117",
+   "g": 2.5,
+   "text": "The class took a trip to the farm. A farmer showed them how to ___ a cow.",
+   "options": [
+    "milk",
+    "juggle",
+    "gently"
+   ],
+   "answer": 0,
+   "why": "A farmer can show how to milk a cow."
+  },
+  {
+   "id": "m118",
+   "g": 2.6,
+   "text": "Grandpa told a story about the old days. We sat close and listened to every ___.",
+   "options": [
+    "puddle",
+    "carefully",
+    "word"
+   ],
+   "answer": 2,
+   "why": "The children listened to every word of the story."
+  },
+  {
+   "id": "m119",
+   "g": 2.6,
+   "text": "Jin's bike had a flat tire. He could not ride it until his dad helped him ___ it.",
+   "options": [
+    "float",
+    "fix",
+    "fixed"
+   ],
+   "answer": 1,
+   "why": "Jin needed his dad to help him fix the tire."
+  },
+  {
+   "id": "m120",
+   "g": 2.7,
+   "text": "Tia was nervous about her speech. She took a deep breath and spoke ___.",
+   "options": [
+    "cheaply",
+    "clearly",
+    "clear"
+   ],
+   "answer": 1,
+   "why": "Tia spoke clearly after her deep breath."
+  },
+  {
+   "id": "m121",
+   "g": 2.7,
+   "text": "Kai worked hard on his model rocket. When it finally flew, he felt very ___ of himself.",
+   "options": [
+    "proud",
+    "tall",
+    "proudly"
+   ],
+   "answer": 0,
+   "why": "Kai felt proud because his rocket flew."
+  },
+  {
+   "id": "m122",
+   "g": 2.8,
+   "text": "A thick fog covered the road. The driver slowed down because she could not ___ far ahead.",
+   "options": [
+    "sing",
+    "seen",
+    "see"
+   ],
+   "answer": 2,
+   "why": "Fog makes it hard to see far ahead."
+  },
+  {
+   "id": "m123",
+   "g": 2.9,
+   "text": "Mei loved to draw. She filled a whole notebook with sketches of birds, trees, and ___.",
+   "options": [
+    "tomorrow",
+    "colorful",
+    "flowers"
+   ],
+   "answer": 2,
+   "why": "Mei drew birds, trees, and flowers."
+  },
+  {
+   "id": "m124",
+   "g": 2.9,
+   "text": "Max forgot his lunch at home. His friend Omar shared half of his sandwich. That was a very ___ thing to do.",
+   "options": [
+    "sleepy",
+    "kind",
+    "kindly"
+   ],
+   "answer": 1,
+   "why": "Sharing food is a kind thing to do."
+  },
+  {
+   "id": "m125",
+   "g": 3,
+   "text": "The path through the woods was narrow. We had to walk in a single ___.",
+   "options": [
+    "line",
+    "cloud",
+    "carefully"
+   ],
+   "answer": 0,
+   "why": "On a narrow path, people walk in a single line."
+  },
+  {
+   "id": "m126",
+   "g": 3.1,
+   "text": "The puppy loves to chew. To keep her shoes safe, Sara put them on a high ___.",
+   "options": [
+    "shelf",
+    "smile",
+    "highly"
+   ],
+   "answer": 0,
+   "why": "A high shelf keeps shoes out of its reach."
+  },
+  {
+   "id": "m127",
+   "g": 3.1,
+   "text": "The two brothers looked almost the same. Even their teachers sometimes ___ them up.",
+   "options": [
+    "painted",
+    "mixing",
+    "mixed"
+   ],
+   "answer": 2,
+   "why": "Teachers mixed them up because the brothers looked alike."
+  },
+  {
+   "id": "m128",
+   "g": 3.2,
+   "text": "The desert is very dry. Few plants can grow there because there is so little ___.",
+   "options": [
+    "music",
+    "rain",
+    "rainy"
+   ],
+   "answer": 1,
+   "why": "Deserts get very little rain."
+  },
+  {
+   "id": "m129",
+   "g": 3.2,
+   "text": "Kofi dreamed of being a pilot. He studied maps, learned about weather, and ___ hard every day.",
+   "options": [
+    "napped",
+    "trained",
+    "trainer"
+   ],
+   "answer": 1,
+   "why": "Kofi trained hard to become a pilot."
+  },
+  {
+   "id": "m130",
+   "g": 3.3,
+   "text": "Frogs begin life in the water as tadpoles. As they grow, they develop legs and ___ onto land.",
+   "options": [
+    "hop",
+    "hopping",
+    "hotly"
+   ],
+   "answer": 0,
+   "why": "Frogs with legs can hop onto land."
+  },
+  {
+   "id": "m131",
+   "g": 3.4,
+   "text": "Nora was nervous about the science fair. But after she practiced her talk, she felt much more ___.",
+   "options": [
+    "frozen",
+    "confidence",
+    "confident"
+   ],
+   "answer": 2,
+   "why": "Practice helped Nora feel confident."
+  },
+  {
+   "id": "m132",
+   "g": 3.4,
+   "text": "The explorers ran low on food. They decided to ___ their supplies so the food would last longer.",
+   "options": [
+    "decorate",
+    "conservation",
+    "conserve"
+   ],
+   "answer": 2,
+   "why": "To make food last longer, you conserve it, or use it carefully."
+  },
+  {
+   "id": "m133",
+   "g": 3.5,
+   "text": "The new game was so popular that stores sold out in one day. Everyone wanted to ___ a copy.",
+   "options": [
+    "bury",
+    "buy",
+    "buying"
+   ],
+   "answer": 1,
+   "why": "Popular games sell out because everyone wants to buy a copy."
+  },
+  {
+   "id": "m134",
+   "g": 3.6,
+   "text": "Clouds form when warm, moist air rises and cools. The water vapor then ___ into tiny drops.",
+   "options": [
+    "condenses",
+    "decorates",
+    "condensation"
+   ],
+   "answer": 0,
+   "why": "Cooled vapor condenses into tiny drops of water."
+  },
+  {
+   "id": "m135",
+   "g": 3.6,
+   "text": "Plants take in sunlight, water, and air. Using these, they make their own food in a process called ___.",
+   "options": [
+    "photosynthesis",
+    "hibernation",
+    "photosynthetic"
+   ],
+   "answer": 0,
+   "why": "Plants make food from sunlight in photosynthesis."
+  },
+  {
+   "id": "m136",
+   "g": 3.7,
+   "text": "Hana's grandmother grew up in a tiny village with no electricity. She often told stories about how people lived ___ it.",
+   "options": [
+    "pencil",
+    "quickly",
+    "without"
+   ],
+   "answer": 2,
+   "why": "The village had no electricity, so people lived without it."
+  },
+  {
+   "id": "m137",
+   "g": 3.7,
+   "text": "The bridge was built over a century ago. Despite its age, engineers say it is still ___ enough to carry heavy trucks.",
+   "options": [
+    "fragile",
+    "strong",
+    "strength"
+   ],
+   "answer": 1,
+   "why": "Despite its age means the bridge is still strong."
+  },
+  {
+   "id": "m138",
+   "g": 3.8,
+   "text": "Lena's team did not win the match, but she did not complain. Instead, she congratulated the winners and ___ to do better next time.",
+   "options": [
+    "revolved",
+    "resolved",
+    "resolve"
+   ],
+   "answer": 1,
+   "why": "Lena decided, or resolved, to do better."
+  },
+  {
+   "id": "m139",
+   "g": 3.9,
+   "text": "Whales are not fish. They breathe air, give birth to live babies, and ___ them with milk.",
+   "options": [
+    "feed",
+    "knit",
+    "feeding"
+   ],
+   "answer": 0,
+   "why": "Whales are mammals, so they feed their babies milk."
+  },
+  {
+   "id": "m140",
+   "g": 3.9,
+   "text": "The inventor tried dozens of designs. Each failure taught her something, so she kept ___ instead of giving up.",
+   "options": [
+    "tying",
+    "tried",
+    "trying"
+   ],
+   "answer": 2,
+   "why": "She kept trying instead of giving up."
+  },
+  {
+   "id": "m141",
+   "g": 4,
+   "text": "The recipe says to bake the bread until the crust turns golden brown. Then let it ___ before slicing.",
+   "options": [
+    "coil",
+    "cooling",
+    "cool"
+   ],
+   "answer": 2,
+   "why": "Hot bread needs to cool before you slice it."
+  },
+  {
+   "id": "m142",
+   "g": 4.1,
+   "text": "The mayor asked everyone to save water during the dry summer. Because water was limited, even small savings could make a big ___.",
+   "options": [
+    "distance",
+    "difference",
+    "different"
+   ],
+   "answer": 1,
+   "why": "Small savings can make a big difference."
+  },
+  {
+   "id": "m143",
+   "g": 4.1,
+   "text": "Some animals, like chameleons, can change color. This helps them blend in with their surroundings and stay ___ from hungry predators.",
+   "options": [
+    "hidden",
+    "bumpy",
+    "hiding"
+   ],
+   "answer": 0,
+   "why": "Blending in helps chameleons stay hidden."
+  },
+  {
+   "id": "m144",
+   "g": 4.2,
+   "text": "The museum guard asked visitors not to touch the paintings. Oils from fingers can ___ the artwork over time.",
+   "options": [
+    "damage",
+    "juggle",
+    "damaged"
+   ],
+   "answer": 0,
+   "why": "Oils from fingers can damage a painting."
+  },
+  {
+   "id": "m145",
+   "g": 4.2,
+   "text": "In many towns, people share a vegetable garden. Each family plants, waters, and picks ___ own row of crops.",
+   "options": [
+    "they",
+    "thick",
+    "their"
+   ],
+   "answer": 2,
+   "why": "Each family looks after their own row."
+  },
+  {
+   "id": "m146",
+   "g": 4.3,
+   "text": "Although the hike was exhausting, the view from the summit made every step worthwhile. Kai was glad that he had ___.",
+   "options": [
+    "persuaded",
+    "persevered",
+    "perseverance"
+   ],
+   "answer": 1,
+   "why": "Kai was glad he kept going, which is what persevered means."
+  },
+  {
+   "id": "m147",
+   "g": 4.4,
+   "text": "Scientists study rocks to learn about Earth's past. Each layer tells part of the story, like the pages of a ___.",
+   "options": [
+    "boulder",
+    "book",
+    "bookish"
+   ],
+   "answer": 1,
+   "why": "The layers are like the pages of a book."
+  },
+  {
+   "id": "m148",
+   "g": 4.4,
+   "text": "The two inventors worked in different countries, yet they reached the same idea ___.",
+   "options": [
+    "independently",
+    "independent",
+    "independence"
+   ],
+   "answer": 0,
+   "why": "They each worked on their own, so they worked independently."
+  },
+  {
+   "id": "m149",
+   "g": 4.5,
+   "text": "Honeybees communicate by dancing. A bee's movements show other bees which direction to fly and how ___ the flowers are.",
+   "options": [
+    "fork",
+    "farther",
+    "far"
+   ],
+   "answer": 2,
+   "why": "The dance shows how far away the flowers are."
   }
  ]
 }

@@ -43,26 +43,41 @@ Each game plays its own little game around the questions: a right answer earns a
 - They bounce around the sky, off the edges and off each other, until the child pops them all. Nothing pops by itself.
 - Every pop splits a bubble into three smaller ones, three sizes down, so each right answer makes 39 pops.
 - A burst ends as a little field of small bubbles to tap or swipe through, with bubble-wrap snaps. Then the next balloons come up.
-- A few bubbles have a little friend inside, and the last few small ones glow so they're easy to find.
+- A few bubbles have a little friend inside. Popped friends go into an album in the sticker book: 44 friends, the rare ones glowing (`js/bubble-album.js`). Most are friends already met, and now and then a new one turns up, so the album fills over about 30–40 rounds.
+- About one burst in seven has a **golden bubble**. It and its pieces hold rarer friends, and every golden pop sets off the bubbles around it.
+- **Bubble themes** come with stars (🎨 in the corner): soap, then rainbow at 60 stars, ocean at 160, candy at 320, space at 520 and jelly at 800.
+- The last few small bubbles glow so they're easy to find.
 - A question answered on a card or by spelling gets a surprise balloon instead.
-- The round ends with a count of the bubbles popped, and the best round is kept. Pre-K bubbles are bigger and slower.
+- The round ends with the bubbles popped, any new friends, and the totals so far. Pre-K bubbles are bigger and slower.
 
 Fingerpaint's Bubbles game is the same idea, as free play.
 
 **Monster Munch** (`js/monster.js`, `js/monster-pet.js`, `js/monster-art.js`). Each child raises their own monster:
 - It starts as an egg. Three answers keep it warm until it hatches, and the child names it.
-- Before each round the child picks today's menu: berries, veggies, sweets, pizza or fish. Every right answer is a treat.
+- Before each round the child picks today's menu: berries, veggies, sweets, pizza or fish, then honey (300 stars) and ice cream (600), each with its own horns, pattern and tail. Every right answer is a treat.
+- About two eggs in five are **rare eggs**: winged, starry antennae, sparkly, a rainbow tummy, or (1 in 30) golden. The egg shows it, and the monster keeps it.
 - What it eats most shapes it: first its colour, then horns (15 treats), then a pattern from its second favourite (40), and finally a tail (80, grown up).
-- A grown monster moves into the Monster Castle (🏰), and a new egg arrives.
-- Star totals unlock hats (👒 button) and things for its room.
+- A grown monster moves into the Monster Castle (🏰), and a new egg arrives. In the castle the grown monsters wander about the hall; tap one and it jumps and says its name.
+- Star totals unlock hats (👒 button) and things for its room, 29 in all, up to 2,000 stars.
 - Tapping the monster makes it giggle, and the Monster Munch button on the home screen shows the child's own monster.
 
 **Rocket Ride** (`js/rocket.js`, `js/space.js`, `js/space-art.js`). A trip across a saved star map:
 - The answers are fuel orbs. After each right one the child steers the rocket for about 5 seconds by dragging anywhere, grabbing stars and dodging rocks. The rocks speed up and multiply when the child flies well, and ease off after bumps.
 - Each stop takes 6 to 12 fuel, so a child reaches about one stop per round.
 - At each stop an alien friend says hello and tells a true, simple fact: the Moon, Mars, Ceres, Jupiter, Europa, Saturn, Titan, Uranus, Neptune, Pluto, a comet, Proxima Centauri.
-- After that come pretend planets (Candy, Jelly, Dino...), which say they are pretend and loop with new friends.
-- The 🗺️ map shows the friends met.
+- After that come pretend planets (Candy, Jelly, Dino...), which say they are pretend, then a second real map, **deep space**: Mercury, Venus, Phobos, Io, Ganymede, Callisto, Enceladus, Miranda, Triton, Charon, Halley's Comet, Polaris, Sirius, Betelgeuse, the Orion Nebula and the Andromeda Galaxy. After that the pretend planets loop, with new friends each time round.
+- The 🗺️ map shows the friends met, in its three parts.
+- The stars grabbed while steering buy **rocket parts** in the 🔧 garage: paints, fins, flames and windows (about 2,700 stars in all, roughly 50 rounds). Bought parts are kept; a red dot shows when something new is affordable.
+
+**For every game: growth, a daily treasure and the family garden.**
+- **🌱 My growth** (home screen, `js/growth.js`, `js/growth-ui.js`). The child's own progress, never a grade level (those stay in the grown-ups' report, so siblings aren't ranked):
+  - skills mastered since the level check, by name and date (skills mastered during the check count as known);
+  - collections that fill from right answers on the first try: letters, letter sounds, numbers, shapes, adding and take-away facts, times tables, dividing, sight words, words read, words spelled. A cell is light after one right answer and dark after two. Tables open into a full grid;
+  - stories read (and words read), and totals.
+
+  The results card shows what was learned that round ("New skill mastered!", or "You learned something new!" with the facts).
+- **Daily treasure** (`js/family.js`). The first finished round each day opens a treasure chest: one of 40 treasures (8 rare), collected on the first page of the sticker book. Missing a day costs nothing.
+- **The family garden**, on the who's-playing screen: every child's stars together grow one garden, a new plant or animal every 100 stars (40 in all). Everyone helps, so nobody is compared.
 
 ## The voice
 
@@ -75,7 +90,7 @@ Questions, instructions and the games' lines are read aloud in a natural voice r
   - the listening stories, praise and instructions;
   - every line the pet monster, the rocket's alien friends and chess say.
 
-  That's about 8,900 clips and roughly 70 MB.
+  That's about 10,700 clips and roughly 110 MB.
 - **Bigger math sets fall back to the device voice.** These are math with big random numbers, word problems, and skills with thousands of different questions, such as division facts. Lines with a child's name do too; names are never recorded.
 - **Clip names** are a hash of exactly what is said (`js/voice-clips.js`), and `audio/clips.json` lists them. A line is spoken from clips only when every part of it has one, so a sentence never switches voices halfway.
 - **On the device,** a clip is kept for offline use once it has played.
@@ -99,7 +114,11 @@ How a rating becomes play (`strengthFor` in `js/chess.js`): one engine scores ev
 
 The ratings come from self-play (`node tools/chess-calibrate.mjs`): 36–100 games between neighbouring settings, anchored at 2000 = full strength, with the measured gaps scaled by 0.7 (engines playing each other spread out more than they would against people). After calibration every 200-point step won 79–88% of self-play games. The numbers are rough, on a scale like chess sites' ratings, not measured against people. `test/chess.test.mjs` checks the move generator against the standard perft counts, the position hashing, a mirror-symmetric evaluation, and that stronger levels beat weaker ones.
 
-**Unlocks.** Only Chick is open at first; beating an animal opens the next one, and the picker shows trophies for wins. Stars from right answers open new board colours: Ocean at 25, Candy at 75, Forest at 150, Space at 250 and Gold at 400. A newly earned board is shown off and switched to when the next chess round starts, and boards can be changed in the picker (`js/chess-rewards.js`).
+**Unlocks.** Only Chick is open at first; beating an animal opens the next one, and the picker shows trophies for wins. Stars from right answers open new board colours: Ocean at 25, Candy at 75, Forest at 150, Space at 250, Gold at 400, Mint at 550, Sunset at 700, Night sky at 900 and Rainbow at 1,200.
+
+**Puzzles** (🧩 in the picker): each right answer brings a mate-in-one puzzle, White to move, with two tries before the answer is shown. The 160 puzzles come from the engine's own games, each checked to have exactly one checkmate, and go from easier (one way to give check) to harder (`node tools/make-puzzles.mjs`, saved in `js/chess-puzzles.js`).
+
+**Badges** (shelf in the picker, shown on the result card): first checkmate, beating each animal, castling, promoting, en passant, mates with a knight or a pawn, a win in under 25 moves, 5, 20 and 50 wins, beating Dragon at 1400 or more, puzzles solved (1, 10, 50), and catching all 16 in free play. A newly earned board is shown off and switched to when the next chess round starts, and boards can be changed in the picker (`js/chess-rewards.js`).
 
 **Free play** (automatic in Pre-K): any piece can go to any square, the animal only nudges its pieces one step and never catches anything, and the goal is to catch all 16 of its pieces. Grown-ups can switch any child between free play and real chess in Edit player → Chess game, or open every animal at once for a strong player. The Activity tab of the report shows chess games, wins by animal and Dragon's rating.
 
@@ -115,7 +134,7 @@ The ratings come from self-play (`node tools/chess-calibrate.mjs`): 36–100 gam
 | Geometry | Comprehension (Maze, passages, listening) |
 | | Spelling |
 
-The report shows each strand's level, the likely range, the typical level for the child's grade today, and the starting point from school scores. Tap a strand for its skills (mastered / working on / coming next) and its history.
+The report shows each strand's level, the likely range, the typical level for the child's grade today, and the starting point from school scores. It also shows the growth since the level check (overall and per strand, in points, 100 to a grade) and the skills learned since then. Tap a strand for its skills (mastered / working on / coming next) and its history. The Activity tab shows which games the child picks and for how long.
 
 **Read-aloud check** (grown-up area): a one-minute oral reading fluency check, like the DIBELS ORF part. The child reads a story aloud while you tap any word they miss; the result is words correct per minute, compared with Hasbrouck & Tindal's (2017) norms.
 
@@ -126,7 +145,9 @@ The report shows each strand's level, the likely range, the typical level for th
 - `js/play.js`: the play screen. `js/games.js`: the list of games. `js/skin.js`: what every game can do. `js/app.js`: kid screens. `js/parent.js`: grown-up area.
 - `js/balloons.js`, `js/bubbles.js`: Balloon Pop and its bubbles. `js/monster.js`, `js/monster-pet.js`, `js/monster-art.js`: Monster Munch's screen, rules and drawings. `js/rocket.js`, `js/space.js`, `js/space-art.js`: Rocket Ride's screen, trip and drawings.
 - `js/chess.js`: chess rules, free play and the computer opponents. `js/chess-ui.js`: the Chess game screen. `js/chess-rewards.js`: unlocks. `js/chess-pieces.js`: the piece drawings.
-- `content/`: word lists, phonemic-awareness picture words, vocabulary, Maze items, sentences, passages, listening stories, fluency passages. `phonics1.json` and `nonsense1.json` come from Phonics Match.
+- `js/growth.js`, `js/growth-ui.js`: the kids' growth page. `js/family.js`: daily treasure and family garden. `js/bubble-album.js`: Balloon Pop's friends and themes. `js/chess-puzzles.js`: the puzzles.
+- `content/`: word lists, phonemic-awareness picture words, vocabulary (329), Maze items (149), sentences, true-or-silly sentences (232), passages (142; from 2nd grade up each has 5 questions and a re-read asks the next 3), listening stories (46), fluency passages. `phonics1.json` and `nonsense1.json` come from Phonics Match.
+- Adding content: writers follow `drafts/BRIEF.md`; `node tools/check-content.mjs <draft>` checks a draft (format, length by grade, banned words, duplicates, answer patterns) and `node tools/merge-content.mjs <drafts>` adds checked drafts to `content/`.
 - `fonts/`: Fredoka and Andika (SIL Open Font License).
 
 ## Tests
@@ -139,6 +160,8 @@ node tools/ui-test.mjs balloons  # Balloon Pop at real speed: tapping and swipin
 node tools/ui-test.mjs monster   # Monster Munch: hatching, naming, menus, growing, hats, the Monster Castle
 node tools/ui-test.mjs rocket    # Rocket Ride at real speed: steering, arriving at stops, the map, Home mid-flight
 node tools/ui-test.mjs voice     # rounds read aloud: how many lines came from the recorded voice
+node tools/ui-test.mjs growth    # the growth page (from simulated weeks of play), results card, treasure, garden, themes, garage, report
+node tools/ui-test.mjs puzzles   # chess puzzles: solving, a miss, badges
 ```
 Add `iphone` or `ipadL` to run a scenario at another size. To keep it short, the full run lets out one big bubble per burst (two sizes) and flies faster; the `balloons` and `rocket` scenarios play them for real.
 

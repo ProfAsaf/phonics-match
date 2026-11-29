@@ -5,6 +5,7 @@ import { milestonesFor } from './gen/reading.js';
 import * as M from './model.js';
 import { expectedNow, schoolYearFraction } from './scale.js';
 import { shuffle, weighted, normal, pick } from './rng.js';
+import { learn, recordMastery } from './growth.js';
 
 const DAY = 86400000;
 const STATUS_OFFSET = { above: 0.5, at: 0.1, below: -0.4, wellbelow: -0.9 };
@@ -148,6 +149,7 @@ function borrowPrior(player, subject, strandId) {
 // ---------------------------------------------------------------- sessions
 export function newSession(player, subject, { rng = Math.random, settings = {}, now = Date.now(), placement = null } = {}) {
   const sub = ensureSubject(player, subject, now);
+  if (!player.mastered) seedMastered(player, now);
   // Learning (and forgetting) since the last visit: blur each strand a little.
   for (const id of SUBJECTS[subject].strands) {
     const ss = sub.strands[id];
@@ -245,6 +247,7 @@ function finishItem(sess, skill, item, b) {
     let opts = item.options;
     if (item.sortOptions) opts = [...opts].sort((x, y) => (x.value ?? 0) - (y.value ?? 0));
     else if (!item.fixedOrder) opts = shuffle(sess.rng, opts);
+    else if (Number.isInteger(item.rightAt)) { opts = opts.slice(1); opts.splice(item.rightAt, 0, right); } // fixed places, e.g. True | Silly
     item.options = opts;
     item.answer = opts.indexOf(right);
     item.c ??= 1 / opts.length;
@@ -331,6 +334,9 @@ export function answer(sess, item, response, now = Date.now()) {
   sess.stars += star;
   player.stars = (player.stars || 0) + star;
   sess.results.push({ correct, skill: item.skill, strand: item.strand, b: item.b, ms: response.ms, dontKnow: !!response.dontKnow });
+  // the child's collections (letters, facts, words, stories) for the growth page
+  const fresh = learn(player, item, correct, sess, now);
+  if (fresh.length) (sess.newFacts ||= []).push(...fresh);
   return { correct, scored: true, star };
 }
 
@@ -341,6 +347,15 @@ export function finishRound(sess, stickerPool, now = Date.now()) {
   sub.rounds++;
   const d = (player.days ||= {})[dayKey(now)] ||= { q: 0, ok: 0, ms: 0, math: 0, reading: 0 };
   d[subject] = (d[subject] || 0) + 1;
+  // which game the round was played in, for the grown-ups' report (minutes capped, in case the iPad was left on)
+  if (sess.game) {
+    const g = ((player.games ||= {})[sess.game] ||= { rounds: 0, ms: 0, q: 0 });
+    g.rounds++;
+    g.q += sess.results.length;
+    g.ms += Math.max(0, Math.min(now - sess.started, 30 * 60000));
+    g.last = now;
+    (d.g ||= {})[sess.game] = (d.g[sess.game] || 0) + 1;
+  }
   // history: one point per strand per day
   player.history ||= {};
   for (const id of new Set(sess.strandsUsed)) {
@@ -350,7 +365,18 @@ export function finishRound(sess, stickerPool, now = Date.now()) {
     if (h.length && h[h.length - 1][0] === pt[0]) h[h.length - 1] = pt; else h.push(pt);
   }
   let finishedPlacement = false;
-  if (sess.placement && placementDone(player, subject) && !sub.placed) { sub.placed = true; sub.placedAt = now; finishedPlacement = true; }
+  if (sess.placement && placementDone(player, subject) && !sub.placed) {
+    sub.placed = true; sub.placedAt = now; finishedPlacement = true;
+    // where the child stood when the check ended, for "since the level check" in the report
+    sub.placedLevels = Object.fromEntries(SUBJECTS[subject].strands.map((id) => [id, Math.round(strandInfo(player, id).mean * 100) / 100]));
+    sub.placedOverall = Math.round(overallLevel(player, subject).mean * 100) / 100;
+  }
+  // skills mastered this round; during a level check they count as already known
+  const learned = [];
+  for (const id of new Set(sess.strandsUsed)) {
+    if (!sess.placement && strandInfo(player, id).sd > 0.45) continue; // not sure enough yet
+    learned.push(...recordMastery(player, id, skillStatus(player, id), { known: !!sess.placement, now }));
+  }
   // stickers
   const newStickers = [];
   player.stickers ||= [];
@@ -363,7 +389,33 @@ export function finishRound(sess, stickerPool, now = Date.now()) {
     newStickers.push(s);
   }
   player.lastSubject = subject;
-  return { newStickers, finishedPlacement, correct: sess.results.filter((r) => r.correct).length, total: sess.results.length, stars: sess.stars };
+  return { newStickers, finishedPlacement, correct: sess.results.filter((r) => r.correct).length, total: sess.results.length, stars: sess.stars, growth: { skills: learned, facts: sess.newFacts || [] } };
+}
+
+// Growth since the subject's level check, in grade levels: overall and by strand (strands the
+// child is working inside). Checks finished before the levels were saved use the first daily history
+// point after the check. null before the check is done.
+export function growthSince(player, subject) {
+  const sub = player.subjects?.[subject];
+  if (!sub?.placed) return null;
+  const d0 = sub.placedAt ? dayNum(sub.placedAt) : null;
+  const at = (id) => sub.placedLevels?.[id] ?? (d0 != null ? (player.history?.[id] || []).find((p) => p[0] >= d0)?.[1] / 100 : undefined);
+  const strands = {};
+  for (const id of SUBJECTS[subject].strands) {
+    const a = at(id), i = strandInfo(player, id);
+    if (Number.isFinite(a) && (i.state === 'level' || i.state === 'measuring')) strands[id] = i.mean - a;
+  }
+  const ds = Object.values(strands);
+  const overall = sub.placedOverall != null ? overallLevel(player, subject).mean - sub.placedOverall : ds.length ? ds.reduce((x, y) => x + y, 0) / ds.length : null;
+  return { since: sub.placedAt || null, overall, strands };
+}
+
+// Skills mastered before growth was tracked (or before any play) count as known from the start.
+function seedMastered(player, now) {
+  player.mastered = {};
+  for (const subject of Object.keys(player.subjects || {})) {
+    for (const id of SUBJECTS[subject]?.strands || []) if (player.subjects[subject].strands?.[id]) recordMastery(player, id, skillStatus(player, id), { known: true, now });
+  }
 }
 
 // Start a fresh level check for a subject (keeps the history; widens the current estimates).

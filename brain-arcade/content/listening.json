@@ -736,6 +736,1766 @@
      "why": "The balloon floated up into the sky."
     }
    ]
+  },
+  {
+   "id": "l17",
+   "g": -1,
+   "title": "Lola's Hat",
+   "text": "Lola has a big hat. The hat is yellow.",
+   "questions": [
+    {
+     "q": "What does Lola have?",
+     "options": [
+      {
+       "label": "shoe",
+       "emoji": "👟"
+      },
+      {
+       "label": "hat",
+       "emoji": "👒"
+      },
+      {
+       "label": "bag",
+       "emoji": "🎒"
+      }
+     ],
+     "answer": 1,
+     "why": "Lola has a big hat."
+    },
+    {
+     "q": "What color is the hat?",
+     "options": [
+      {
+       "label": "blue",
+       "emoji": "🔵"
+      },
+      {
+       "label": "red",
+       "emoji": "🔴"
+      },
+      {
+       "label": "yellow",
+       "emoji": "🟡"
+      }
+     ],
+     "answer": 2,
+     "why": "The story says the hat is yellow."
+    }
+   ]
+  },
+  {
+   "id": "l18",
+   "g": -0.9,
+   "title": "Dev's Dog",
+   "text": "Dev has a dog. The dog likes a bone.",
+   "questions": [
+    {
+     "q": "What does Dev have?",
+     "options": [
+      {
+       "label": "dog",
+       "emoji": "🐶"
+      },
+      {
+       "label": "bird",
+       "emoji": "🐦"
+      },
+      {
+       "label": "fish",
+       "emoji": "🐟"
+      }
+     ],
+     "answer": 0,
+     "why": "Dev has a dog."
+    },
+    {
+     "q": "What does the dog like?",
+     "options": [
+      {
+       "label": "ball",
+       "emoji": "⚽"
+      },
+      {
+       "label": "sock",
+       "emoji": "🧦"
+      },
+      {
+       "label": "bone",
+       "emoji": "🦴"
+      }
+     ],
+     "answer": 2,
+     "why": "The dog likes a bone."
+    }
+   ]
+  },
+  {
+   "id": "l19",
+   "g": -0.9,
+   "title": "Amina's Bike",
+   "text": "Amina has a bike. It is green. She rides it.",
+   "questions": [
+    {
+     "q": "What does Amina have?",
+     "options": [
+      {
+       "label": "bike",
+       "emoji": "🚲"
+      },
+      {
+       "label": "car",
+       "emoji": "🚗"
+      },
+      {
+       "label": "bus",
+       "emoji": "🚌"
+      }
+     ],
+     "answer": 0,
+     "why": "Amina has a bike."
+    },
+    {
+     "q": "What color is the bike?",
+     "options": [
+      {
+       "label": "red",
+       "emoji": "🔴"
+      },
+      {
+       "label": "green",
+       "emoji": "🟢"
+      },
+      {
+       "label": "blue",
+       "emoji": "🔵"
+      }
+     ],
+     "answer": 1,
+     "why": "The story says the bike is green."
+    }
+   ]
+  },
+  {
+   "id": "l20",
+   "g": -0.8,
+   "title": "Tomas Is Hungry",
+   "text": "Tomas is hungry. He eats a sandwich. He drinks milk.",
+   "questions": [
+    {
+     "q": "What did Tomas eat?",
+     "options": [
+      {
+       "label": "sandwich",
+       "emoji": "🥪"
+      },
+      {
+       "label": "pizza",
+       "emoji": "🍕"
+      },
+      {
+       "label": "egg",
+       "emoji": "🥚"
+      }
+     ],
+     "answer": 0,
+     "why": "Tomas eats a sandwich."
+    },
+    {
+     "q": "What did Tomas drink?",
+     "options": [
+      {
+       "label": "water",
+       "emoji": "💧"
+      },
+      {
+       "label": "milk",
+       "emoji": "🥛"
+      },
+      {
+       "label": "juice",
+       "emoji": "🧃"
+      }
+     ],
+     "answer": 1,
+     "why": "He drinks milk."
+    }
+   ]
+  },
+  {
+   "id": "l21",
+   "g": -0.7,
+   "title": "The Frog and the Log",
+   "text": "A frog sits on a log. Then the frog jumps in the water. Splash!",
+   "questions": [
+    {
+     "q": "What sits on the log?",
+     "options": [
+      {
+       "label": "duck",
+       "emoji": "🦆"
+      },
+      {
+       "label": "cat",
+       "emoji": "🐱"
+      },
+      {
+       "label": "frog",
+       "emoji": "🐸"
+      }
+     ],
+     "answer": 2,
+     "why": "A frog sits on a log."
+    },
+    {
+     "q": "Where did the frog jump?",
+     "options": [
+      {
+       "label": "in a box",
+       "emoji": "📦"
+      },
+      {
+       "label": "in the water",
+       "emoji": "💧"
+      },
+      {
+       "label": "in a bed",
+       "emoji": "🛏️"
+      }
+     ],
+     "answer": 1,
+     "why": "The frog jumps in the water."
+    }
+   ]
+  },
+  {
+   "id": "l22",
+   "g": -0.7,
+   "title": "Hana's Bath",
+   "text": "Hana is in the bath. She has a toy duck. It floats!",
+   "questions": [
+    {
+     "q": "What toy does Hana have?",
+     "options": [
+      {
+       "label": "car",
+       "emoji": "🚗"
+      },
+      {
+       "label": "ball",
+       "emoji": "⚽"
+      },
+      {
+       "label": "duck",
+       "emoji": "🦆"
+      }
+     ],
+     "answer": 2,
+     "why": "Hana has a toy duck."
+    },
+    {
+     "q": "Where is Hana?",
+     "options": [
+      {
+       "label": "in the bath",
+       "emoji": "🛁"
+      },
+      {
+       "label": "in the bed",
+       "emoji": "🛏️"
+      },
+      {
+       "label": "in the car",
+       "emoji": "🚗"
+      }
+     ],
+     "answer": 0,
+     "why": "Hana is in the bath."
+    }
+   ]
+  },
+  {
+   "id": "l23",
+   "g": -0.6,
+   "title": "Zoe's Kite",
+   "text": "Zoe has a red kite. The wind blows. The kite goes up!",
+   "questions": [
+    {
+     "q": "What does Zoe have?",
+     "options": [
+      {
+       "label": "hat",
+       "emoji": "👒"
+      },
+      {
+       "label": "ball",
+       "emoji": "⚽"
+      },
+      {
+       "label": "kite",
+       "emoji": "🪁"
+      }
+     ],
+     "answer": 2,
+     "why": "Zoe has a red kite."
+    },
+    {
+     "q": "What makes the kite go up?",
+     "options": [
+      {
+       "label": "wind",
+       "emoji": "💨"
+      },
+      {
+       "label": "snow",
+       "emoji": "❄️"
+      },
+      {
+       "label": "rain",
+       "emoji": "🌧️"
+      }
+     ],
+     "answer": 0,
+     "why": "The wind blows and the kite goes up."
+    }
+   ]
+  },
+  {
+   "id": "l24",
+   "g": -0.5,
+   "title": "Kofi and the Cow",
+   "text": "Kofi went to the farm. He saw a cow. The cow said moo.",
+   "questions": [
+    {
+     "q": "What did Kofi see?",
+     "options": [
+      {
+       "label": "horse",
+       "emoji": "🐴"
+      },
+      {
+       "label": "cow",
+       "emoji": "🐄"
+      },
+      {
+       "label": "pig",
+       "emoji": "🐷"
+      }
+     ],
+     "answer": 1,
+     "why": "Kofi saw a cow."
+    },
+    {
+     "q": "Where did Kofi go?",
+     "options": [
+      {
+       "label": "farm",
+       "emoji": "🚜"
+      },
+      {
+       "label": "beach",
+       "emoji": "🏖️"
+      },
+      {
+       "label": "school",
+       "emoji": "🏫"
+      }
+     ],
+     "answer": 0,
+     "why": "Kofi went to the farm."
+    }
+   ]
+  },
+  {
+   "id": "l25",
+   "g": -0.5,
+   "title": "Yuki's Soup",
+   "text": "Yuki sat down to eat. Her soup was hot. She blew on it, and then she ate it.",
+   "questions": [
+    {
+     "q": "What did Yuki eat?",
+     "options": [
+      {
+       "label": "pizza",
+       "emoji": "🍕"
+      },
+      {
+       "label": "soup",
+       "emoji": "🍲"
+      },
+      {
+       "label": "cake",
+       "emoji": "🎂"
+      }
+     ],
+     "answer": 1,
+     "why": "Yuki ate soup."
+    },
+    {
+     "q": "What was the soup like?",
+     "options": [
+      {
+       "label": "cold",
+       "emoji": "🥶"
+      },
+      {
+       "label": "sweet",
+       "emoji": "🍬"
+      },
+      {
+       "label": "hot",
+       "emoji": "🥵"
+      }
+     ],
+     "answer": 2,
+     "why": "Her soup was hot."
+    }
+   ]
+  },
+  {
+   "id": "l26",
+   "g": -0.4,
+   "title": "Leo's Boat",
+   "text": "Leo has a little boat. He put it in the tub. The boat floats on the water. Toot, toot!",
+   "questions": [
+    {
+     "q": "What does Leo have?",
+     "options": [
+      {
+       "label": "kite",
+       "emoji": "🪁"
+      },
+      {
+       "label": "boat",
+       "emoji": "⛵"
+      },
+      {
+       "label": "train",
+       "emoji": "🚂"
+      }
+     ],
+     "answer": 1,
+     "why": "Leo has a little boat."
+    },
+    {
+     "q": "Where did Leo put the boat?",
+     "options": [
+      {
+       "label": "in the box",
+       "emoji": "📦"
+      },
+      {
+       "label": "in the shoe",
+       "emoji": "👟"
+      },
+      {
+       "label": "in the tub",
+       "emoji": "🛁"
+      }
+     ],
+     "answer": 2,
+     "why": "He put it in the tub."
+    }
+   ]
+  },
+  {
+   "id": "l27",
+   "g": -0.3,
+   "title": "Priya at the Zoo",
+   "text": "Priya went to the zoo with Dad. She saw a tall giraffe. It ate leaves from a tree. Priya waved hello.",
+   "questions": [
+    {
+     "q": "What animal did Priya see?",
+     "options": [
+      {
+       "label": "giraffe",
+       "emoji": "🦒"
+      },
+      {
+       "label": "lion",
+       "emoji": "🦁"
+      },
+      {
+       "label": "monkey",
+       "emoji": "🐒"
+      }
+     ],
+     "answer": 0,
+     "why": "Priya saw a tall giraffe."
+    },
+    {
+     "q": "What did the giraffe eat?",
+     "options": [
+      {
+       "label": "fish",
+       "emoji": "🐟"
+      },
+      {
+       "label": "apple",
+       "emoji": "🍎"
+      },
+      {
+       "label": "leaves",
+       "emoji": "🍃"
+      }
+     ],
+     "answer": 2,
+     "why": "It ate leaves from a tree."
+    },
+    {
+     "q": "Who went to the zoo with Priya?",
+     "options": [
+      {
+       "label": "Dad",
+       "emoji": "👨"
+      },
+      {
+       "label": "Grandma",
+       "emoji": "👵"
+      },
+      {
+       "label": "baby",
+       "emoji": "👶"
+      }
+     ],
+     "answer": 0,
+     "why": "Priya went to the zoo with Dad."
+    }
+   ]
+  },
+  {
+   "id": "l28",
+   "g": -0.3,
+   "title": "Sam's Rainy Day",
+   "text": "It was raining. Sam put on his boots. He jumped in a puddle. Splash! His socks got wet.",
+   "questions": [
+    {
+     "q": "What did Sam put on?",
+     "options": [
+      {
+       "label": "coat",
+       "emoji": "🧥"
+      },
+      {
+       "label": "boots",
+       "emoji": "🥾"
+      },
+      {
+       "label": "hat",
+       "emoji": "👒"
+      }
+     ],
+     "answer": 1,
+     "why": "Sam put on his boots."
+    },
+    {
+     "q": "What was the weather like?",
+     "options": [
+      {
+       "label": "rainy",
+       "emoji": "🌧️"
+      },
+      {
+       "label": "sunny",
+       "emoji": "☀️"
+      },
+      {
+       "label": "snowy",
+       "emoji": "❄️"
+      }
+     ],
+     "answer": 0,
+     "why": "The story says it was raining."
+    },
+    {
+     "q": "What got wet?",
+     "options": [
+      {
+       "label": "book",
+       "emoji": "📖"
+      },
+      {
+       "label": "socks",
+       "emoji": "🧦"
+      },
+      {
+       "label": "hat",
+       "emoji": "👒"
+      }
+     ],
+     "answer": 1,
+     "why": "His socks got wet."
+    }
+   ]
+  },
+  {
+   "id": "l29",
+   "g": -0.2,
+   "title": "Fatima's Garden",
+   "text": "Fatima has a garden. She planted a sunflower and gave it water. A butterfly landed on the flower. Fatima smiled.",
+   "questions": [
+    {
+     "q": "What did Fatima plant?",
+     "options": [
+      {
+       "label": "carrot",
+       "emoji": "🥕"
+      },
+      {
+       "label": "tree",
+       "emoji": "🌳"
+      },
+      {
+       "label": "sunflower",
+       "emoji": "🌻"
+      }
+     ],
+     "answer": 2,
+     "why": "Fatima planted a sunflower."
+    },
+    {
+     "q": "What landed on the flower?",
+     "options": [
+      {
+       "label": "bird",
+       "emoji": "🐦"
+      },
+      {
+       "label": "butterfly",
+       "emoji": "🦋"
+      },
+      {
+       "label": "bee",
+       "emoji": "🐝"
+      }
+     ],
+     "answer": 1,
+     "why": "A butterfly landed on the flower."
+    },
+    {
+     "q": "How did Fatima feel?",
+     "options": [
+      {
+       "label": "sleepy",
+       "emoji": "😴"
+      },
+      {
+       "label": "silly",
+       "emoji": "🤪"
+      },
+      {
+       "label": "happy",
+       "emoji": "😊"
+      }
+     ],
+     "answer": 2,
+     "why": "Fatima smiled, so she was happy."
+    }
+   ]
+  },
+  {
+   "id": "l30",
+   "g": -0.1,
+   "title": "Night Sky",
+   "text": "Mina looked out the window at night. She saw the moon and many stars. Then Mom read her a book, and Mina fell asleep.",
+   "questions": [
+    {
+     "q": "What did Mina see in the sky?",
+     "options": [
+      {
+       "label": "moon",
+       "emoji": "🌙"
+      },
+      {
+       "label": "sun",
+       "emoji": "☀️"
+      },
+      {
+       "label": "rainbow",
+       "emoji": "🌈"
+      }
+     ],
+     "answer": 0,
+     "why": "She saw the moon and many stars."
+    },
+    {
+     "q": "What did Mom read?",
+     "options": [
+      {
+       "label": "map",
+       "emoji": "🗺️"
+      },
+      {
+       "label": "letter",
+       "emoji": "✉️"
+      },
+      {
+       "label": "book",
+       "emoji": "📖"
+      }
+     ],
+     "answer": 2,
+     "why": "Mom read her a book."
+    },
+    {
+     "q": "What did Mina do at the end?",
+     "options": [
+      {
+       "label": "sleep",
+       "emoji": "😴"
+      },
+      {
+       "label": "dance",
+       "emoji": "💃"
+      },
+      {
+       "label": "run",
+       "emoji": "🏃"
+      }
+     ],
+     "answer": 0,
+     "why": "Mina fell asleep."
+    }
+   ]
+  },
+  {
+   "id": "l31",
+   "g": -0.1,
+   "title": "Pizza Night",
+   "text": "Chen and Papa made a pizza. Chen put on cheese. Papa put on corn. Then they put it in the oven.",
+   "questions": [
+    {
+     "q": "What did Chen and Papa make?",
+     "options": [
+      {
+       "label": "cake",
+       "emoji": "🎂"
+      },
+      {
+       "label": "pizza",
+       "emoji": "🍕"
+      },
+      {
+       "label": "soup",
+       "emoji": "🍲"
+      }
+     ],
+     "answer": 1,
+     "why": "They made a pizza."
+    },
+    {
+     "q": "What did Chen put on?",
+     "options": [
+      {
+       "label": "cheese",
+       "emoji": "🧀"
+      },
+      {
+       "label": "bread",
+       "emoji": "🍞"
+      },
+      {
+       "label": "fish",
+       "emoji": "🐟"
+      }
+     ],
+     "answer": 0,
+     "why": "Chen put on cheese."
+    },
+    {
+     "q": "What did Papa put on?",
+     "options": [
+      {
+       "label": "broccoli",
+       "emoji": "🥦"
+      },
+      {
+       "label": "corn",
+       "emoji": "🌽"
+      },
+      {
+       "label": "banana",
+       "emoji": "🍌"
+      }
+     ],
+     "answer": 1,
+     "why": "Papa put on corn."
+    }
+   ]
+  },
+  {
+   "id": "l32",
+   "g": 0,
+   "title": "Helping Grandpa",
+   "text": "Jomo helped Grandpa at the market. Grandpa sold bananas. Jomo gave a bunch to a lady. She smiled and gave Jomo a red apple.",
+   "questions": [
+    {
+     "q": "What did Grandpa sell?",
+     "options": [
+      {
+       "label": "grapes",
+       "emoji": "🍇"
+      },
+      {
+       "label": "bread",
+       "emoji": "🍞"
+      },
+      {
+       "label": "bananas",
+       "emoji": "🍌"
+      }
+     ],
+     "answer": 2,
+     "why": "Grandpa sold bananas."
+    },
+    {
+     "q": "What did the lady give Jomo?",
+     "options": [
+      {
+       "label": "cookie",
+       "emoji": "🍪"
+      },
+      {
+       "label": "apple",
+       "emoji": "🍎"
+      },
+      {
+       "label": "toy",
+       "emoji": "🧸"
+      }
+     ],
+     "answer": 1,
+     "why": "The lady gave Jomo a red apple."
+    },
+    {
+     "q": "Who did Jomo help?",
+     "options": [
+      {
+       "label": "Mom",
+       "emoji": "👩"
+      },
+      {
+       "label": "baby",
+       "emoji": "👶"
+      },
+      {
+       "label": "Grandpa",
+       "emoji": "👴"
+      }
+     ],
+     "answer": 2,
+     "why": "Jomo helped Grandpa at the market."
+    }
+   ]
+  },
+  {
+   "id": "l33",
+   "g": 0.1,
+   "title": "Nia's Lemonade",
+   "text": "Nia made lemonade on a hot day. She put in lemons and a little sugar. Her brother held up a sign. Soon three friends came to buy a cup.",
+   "questions": [
+    {
+     "q": "What did Nia make?",
+     "options": [
+      {
+       "label": "lemonade",
+       "emoji": "🍋"
+      },
+      {
+       "label": "pizza",
+       "emoji": "🍕"
+      },
+      {
+       "label": "soup",
+       "emoji": "🍲"
+      }
+     ],
+     "answer": 0,
+     "why": "Nia made lemonade."
+    },
+    {
+     "q": "Who held up the sign?",
+     "options": [
+      {
+       "label": "her dog",
+       "emoji": "🐶"
+      },
+      {
+       "label": "her mom",
+       "emoji": "👩"
+      },
+      {
+       "label": "her brother",
+       "emoji": "👦"
+      }
+     ],
+     "answer": 2,
+     "why": "Her brother held up a sign."
+    },
+    {
+     "q": "What kind of day was it?",
+     "options": [
+      {
+       "label": "hot",
+       "emoji": "🥵"
+      },
+      {
+       "label": "rainy",
+       "emoji": "🌧️"
+      },
+      {
+       "label": "cold",
+       "emoji": "🥶"
+      }
+     ],
+     "answer": 0,
+     "why": "Nia made lemonade on a hot day."
+    }
+   ]
+  },
+  {
+   "id": "l34",
+   "g": 0.1,
+   "title": "The Sleepy Puppy",
+   "text": "Biscuit the puppy played all morning. He chased a ball and dug in the dirt. Then he was tired. He curled up in his bed and went to sleep.",
+   "questions": [
+    {
+     "q": "Who played all morning?",
+     "options": [
+      {
+       "label": "kitten",
+       "emoji": "🐱"
+      },
+      {
+       "label": "puppy",
+       "emoji": "🐶"
+      },
+      {
+       "label": "bunny",
+       "emoji": "🐰"
+      }
+     ],
+     "answer": 1,
+     "why": "Biscuit the puppy played all morning."
+    },
+    {
+     "q": "Why did Biscuit go to sleep?",
+     "options": [
+      {
+       "label": "He was tired.",
+       "emoji": "😴"
+      },
+      {
+       "label": "He was cold.",
+       "emoji": "🥶"
+      },
+      {
+       "label": "He was hungry.",
+       "emoji": "🍽️"
+      }
+     ],
+     "answer": 0,
+     "why": "He played a lot, so he was tired."
+    },
+    {
+     "q": "Where did Biscuit sleep?",
+     "options": [
+      {
+       "label": "in a car",
+       "emoji": "🚗"
+      },
+      {
+       "label": "in his bed",
+       "emoji": "🛏️"
+      },
+      {
+       "label": "in a tree",
+       "emoji": "🌳"
+      }
+     ],
+     "answer": 1,
+     "why": "He curled up in his bed."
+    }
+   ]
+  },
+  {
+   "id": "l35",
+   "g": 0.2,
+   "title": "Hiro's Picnic",
+   "text": "Hiro and his sister had a picnic in the park. They spread a blanket on the grass. They ate rice balls and grapes. An ant walked by, and they let it be.",
+   "questions": [
+    {
+     "q": "Where was the picnic?",
+     "options": [
+      {
+       "label": "at the beach",
+       "emoji": "🏖️"
+      },
+      {
+       "label": "at the school",
+       "emoji": "🏫"
+      },
+      {
+       "label": "at the park",
+       "emoji": "🏞️"
+      }
+     ],
+     "answer": 2,
+     "why": "The picnic was in the park."
+    },
+    {
+     "q": "What did they eat?",
+     "options": [
+      {
+       "label": "pizza",
+       "emoji": "🍕"
+      },
+      {
+       "label": "rice balls",
+       "emoji": "🍙"
+      },
+      {
+       "label": "sandwiches",
+       "emoji": "🥪"
+      }
+     ],
+     "answer": 1,
+     "why": "They ate rice balls and grapes."
+    },
+    {
+     "q": "What walked by?",
+     "options": [
+      {
+       "label": "snail",
+       "emoji": "🐌"
+      },
+      {
+       "label": "frog",
+       "emoji": "🐸"
+      },
+      {
+       "label": "ant",
+       "emoji": "🐜"
+      }
+     ],
+     "answer": 2,
+     "why": "An ant walked by."
+    }
+   ]
+  },
+  {
+   "id": "l36",
+   "g": 0.3,
+   "title": "Library Day",
+   "text": "Ana and Mom went to the library. Ana picked a book about trains. A kind lady stamped her card. Then Ana carried the book home in her backpack.",
+   "questions": [
+    {
+     "q": "What was Ana's book about?",
+     "options": [
+      {
+       "label": "trains",
+       "emoji": "🚂"
+      },
+      {
+       "label": "fish",
+       "emoji": "🐟"
+      },
+      {
+       "label": "stars",
+       "emoji": "⭐"
+      }
+     ],
+     "answer": 0,
+     "why": "Ana picked a book about trains."
+    },
+    {
+     "q": "Where did Ana carry the book?",
+     "options": [
+      {
+       "label": "in a bucket",
+       "emoji": "🪣"
+      },
+      {
+       "label": "in a box",
+       "emoji": "📦"
+      },
+      {
+       "label": "in her backpack",
+       "emoji": "🎒"
+      }
+     ],
+     "answer": 2,
+     "why": "Ana carried it home in her backpack."
+    },
+    {
+     "q": "Where did Ana go with Mom?",
+     "options": [
+      {
+       "label": "the library",
+       "emoji": "📚"
+      },
+      {
+       "label": "the farm",
+       "emoji": "🚜"
+      },
+      {
+       "label": "the beach",
+       "emoji": "🏖️"
+      }
+     ],
+     "answer": 0,
+     "why": "Ana and Mom went to the library."
+    }
+   ]
+  },
+  {
+   "id": "l37",
+   "g": 0.3,
+   "title": "Feeding the Hens",
+   "text": "Every morning, Diego fed the hens on his uncle's farm. He scattered corn on the ground. The hens ran over and pecked it up. Then Diego looked for eggs in the straw.",
+   "questions": [
+    {
+     "q": "What did Diego feed?",
+     "options": [
+      {
+       "label": "pigs",
+       "emoji": "🐷"
+      },
+      {
+       "label": "hens",
+       "emoji": "🐔"
+      },
+      {
+       "label": "ducks",
+       "emoji": "🦆"
+      }
+     ],
+     "answer": 1,
+     "why": "Diego fed the hens."
+    },
+    {
+     "q": "What did Diego scatter on the ground?",
+     "options": [
+      {
+       "label": "corn",
+       "emoji": "🌽"
+      },
+      {
+       "label": "bread",
+       "emoji": "🍞"
+      },
+      {
+       "label": "carrots",
+       "emoji": "🥕"
+      }
+     ],
+     "answer": 0,
+     "why": "He scattered corn on the ground."
+    },
+    {
+     "q": "What did Diego look for in the straw?",
+     "options": [
+      {
+       "label": "keys",
+       "emoji": "🔑"
+      },
+      {
+       "label": "eggs",
+       "emoji": "🥚"
+      },
+      {
+       "label": "shoes",
+       "emoji": "👟"
+      }
+     ],
+     "answer": 1,
+     "why": "He looked for eggs in the straw."
+    }
+   ]
+  },
+  {
+   "id": "l38",
+   "g": 0.4,
+   "title": "Beach Day",
+   "text": "Lina and Dad went to the beach. Lina found a shiny shell in the sand. She held it up to her ear and heard the sea. Then she put it in her pail to keep.",
+   "questions": [
+    {
+     "q": "What did Lina find?",
+     "options": [
+      {
+       "label": "a crab",
+       "emoji": "🦀"
+      },
+      {
+       "label": "a fish",
+       "emoji": "🐟"
+      },
+      {
+       "label": "a shell",
+       "emoji": "🐚"
+      }
+     ],
+     "answer": 2,
+     "why": "Lina found a shiny shell."
+    },
+    {
+     "q": "What did Lina hear?",
+     "options": [
+      {
+       "label": "a bell",
+       "emoji": "🔔"
+      },
+      {
+       "label": "the sea",
+       "emoji": "🌊"
+      },
+      {
+       "label": "a song",
+       "emoji": "🎵"
+      }
+     ],
+     "answer": 1,
+     "why": "She held the shell to her ear and heard the sea."
+    },
+    {
+     "q": "Where did Lina put the shell?",
+     "options": [
+      {
+       "label": "in her shoe",
+       "emoji": "👟"
+      },
+      {
+       "label": "in the water",
+       "emoji": "💧"
+      },
+      {
+       "label": "in her pail",
+       "emoji": "🪣"
+      }
+     ],
+     "answer": 2,
+     "why": "She put it in her pail to keep."
+    }
+   ]
+  },
+  {
+   "id": "l39",
+   "g": 0.5,
+   "title": "Why Pablo Was Sad",
+   "text": "Pablo had a big ice cream cone. Oh no! The ice cream fell on the ground. Pablo felt sad. His aunt gave him a hug and bought him a new cone. Pablo smiled again.",
+   "questions": [
+    {
+     "q": "What did Pablo have?",
+     "options": [
+      {
+       "label": "ice cream",
+       "emoji": "🍦"
+      },
+      {
+       "label": "cake",
+       "emoji": "🍰"
+      },
+      {
+       "label": "cookie",
+       "emoji": "🍪"
+      }
+     ],
+     "answer": 0,
+     "why": "Pablo had an ice cream cone."
+    },
+    {
+     "q": "Why was Pablo sad?",
+     "options": [
+      {
+       "label": "It was cold.",
+       "emoji": "🥶"
+      },
+      {
+       "label": "It melted.",
+       "emoji": "☀️"
+      },
+      {
+       "label": "It fell down.",
+       "emoji": "🍦"
+      }
+     ],
+     "answer": 2,
+     "why": "The ice cream fell on the ground."
+    },
+    {
+     "q": "Who bought Pablo a new cone?",
+     "options": [
+      {
+       "label": "his aunt",
+       "emoji": "👩"
+      },
+      {
+       "label": "his dog",
+       "emoji": "🐶"
+      },
+      {
+       "label": "his friend",
+       "emoji": "👦"
+      }
+     ],
+     "answer": 0,
+     "why": "His aunt bought him a new cone."
+    }
+   ]
+  },
+  {
+   "id": "l40",
+   "g": 0.5,
+   "title": "Helping Mama",
+   "text": "Mama was folding the clean clothes. Sora wanted to help. She matched all the socks into pairs. Then she put them in the basket. Mama said, \"Thank you, my helper!\"",
+   "questions": [
+    {
+     "q": "What was Mama folding?",
+     "options": [
+      {
+       "label": "paper",
+       "emoji": "📄"
+      },
+      {
+       "label": "clothes",
+       "emoji": "👕"
+      },
+      {
+       "label": "toys",
+       "emoji": "🧸"
+      }
+     ],
+     "answer": 1,
+     "why": "Mama was folding the clean clothes."
+    },
+    {
+     "q": "What did Sora match into pairs?",
+     "options": [
+      {
+       "label": "socks",
+       "emoji": "🧦"
+      },
+      {
+       "label": "shoes",
+       "emoji": "👟"
+      },
+      {
+       "label": "mittens",
+       "emoji": "🧤"
+      }
+     ],
+     "answer": 0,
+     "why": "She matched all the socks into pairs."
+    },
+    {
+     "q": "Where did Sora put them?",
+     "options": [
+      {
+       "label": "in a car",
+       "emoji": "🚗"
+      },
+      {
+       "label": "in the basket",
+       "emoji": "🧺"
+      },
+      {
+       "label": "in a tree",
+       "emoji": "🌳"
+      }
+     ],
+     "answer": 1,
+     "why": "Sora put the socks in the basket."
+    }
+   ]
+  },
+  {
+   "id": "l41",
+   "g": 0.6,
+   "title": "A Birthday Surprise",
+   "text": "Today was Grandma's birthday. Kenji and his cousins hid behind the sofa. When Grandma came in, they jumped up and shouted, \"Surprise!\" Grandma laughed. Then they all ate a big cake.",
+   "questions": [
+    {
+     "q": "Whose birthday was it?",
+     "options": [
+      {
+       "label": "Dad's",
+       "emoji": "👨"
+      },
+      {
+       "label": "the baby's",
+       "emoji": "👶"
+      },
+      {
+       "label": "Grandma's",
+       "emoji": "👵"
+      }
+     ],
+     "answer": 2,
+     "why": "It was Grandma's birthday."
+    },
+    {
+     "q": "Where did the children hide?",
+     "options": [
+      {
+       "label": "under a tree",
+       "emoji": "🌳"
+      },
+      {
+       "label": "behind the sofa",
+       "emoji": "🛋️"
+      },
+      {
+       "label": "in a car",
+       "emoji": "🚗"
+      }
+     ],
+     "answer": 1,
+     "why": "They hid behind the sofa."
+    },
+    {
+     "q": "What did they eat at the end?",
+     "options": [
+      {
+       "label": "soup",
+       "emoji": "🍲"
+      },
+      {
+       "label": "corn",
+       "emoji": "🌽"
+      },
+      {
+       "label": "cake",
+       "emoji": "🎂"
+      }
+     ],
+     "answer": 2,
+     "why": "They all ate a big cake."
+    }
+   ]
+  },
+  {
+   "id": "l42",
+   "g": 0.7,
+   "title": "The Stuck Kite",
+   "text": "It was a windy day, so Ravi flew his kite. A gust blew it into a tall tree, and it got stuck. Ravi felt worried. His dad got a long stick and gently pulled the kite down. Ravi cheered.",
+   "questions": [
+    {
+     "q": "Where did the kite get stuck?",
+     "options": [
+      {
+       "label": "in a tree",
+       "emoji": "🌳"
+      },
+      {
+       "label": "in the water",
+       "emoji": "🌊"
+      },
+      {
+       "label": "on a roof",
+       "emoji": "🏠"
+      }
+     ],
+     "answer": 0,
+     "why": "The wind blew it into a tall tree."
+    },
+    {
+     "q": "Why did the kite go into the tree?",
+     "options": [
+      {
+       "label": "Ravi threw it.",
+       "emoji": "⚾"
+      },
+      {
+       "label": "It was raining.",
+       "emoji": "🌧️"
+      },
+      {
+       "label": "The wind blew it.",
+       "emoji": "💨"
+      }
+     ],
+     "answer": 2,
+     "why": "A gust of wind blew it into the tree."
+    },
+    {
+     "q": "Who got the kite down?",
+     "options": [
+      {
+       "label": "his dad",
+       "emoji": "👨"
+      },
+      {
+       "label": "a bird",
+       "emoji": "🐦"
+      },
+      {
+       "label": "his sister",
+       "emoji": "👧"
+      }
+     ],
+     "answer": 0,
+     "why": "His dad pulled the kite down with a stick."
+    }
+   ]
+  },
+  {
+   "id": "l43",
+   "g": 0.7,
+   "title": "Snack Time at School",
+   "text": "At snack time, Elsa opened her lunch box. She had grapes and a cheese stick. Her friend Omar forgot his snack. Elsa shared her grapes with him. Omar said, \"You are a good friend!\"",
+   "questions": [
+    {
+     "q": "What did Elsa have in her lunch box?",
+     "options": [
+      {
+       "label": "chips",
+       "emoji": "🍟"
+      },
+      {
+       "label": "grapes",
+       "emoji": "🍇"
+      },
+      {
+       "label": "pizza",
+       "emoji": "🍕"
+      }
+     ],
+     "answer": 1,
+     "why": "She had grapes and a cheese stick."
+    },
+    {
+     "q": "Who forgot his snack?",
+     "options": [
+      {
+       "label": "Omar",
+       "emoji": "👦"
+      },
+      {
+       "label": "Elsa",
+       "emoji": "👧"
+      },
+      {
+       "label": "Elsa's mom",
+       "emoji": "👩"
+      }
+     ],
+     "answer": 0,
+     "why": "Her friend Omar forgot his snack."
+    },
+    {
+     "q": "What did Elsa do?",
+     "options": [
+      {
+       "label": "She ran away.",
+       "emoji": "🏃"
+      },
+      {
+       "label": "She shared her grapes.",
+       "emoji": "🍇"
+      },
+      {
+       "label": "She went to sleep.",
+       "emoji": "😴"
+      }
+     ],
+     "answer": 1,
+     "why": "Elsa shared her grapes with Omar."
+    }
+   ]
+  },
+  {
+   "id": "l44",
+   "g": 0.8,
+   "title": "The Big Storm",
+   "text": "One night, thunder went boom! Tia felt a little nervous. She pulled her blanket over her head. Her big brother came in with a flashlight. They made shadow puppets on the wall until the storm was gone.",
+   "questions": [
+    {
+     "q": "What went boom?",
+     "options": [
+      {
+       "label": "a drum",
+       "emoji": "🥁"
+      },
+      {
+       "label": "a truck",
+       "emoji": "🚚"
+      },
+      {
+       "label": "thunder",
+       "emoji": "⛈️"
+      }
+     ],
+     "answer": 2,
+     "why": "The thunder went boom."
+    },
+    {
+     "q": "What did Tia's brother bring?",
+     "options": [
+      {
+       "label": "a book",
+       "emoji": "📖"
+      },
+      {
+       "label": "a flashlight",
+       "emoji": "🔦"
+      },
+      {
+       "label": "a cake",
+       "emoji": "🎂"
+      }
+     ],
+     "answer": 1,
+     "why": "He came in with a flashlight."
+    },
+    {
+     "q": "Who came in to help Tia?",
+     "options": [
+      {
+       "label": "her grandma",
+       "emoji": "👵"
+      },
+      {
+       "label": "her dog",
+       "emoji": "🐶"
+      },
+      {
+       "label": "her big brother",
+       "emoji": "👦"
+      }
+     ],
+     "answer": 2,
+     "why": "Her big brother came in with a flashlight."
+    }
+   ]
+  },
+  {
+   "id": "l45",
+   "g": 0.8,
+   "title": "The New Chicks",
+   "text": "On the farm, three eggs began to wiggle. Crack! Out came three fluffy yellow chicks. They said peep, peep. The little chicks followed their mother hen all around the yard.",
+   "questions": [
+    {
+     "q": "What came out of the eggs?",
+     "options": [
+      {
+       "label": "chicks",
+       "emoji": "🐥"
+      },
+      {
+       "label": "ducks",
+       "emoji": "🦆"
+      },
+      {
+       "label": "frogs",
+       "emoji": "🐸"
+      }
+     ],
+     "answer": 0,
+     "why": "Three fluffy chicks came out of the eggs."
+    },
+    {
+     "q": "What color were the chicks?",
+     "options": [
+      {
+       "label": "black",
+       "emoji": "⚫"
+      },
+      {
+       "label": "blue",
+       "emoji": "🔵"
+      },
+      {
+       "label": "yellow",
+       "emoji": "🟡"
+      }
+     ],
+     "answer": 2,
+     "why": "The chicks were fluffy and yellow."
+    },
+    {
+     "q": "Who did the chicks follow?",
+     "options": [
+      {
+       "label": "their mother hen",
+       "emoji": "🐔"
+      },
+      {
+       "label": "a cat",
+       "emoji": "🐱"
+      },
+      {
+       "label": "a pig",
+       "emoji": "🐷"
+      }
+     ],
+     "answer": 0,
+     "why": "They followed their mother hen."
+    }
+   ]
+  },
+  {
+   "id": "l46",
+   "g": 0.8,
+   "title": "Setting the Table",
+   "text": "Amara helped set the table for dinner. She put out four plates and four cups. Then she added a spoon beside each plate. Grandma said, \"What a good helper!\" Amara felt proud.",
+   "questions": [
+    {
+     "q": "What did Amara set?",
+     "options": [
+      {
+       "label": "a bed",
+       "emoji": "🛏️"
+      },
+      {
+       "label": "the table",
+       "emoji": "🍽️"
+      },
+      {
+       "label": "a clock",
+       "emoji": "⏰"
+      }
+     ],
+     "answer": 1,
+     "why": "Amara helped set the table."
+    },
+    {
+     "q": "What else did she put out?",
+     "options": [
+      {
+       "label": "cups",
+       "emoji": "🥤"
+      },
+      {
+       "label": "hats",
+       "emoji": "👒"
+      },
+      {
+       "label": "books",
+       "emoji": "📖"
+      }
+     ],
+     "answer": 0,
+     "why": "She put out four plates and four cups."
+    },
+    {
+     "q": "What did she put beside each plate?",
+     "options": [
+      {
+       "label": "a shoe",
+       "emoji": "👟"
+      },
+      {
+       "label": "a spoon",
+       "emoji": "🥄"
+      },
+      {
+       "label": "a flower",
+       "emoji": "🌻"
+      }
+     ],
+     "answer": 1,
+     "why": "She added a spoon beside each plate."
+    }
+   ]
   }
  ]
 }

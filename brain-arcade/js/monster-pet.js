@@ -2,7 +2,9 @@
 // hatches after a few right answers, then every right answer is a treat. Before each round the
 // child picks what it eats today, and what it eats most shapes how it grows: its colour, then
 // horns, a pattern, and at last a tail. Grown up (GROWN treats), it moves into the Monster Castle
-// and a new egg arrives. Stars unlock hats and things for its room. No DOM here (unit-tested).
+// and a new egg arrives. Stars unlock hats, things for its room, and two more menus. Now and then an
+// egg is a rare one (sparkly, winged, golden...), and the monster that hatches keeps that trait.
+// No DOM here (unit-tested).
 
 export const MENUS = [
   { id: 'berry', name: 'Berries', emoji: '🍓', foods: ['🍓', '🫐', '🍒', '🍇'], hue: 330, horns: 'bobbles', pattern: 'spots', said: 'berries' },
@@ -10,7 +12,26 @@ export const MENUS = [
   { id: 'sweet', name: 'Sweets', emoji: '🧁', foods: ['🧁', '🍩', '🍪', '🍭'], hue: 272, horns: 'swirls', pattern: 'sprinkles', said: 'sweets' },
   { id: 'pizza', name: 'Pizza', emoji: '🍕', foods: ['🍕', '🧀', '🍔', '🌭'], hue: 28, horns: 'spikes', pattern: 'freckles', said: 'pizza' },
   { id: 'fish', name: 'Fish', emoji: '🐟', foods: ['🐟', '🦐', '🍣', '🦑'], hue: 192, horns: 'fins', pattern: 'scales', said: 'fish' },
+  { id: 'honey', name: 'Honey', emoji: '🍯', foods: ['🍯', '🥞', '🧇', '🍞'], hue: 40, horns: 'drips', pattern: 'hexes', said: 'honey', mass: true, stars: 300 },
+  { id: 'icecream', name: 'Ice cream', emoji: '🍦', foods: ['🍦', '🍨', '🍧', '🍫'], hue: 172, horns: 'cones', pattern: 'drizzle', said: 'ice cream', mass: true, stars: 600 },
 ];
+export const menusFor = (stars) => MENUS.filter((x) => (stars || 0) >= (x.stars || 0));
+
+// Rare eggs: the trait shows on the egg, and the monster keeps it.
+export const TRAITS = [
+  { id: 'wings', name: 'little wings', egg: 'A winged egg!', chance: 0.1 },
+  { id: 'antennae', name: 'starry antennae', egg: 'A starry egg!', chance: 0.1 },
+  { id: 'sparkle', name: 'sparkles', egg: 'A sparkly egg!', chance: 0.1 },
+  { id: 'rainbow', name: 'a rainbow tummy', egg: 'A rainbow egg!', chance: 0.07 },
+  { id: 'gold', name: 'a golden body', egg: 'A golden egg!', chance: 0.03 },
+];
+export const traitOf = (id) => TRAITS.find((t) => t.id === id) || null;
+function rollTrait(seed) {
+  const x = rng((seed ^ 0x5bd1e995) >>> 0)();
+  let acc = 0;
+  for (const t of TRAITS) { acc += t.chance; if (x < acc) return t.id; }
+  return null;
+}
 export const menuOf = (id) => MENUS.find((m) => m.id === id) || MENUS[0];
 
 export const HATCH = 3; // right answers to hatch the egg
@@ -42,6 +63,18 @@ export const UNLOCKS = [
   { id: 'mushroom', kind: 'hat', emoji: '🍄', name: 'a mushroom hat', stars: 380 },
   { id: 'rainbow', kind: 'room', emoji: '🌈', name: 'a rainbow', stars: 460 },
   { id: 'disco', kind: 'room', emoji: '🪩', name: 'a disco ball', stars: 550 },
+  { id: 'kite', kind: 'room', emoji: '🪁', name: 'a kite', stars: 650 },
+  { id: 'starhat', kind: 'hat', emoji: '🌟', name: 'a star', stars: 720 },
+  { id: 'couch', kind: 'room', emoji: '🛋️', name: 'a comfy couch', stars: 800 },
+  { id: 'headphones', kind: 'hat', emoji: '🎧', name: 'headphones', stars: 900 },
+  { id: 'piano', kind: 'room', emoji: '🎹', name: 'a piano', stars: 1000 },
+  { id: 'cherries', kind: 'hat', emoji: '🍒', name: 'cherries', stars: 1120 },
+  { id: 'slide', kind: 'room', emoji: '🛝', name: 'a slide', stars: 1250 },
+  { id: 'balloonhat', kind: 'hat', emoji: '🎈', name: 'a balloon', stars: 1400 },
+  { id: 'tent', kind: 'room', emoji: '🎪', name: 'a circus tent', stars: 1550 },
+  { id: 'feather', kind: 'hat', emoji: '🪶', name: 'a feather', stars: 1700 },
+  { id: 'fountain', kind: 'room', emoji: '⛲', name: 'a fountain', stars: 1850 },
+  { id: 'rocketpet', kind: 'room', emoji: '🚀', name: 'a toy rocket', stars: 2000 },
 ];
 export const unlocked = (stars) => UNLOCKS.filter((u) => (stars || 0) >= u.stars);
 
@@ -52,7 +85,7 @@ export function rng(seed) {
 }
 
 export function newEgg(now = Date.now(), seed = Math.floor(Math.random() * 2 ** 31)) {
-  return { id: 'm' + now.toString(36) + (seed % 1296).toString(36), seed, name: null, warm: 0, fed: 0, diet: {}, started: now, born: null, hat: null };
+  return { id: 'm' + now.toString(36) + (seed % 1296).toString(36), seed, name: null, warm: 0, fed: 0, diet: {}, started: now, born: null, hat: null, trait: rollTrait(seed) };
 }
 export function loadPet(player) {
   const p = (player.pet ||= {});
@@ -100,10 +133,10 @@ export function moveOut(pet, now = Date.now()) {
   return m;
 }
 
-// Hats and room things unlocked since the child last saw the list (to show off once).
+// Hats, room things and menus unlocked since the child last saw the list (to show off once).
 export function newUnlocks(pet, stars) {
-  const fresh = unlocked(stars).filter((u) => !pet.seen.includes(u.id));
-  return fresh;
+  const menus = menusFor(stars).filter((x) => x.stars).map((x) => ({ id: `menu-${x.id}`, kind: 'menu', emoji: x.emoji, name: x.name.toLowerCase(), stars: x.stars }));
+  return [...unlocked(stars), ...menus].filter((u) => !pet.seen.includes(u.id));
 }
 export function markSeen(pet, items) { for (const u of items) if (!pet.seen.includes(u.id)) pet.seen.push(u.id); }
 
@@ -129,8 +162,9 @@ export function lookOf(m) {
   const look = {
     stage: st.id, scale: st.scale, shape, eyes, seed: m.seed,
     hue: Math.round(hue), sat: Math.round(48 + 26 * grow), light: Math.round(70 - 8 * grow),
-    horns: null, pattern: null, tail: null, fangs: false, hat: m.hat || null, baseHue,
+    horns: null, pattern: null, tail: null, fangs: false, hat: m.hat || null, baseHue, trait: m.trait || null,
   };
+  if (m.trait === 'gold') Object.assign(look, { hue: 44, sat: 86, light: 60 }); // gold whatever it eats
   if (st.id === 'kid' || st.id === 'big' || st.id === 'grown') look.horns = top?.horns || 'bobbles';
   if (st.id === 'big' || st.id === 'grown') look.pattern = second?.pattern || top?.pattern || 'spots';
   if (st.id === 'grown') look.tail = top?.id || 'berry';
@@ -144,8 +178,8 @@ export function growthLine(m, stage) {
   const top = favourites(m)[0];
   const name = m.name || 'Your monster';
   const food = top ? top.said : 'treats';
-  if (stage.id === 'kid') return `${name} grew horns from all those ${food}!`;
-  if (stage.id === 'big') { const f = favourites(m); const p = (f[1] || f[0]); return `${name} got ${({ spots: 'spots', stripes: 'stripes', sprinkles: 'sprinkles', freckles: 'freckles', scales: 'scales' })[p?.pattern] || 'a pattern'} from the ${p ? p.said : food}!`; }
+  if (stage.id === 'kid') return `${name} grew horns from all ${top?.mass || top?.id === 'pizza' ? 'that' : 'those'} ${food}!`;
+  if (stage.id === 'big') { const f = favourites(m); const p = (f[1] || f[0]); return `${name} got ${({ spots: 'spots', stripes: 'stripes', sprinkles: 'sprinkles', freckles: 'freckles', scales: 'scales', hexes: 'honeycomb shapes', drizzle: 'swirly drizzles' })[p?.pattern] || 'a pattern'} from the ${p ? p.said : food}!`; }
   if (stage.id === 'grown') return `${name} is all grown up, with a tail from the ${food}!`;
   return `${name} is growing!`;
 }

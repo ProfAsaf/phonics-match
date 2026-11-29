@@ -1344,6 +1344,846 @@
    ],
    "answer": 2,
    "why": "Only the cucumber fits all the clues in the sentence."
+  },
+  {
+   "id": "s065",
+   "g": 0.3,
+   "text": "It can swim. It has fins.",
+   "options": [
+    {
+     "label": "fish",
+     "emoji": "🐟"
+    },
+    {
+     "label": "cat",
+     "emoji": "🐱"
+    },
+    {
+     "label": "pig",
+     "emoji": "🐷"
+    }
+   ],
+   "answer": 0,
+   "why": "Only the fish can swim with fins."
+  },
+  {
+   "id": "s066",
+   "g": 0.3,
+   "text": "It is a bed. You nap on it.",
+   "options": [
+    {
+     "label": "cap",
+     "emoji": "🧢"
+    },
+    {
+     "label": "cup",
+     "emoji": "🥤"
+    },
+    {
+     "label": "bed",
+     "emoji": "🛏️"
+    }
+   ],
+   "answer": 2,
+   "why": "You nap on a bed."
+  },
+  {
+   "id": "s067",
+   "g": 0.4,
+   "text": "It has a big mane. It can roar.",
+   "options": [
+    {
+     "label": "pig",
+     "emoji": "🐷"
+    },
+    {
+     "label": "lion",
+     "emoji": "🦁"
+    },
+    {
+     "label": "hen",
+     "emoji": "🐔"
+    }
+   ],
+   "answer": 1,
+   "why": "A lion has a big mane and can roar."
+  },
+  {
+   "id": "s068",
+   "g": 0.4,
+   "text": "It has a comb. It can cluck.",
+   "options": [
+    {
+     "label": "duck",
+     "emoji": "🦆"
+    },
+    {
+     "label": "hen",
+     "emoji": "🐔"
+    },
+    {
+     "label": "cat",
+     "emoji": "🐱"
+    }
+   ],
+   "answer": 1,
+   "why": "A hen has a comb and clucks."
+  },
+  {
+   "id": "s069",
+   "g": 0.5,
+   "text": "It has a beak. It can hoot at night.",
+   "options": [
+    {
+     "label": "owl",
+     "emoji": "🦉"
+    },
+    {
+     "label": "duck",
+     "emoji": "🦆"
+    },
+    {
+     "label": "cat",
+     "emoji": "🐱"
+    }
+   ],
+   "answer": 0,
+   "why": "An owl hoots at night."
+  },
+  {
+   "id": "s070",
+   "g": 0.5,
+   "text": "It is wet. It falls from the sky.",
+   "options": [
+    {
+     "label": "sun",
+     "emoji": "☀️"
+    },
+    {
+     "label": "moon",
+     "emoji": "🌙"
+    },
+    {
+     "label": "rain",
+     "emoji": "🌧️"
+    }
+   ],
+   "answer": 2,
+   "why": "Rain is wet and falls from the sky."
+  },
+  {
+   "id": "s071",
+   "g": 0.6,
+   "text": "It is small. It squeaks and likes cheese.",
+   "options": [
+    {
+     "label": "dog",
+     "emoji": "🐶"
+    },
+    {
+     "label": "frog",
+     "emoji": "🐸"
+    },
+    {
+     "label": "mouse",
+     "emoji": "🐭"
+    }
+   ],
+   "answer": 2,
+   "why": "A mouse is small, squeaks and likes cheese."
+  },
+  {
+   "id": "s072",
+   "g": 0.6,
+   "text": "It sits on top of your head.",
+   "options": [
+    {
+     "label": "shoe",
+     "emoji": "👟"
+    },
+    {
+     "label": "hat",
+     "emoji": "🎩"
+    },
+    {
+     "label": "sock",
+     "emoji": "🧦"
+    }
+   ],
+   "answer": 1,
+   "why": "You wear a hat on your head."
+  },
+  {
+   "id": "s073",
+   "g": 0.7,
+   "text": "It rings. You ring it to call us in.",
+   "options": [
+    {
+     "label": "bell",
+     "emoji": "🔔"
+    },
+    {
+     "label": "ball",
+     "emoji": "⚽"
+    },
+    {
+     "label": "cup",
+     "emoji": "🥤"
+    }
+   ],
+   "answer": 0,
+   "why": "A bell rings."
+  },
+  {
+   "id": "s074",
+   "g": 0.7,
+   "text": "It is cold. It can melt in a cup.",
+   "options": [
+    {
+     "label": "ice cube",
+     "emoji": "🧊"
+    },
+    {
+     "label": "fire",
+     "emoji": "🔥"
+    },
+    {
+     "label": "cup",
+     "emoji": "🥤"
+    }
+   ],
+   "answer": 0,
+   "why": "An ice cube is cold and can melt."
+  },
+  {
+   "id": "s075",
+   "g": 0.7,
+   "text": "It is round. It tells us the time.",
+   "options": [
+    {
+     "label": "cup",
+     "emoji": "🥤"
+    },
+    {
+     "label": "bed",
+     "emoji": "🛏️"
+    },
+    {
+     "label": "clock",
+     "emoji": "⏰"
+    }
+   ],
+   "answer": 2,
+   "why": "A clock tells the time."
+  },
+  {
+   "id": "s076",
+   "g": 0.8,
+   "text": "It is a tiny bug. It lives in a hill and can lift a crumb.",
+   "options": [
+    {
+     "label": "bee",
+     "emoji": "🐝"
+    },
+    {
+     "label": "ant",
+     "emoji": "🐜"
+    },
+    {
+     "label": "bat",
+     "emoji": "🦇"
+    }
+   ],
+   "answer": 1,
+   "why": "An ant is a tiny bug that lives in a hill."
+  },
+  {
+   "id": "s077",
+   "g": 0.8,
+   "text": "It is big and brown. It has lots of fur and likes honey.",
+   "options": [
+    {
+     "label": "pig",
+     "emoji": "🐷"
+    },
+    {
+     "label": "bear",
+     "emoji": "🐻"
+    },
+    {
+     "label": "hen",
+     "emoji": "🐔"
+    }
+   ],
+   "answer": 1,
+   "why": "A bear is big, furry and likes honey."
+  },
+  {
+   "id": "s078",
+   "g": 0.9,
+   "text": "You fly it on a string in the wind.",
+   "options": [
+    {
+     "label": "kite",
+     "emoji": "🪁"
+    },
+    {
+     "label": "ball",
+     "emoji": "⚽"
+    },
+    {
+     "label": "bell",
+     "emoji": "🔔"
+    }
+   ],
+   "answer": 0,
+   "why": "You fly a kite on a string."
+  },
+  {
+   "id": "s079",
+   "g": 0.9,
+   "text": "It is tall and green. Birds sit on it.",
+   "options": [
+    {
+     "label": "house",
+     "emoji": "🏠"
+    },
+    {
+     "label": "car",
+     "emoji": "🚗"
+    },
+    {
+     "label": "tree",
+     "emoji": "🌳"
+    }
+   ],
+   "answer": 2,
+   "why": "Birds sit in a tree."
+  },
+  {
+   "id": "s080",
+   "g": 1,
+   "text": "It has a roof and a door. We live in it.",
+   "options": [
+    {
+     "label": "tree",
+     "emoji": "🌳"
+    },
+    {
+     "label": "car",
+     "emoji": "🚗"
+    },
+    {
+     "label": "house",
+     "emoji": "🏠"
+    }
+   ],
+   "answer": 2,
+   "why": "We live in a house."
+  },
+  {
+   "id": "s081",
+   "g": 1,
+   "text": "It is round and flat. It has bits of chocolate in it.",
+   "options": [
+    {
+     "label": "pizza",
+     "emoji": "🍕"
+    },
+    {
+     "label": "cookie",
+     "emoji": "🍪"
+    },
+    {
+     "label": "bread",
+     "emoji": "🍞"
+    }
+   ],
+   "answer": 1,
+   "why": "A cookie can have chocolate in it."
+  },
+  {
+   "id": "s082",
+   "g": 1,
+   "text": "It is sweet. It has a candle on it for a party.",
+   "options": [
+    {
+     "label": "cake",
+     "emoji": "🎂"
+    },
+    {
+     "label": "bread",
+     "emoji": "🍞"
+    },
+    {
+     "label": "pizza",
+     "emoji": "🍕"
+    }
+   ],
+   "answer": 0,
+   "why": "A birthday cake has a candle on it."
+  },
+  {
+   "id": "s083",
+   "g": 1.1,
+   "text": "It has wheels and a whistle. It runs on a track.",
+   "options": [
+    {
+     "label": "train",
+     "emoji": "🚂"
+    },
+    {
+     "label": "bus",
+     "emoji": "🚌"
+    },
+    {
+     "label": "plane",
+     "emoji": "✈️"
+    }
+   ],
+   "answer": 0,
+   "why": "A train runs on a track."
+  },
+  {
+   "id": "s084",
+   "g": 1.1,
+   "text": "It has a round top and a long handle. It keeps you dry in the rain.",
+   "options": [
+    {
+     "label": "hat",
+     "emoji": "🎩"
+    },
+    {
+     "label": "cloud",
+     "emoji": "☁️"
+    },
+    {
+     "label": "umbrella",
+     "emoji": "☂️"
+    }
+   ],
+   "answer": 2,
+   "why": "An umbrella keeps you dry."
+  },
+  {
+   "id": "s085",
+   "g": 1.2,
+   "text": "It is a big cat with stripes and sharp claws.",
+   "options": [
+    {
+     "label": "lion",
+     "emoji": "🦁"
+    },
+    {
+     "label": "tiger",
+     "emoji": "🐯"
+    },
+    {
+     "label": "zebra",
+     "emoji": "🦓"
+    }
+   ],
+   "answer": 1,
+   "why": "A tiger is a big striped cat."
+  },
+  {
+   "id": "s086",
+   "g": 1.2,
+   "text": "It is yellow and sour. You can make a drink with it.",
+   "options": [
+    {
+     "label": "banana",
+     "emoji": "🍌"
+    },
+    {
+     "label": "lemon",
+     "emoji": "🍋"
+    },
+    {
+     "label": "corn",
+     "emoji": "🌽"
+    }
+   ],
+   "answer": 1,
+   "why": "A lemon is yellow and sour."
+  },
+  {
+   "id": "s087",
+   "g": 1.3,
+   "text": "It is slow. It has a round shell and leaves a slimy trail.",
+   "options": [
+    {
+     "label": "snail",
+     "emoji": "🐌"
+    },
+    {
+     "label": "turtle",
+     "emoji": "🐢"
+    },
+    {
+     "label": "snake",
+     "emoji": "🐍"
+    }
+   ],
+   "answer": 0,
+   "why": "A snail has a round shell and a slimy trail."
+  },
+  {
+   "id": "s088",
+   "g": 1.3,
+   "text": "You read it. It has pages and a cover.",
+   "options": [
+    {
+     "label": "ruler",
+     "emoji": "📏"
+    },
+    {
+     "label": "box",
+     "emoji": "📦"
+    },
+    {
+     "label": "book",
+     "emoji": "📚"
+    }
+   ],
+   "answer": 2,
+   "why": "A book has pages and a cover."
+  },
+  {
+   "id": "s089",
+   "g": 1.4,
+   "text": "It goes to the moon. It has fire at the bottom.",
+   "options": [
+    {
+     "label": "plane",
+     "emoji": "✈️"
+    },
+    {
+     "label": "kite",
+     "emoji": "🪁"
+    },
+    {
+     "label": "rocket",
+     "emoji": "🚀"
+    }
+   ],
+   "answer": 2,
+   "why": "A rocket has fire at the bottom."
+  },
+  {
+   "id": "s090",
+   "g": 1.4,
+   "text": "It sits in the sky at night and twinkles.",
+   "options": [
+    {
+     "label": "sun",
+     "emoji": "☀️"
+    },
+    {
+     "label": "star",
+     "emoji": "⭐"
+    },
+    {
+     "label": "cloud",
+     "emoji": "☁️"
+    }
+   ],
+   "answer": 1,
+   "why": "A star twinkles at night."
+  },
+  {
+   "id": "s091",
+   "g": 1.4,
+   "text": "You sit on it. It has four legs and a back.",
+   "options": [
+    {
+     "label": "chair",
+     "emoji": "🪑"
+    },
+    {
+     "label": "bed",
+     "emoji": "🛏️"
+    },
+    {
+     "label": "door",
+     "emoji": "🚪"
+    }
+   ],
+   "answer": 0,
+   "why": "You sit on a chair."
+  },
+  {
+   "id": "s092",
+   "g": 1.5,
+   "text": "You use it to clean the floor. It has a long handle.",
+   "options": [
+    {
+     "label": "broom",
+     "emoji": "🧹"
+    },
+    {
+     "label": "spoon",
+     "emoji": "🥄"
+    },
+    {
+     "label": "hammer",
+     "emoji": "🔨"
+    }
+   ],
+   "answer": 0,
+   "why": "You sweep the floor with a broom."
+  },
+  {
+   "id": "s093",
+   "g": 1.5,
+   "text": "You write with it. You erase mistakes with its end.",
+   "options": [
+    {
+     "label": "ruler",
+     "emoji": "📏"
+    },
+    {
+     "label": "key",
+     "emoji": "🔑"
+    },
+    {
+     "label": "pencil",
+     "emoji": "✏️"
+    }
+   ],
+   "answer": 2,
+   "why": "A pencil can write and has an eraser."
+  },
+  {
+   "id": "s094",
+   "g": 1.6,
+   "text": "A hen sits on it until a chick comes out.",
+   "options": [
+    {
+     "label": "apple",
+     "emoji": "🍎"
+    },
+    {
+     "label": "egg",
+     "emoji": "🥚"
+    },
+    {
+     "label": "cake",
+     "emoji": "🎂"
+    }
+   ],
+   "answer": 1,
+   "why": "A chick hatches from an egg."
+  },
+  {
+   "id": "s095",
+   "g": 1.6,
+   "text": "It is red with tiny seeds on the outside.",
+   "options": [
+    {
+     "label": "cherries",
+     "emoji": "🍒"
+    },
+    {
+     "label": "strawberry",
+     "emoji": "🍓"
+    },
+    {
+     "label": "apple",
+     "emoji": "🍎"
+    }
+   ],
+   "answer": 1,
+   "why": "A strawberry has seeds on the outside."
+  },
+  {
+   "id": "s096",
+   "g": 1.7,
+   "text": "You use it to hit a nail into wood.",
+   "options": [
+    {
+     "label": "hammer",
+     "emoji": "🔨"
+    },
+    {
+     "label": "scissors",
+     "emoji": "✂️"
+    },
+    {
+     "label": "key",
+     "emoji": "🔑"
+    }
+   ],
+   "answer": 0,
+   "why": "A hammer hits a nail."
+  },
+  {
+   "id": "s097",
+   "g": 1.7,
+   "text": "You sleep in it when you camp outdoors.",
+   "options": [
+    {
+     "label": "bus",
+     "emoji": "🚌"
+    },
+    {
+     "label": "cake",
+     "emoji": "🎂"
+    },
+    {
+     "label": "tent",
+     "emoji": "⛺"
+    }
+   ],
+   "answer": 2,
+   "why": "You sleep in a tent when you camp."
+  },
+  {
+   "id": "s098",
+   "g": 1.7,
+   "text": "It is a white bird with a long neck. It swims on a lake.",
+   "options": [
+    {
+     "label": "duck",
+     "emoji": "🦆"
+    },
+    {
+     "label": "parrot",
+     "emoji": "🦜"
+    },
+    {
+     "label": "swan",
+     "emoji": "🦢"
+    }
+   ],
+   "answer": 2,
+   "why": "A swan has a long neck."
+  },
+  {
+   "id": "s099",
+   "g": 1.8,
+   "text": "It has a bushy tail. It climbs trees and buries nuts.",
+   "options": [
+    {
+     "label": "mouse",
+     "emoji": "🐭"
+    },
+    {
+     "label": "squirrel",
+     "emoji": "🐿️"
+    },
+    {
+     "label": "rabbit",
+     "emoji": "🐰"
+    }
+   ],
+   "answer": 1,
+   "why": "A squirrel has a bushy tail and buries nuts."
+  },
+  {
+   "id": "s100",
+   "g": 1.8,
+   "text": "It takes a photo. It has a lens and a flash.",
+   "options": [
+    {
+     "label": "camera",
+     "emoji": "📷"
+    },
+    {
+     "label": "clock",
+     "emoji": "⏰"
+    },
+    {
+     "label": "book",
+     "emoji": "📚"
+    }
+   ],
+   "answer": 0,
+   "why": "A camera takes photos."
+  },
+  {
+   "id": "s101",
+   "g": 1.9,
+   "text": "It has a big fin on its back and sharp teeth. It is a fish.",
+   "options": [
+    {
+     "label": "shark",
+     "emoji": "🦈"
+    },
+    {
+     "label": "dolphin",
+     "emoji": "🐬"
+    },
+    {
+     "label": "octopus",
+     "emoji": "🐙"
+    }
+   ],
+   "answer": 0,
+   "why": "A shark is a fish with sharp teeth."
+  },
+  {
+   "id": "s102",
+   "g": 1.9,
+   "text": "It is a pink bird. It stands on one leg.",
+   "options": [
+    {
+     "label": "parrot",
+     "emoji": "🦜"
+    },
+    {
+     "label": "penguin",
+     "emoji": "🐧"
+    },
+    {
+     "label": "flamingo",
+     "emoji": "🦩"
+    }
+   ],
+   "answer": 2,
+   "why": "A flamingo is pink and stands on one leg."
+  },
+  {
+   "id": "s103",
+   "g": 2,
+   "text": "You look through it to see the stars up close.",
+   "options": [
+    {
+     "label": "camera",
+     "emoji": "📷"
+    },
+    {
+     "label": "telescope",
+     "emoji": "🔭"
+    },
+    {
+     "label": "glasses",
+     "emoji": "👓"
+    }
+   ],
+   "answer": 1,
+   "why": "A telescope shows the stars up close."
+  },
+  {
+   "id": "s104",
+   "g": 2,
+   "text": "It is a green insect that hops and chirps by rubbing its legs together.",
+   "options": [
+    {
+     "label": "ant",
+     "emoji": "🐜"
+    },
+    {
+     "label": "cricket",
+     "emoji": "🦗"
+    },
+    {
+     "label": "butterfly",
+     "emoji": "🦋"
+    }
+   ],
+   "answer": 1,
+   "why": "A cricket chirps by rubbing its legs."
   }
  ]
 }
