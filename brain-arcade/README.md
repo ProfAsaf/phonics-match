@@ -102,6 +102,22 @@ Fingerpaint's Bubbles game is the same idea, as free play.
   - The who's-playing screen shows who has played today and everyone's progress on the quest; prizes are opened on each child's home screen.
   - The team is every player still on it (Edit player → "On the family team"; untick a test player) who has played in the last two weeks; it needs at least two.
 
+## Play together
+
+🤝 on the who's-playing screen: two or three children play one Balloon Pop round on one iPad (`js/together.js`; the round is `js/play.js` with "seats").
+- Each child picks math or reading and gets their own questions at their own level, taking turns (5 each for two, 4 each for three). A passage's questions stay with one child. The question card is outlined in the child's colour, with their avatar in the header.
+- Every right answer lets out bubbles that everyone pops together, into a family bubble record and album (`family.party`).
+- After a first miss the hint shows for everyone, and a right second try earns a ❤️ teamwork heart.
+- Each child's answers count for them as in any round (levels, stars, days, team days). Playing together also gives each of them a team prize once a day ("You played together!").
+- A child whose level check for a subject isn't done can't join for that subject (a team round never runs a level check).
+
+## Story pictures
+
+The listening stories (read aloud to the youngest) and the Read to me stories have pictures (`js/scenes.js`, `content/scenes.json`): one of 19 drawn backgrounds (park, farm, forest, beach, under the sea, kitchen, bedroom, classroom, shop, space, a plain storybook stage...) by day, night, sunset, dawn or rain, with the story's characters and things placed in it as emoji, like stickers in a picture book.
+- A listening story's picture shows the setting and characters, never an answer to its questions: no answer's emoji or anything named like it, the plain stage when a question asks where it happens, and no background that draws an answer (a sunny sky when the answer is the sun). The story card used to show the first question's answer as its emoji; now it shows the picture.
+- A Read to me story's picture comes after the reading, not beside the words, so a beginning reader decodes rather than guessing from the picture.
+- Helpers wrote the 175 layouts from `drafts/SCENES-BRIEF.md`; `node tools/check-scenes.mjs` checks them (including weather that contradicts the story), and `drafts/scenes-gallery.html` shows them all.
+
 ## Read to me
 
 For beginning readers (on the home screen from kindergarten to 2nd grade; Edit player turns it on or off for anyone). The child reads a story **out loud to a grown-up, three times**. The grown-up taps **Start**, taps any word the child misses or skips (again to undo), and taps **Finished**, or **They stopped early** and then the last word read.
@@ -197,7 +213,7 @@ The report shows each strand's level, the likely range, the typical level for th
 
 - `js/model.js`: the ability model. `js/engine.js`: starting levels, level check, question choice, scoring, report numbers.
 - `js/curriculum.js`: subjects and strands. `js/gen/math.js`, `js/gen/reading.js`: about 80 question generators.
-- `js/play.js`: the play screen (hints, typed answers, worked examples, questions coming back). `js/review.js`: spaced review. `js/speed.js`, `js/speed-ui.js`: the speed round. `js/keypad.js`: the number pad and the letter keys. `js/typing.js`: who types which answers. `js/teach.js`: the worked examples and when they come. `js/games.js`: the list of games. `js/skin.js`: what every game can do. `js/app.js`: kid screens. `js/parent.js`: grown-up area.
+- `js/play.js`: the play screen (hints, typed answers, worked examples, questions coming back, playing together). `js/together.js`: picking who plays together. `js/scenes.js`: story pictures. `js/review.js`: spaced review. `js/speed.js`, `js/speed-ui.js`: the speed round. `js/keypad.js`: the number pad and the letter keys. `js/typing.js`: who types which answers. `js/teach.js`: the worked examples and when they come. `js/games.js`: the list of games. `js/skin.js`: what every game can do. `js/app.js`: kid screens. `js/parent.js`: grown-up area.
 - `js/balloons.js`, `js/bubbles.js`: Balloon Pop and its bubbles. `js/monster.js`, `js/monster-pet.js`, `js/monster-art.js`: Monster Munch's screen, rules and drawings. `js/rocket.js`, `js/space.js`, `js/space-art.js`: Rocket Ride's screen, trip and drawings.
 - `js/chess.js`: chess rules, free play and the computer opponents. `js/chess-ui.js`: the Chess game screen. `js/chess-rewards.js`: unlocks. `js/chess-pieces.js`: the piece drawings.
 - `js/readaloud.js`: Read to me and the made-up words check (screens). `js/readaloud-core.js`: its rules (decodable stories, choosing the story, scoring a read, moving the step, scoring the check). `js/sounds.js`: the letter sounds on the device.
@@ -223,6 +239,8 @@ node tools/ui-test.mjs readaloud # Read to me (three reads, missed words, the ch
 node tools/ui-test.mjs comp      # passages: a topic set's next part, evidence questions, the retell, the report
 node tools/ui-test.mjs teach     # worked examples (watched, moving on by themselves, skipped), the number pad, the letter keys, hints, the report
 node tools/ui-test.mjs speed     # speed rounds (math, reading), a missed question coming back, the report
+node tools/ui-test.mjs together  # two children taking turns in Balloon Pop, teamwork hearts, the results, the team prize
+node tools/ui-test.mjs scenes    # listening stories with their pictures (no answer emoji), at iPad and iPhone sizes
 ```
 Add `iphone` or `ipadL` to run a scenario at another size. To keep it short, the full run's bubbles have two sizes instead of three and its flights are faster; the `balloons` and `rocket` scenarios play them for real.
 

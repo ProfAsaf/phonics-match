@@ -125,6 +125,18 @@ export function noteRound(data, player, res, now = Date.now()) {
   for (const k of Object.keys(T.cheers)) if (Date.parse(k + 'T12:00:00') < now - 15 * DAY) delete T.cheers[k];
   return ev;
 }
+// Playing together (together.js): each child who played gets a team prize, once a day.
+export function noteTogether(data, players, now = Date.now()) {
+  const T = state(data);
+  T.together ||= { rounds: 0, days: {} };
+  T.together.rounds++;
+  const day = dayKey(now), got = (T.together.days[day] ||= []);
+  let prize = false;
+  for (const p of players) if (!got.includes(p.id)) { got.push(p.id); give(p, { why: 'together', day, t: now }); prize = true; }
+  for (const k of Object.keys(T.together.days)) if (Date.parse(k + 'T12:00:00') < now - 15 * DAY) delete T.together.days[k];
+  return { prize, rounds: T.together.rounds };
+}
+
 // When every child the quest waits for has reached its goal: a special prize each (helpers too).
 function checkQuest(data, now) {
   const T = state(data), st = questStatus(data, now);

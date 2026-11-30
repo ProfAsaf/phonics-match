@@ -12,10 +12,11 @@ import { speak, stopSpeech, configureSpeech, unlockSpeech, loadClips, recordedVo
 import { loadSounds, hasSound } from './sounds.js';
 import { openReadAloud, readAloudShown } from './readaloud.js';
 import { openSpeed } from './speed-ui.js';
+import { openTogether } from './together.js';
 import { speedShown } from './speed.js';
 import { sfx, setSfx, unlockAudio } from './sfx.js';
 import { $, $$, esc, wait, holdToOpen, burst } from './ui.js';
-import { hiPickGame, HI_PICK_GAME, MATH_OR_READING, levelIntro, roundDone, NEW_STICKER, GROWTH, TREASURE, GARDEN_NEW, TEAM } from './lines.js';
+import { hiPickGame, HI_PICK_GAME, MATH_OR_READING, levelIntro, roundDone, NEW_STICKER, GROWTH, TREASURE, GARDEN_NEW, TEAM, TOGETHER } from './lines.js';
 import { showGrowth } from './growth-ui.js';
 import { growthMoment } from './growth.js';
 import { TREASURES, GARDEN, gardenCount, gardenNext, gardenSpot } from './family.js';
@@ -64,7 +65,8 @@ export function showPicker() {
     <button class="gear" aria-label="Grown-ups (hold)">⚙️</button>
     <h1 class="logo">Brain <span>Arcade</span></h1>
     ${players.length ? `<p class="sub">Who's playing?</p>
-    <div class="who">${players.map((p) => `<button class="who-btn" data-id="${p.id}" style="--c:${p.color}"><span class="av">${p.avatar}</span><b>${esc(p.name)}</b></button>`).join('')}</div>`
+    <div class="who">${players.map((p) => `<button class="who-btn" data-id="${p.id}" style="--c:${p.color}"><span class="av">${p.avatar}</span><b>${esc(p.name)}</b></button>`).join('')}</div>
+    ${players.length >= 2 ? '<button class="btn together-btn">🤝 Play together</button>' : ''}`
     : `<div class="welcome"><p>Welcome! A grown-up sets up a player for each child.</p><button class="btn primary big setup">Set up players</button><button class="btn ghost big setupcode">📋 Paste a setup code</button></div>`}
     ${players.length ? teamHTML() : ''}
     ${players.length ? gardenHTML() : ''}
@@ -76,6 +78,25 @@ export function showPicker() {
   $('.setup', root)?.addEventListener('click', () => openParent(root, { onClose: showPicker, startWith: 'add' }));
   $('.setupcode', root)?.addEventListener('click', () => openParent(root, { onClose: showPicker, startWith: 'setup' }));
   $$('.who-btn', root).forEach((b) => b.addEventListener('click', () => { sfx.tap(); showHome(store.player(b.dataset.id)); }));
+  $('.together-btn', root)?.addEventListener('click', () => { sfx.tap(); openTogether(root, { onBack: showPicker, onStart: startTogether }); });
+}
+
+// Playing together: one Balloon Pop round, turn by turn (play.js seats), then everyone's results.
+function startTogether(seats) {
+  runRound(root, { players: seats, subject: seats[0].subject, game: 'balloons', onExit: showPicker, onDone: (res) => showTogetherResults(seats, res) });
+}
+async function showTogetherResults(seats, res) {
+  root.innerHTML = `<div class="screen results together-res"><div class="res-card"><div class="res-stars">🤝</div><h2>${esc(TOGETHER.done)}</h2>
+    <div class="tg-res">${res.seats.map((r) => `<div class="tg-r" style="--c:${r.player.color}"><span class="av">${r.player.avatar}</span><b>${esc(r.player.name)}</b><small>${r.subject === 'math' ? '🔢' : '📖'} ${r.correct} of ${r.total} right · ⭐ ${r.stars}</small></div>`).join('')}</div>
+    ${res.hearts ? `<p class="tg-hearts">❤️ ${res.hearts} teamwork heart${res.hearts === 1 ? '' : 's'}: right after the hint, with a little help</p>` : ''}
+    ${res.prize ? `<p class="tg-prize">🎁 ${esc(TOGETHER.prize)} Open it on your home screen.</p>` : ''}
+    <div class="row"><button class="btn primary big again">Play again</button><button class="btn ghost big home">Done</button></div></div><div class="fx"></div></div>`;
+  sfx.win();
+  burst($('.fx', root), innerWidth / 2, innerHeight * 0.3, { n: 30, spread: 220 });
+  const talking = speak(TOGETHER.done);
+  $('.again', root).addEventListener('click', () => startTogether(seats.map((x) => ({ player: store.player(x.player.id), subject: x.subject }))));
+  $('.home', root).addEventListener('click', showPicker);
+  if (res.prize) { await talking; if (document.querySelector('.together-res')) speak(TOGETHER.prize); }
 }
 
 // The team: who has played today (everyone it waits for → a team prize each), and the week's
@@ -147,7 +168,7 @@ async function teamArrivals(player, cheers) {
   }
   while (player.team?.prizes?.length && document.body.contains(home)) {
     const why = player.team.prizes[0];
-    const el = sheet(`<div class="tprize"><button class="tp-box">🎁</button><h2>A team prize for you!</h2><p>${why.why === 'quest' ? 'The team finished the team quest!' : 'Your team played on the same day!'}</p><small>Tap the present</small></div>`);
+    const el = sheet(`<div class="tprize"><button class="tp-box">🎁</button><h2>A team prize for you!</h2><p>${why.why === 'quest' ? 'The team finished the team quest!' : why.why === 'together' ? 'You played together!' : 'Your team played on the same day!'}</p><small>Tap the present</small></div>`);
     speak(TEAM.prize);
     await tapped(el, '.tp-box');
     const r = openPrize(player);

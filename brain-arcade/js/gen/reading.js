@@ -43,6 +43,7 @@ function prepare(raw) {
   const tally = new Map();
   for (const w of lined) w.letters.forEach((l, i) => { const t = (tally.get(l) || new Map()); t.set(w.sounds[i], (t.get(w.sounds[i]) || 0) + 1); tally.set(l, t); });
   c.unitSound = new Map([...tally].map(([l, t]) => [l, [...t].sort((a, b) => b[1] - a[1])[0][0]]));
+  c.scenes = raw.scenes?.scenes || {}; // story pictures (scenes.js)
   c.paWords = raw.pa?.words || [];
   c.paByWord = new Map(c.paWords.map((w) => [w.word, w]));
   // Report milestones: concrete patterns and word lists, ordered by grade.
@@ -480,7 +481,10 @@ const comp = [
     gen(b, rng, ctx) {
       const st = nearest(C.listening?.stories || [], b, rng, ctx?.recent, (x) => `ls${x.id}`, { spread: 0.3 });
       if (!st) return null;
-      const passage = { id: st.id, title: st.title, text: st.text, emoji: st.questions[0].options[st.questions[0].answer].emoji, mode: 'listen' };
+      // its picture (never showing an answer: tools/check-scenes.mjs); the emoji for the growth page is
+      // the picture's main character (it used to be the first answer's picture, a giveaway)
+      const scene = C.scenes[st.id] || null;
+      const passage = { id: st.id, title: st.title, text: st.text, emoji: scene?.props?.[0]?.e || '📖', mode: 'listen', scene };
       const items = st.questions.map((q, i) => {
         const opts = q.options.map((o) => ({ label: '', emoji: o.emoji, say: o.label }));
         return { passage, prompt: q.q, say: q.q, listen: true, sayOptions: true, options: [opts[q.answer], ...opts.filter((_, j) => j !== q.answer)], why: q.why, key: `ls${st.id}`, b: st.g + i * 0.15, ...hint(HINTS.listen) };

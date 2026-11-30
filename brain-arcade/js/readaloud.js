@@ -10,14 +10,15 @@ import { sfx } from './sfx.js';
 import { $, $$, esc, burst } from './ui.js';
 import { READ_ALOUD } from './lines.js';
 import { familyAdd } from './family.js';
+import { sceneHTML } from './scenes.js';
 import { READS, STEPS, STEP_NAMES, CHECK_SECONDS, raState, currentStory, storyWords, wordAlone, scoreRead, addRead, checkDue, checkWords, scoreCheck } from './readaloud-core.js';
 
 const STARS_PER_READ = 3, STARS_STORY = 5, STARS_CHECK = 3;
 let content = null;
 export async function loadReadAloud() {
   if (!content) {
-    const [ra, non] = await Promise.all(['content/readaloud.json', 'content/nonsense1.json'].map(async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); }));
-    content = { stories: ra.stories, nonsense: non.words };
+    const [ra, non, sc] = await Promise.all(['content/readaloud.json', 'content/nonsense1.json', 'content/scenes.json'].map(async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); }));
+    content = { stories: ra.stories, nonsense: non.words, scenes: sc.scenes || {} };
   }
   return content;
 }
@@ -158,7 +159,8 @@ export async function openReadAloud(root, player, { onHome }) {
     const el = screen('result', `${top(esc(story.title), pips(finished ? READS : k))}
       <div class="ra-body">
         <div class="ra-res">
-          <h2>${finished ? '🎉 You read it 3 times!' : `⭐ Read ${k} done!`}</h2>
+          <div class="ra-head">${c.scenes[story.id] ? sceneHTML(c.scenes[story.id], { cls: 'ra-scene' }) : ''}
+          <h2>${finished ? '🎉 You read it 3 times!' : `⭐ Read ${k} done!`}</h2></div>
           <div class="ra-chart" aria-label="Words read correctly per minute">${bars}</div>
           <p class="ra-units">words read right in a minute</p>
           ${better ? `<p class="ra-better">🚀 ${rec.wcpm - first.wcpm} more words a minute than the first read!</p>` : ''}

@@ -1,0 +1,3941 @@
+{
+ "about": "Story pictures (js/scenes.js): a background and the things in it, for each listening story (never showing an answer to its questions) and each Read to me story (shown after the reading). Checked by tools/check-scenes.mjs.",
+ "scenes": {
+  "l01": {
+   "bg": "park",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 45,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🌳",
+     "name": "tree",
+     "x": 82,
+     "y": 86,
+     "s": 1.3
+    }
+   ]
+  },
+  "l02": {
+   "bg": "home",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 50,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🪴",
+     "name": "plant",
+     "x": 82,
+     "y": 88,
+     "s": 0.7
+    }
+   ]
+  },
+  "l03": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 50,
+     "y": 90,
+     "s": 1.4
+    }
+   ]
+  },
+  "l04": {
+   "bg": "kitchen",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 45,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🍽️",
+     "name": "plate",
+     "x": 78,
+     "y": 88,
+     "s": 0.6
+    }
+   ]
+  },
+  "l05": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "🧒",
+     "name": "child",
+     "x": 50,
+     "y": 90,
+     "s": 1.4
+    }
+   ]
+  },
+  "l06": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 50,
+     "y": 90,
+     "s": 1.4
+    }
+   ]
+  },
+  "l07": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "🐦",
+     "name": "bird",
+     "x": 50,
+     "y": 70,
+     "s": 1.3
+    }
+   ]
+  },
+  "l08": {
+   "bg": "home",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 40,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "👩",
+     "name": "mom",
+     "x": 70,
+     "y": 90,
+     "s": 1.2
+    },
+    {
+     "e": "🎈",
+     "name": "balloon",
+     "x": 88,
+     "y": 60,
+     "s": 0.8
+    }
+   ]
+  },
+  "l09": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 50,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "❄️",
+     "name": "snowflake",
+     "x": 80,
+     "y": 40,
+     "s": 0.7
+    }
+   ]
+  },
+  "l10": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 50,
+     "y": 90,
+     "s": 1.4
+    }
+   ]
+  },
+  "l11": {
+   "bg": "garden",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 50,
+     "y": 90,
+     "s": 1.4
+    }
+   ]
+  },
+  "l12": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 50,
+     "y": 90,
+     "s": 1.4
+    }
+   ]
+  },
+  "l13": {
+   "bg": "forest",
+   "time": "day",
+   "props": [
+    {
+     "e": "🐻",
+     "name": "bear",
+     "x": 50,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🌲",
+     "name": "pine",
+     "x": 85,
+     "y": 86,
+     "s": 1
+    }
+   ]
+  },
+  "l14": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 35,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "👩",
+     "name": "mom",
+     "x": 68,
+     "y": 90,
+     "s": 1.2
+    }
+   ]
+  },
+  "l15": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 42,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🪣",
+     "name": "bucket",
+     "x": 72,
+     "y": 90,
+     "s": 0.6
+    }
+   ]
+  },
+  "l16": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 50,
+     "y": 90,
+     "s": 1.4
+    }
+   ]
+  },
+  "l17": {
+   "bg": "meadow",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 50,
+     "y": 90,
+     "s": 1.4
+    }
+   ]
+  },
+  "l18": {
+   "bg": "garden",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 50,
+     "y": 90,
+     "s": 1.4
+    }
+   ]
+  },
+  "l19": {
+   "bg": "park",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 50,
+     "y": 90,
+     "s": 1.4
+    }
+   ]
+  },
+  "l20": {
+   "bg": "kitchen",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 45,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🍽️",
+     "name": "plate",
+     "x": 78,
+     "y": 88,
+     "s": 0.6
+    }
+   ]
+  },
+  "l21": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "🌿",
+     "name": "grass",
+     "x": 35,
+     "y": 88,
+     "s": 0.8
+    },
+    {
+     "e": "🌼",
+     "name": "flower",
+     "x": 65,
+     "y": 88,
+     "s": 0.7
+    }
+   ]
+  },
+  "l22": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 50,
+     "y": 90,
+     "s": 1.4
+    }
+   ]
+  },
+  "l23": {
+   "bg": "meadow",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 50,
+     "y": 90,
+     "s": 1.4
+    }
+   ]
+  },
+  "l24": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 50,
+     "y": 90,
+     "s": 1.4
+    }
+   ]
+  },
+  "l25": {
+   "bg": "kitchen",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 45,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🪑",
+     "name": "chair",
+     "x": 78,
+     "y": 90,
+     "s": 0.9
+    }
+   ]
+  },
+  "l26": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 50,
+     "y": 90,
+     "s": 1.4
+    }
+   ]
+  },
+  "l27": {
+   "bg": "meadow",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 40,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🐘",
+     "name": "elephant",
+     "x": 72,
+     "y": 90,
+     "s": 1.3,
+     "flip": true
+    }
+   ]
+  },
+  "l28": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 50,
+     "y": 90,
+     "s": 1.4
+    }
+   ]
+  },
+  "l29": {
+   "bg": "garden",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 42,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🌷",
+     "name": "tulip",
+     "x": 78,
+     "y": 88,
+     "s": 0.7
+    }
+   ]
+  },
+  "l30": {
+   "bg": "plain",
+   "time": "night",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 35,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "👩",
+     "name": "mom",
+     "x": 68,
+     "y": 90,
+     "s": 1.2,
+     "flip": true
+    }
+   ]
+  },
+  "l31": {
+   "bg": "kitchen",
+   "time": "day",
+   "props": [
+    {
+     "e": "🧒",
+     "name": "child",
+     "x": 38,
+     "y": 90,
+     "s": 1.2
+    },
+    {
+     "e": "👨",
+     "name": "papa",
+     "x": 68,
+     "y": 90,
+     "s": 1.3,
+     "flip": true
+    }
+   ]
+  },
+  "l32": {
+   "bg": "town",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 38,
+     "y": 90,
+     "s": 1.2
+    },
+    {
+     "e": "👩",
+     "name": "lady",
+     "x": 68,
+     "y": 90,
+     "s": 1.2,
+     "flip": true
+    }
+   ]
+  },
+  "l33": {
+   "bg": "town",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 50,
+     "y": 90,
+     "s": 1.4
+    }
+   ]
+  },
+  "l34": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "⚽",
+     "name": "ball",
+     "x": 50,
+     "y": 88,
+     "s": 0.6
+    }
+   ]
+  },
+  "l35": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 35,
+     "y": 90,
+     "s": 1.3
+    },
+    {
+     "e": "👧",
+     "name": "sister",
+     "x": 65,
+     "y": 90,
+     "s": 1.2,
+     "flip": true
+    },
+    {
+     "e": "🍇",
+     "name": "grapes",
+     "x": 50,
+     "y": 90,
+     "s": 0.5
+    }
+   ]
+  },
+  "l36": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 38,
+     "y": 90,
+     "s": 1.3
+    },
+    {
+     "e": "👩",
+     "name": "mom",
+     "x": 68,
+     "y": 90,
+     "s": 1.2,
+     "flip": true
+    }
+   ]
+  },
+  "l37": {
+   "bg": "farm",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 50,
+     "y": 90,
+     "s": 1.4
+    }
+   ]
+  },
+  "l38": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 38,
+     "y": 90,
+     "s": 1.3
+    },
+    {
+     "e": "👨",
+     "name": "dad",
+     "x": 68,
+     "y": 90,
+     "s": 1.3,
+     "flip": true
+    }
+   ]
+  },
+  "l39": {
+   "bg": "park",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 50,
+     "y": 90,
+     "s": 1.4
+    }
+   ]
+  },
+  "l40": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👩",
+     "name": "mama",
+     "x": 38,
+     "y": 90,
+     "s": 1.3
+    },
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 68,
+     "y": 90,
+     "s": 1.1,
+     "flip": true
+    }
+   ]
+  },
+  "l41": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 25,
+     "y": 90,
+     "s": 1.2
+    },
+    {
+     "e": "🧒",
+     "name": "cousin",
+     "x": 50,
+     "y": 90,
+     "s": 1.1
+    },
+    {
+     "e": "🧒",
+     "name": "cousin",
+     "x": 75,
+     "y": 90,
+     "s": 1.1,
+     "flip": true
+    }
+   ]
+  },
+  "l42": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 40,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🪁",
+     "name": "kite",
+     "x": 70,
+     "y": 45,
+     "s": 0.8
+    }
+   ]
+  },
+  "l43": {
+   "bg": "school",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 50,
+     "y": 90,
+     "s": 1.4
+    }
+   ]
+  },
+  "l44": {
+   "bg": "bedroom",
+   "time": "night",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 50,
+     "y": 90,
+     "s": 1.4
+    }
+   ]
+  },
+  "l45": {
+   "bg": "farm",
+   "time": "day",
+   "props": [
+    {
+     "e": "🥚",
+     "name": "egg",
+     "x": 50,
+     "y": 90,
+     "s": 0.6
+    }
+   ]
+  },
+  "l46": {
+   "bg": "kitchen",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 38,
+     "y": 90,
+     "s": 1.3
+    },
+    {
+     "e": "👵",
+     "name": "grandma",
+     "x": 68,
+     "y": 90,
+     "s": 1.2,
+     "flip": true
+    }
+   ]
+  },
+  "l47": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "🧶",
+     "name": "yarn",
+     "x": 50,
+     "y": 88,
+     "s": 0.7
+    }
+   ]
+  },
+  "l48": {
+   "bg": "pond",
+   "time": "day",
+   "props": [
+    {
+     "e": "🌼",
+     "name": "flower",
+     "x": 30,
+     "y": 88,
+     "s": 0.7
+    },
+    {
+     "e": "🌷",
+     "name": "tulip",
+     "x": 70,
+     "y": 88,
+     "s": 0.7
+    }
+   ]
+  },
+  "l49": {
+   "bg": "bedroom",
+   "time": "day",
+   "props": [
+    {
+     "e": "🧸",
+     "name": "teddy bear",
+     "x": 50,
+     "y": 90,
+     "s": 0.8
+    }
+   ]
+  },
+  "l50": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 50,
+     "y": 90,
+     "s": 1.4
+    }
+   ]
+  },
+  "l51": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 50,
+     "y": 90,
+     "s": 1.4
+    }
+   ]
+  },
+  "l52": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 50,
+     "y": 90,
+     "s": 1.4
+    }
+   ]
+  },
+  "l53": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 50,
+     "y": 90,
+     "s": 1.4
+    }
+   ]
+  },
+  "l54": {
+   "bg": "farm",
+   "time": "day",
+   "props": [
+    {
+     "e": "🥚",
+     "name": "egg",
+     "x": 40,
+     "y": 86,
+     "s": 0.6
+    },
+    {
+     "e": "🌻",
+     "name": "sunflower",
+     "x": 68,
+     "y": 88,
+     "s": 0.9
+    }
+   ]
+  },
+  "l55": {
+   "bg": "meadow",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 45,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🌼",
+     "name": "flower",
+     "x": 75,
+     "y": 88,
+     "s": 0.6
+    }
+   ]
+  },
+  "l56": {
+   "bg": "farm",
+   "time": "day",
+   "props": [
+    {
+     "e": "👨",
+     "name": "farmer",
+     "x": 40,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🐄",
+     "name": "cow",
+     "x": 72,
+     "y": 86,
+     "s": 1
+    }
+   ]
+  },
+  "l57": {
+   "bg": "home",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 40,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🎂",
+     "name": "cake",
+     "x": 72,
+     "y": 86,
+     "s": 0.7
+    }
+   ]
+  },
+  "l58": {
+   "bg": "kitchen",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 40,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🥛",
+     "name": "milk",
+     "x": 72,
+     "y": 88,
+     "s": 0.6
+    }
+   ]
+  },
+  "l59": {
+   "bg": "park",
+   "time": "day",
+   "props": [
+    {
+     "e": "🌼",
+     "name": "flower",
+     "x": 32,
+     "y": 88,
+     "s": 0.7
+    },
+    {
+     "e": "🐿️",
+     "name": "squirrel",
+     "x": 68,
+     "y": 88,
+     "s": 0.8
+    }
+   ]
+  },
+  "l60": {
+   "bg": "town",
+   "time": "day",
+   "props": [
+    {
+     "e": "👨",
+     "name": "dad",
+     "x": 35,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🏪",
+     "name": "shop",
+     "x": 72,
+     "y": 86,
+     "s": 1.5
+    }
+   ]
+  },
+  "l61": {
+   "bg": "kitchen",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 35,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "👩",
+     "name": "mom",
+     "x": 68,
+     "y": 90,
+     "s": 1.2,
+     "flip": true
+    }
+   ]
+  },
+  "l62": {
+   "bg": "park",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 45,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🌼",
+     "name": "flower",
+     "x": 78,
+     "y": 88,
+     "s": 0.6
+    }
+   ]
+  },
+  "l63": {
+   "bg": "meadow",
+   "time": "day",
+   "props": [
+    {
+     "e": "🌼",
+     "name": "flower",
+     "x": 30,
+     "y": 88,
+     "s": 0.7
+    },
+    {
+     "e": "🌷",
+     "name": "tulip",
+     "x": 68,
+     "y": 88,
+     "s": 0.7
+    }
+   ]
+  },
+  "l64": {
+   "bg": "home",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 42,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🧸",
+     "name": "teddy",
+     "x": 75,
+     "y": 88,
+     "s": 0.7
+    }
+   ]
+  },
+  "l65": {
+   "bg": "plain",
+   "time": "dawn",
+   "props": [
+    {
+     "e": "🐄",
+     "name": "cow",
+     "x": 35,
+     "y": 90,
+     "s": 1.2
+    },
+    {
+     "e": "🐑",
+     "name": "sheep",
+     "x": 68,
+     "y": 90,
+     "s": 1
+    }
+   ]
+  },
+  "l66": {
+   "bg": "garden",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 45,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🌻",
+     "name": "sunflower",
+     "x": 78,
+     "y": 88,
+     "s": 0.9
+    }
+   ]
+  },
+  "l67": {
+   "bg": "plain",
+   "time": "night",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 45,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🧸",
+     "name": "teddy",
+     "x": 75,
+     "y": 88,
+     "s": 0.7
+    }
+   ]
+  },
+  "l68": {
+   "bg": "garden",
+   "time": "day",
+   "props": [
+    {
+     "e": "🌷",
+     "name": "tulip",
+     "x": 35,
+     "y": 88,
+     "s": 0.7
+    },
+    {
+     "e": "🌻",
+     "name": "sunflower",
+     "x": 68,
+     "y": 88,
+     "s": 0.9
+    }
+   ]
+  },
+  "l69": {
+   "bg": "farm",
+   "time": "day",
+   "props": [
+    {
+     "e": "🐄",
+     "name": "cow",
+     "x": 32,
+     "y": 88,
+     "s": 1.1
+    },
+    {
+     "e": "🐑",
+     "name": "sheep",
+     "x": 68,
+     "y": 88,
+     "s": 1
+    }
+   ]
+  },
+  "l70": {
+   "bg": "town",
+   "time": "day",
+   "props": [
+    {
+     "e": "🧒",
+     "name": "child",
+     "x": 45,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🌳",
+     "name": "tree",
+     "x": 78,
+     "y": 86,
+     "s": 1.2
+    }
+   ]
+  },
+  "l71": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 42,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🪣",
+     "name": "bucket",
+     "x": 72,
+     "y": 88,
+     "s": 0.6
+    }
+   ]
+  },
+  "l72": {
+   "bg": "park",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 42,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🍃",
+     "name": "leaf",
+     "x": 75,
+     "y": 50,
+     "s": 0.6
+    }
+   ]
+  },
+  "l73": {
+   "bg": "park",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 45,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🦋",
+     "name": "butterfly",
+     "x": 75,
+     "y": 48,
+     "s": 0.6
+    }
+   ]
+  },
+  "l74": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "🐝",
+     "name": "bee",
+     "x": 35,
+     "y": 45,
+     "s": 0.6
+    },
+    {
+     "e": "🌼",
+     "name": "flower",
+     "x": 68,
+     "y": 88,
+     "s": 0.8
+    }
+   ]
+  },
+  "l75": {
+   "bg": "home",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 42,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🎈",
+     "name": "balloons",
+     "x": 76,
+     "y": 50,
+     "s": 1
+    }
+   ]
+  },
+  "l76": {
+   "bg": "park",
+   "time": "day",
+   "props": [
+    {
+     "e": "🌼",
+     "name": "flower",
+     "x": 35,
+     "y": 88,
+     "s": 0.7
+    },
+    {
+     "e": "🌷",
+     "name": "tulip",
+     "x": 68,
+     "y": 88,
+     "s": 0.7
+    }
+   ]
+  },
+  "l77": {
+   "bg": "home",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 42,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🧸",
+     "name": "teddy",
+     "x": 75,
+     "y": 88,
+     "s": 0.7
+    }
+   ]
+  },
+  "l78": {
+   "bg": "meadow",
+   "time": "day",
+   "props": [
+    {
+     "e": "🍃",
+     "name": "leaf",
+     "x": 50,
+     "y": 86,
+     "s": 0.9
+    },
+    {
+     "e": "🌸",
+     "name": "blossom",
+     "x": 25,
+     "y": 88,
+     "s": 0.6
+    }
+   ]
+  },
+  "l79": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 42,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🌲",
+     "name": "pine tree",
+     "x": 75,
+     "y": 88,
+     "s": 1.3
+    }
+   ]
+  },
+  "l80": {
+   "bg": "home",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 45,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🎶",
+     "name": "music",
+     "x": 75,
+     "y": 50,
+     "s": 0.7
+    }
+   ]
+  },
+  "l81": {
+   "bg": "snow",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 42,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "⛄",
+     "name": "snowman",
+     "x": 75,
+     "y": 88,
+     "s": 1
+    }
+   ]
+  },
+  "l82": {
+   "bg": "kitchen",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 45,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🥛",
+     "name": "milk",
+     "x": 75,
+     "y": 88,
+     "s": 0.6
+    }
+   ]
+  },
+  "l83": {
+   "bg": "town",
+   "time": "day",
+   "props": [
+    {
+     "e": "🧒",
+     "name": "child",
+     "x": 42,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🌳",
+     "name": "tree",
+     "x": 75,
+     "y": 86,
+     "s": 1.2
+    }
+   ]
+  },
+  "l84": {
+   "bg": "beach",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 38,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🪣",
+     "name": "bucket",
+     "x": 70,
+     "y": 90,
+     "s": 0.6
+    }
+   ]
+  },
+  "l85": {
+   "bg": "home",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 30,
+     "y": 90,
+     "s": 1.3
+    },
+    {
+     "e": "📖",
+     "name": "open book",
+     "x": 50,
+     "y": 90,
+     "s": 0.5
+    },
+    {
+     "e": "👨",
+     "name": "dad",
+     "x": 70,
+     "y": 90,
+     "s": 1.2,
+     "flip": true
+    }
+   ]
+  },
+  "l86": {
+   "bg": "kitchen",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 30,
+     "y": 90,
+     "s": 1.3
+    },
+    {
+     "e": "🍳",
+     "name": "pan",
+     "x": 50,
+     "y": 88,
+     "s": 0.6
+    },
+    {
+     "e": "👩",
+     "name": "mama",
+     "x": 70,
+     "y": 90,
+     "s": 1.2,
+     "flip": true
+    }
+   ]
+  },
+  "l87": {
+   "bg": "garden",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 45,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🌼",
+     "name": "flower",
+     "x": 78,
+     "y": 88,
+     "s": 0.6
+    }
+   ]
+  },
+  "l88": {
+   "bg": "park",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 40,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🦒",
+     "name": "giraffe",
+     "x": 75,
+     "y": 88,
+     "s": 1.3,
+     "flip": true
+    }
+   ]
+  },
+  "l89": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 45,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🧩",
+     "name": "puzzle",
+     "x": 75,
+     "y": 88,
+     "s": 0.6
+    }
+   ]
+  },
+  "l90": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 35,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "👩",
+     "name": "librarian",
+     "x": 68,
+     "y": 90,
+     "s": 1.2,
+     "flip": true
+    }
+   ]
+  },
+  "l91": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 42,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🦋",
+     "name": "butterfly",
+     "x": 75,
+     "y": 48,
+     "s": 0.6
+    }
+   ]
+  },
+  "l92": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "🧒",
+     "name": "child",
+     "x": 42,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🌼",
+     "name": "flower",
+     "x": 75,
+     "y": 88,
+     "s": 0.6
+    }
+   ]
+  },
+  "l93": {
+   "bg": "garden",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 42,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🌻",
+     "name": "sunflower",
+     "x": 75,
+     "y": 88,
+     "s": 0.9
+    }
+   ]
+  },
+  "l94": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 42,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🌼",
+     "name": "flower",
+     "x": 75,
+     "y": 88,
+     "s": 0.6
+    }
+   ]
+  },
+  "l95": {
+   "bg": "kitchen",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 40,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🥛",
+     "name": "milk",
+     "x": 72,
+     "y": 88,
+     "s": 0.6
+    }
+   ]
+  },
+  "l96": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 35,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🏠",
+     "name": "house",
+     "x": 72,
+     "y": 90,
+     "s": 1.2
+    }
+   ]
+  },
+  "l97": {
+   "bg": "home",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 42,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🧸",
+     "name": "teddy",
+     "x": 75,
+     "y": 88,
+     "s": 0.7
+    }
+   ]
+  },
+  "l98": {
+   "bg": "park",
+   "time": "day",
+   "props": [
+    {
+     "e": "🧒",
+     "name": "child",
+     "x": 45,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🌷",
+     "name": "tulip",
+     "x": 78,
+     "y": 88,
+     "s": 0.7
+    }
+   ]
+  },
+  "l99": {
+   "bg": "home",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 45,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🧸",
+     "name": "teddy",
+     "x": 75,
+     "y": 88,
+     "s": 0.7
+    }
+   ]
+  },
+  "l100": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 35,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "👩",
+     "name": "teacher",
+     "x": 68,
+     "y": 90,
+     "s": 1.2,
+     "flip": true
+    }
+   ]
+  },
+  "l101": {
+   "bg": "town",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 45,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🌳",
+     "name": "tree",
+     "x": 78,
+     "y": 86,
+     "s": 1.2
+    }
+   ]
+  },
+  "l102": {
+   "bg": "home",
+   "time": "day",
+   "props": [
+    {
+     "e": "🧒",
+     "name": "child",
+     "x": 45,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🎶",
+     "name": "music",
+     "x": 75,
+     "y": 50,
+     "s": 0.7
+    }
+   ]
+  },
+  "l103": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 42,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🌷",
+     "name": "tulip",
+     "x": 72,
+     "y": 88,
+     "s": 0.7
+    }
+   ]
+  },
+  "l104": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 42,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🦋",
+     "name": "butterfly",
+     "x": 75,
+     "y": 48,
+     "s": 0.6
+    }
+   ]
+  },
+  "l105": {
+   "bg": "kitchen",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "boy",
+     "x": 40,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🍓",
+     "name": "strawberries",
+     "x": 72,
+     "y": 88,
+     "s": 0.6
+    }
+   ]
+  },
+  "l106": {
+   "bg": "plain",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 42,
+     "y": 90,
+     "s": 1.4
+    },
+    {
+     "e": "🏫",
+     "name": "school",
+     "x": 76,
+     "y": 86,
+     "s": 1.3
+    }
+   ]
+  },
+  "sam-and-the-cat": {
+   "bg": "kitchen",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "Sam",
+     "x": 30,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "🐱",
+     "name": "cat",
+     "x": 55,
+     "y": 88,
+     "s": 1,
+     "flip": true
+    },
+    {
+     "e": "👨",
+     "name": "Dad",
+     "x": 80,
+     "y": 88,
+     "s": 1.2,
+     "flip": true
+    }
+   ]
+  },
+  "the-rat-can-rap": {
+   "bg": "park",
+   "time": "day",
+   "props": [
+    {
+     "e": "🐀",
+     "name": "rat",
+     "x": 30,
+     "y": 88,
+     "s": 1
+    },
+    {
+     "e": "👨",
+     "name": "man",
+     "x": 60,
+     "y": 88,
+     "s": 1.2,
+     "flip": true
+    },
+    {
+     "e": "🐱",
+     "name": "cat",
+     "x": 85,
+     "y": 88,
+     "s": 0.9,
+     "flip": true
+    }
+   ]
+  },
+  "pam-and-the-ram": {
+   "bg": "farm",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "Pam",
+     "x": 35,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "🐏",
+     "name": "ram",
+     "x": 65,
+     "y": 88,
+     "s": 1.2,
+     "flip": true
+    }
+   ]
+  },
+  "the-pig-in-the-pit": {
+   "bg": "garden",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "Tim",
+     "x": 30,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "🐷",
+     "name": "pig",
+     "x": 62,
+     "y": 88,
+     "s": 1.1,
+     "flip": true
+    },
+    {
+     "e": "🍇",
+     "name": "fig",
+     "x": 88,
+     "y": 88,
+     "s": 0.5
+    }
+   ]
+  },
+  "i-hit-it-in": {
+   "bg": "park",
+   "time": "day",
+   "props": [
+    {
+     "e": "🧒",
+     "name": "child",
+     "x": 25,
+     "y": 88,
+     "s": 1.2
+    },
+    {
+     "e": "👦",
+     "name": "Sam",
+     "x": 50,
+     "y": 88,
+     "s": 1.2
+    },
+    {
+     "e": "👨",
+     "name": "Dad",
+     "x": 80,
+     "y": 88,
+     "s": 1.2,
+     "flip": true
+    }
+   ]
+  },
+  "tim-and-the-fig": {
+   "bg": "garden",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "Tim",
+     "x": 30,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "🐷",
+     "name": "pig",
+     "x": 65,
+     "y": 88,
+     "s": 1.1,
+     "flip": true
+    },
+    {
+     "e": "🍇",
+     "name": "fig",
+     "x": 88,
+     "y": 88,
+     "s": 0.5
+    }
+   ]
+  },
+  "the-fox-in-the-box": {
+   "bg": "forest",
+   "time": "day",
+   "props": [
+    {
+     "e": "🦊",
+     "name": "fox",
+     "x": 30,
+     "y": 88,
+     "s": 1.2
+    },
+    {
+     "e": "🐶",
+     "name": "dog",
+     "x": 60,
+     "y": 88,
+     "s": 1,
+     "flip": true
+    },
+    {
+     "e": "👩",
+     "name": "Mom",
+     "x": 85,
+     "y": 88,
+     "s": 1.2,
+     "flip": true
+    }
+   ]
+  },
+  "kim-can-win": {
+   "bg": "park",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "Kim",
+     "x": 30,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "👦",
+     "name": "Tom",
+     "x": 55,
+     "y": 88,
+     "s": 1.2,
+     "flip": true
+    },
+    {
+     "e": "🚐",
+     "name": "van",
+     "x": 85,
+     "y": 88,
+     "s": 1.2,
+     "flip": true
+    }
+   ]
+  },
+  "tom-and-the-wig": {
+   "bg": "home",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "Tom",
+     "x": 25,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "👧",
+     "name": "Kim",
+     "x": 45,
+     "y": 88,
+     "s": 1.2
+    },
+    {
+     "e": "🐶",
+     "name": "dog",
+     "x": 70,
+     "y": 88,
+     "s": 1,
+     "flip": true
+    },
+    {
+     "e": "👩",
+     "name": "Mom",
+     "x": 90,
+     "y": 88,
+     "s": 1.1,
+     "flip": true
+    }
+   ]
+  },
+  "the-pup-and-the-bug": {
+   "bg": "garden",
+   "time": "day",
+   "props": [
+    {
+     "e": "🐶",
+     "name": "pup",
+     "x": 35,
+     "y": 88,
+     "s": 1.2
+    },
+    {
+     "e": "🐛",
+     "name": "bug",
+     "x": 65,
+     "y": 88,
+     "s": 0.6,
+     "flip": true
+    }
+   ]
+  },
+  "run-gus-run": {
+   "bg": "park",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "Gus",
+     "x": 35,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "🐶",
+     "name": "pup",
+     "x": 65,
+     "y": 88,
+     "s": 1,
+     "flip": true
+    }
+   ]
+  },
+  "gus-and-the-bus": {
+   "bg": "town",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "Gus",
+     "x": 20,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "🚌",
+     "name": "bus",
+     "x": 55,
+     "y": 88,
+     "s": 1.4
+    },
+    {
+     "e": "🐶",
+     "name": "pup",
+     "x": 85,
+     "y": 88,
+     "s": 0.9,
+     "flip": true
+    }
+   ]
+  },
+  "ben-and-his-hen": {
+   "bg": "bedroom",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "Ben",
+     "x": 30,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "🐔",
+     "name": "hen",
+     "x": 62,
+     "y": 88,
+     "s": 1,
+     "flip": true
+    },
+    {
+     "e": "👩",
+     "name": "Mom",
+     "x": 88,
+     "y": 88,
+     "s": 1.2,
+     "flip": true
+    }
+   ]
+  },
+  "meg-hit-it-in": {
+   "bg": "beach",
+   "time": "sunset",
+   "props": [
+    {
+     "e": "👧",
+     "name": "Meg",
+     "x": 28,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "👦",
+     "name": "Ben",
+     "x": 55,
+     "y": 88,
+     "s": 1.2,
+     "flip": true
+    },
+    {
+     "e": "🚐",
+     "name": "van",
+     "x": 85,
+     "y": 88,
+     "s": 1.2,
+     "flip": true
+    }
+   ]
+  },
+  "meg-and-the-vet": {
+   "bg": "home",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "Meg",
+     "x": 25,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "🐶",
+     "name": "pup",
+     "x": 52,
+     "y": 88,
+     "s": 0.9
+    },
+    {
+     "e": "👩",
+     "name": "vet",
+     "x": 80,
+     "y": 88,
+     "s": 1.2,
+     "flip": true
+    }
+   ]
+  },
+  "the-fish-shop": {
+   "bg": "store",
+   "time": "day",
+   "props": [
+    {
+     "e": "👩",
+     "name": "Mom",
+     "x": 25,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "👦",
+     "name": "Sam",
+     "x": 50,
+     "y": 88,
+     "s": 1.2
+    },
+    {
+     "e": "🐶",
+     "name": "pup",
+     "x": 72,
+     "y": 88,
+     "s": 0.8,
+     "flip": true
+    },
+    {
+     "e": "🐟",
+     "name": "fish",
+     "x": 90,
+     "y": 88,
+     "s": 0.6
+    }
+   ]
+  },
+  "sam-and-the-fish-shop": {
+   "bg": "store",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "Sam",
+     "x": 30,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "🐟",
+     "name": "fish",
+     "x": 55,
+     "y": 88,
+     "s": 0.7
+    },
+    {
+     "e": "👨",
+     "name": "man",
+     "x": 82,
+     "y": 88,
+     "s": 1.2,
+     "flip": true
+    }
+   ]
+  },
+  "dad-and-the-mush": {
+   "bg": "kitchen",
+   "time": "day",
+   "props": [
+    {
+     "e": "👨",
+     "name": "Dad",
+     "x": 22,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "👧",
+     "name": "Pam",
+     "x": 52,
+     "y": 88,
+     "s": 1.1
+    },
+    {
+     "e": "👦",
+     "name": "Sam",
+     "x": 80,
+     "y": 88,
+     "s": 1.1,
+     "flip": true
+    }
+   ]
+  },
+  "the-moth-in-the-bath": {
+   "bg": "bedroom",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "Tim",
+     "x": 35,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "🦋",
+     "name": "moth",
+     "x": 68,
+     "y": 50,
+     "s": 0.7
+    }
+   ]
+  },
+  "the-pup-can-do-math": {
+   "bg": "home",
+   "time": "day",
+   "props": [
+    {
+     "e": "🐶",
+     "name": "pup",
+     "x": 30,
+     "y": 88,
+     "s": 1.2
+    },
+    {
+     "e": "👦",
+     "name": "Tim",
+     "x": 52,
+     "y": 88,
+     "s": 1.1
+    },
+    {
+     "e": "👨",
+     "name": "Dad",
+     "x": 74,
+     "y": 88,
+     "s": 1.2,
+     "flip": true
+    },
+    {
+     "e": "👩",
+     "name": "Mom",
+     "x": 90,
+     "y": 88,
+     "s": 1.1,
+     "flip": true
+    }
+   ]
+  },
+  "the-thin-pig": {
+   "bg": "meadow",
+   "time": "day",
+   "props": [
+    {
+     "e": "🐷",
+     "name": "pig",
+     "x": 35,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "👦",
+     "name": "Ben",
+     "x": 68,
+     "y": 88,
+     "s": 1.2,
+     "flip": true
+    }
+   ]
+  },
+  "the-duck-and-the-chick": {
+   "bg": "meadow",
+   "time": "day",
+   "props": [
+    {
+     "e": "🦆",
+     "name": "duck",
+     "x": 35,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "🐥",
+     "name": "chick",
+     "x": 68,
+     "y": 88,
+     "s": 0.8,
+     "flip": true
+    },
+    {
+     "e": "🔔",
+     "name": "bell",
+     "x": 88,
+     "y": 88,
+     "s": 0.5
+    }
+   ]
+  },
+  "the-duck-and-the-sock": {
+   "bg": "meadow",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "Kim",
+     "x": 30,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "🦆",
+     "name": "duck",
+     "x": 65,
+     "y": 88,
+     "s": 1.1,
+     "flip": true
+    },
+    {
+     "e": "🧦",
+     "name": "sock",
+     "x": 88,
+     "y": 88,
+     "s": 0.5
+    }
+   ]
+  },
+  "the-chess-pup": {
+   "bg": "home",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "Meg",
+     "x": 25,
+     "y": 88,
+     "s": 1.2
+    },
+    {
+     "e": "👦",
+     "name": "Ben",
+     "x": 50,
+     "y": 88,
+     "s": 1.2,
+     "flip": true
+    },
+    {
+     "e": "🐶",
+     "name": "pup",
+     "x": 78,
+     "y": 88,
+     "s": 0.9,
+     "flip": true
+    }
+   ]
+  },
+  "the-king-can-sing": {
+   "bg": "home",
+   "time": "day",
+   "props": [
+    {
+     "e": "🤴",
+     "name": "king",
+     "x": 35,
+     "y": 88,
+     "s": 1.4
+    },
+    {
+     "e": "🐶",
+     "name": "pup",
+     "x": 68,
+     "y": 88,
+     "s": 1,
+     "flip": true
+    },
+    {
+     "e": "💍",
+     "name": "ring",
+     "x": 88,
+     "y": 88,
+     "s": 0.5
+    }
+   ]
+  },
+  "the-pink-ring": {
+   "bg": "kitchen",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "Kim",
+     "x": 35,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "👨",
+     "name": "Dad",
+     "x": 68,
+     "y": 88,
+     "s": 1.3,
+     "flip": true
+    },
+    {
+     "e": "💍",
+     "name": "ring",
+     "x": 88,
+     "y": 88,
+     "s": 0.5
+    }
+   ]
+  },
+  "gus-and-the-long-song": {
+   "bg": "bedroom",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "Gus",
+     "x": 30,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "🐶",
+     "name": "pup",
+     "x": 55,
+     "y": 88,
+     "s": 0.9,
+     "flip": true
+    },
+    {
+     "e": "👩",
+     "name": "Mom",
+     "x": 82,
+     "y": 88,
+     "s": 1.2,
+     "flip": true
+    }
+   ]
+  },
+  "the-black-sled": {
+   "bg": "snow",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "Kim",
+     "x": 40,
+     "y": 88,
+     "s": 1.4
+    },
+    {
+     "e": "🛷",
+     "name": "sled",
+     "x": 70,
+     "y": 88,
+     "s": 0.8
+    }
+   ]
+  },
+  "the-pup-and-the-plum": {
+   "bg": "park",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "Gus",
+     "x": 35,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "🐶",
+     "name": "pup",
+     "x": 68,
+     "y": 88,
+     "s": 1,
+     "flip": true
+    },
+    {
+     "e": "🍑",
+     "name": "plum",
+     "x": 88,
+     "y": 88,
+     "s": 0.5
+    }
+   ]
+  },
+  "spill": {
+   "bg": "home",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "Tom",
+     "x": 25,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "👩",
+     "name": "Mom",
+     "x": 52,
+     "y": 88,
+     "s": 1.2
+    },
+    {
+     "e": "🐶",
+     "name": "pup",
+     "x": 80,
+     "y": 88,
+     "s": 0.9,
+     "flip": true
+    }
+   ]
+  },
+  "the-frog-and-the-crab": {
+   "bg": "pond",
+   "time": "day",
+   "props": [
+    {
+     "e": "🐸",
+     "name": "frog",
+     "x": 30,
+     "y": 88,
+     "s": 1
+    },
+    {
+     "e": "🦀",
+     "name": "crab",
+     "x": 62,
+     "y": 88,
+     "s": 0.9,
+     "flip": true
+    },
+    {
+     "e": "🥁",
+     "name": "drum",
+     "x": 85,
+     "y": 88,
+     "s": 0.6
+    }
+   ]
+  },
+  "the-pig-and-the-drum": {
+   "bg": "farm",
+   "time": "day",
+   "props": [
+    {
+     "e": "🐷",
+     "name": "pig",
+     "x": 22,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "🐔",
+     "name": "hen",
+     "x": 48,
+     "y": 88,
+     "s": 1,
+     "flip": true
+    },
+    {
+     "e": "🐸",
+     "name": "frog",
+     "x": 72,
+     "y": 88,
+     "s": 0.8,
+     "flip": true
+    },
+    {
+     "e": "🥁",
+     "name": "drum",
+     "x": 90,
+     "y": 88,
+     "s": 0.6
+    }
+   ]
+  },
+  "the-truck-in-the-mud": {
+   "bg": "meadow",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "Ben",
+     "x": 22,
+     "y": 88,
+     "s": 1.2
+    },
+    {
+     "e": "🚚",
+     "name": "truck",
+     "x": 50,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "👨",
+     "name": "Dad",
+     "x": 78,
+     "y": 88,
+     "s": 1.2,
+     "flip": true
+    },
+    {
+     "e": "🐶",
+     "name": "pup",
+     "x": 92,
+     "y": 88,
+     "s": 0.7,
+     "flip": true
+    }
+   ]
+  },
+  "at-camp": {
+   "bg": "pond",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "Meg",
+     "x": 25,
+     "y": 88,
+     "s": 1.2
+    },
+    {
+     "e": "👨",
+     "name": "Dad",
+     "x": 50,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "⛺",
+     "name": "tent",
+     "x": 80,
+     "y": 88,
+     "s": 1.2,
+     "flip": true
+    }
+   ]
+  },
+  "the-left-sock": {
+   "bg": "bedroom",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "Tom",
+     "x": 30,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "🐶",
+     "name": "pup",
+     "x": 62,
+     "y": 88,
+     "s": 1,
+     "flip": true
+    },
+    {
+     "e": "🧦",
+     "name": "sock",
+     "x": 88,
+     "y": 88,
+     "s": 0.5
+    }
+   ]
+  },
+  "the-wind-and-the-hat": {
+   "bg": "pond",
+   "time": "day",
+   "props": [
+    {
+     "e": "👨",
+     "name": "Dad",
+     "x": 30,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "👦",
+     "name": "Ben",
+     "x": 62,
+     "y": 88,
+     "s": 1.2,
+     "flip": true
+    },
+    {
+     "e": "🎩",
+     "name": "hat",
+     "x": 88,
+     "y": 88,
+     "s": 0.5
+    }
+   ]
+  },
+  "the-snake-at-the-lake": {
+   "bg": "pond",
+   "time": "day",
+   "props": [
+    {
+     "e": "🐍",
+     "name": "snake",
+     "x": 30,
+     "y": 88,
+     "s": 1
+    },
+    {
+     "e": "🐳",
+     "name": "whale",
+     "x": 65,
+     "y": 70,
+     "s": 1.2,
+     "flip": true
+    },
+    {
+     "e": "🍰",
+     "name": "cake",
+     "x": 88,
+     "y": 88,
+     "s": 0.5
+    }
+   ]
+  },
+  "dad-and-the-cake": {
+   "bg": "kitchen",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "Pam",
+     "x": 22,
+     "y": 88,
+     "s": 1.1
+    },
+    {
+     "e": "👦",
+     "name": "Sam",
+     "x": 45,
+     "y": 88,
+     "s": 1.1
+    },
+    {
+     "e": "👨",
+     "name": "Dad",
+     "x": 70,
+     "y": 88,
+     "s": 1.3,
+     "flip": true
+    },
+    {
+     "e": "🐶",
+     "name": "pup",
+     "x": 90,
+     "y": 88,
+     "s": 0.7,
+     "flip": true
+    }
+   ]
+  },
+  "tim-and-the-cape": {
+   "bg": "town",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "Tim",
+     "x": 35,
+     "y": 88,
+     "s": 1.4
+    },
+    {
+     "e": "🐱",
+     "name": "cat",
+     "x": 68,
+     "y": 88,
+     "s": 0.9,
+     "flip": true
+    }
+   ]
+  },
+  "the-white-kite": {
+   "bg": "park",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "Ben",
+     "x": 35,
+     "y": 88,
+     "s": 1.4
+    },
+    {
+     "e": "🎈",
+     "name": "kite",
+     "x": 65,
+     "y": 40,
+     "s": 0.8
+    }
+   ]
+  },
+  "the-pig-and-the-bike": {
+   "bg": "park",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "Tim",
+     "x": 30,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "🐷",
+     "name": "pig",
+     "x": 62,
+     "y": 88,
+     "s": 1.2,
+     "flip": true
+    },
+    {
+     "e": "🚲",
+     "name": "bike",
+     "x": 88,
+     "y": 88,
+     "s": 0.8,
+     "flip": true
+    }
+   ]
+  },
+  "time-to-hide": {
+   "bg": "garden",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "Meg",
+     "x": 25,
+     "y": 88,
+     "s": 1.2
+    },
+    {
+     "e": "👦",
+     "name": "Ben",
+     "x": 50,
+     "y": 88,
+     "s": 1.2,
+     "flip": true
+    },
+    {
+     "e": "🐶",
+     "name": "pup",
+     "x": 78,
+     "y": 88,
+     "s": 0.9,
+     "flip": true
+    }
+   ]
+  },
+  "the-lost-bone": {
+   "bg": "garden",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "Gus",
+     "x": 30,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "🐶",
+     "name": "dog",
+     "x": 62,
+     "y": 88,
+     "s": 1.1,
+     "flip": true
+    },
+    {
+     "e": "🍦",
+     "name": "cone",
+     "x": 88,
+     "y": 88,
+     "s": 0.5
+    }
+   ]
+  },
+  "the-mule-and-the-flute": {
+   "bg": "meadow",
+   "time": "sunset",
+   "props": [
+    {
+     "e": "🐴",
+     "name": "mule",
+     "x": 22,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "🐸",
+     "name": "frog",
+     "x": 48,
+     "y": 88,
+     "s": 0.8,
+     "flip": true
+    },
+    {
+     "e": "🦊",
+     "name": "fox",
+     "x": 75,
+     "y": 88,
+     "s": 1,
+     "flip": true
+    }
+   ]
+  },
+  "smoke-at-home": {
+   "bg": "kitchen",
+   "time": "day",
+   "props": [
+    {
+     "e": "👨",
+     "name": "Dad",
+     "x": 25,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "👩",
+     "name": "Mom",
+     "x": 52,
+     "y": 88,
+     "s": 1.2
+    },
+    {
+     "e": "🌭",
+     "name": "hot dog",
+     "x": 82,
+     "y": 88,
+     "s": 0.5
+    }
+   ]
+  },
+  "the-bee-and-the-queen": {
+   "bg": "forest",
+   "time": "day",
+   "props": [
+    {
+     "e": "🐝",
+     "name": "bee",
+     "x": 30,
+     "y": 60,
+     "s": 0.7
+    },
+    {
+     "e": "👸",
+     "name": "queen",
+     "x": 62,
+     "y": 88,
+     "s": 1.3,
+     "flip": true
+    },
+    {
+     "e": "🍑",
+     "name": "peach",
+     "x": 88,
+     "y": 88,
+     "s": 0.5
+    }
+   ]
+  },
+  "the-sheep-and-the-jeep": {
+   "bg": "meadow",
+   "time": "day",
+   "props": [
+    {
+     "e": "🐑",
+     "name": "sheep",
+     "x": 32,
+     "y": 88,
+     "s": 1.2
+    },
+    {
+     "e": "🚙",
+     "name": "jeep",
+     "x": 65,
+     "y": 88,
+     "s": 1.3,
+     "flip": true
+    },
+    {
+     "e": "🐝",
+     "name": "bee",
+     "x": 88,
+     "y": 55,
+     "s": 0.6
+    }
+   ]
+  },
+  "the-crab-at-the-beach": {
+   "bg": "beach",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "Meg",
+     "x": 22,
+     "y": 88,
+     "s": 1.2
+    },
+    {
+     "e": "👦",
+     "name": "Ben",
+     "x": 45,
+     "y": 88,
+     "s": 1.2,
+     "flip": true
+    },
+    {
+     "e": "🦀",
+     "name": "crab",
+     "x": 72,
+     "y": 88,
+     "s": 0.7,
+     "flip": true
+    },
+    {
+     "e": "🍑",
+     "name": "peach",
+     "x": 90,
+     "y": 88,
+     "s": 0.5
+    }
+   ]
+  },
+  "the-snail-in-the-rain": {
+   "bg": "meadow",
+   "time": "rain",
+   "props": [
+    {
+     "e": "🐌",
+     "name": "snail",
+     "x": 40,
+     "y": 88,
+     "s": 0.9
+    },
+    {
+     "e": "☔",
+     "name": "rain",
+     "x": 70,
+     "y": 45,
+     "s": 0.8
+    }
+   ]
+  },
+  "pam-and-the-clay": {
+   "bg": "home",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "Pam",
+     "x": 35,
+     "y": 88,
+     "s": 1.4
+    },
+    {
+     "e": "🐷",
+     "name": "pig",
+     "x": 68,
+     "y": 88,
+     "s": 0.7,
+     "flip": true
+    },
+    {
+     "e": "🐌",
+     "name": "snail",
+     "x": 88,
+     "y": 88,
+     "s": 0.5
+    }
+   ]
+  },
+  "gus-and-the-mail": {
+   "bg": "town",
+   "time": "rain",
+   "props": [
+    {
+     "e": "👦",
+     "name": "Gus",
+     "x": 35,
+     "y": 88,
+     "s": 1.4
+    },
+    {
+     "e": "🐱",
+     "name": "cat",
+     "x": 65,
+     "y": 88,
+     "s": 0.8,
+     "flip": true
+    },
+    {
+     "e": "🐌",
+     "name": "snail",
+     "x": 88,
+     "y": 88,
+     "s": 0.5
+    }
+   ]
+  },
+  "the-goat-in-the-boat": {
+   "bg": "pond",
+   "time": "day",
+   "props": [
+    {
+     "e": "🐐",
+     "name": "goat",
+     "x": 32,
+     "y": 82,
+     "s": 1.2
+    },
+    {
+     "e": "⛵",
+     "name": "boat",
+     "x": 62,
+     "y": 82,
+     "s": 1.2
+    },
+    {
+     "e": "🐸",
+     "name": "toad",
+     "x": 88,
+     "y": 88,
+     "s": 0.7,
+     "flip": true
+    },
+    {
+     "e": "❄️",
+     "name": "snowflake",
+     "x": 80,
+     "y": 30,
+     "s": 0.6
+    }
+   ]
+  },
+  "the-toad-in-the-foam": {
+   "bg": "home",
+   "time": "day",
+   "props": [
+    {
+     "e": "🐸",
+     "name": "toad",
+     "x": 30,
+     "y": 88,
+     "s": 1
+    },
+    {
+     "e": "🐐",
+     "name": "goat",
+     "x": 65,
+     "y": 88,
+     "s": 1.2,
+     "flip": true
+    },
+    {
+     "e": "🛁",
+     "name": "tub",
+     "x": 88,
+     "y": 88,
+     "s": 0.8
+    }
+   ]
+  },
+  "the-show-in-the-snow": {
+   "bg": "snow",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "Tom",
+     "x": 32,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "👦",
+     "name": "Gus",
+     "x": 66,
+     "y": 88,
+     "s": 1.2,
+     "flip": true
+    },
+    {
+     "e": "🥣",
+     "name": "bowl",
+     "x": 88,
+     "y": 88,
+     "s": 0.5
+    }
+   ]
+  },
+  "the-shark-and-the-star": {
+   "bg": "ocean",
+   "time": "night",
+   "props": [
+    {
+     "e": "🦈",
+     "name": "shark",
+     "x": 35,
+     "y": 60,
+     "s": 1.4
+    },
+    {
+     "e": "🐟",
+     "name": "fish",
+     "x": 70,
+     "y": 45,
+     "s": 0.6,
+     "flip": true
+    },
+    {
+     "e": "⭐",
+     "name": "star",
+     "x": 88,
+     "y": 30,
+     "s": 0.6
+    }
+   ]
+  },
+  "the-fox-at-the-farm": {
+   "bg": "farm",
+   "time": "night",
+   "props": [
+    {
+     "e": "🦊",
+     "name": "fox",
+     "x": 22,
+     "y": 88,
+     "s": 1.2
+    },
+    {
+     "e": "🐑",
+     "name": "sheep",
+     "x": 48,
+     "y": 88,
+     "s": 1,
+     "flip": true
+    },
+    {
+     "e": "🐔",
+     "name": "hen",
+     "x": 74,
+     "y": 88,
+     "s": 0.9,
+     "flip": true
+    },
+    {
+     "e": "🌽",
+     "name": "corn",
+     "x": 92,
+     "y": 88,
+     "s": 0.5
+    }
+   ]
+  },
+  "dad-and-the-cart": {
+   "bg": "park",
+   "time": "day",
+   "props": [
+    {
+     "e": "👨",
+     "name": "Dad",
+     "x": 30,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "👦",
+     "name": "Tom",
+     "x": 65,
+     "y": 88,
+     "s": 1,
+     "flip": true
+    }
+   ]
+  },
+  "the-bird-and-the-girl": {
+   "bg": "park",
+   "time": "sunset",
+   "props": [
+    {
+     "e": "👧",
+     "name": "girl",
+     "x": 38,
+     "y": 88,
+     "s": 1.4
+    },
+    {
+     "e": "🐦",
+     "name": "bird",
+     "x": 70,
+     "y": 55,
+     "s": 0.6,
+     "flip": true
+    }
+   ]
+  },
+  "meg-and-the-pig": {
+   "bg": "garden",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "Meg",
+     "x": 35,
+     "y": 88,
+     "s": 1.4
+    },
+    {
+     "e": "🐷",
+     "name": "pig",
+     "x": 68,
+     "y": 88,
+     "s": 1.1,
+     "flip": true
+    }
+   ]
+  },
+  "the-cat-in-the-shirt": {
+   "bg": "bedroom",
+   "time": "day",
+   "props": [
+    {
+     "e": "👨",
+     "name": "Dad",
+     "x": 22,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "👧",
+     "name": "Kim",
+     "x": 48,
+     "y": 88,
+     "s": 1.1
+    },
+    {
+     "e": "🐱",
+     "name": "cat",
+     "x": 72,
+     "y": 88,
+     "s": 0.8,
+     "flip": true
+    },
+    {
+     "e": "👕",
+     "name": "shirt",
+     "x": 90,
+     "y": 88,
+     "s": 0.5
+    }
+   ]
+  },
+  "cats-and-dogs": {
+   "bg": "park",
+   "time": "day",
+   "props": [
+    {
+     "e": "🐱",
+     "name": "cat",
+     "x": 25,
+     "y": 88,
+     "s": 1
+    },
+    {
+     "e": "🐶",
+     "name": "dog",
+     "x": 50,
+     "y": 88,
+     "s": 1,
+     "flip": true
+    },
+    {
+     "e": "🐱",
+     "name": "cat",
+     "x": 75,
+     "y": 88,
+     "s": 1
+    }
+   ]
+  },
+  "eight-pretty-pigs": {
+   "bg": "garden",
+   "time": "day",
+   "props": [
+    {
+     "e": "🐷",
+     "name": "pig",
+     "x": 22,
+     "y": 88,
+     "s": 1.1
+    },
+    {
+     "e": "🐷",
+     "name": "pig",
+     "x": 46,
+     "y": 88,
+     "s": 1.1
+    },
+    {
+     "e": "🐷",
+     "name": "pig",
+     "x": 70,
+     "y": 88,
+     "s": 1.1,
+     "flip": true
+    },
+    {
+     "e": "🍰",
+     "name": "cake",
+     "x": 90,
+     "y": 88,
+     "s": 0.5
+    }
+   ]
+  },
+  "the-ducks-in-the-boxes": {
+   "bg": "pond",
+   "time": "day",
+   "props": [
+    {
+     "e": "🦆",
+     "name": "duck",
+     "x": 28,
+     "y": 85,
+     "s": 1
+    },
+    {
+     "e": "🦆",
+     "name": "duck",
+     "x": 52,
+     "y": 85,
+     "s": 1
+    },
+    {
+     "e": "🦆",
+     "name": "duck",
+     "x": 76,
+     "y": 85,
+     "s": 1,
+     "flip": true
+    },
+    {
+     "e": "📦",
+     "name": "box",
+     "x": 92,
+     "y": 88,
+     "s": 0.6
+    }
+   ]
+  },
+  "camping": {
+   "bg": "forest",
+   "time": "rain",
+   "props": [
+    {
+     "e": "👨",
+     "name": "Dad",
+     "x": 22,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "👩",
+     "name": "Mom",
+     "x": 48,
+     "y": 88,
+     "s": 1.2
+    },
+    {
+     "e": "🧒",
+     "name": "child",
+     "x": 72,
+     "y": 88,
+     "s": 1
+    },
+    {
+     "e": "⛺",
+     "name": "tent",
+     "x": 90,
+     "y": 88,
+     "s": 1,
+     "flip": true
+    }
+   ]
+  },
+  "the-mud-cake": {
+   "bg": "garden",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "Meg",
+     "x": 30,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "👦",
+     "name": "Ben",
+     "x": 58,
+     "y": 88,
+     "s": 1.2,
+     "flip": true
+    },
+    {
+     "e": "👩",
+     "name": "Mom",
+     "x": 86,
+     "y": 88,
+     "s": 1.2,
+     "flip": true
+    }
+   ]
+  },
+  "gus-on-the-bed": {
+   "bg": "bedroom",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "Gus",
+     "x": 35,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "👩",
+     "name": "Mom",
+     "x": 65,
+     "y": 88,
+     "s": 1.2,
+     "flip": true
+    },
+    {
+     "e": "👨",
+     "name": "Dad",
+     "x": 88,
+     "y": 88,
+     "s": 1.2,
+     "flip": true
+    }
+   ]
+  },
+  "the-picnic": {
+   "bg": "park",
+   "time": "sunset",
+   "props": [
+    {
+     "e": "👩",
+     "name": "Mom",
+     "x": 30,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "🧒",
+     "name": "child",
+     "x": 55,
+     "y": 88,
+     "s": 1
+    },
+    {
+     "e": "🐿️",
+     "name": "chipmunk",
+     "x": 78,
+     "y": 88,
+     "s": 0.6,
+     "flip": true
+    },
+    {
+     "e": "🌭",
+     "name": "hot dog",
+     "x": 92,
+     "y": 88,
+     "s": 0.5
+    }
+   ]
+  },
+  "the-pumpkin-in-the-backpack": {
+   "bg": "home",
+   "time": "day",
+   "props": [
+    {
+     "e": "👦",
+     "name": "Tim",
+     "x": 22,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "🎃",
+     "name": "pumpkin",
+     "x": 46,
+     "y": 88,
+     "s": 0.8
+    },
+    {
+     "e": "👩",
+     "name": "Mom",
+     "x": 70,
+     "y": 88,
+     "s": 1.2,
+     "flip": true
+    },
+    {
+     "e": "👨",
+     "name": "Dad",
+     "x": 90,
+     "y": 88,
+     "s": 1.1,
+     "flip": true
+    }
+   ]
+  },
+  "meg-and-the-comet": {
+   "bg": "playground",
+   "time": "day",
+   "props": [
+    {
+     "e": "👧",
+     "name": "Meg",
+     "x": 35,
+     "y": 88,
+     "s": 1.3
+    },
+    {
+     "e": "📦",
+     "name": "box",
+     "x": 62,
+     "y": 88,
+     "s": 0.7
+    },
+    {
+     "e": "☄️",
+     "name": "comet",
+     "x": 80,
+     "y": 35,
+     "s": 0.8
+    }
+   ]
+  }
+ }
+}

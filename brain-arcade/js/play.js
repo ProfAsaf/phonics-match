@@ -6,19 +6,24 @@
 // Before a question on a skill that is new to the child (or missed twice in a row), a short worked
 // example shows how (teach.js). Some answers are typed: a number pad for math facts, the letter keys
 // for spelling (keypad.js).
+// Playing together (together.js): two or three children take turns ("seats"), each with their own
+// questions, level and subject; the game is shared. While it is a child's turn, player and sess are
+// theirs. A right second try (after the hint, with help from the others) earns a teamwork heart.
 import * as E from './engine.js';
 import { GAMES } from './games.js';
 import { speak, speakParts, speakMix, stopSpeech } from './speech.js';
 import { soundURL } from './sounds.js';
-import { sayTextOf, sayPartsOf, PRAISE, SECOND_TRY, TRY_AGAIN, RETELL, TEACH as TEACH_LINES } from './lines.js';
+import { sayTextOf, sayPartsOf, PRAISE, SECOND_TRY, TRY_AGAIN, RETELL, TEACH as TEACH_LINES, TOGETHER as TOGETHER_LINES } from './lines.js';
 import { renderKeypad } from './keypad.js';
 import { teachDue, noteTaught } from './teach.js';
+import { sceneHTML } from './scenes.js';
 import { sfx } from './sfx.js';
 import { $, esc, wait, optionInner, centerIn } from './ui.js';
 import { store } from './store.js';
 import { STICKERS } from './stickers.js';
 import { familyAdd, dailyTreasure } from './family.js';
-import { noteRound } from './team.js';
+import { noteRound, noteTogether } from './team.js';
+import { PER_TURNS, partyPlayer } from './together.js';
 
 export { sayTextOf };
 
@@ -32,17 +37,26 @@ function autoSay(item, player) {
   return lvl < Math.min(item.autoSayLevel ?? 2.0, 3.0);
 }
 
-export async function runRound(root, { player, subject, game, placement = null, onExit, onDone }) {
+export async function runRound(root, { player, players = null, subject, game, placement = null, onExit, onDone }) {
   const settings = store.settings;
-  const sess = E.newSession(player, subject, { settings: { ...settings, focus: { [player.id]: player.settings?.focus || {} } }, placement });
-  sess.game = game;
+  const team = players?.length > 1 ? players : null; // [{ player, subject }]: playing together
+  const seats = (team || [{ player, subject }]).map((x) => ({
+    player: x.player, subject: x.subject,
+    sess: E.newSession(x.player, x.subject, { settings: { ...settings, focus: { [x.player.id]: x.player.settings?.focus || {} } }, placement: team ? false : placement }),
+  }));
+  for (const st of seats) { st.sess.game = game; if (team) st.sess.length = PER_TURNS[seats.length] || 4; }
+  let seat = seats[0], sess = seat.sess;
+  player = seat.player;
+  const turns = []; // playing together: each answer in order, for the dots
+  let hearts = 0;
   const lc = E.placementRounds(player, subject);
   root.innerHTML = `
-  <div class="play g-${game}${sess.placement ? ' placing' : ''} starting">
+  <div class="play g-${game}${sess.placement ? ' placing' : ''}${team ? ' together' : ''} starting">
     <header class="hud">
       <button class="hud-btn home" aria-label="Home">🏠</button>
       <div class="dots"></div>
-      <div class="hud-stars"><span>⭐</span><b>${player.stars || 0}</b></div>
+      ${team ? '<div class="turn-chip"></div><div class="hud-hearts hidden" aria-label="Teamwork hearts">❤️ <b>0</b></div>' : ''}
+      <div class="hud-stars"><span>⭐</span><b>${team ? 0 : player.stars || 0}</b></div>
     </header>
     <div class="qwrap">
       <section class="qpanel">
@@ -65,22 +79,28 @@ export async function runRound(root, { player, subject, game, placement = null, 
     play: $('.play', root), dots: $('.dots', root), stars: $('.hud-stars b', root), prompt: $('.prompt', root), passage: $('.passage', root),
     context: $('.context', root), visual: $('.visual', root), stage: $('.stage', root), cards: $('.cards', root), spell: $('.spell', root),
     why: $('.why', root), notsure: $('.notsure', root), speakBtn: $('.speak', root), qwrap: $('.qwrap', root), note: $('.pnote', root), hint: $('.qhint', root),
+    turn: $('.turn-chip', root), hearts: $('.hud-hearts', root),
   };
   if (!settings.showDontKnow) el.notsure.classList.add('hidden');
 
   let resolvePick = null;
   const pick = (r) => { if (resolvePick) { const f = resolvePick; resolvePick = null; f(r); } };
   const nextPick = () => new Promise((r) => { resolvePick = r; });
-  const skin = GAMES[game].make(el.stage, { onPick: (i) => pick({ type: 'choice', i }), player, playEl: el.play, answerHost: el.qwrap });
+  const skin = GAMES[game].make(el.stage, { onPick: (i) => pick({ type: 'choice', i }), player: team ? partyPlayer(seats.map((x) => x.player)) : player, playEl: el.play, answerHost: el.qwrap });
 
   let exiting = false;
   $('.home', root).addEventListener('click', () => { exiting = true; stopSpeech(); skin.abort?.(); pick({ type: 'exit' }); });
-  await skin.start(sess.length);
+  await skin.start(seats.reduce((a, x) => a + x.sess.length, 0));
   el.notsure.addEventListener('click', () => pick({ type: 'dontknow' }));
   let current = null, lastPassage = null;
   el.speakBtn.addEventListener('click', () => { if (current) speakItem(current, true); });
 
   function drawDots() {
+    if (team) { // everyone's turns in one row, each answer in its child's colour
+      const n = Math.max(turns.length + 1, seats.reduce((a, x) => a + Math.max(x.sess.length, x.sess.i), 0));
+      el.dots.innerHTML = Array.from({ length: n }, (_, k) => (k < turns.length ? `<i class="${turns[k].ok ? 'ok' : 'miss'}" style="--tc:${turns[k].color}"></i>` : `<i class="${k === turns.length ? 'now' : ''}"></i>`)).join('');
+      return;
+    }
     const n = Math.max(sess.length, sess.i);
     el.dots.innerHTML = Array.from({ length: n }, (_, k) => `<i class="${k < sess.results.length ? (sess.placement ? 'done' : sess.results[k].correct ? 'ok' : 'miss') : k === sess.results.length ? 'now' : ''}"></i>`).join('');
   }
@@ -122,7 +142,7 @@ export async function runRound(root, { player, subject, game, placement = null, 
     if (p) {
       el.passage.className = `passage ${p.mode}`;
       el.passage.innerHTML = p.mode === 'listen'
-        ? `<div class="story-card"><span class="story-emoji">${p.emoji || '📖'}</span><b>${esc(p.title)}</b><button class="btn small hear">🔊 Hear the story</button></div>`
+        ? `${p.scene ? sceneHTML(p.scene, { cls: 'story-scene' }) : ''}<div class="story-card">${p.scene ? '' : `<span class="story-emoji">${p.emoji || '📖'}</span>`}<b>${esc(p.title)}</b><button class="btn small hear">🔊 Hear the story</button></div>`
         : `${p.setTitle ? `<div class="set-tag">📚 ${esc(p.setTitle)} · part ${p.part} of 3</div>` : ''}<h3>${p.emoji ? p.emoji + ' ' : ''}${esc(p.title)}</h3>${p.text.split(/\n\n+/).map((t) => `<p>${esc(t)}</p>`).join('')}`;
       $('.hear', el.passage)?.addEventListener('click', () => { lastPassage = null; speakItem(item, true); });
       if (lastPassage !== p.id) el.passage.scrollTop = 0;
@@ -189,7 +209,7 @@ export async function runRound(root, { player, subject, game, placement = null, 
     s.style.top = a.top + a.height / 2 + 'px';
     document.body.appendChild(s);
     requestAnimationFrame(() => { s.style.transform = `translate(${b.left + 12 - (a.left + a.width / 2)}px, ${b.top + 10 - (a.top + a.height / 2)}px) scale(.6)`; s.style.opacity = '0.3'; });
-    setTimeout(() => { s.remove(); el.stars.textContent = player.stars || 0; el.stars.parentElement.classList.add('bump'); setTimeout(() => el.stars.parentElement.classList.remove('bump'), 300); }, 650);
+    setTimeout(() => { s.remove(); el.stars.textContent = team ? seats.reduce((a, x) => a + x.sess.stars, 0) : player.stars || 0; el.stars.parentElement.classList.add('bump'); setTimeout(() => el.stars.parentElement.classList.remove('bump'), 300); }, 650); // together: the stars of this round, all of them
   }
 
   async function showWhy(item) {
@@ -245,7 +265,7 @@ export async function runRound(root, { player, subject, game, placement = null, 
       const ms = Math.round(performance.now() - t0);
       if (r.type === 'dontknow') {
         stopSpeech();
-        if (!scored) { E.answer(sess, item, { dontKnow: true, ms }); scored = true; store.saveSoon(); }
+        if (!scored) { E.answer(sess, item, { dontKnow: true, ms }); scored = true; store.saveSoon(); if (team) { turns.push({ ok: false, color: player.color }); drawDots(); } }
         if (sess.placement) { onQuestion(ms); sfx.soft(); skin.clear(); await moveAfterAnswer(); return 'next'; }
         if (item.kind === 'choice') { skin.handles(item) ? skin.reveal(item.answer) : optionEl(item.answer)?.classList.add('reveal'); }
         else spellState?.show('right');
@@ -255,7 +275,7 @@ export async function runRound(root, { player, subject, game, placement = null, 
         return 'next';
       }
       const correct = r.type === 'spell' ? r.text === (item.answerKey ?? item.answerText) : r.i === item.answer;
-      if (!scored) { E.answer(sess, item, r.type === 'spell' ? { text: r.text, ms } : { choice: r.i, ms }); scored = true; store.saveSoon(); }
+      if (!scored) { E.answer(sess, item, r.type === 'spell' ? { text: r.text, ms } : { choice: r.i, ms }); scored = true; store.saveSoon(); if (team) { turns.push({ ok: correct, color: player.color }); drawDots(); } }
       stopSpeech();
       if (sess.placement) {
         onQuestion(ms);
@@ -269,7 +289,8 @@ export async function runRound(root, { player, subject, game, placement = null, 
         if (tries === 0) flyStar(r.type === 'choice' ? optionEl(r.i) : el.spell);
         if (Math.random() < 0.35 || tries > 0) speak(tries ? SECOND_TRY : PRAISE[Math.floor(Math.random() * PRAISE.length)]);
         if (tries) { // the second try: the answer lights up, without the game's turn (once a round, a note says why)
-          if (!noted && skin.firstTry) { noted = true; note(`✓ That's it! A first-try answer ${skin.firstTry}.`); }
+          if (team) { hearts++; el.hearts.classList.remove('hidden'); $('b', el.hearts).textContent = hearts; el.hearts.classList.add('bump'); setTimeout(() => el.hearts.classList.remove('bump'), 300); note(TOGETHER_LINES.heart); } // teamwork: right after the hint
+          else if (!noted && skin.firstTry) { noted = true; note(`✓ That's it! A first-try answer ${skin.firstTry}.`); }
           if (r.type === 'spell') { spellState.show('right'); await wait(900); }
           else if (skin.handles(item)) await skin.gotIt(r.i);
           else { optionEl(r.i)?.classList.add('right'); await wait(900); }
@@ -308,7 +329,6 @@ export async function runRound(root, { player, subject, game, placement = null, 
   // After the last question about a passage (2nd grade up, once a round): tell it in one sentence,
   // out loud or typed, then compare with a model summary. Not scored; a grown-up sees the typed
   // ones in the report.
-  let retold = false;
   async function retell(p) {
     const t0 = performance.now();
     const box = document.createElement('div');
@@ -397,8 +417,28 @@ export async function runRound(root, { player, subject, game, placement = null, 
     return how;
   }
 
+  // The next question: the same child's (alone, or a passage's next question), or the next child in
+  // turn who has questions left.
+  let turn = -1;
+  function nextQuestion() {
+    if (!team) return E.nextItem(sess);
+    if (turn >= 0 && sess.queue.length) return E.nextItem(sess);
+    for (let k = 1; k <= seats.length; k++) {
+      const i = (turn + k) % seats.length, it = E.nextItem(seats[i].sess);
+      if (!it) continue;
+      turn = i;
+      seat = seats[i]; sess = seat.sess; player = seat.player;
+      el.turn.innerHTML = `<span class="av">${player.avatar}</span><b>${esc(player.name)}</b>`;
+      el.turn.style.setProperty('--c', player.color);
+      el.turn.classList.remove('pop'); void el.turn.offsetWidth; el.turn.classList.add('pop');
+      el.play.style.setProperty('--turn', player.color);
+      return it;
+    }
+    return null;
+  }
+
   let item;
-  while (!exiting && (item = E.nextItem(sess))) {
+  while (!exiting && (item = nextQuestion())) {
     const pid = item.passage?.id;
     if (!sess.placement && !item.again && !(pid && pid === lastTaughtFor)) { // not a passage's later questions, nor a question coming back (it checks what stuck)
       const ex = teachDue(player, item, { placement: sess.placement, shown, level: E.strandInfo(player, item.strand).mean, hi: E.SKILL[item.skill]?.hi });
@@ -408,15 +448,32 @@ export async function runRound(root, { player, subject, game, placement = null, 
     const res = await playItem(item);
     if (res === 'exit') break;
     const p = item.passage;
-    if (p?.mode === 'read' && p.summary && !retold && !sess.placement && player.grade >= 2 && sess.queue[0]?.passage?.id !== p.id) { retold = true; await retell(p); }
+    if (p?.mode === 'read' && p.summary && !sess.retold && !sess.placement && player.grade >= 2 && sess.queue[0]?.passage?.id !== p.id) { sess.retold = true; await retell(p); }
     store.saveSoon();
   }
   stopSpeech();
   spellState?.destroy?.();
   if (exiting) {
-    if (sess.results.length) { const r = E.finishRound(sess, STICKERS); familyAdd(store.family, r.stars); store.save(); }
+    for (const st of seats) if (st.sess.results.length) { const r = E.finishRound(st.sess, STICKERS); familyAdd(store.family, r.stars); }
+    store.save();
     skin.destroy();
     onExit?.();
+    return;
+  }
+  if (team) { // each child's round counts for them; playing together gives a team prize once a day
+    el.cards.classList.add('hidden');
+    el.spell.classList.add('hidden');
+    await skin.finish();
+    const out = seats.map((st) => {
+      const r = E.finishRound(st.sess, STICKERS);
+      r.garden = familyAdd(store.family, r.stars);
+      r.team = noteRound(store.data, st.player, { ...r, game });
+      return { player: st.player, subject: st.subject, ...r };
+    });
+    const together = noteTogether(store.data, seats.map((x) => x.player));
+    store.save();
+    skin.destroy();
+    onDone?.({ together: true, seats: out, hearts, prize: together.prize, game });
     return;
   }
   drawDots();

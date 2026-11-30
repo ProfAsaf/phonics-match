@@ -85,6 +85,14 @@ export const HINTS = {
   listen: 'Think back to the story. Tap the speaker to hear it again.',
 };
 
+// ---- playing together (together.js)
+export const TOGETHER = {
+  who: 'Who is playing together? Tap two or three of you.',
+  heart: '❤️ Teamwork! Right after the hint.', // shown, not said
+  done: 'Great teamwork!',
+  prize: 'Everyone gets a team prize for playing together!',
+};
+
 // ---- the speed round (speed-ui.js)
 export const SPEED = {
   pick: 'Math or reading?',
