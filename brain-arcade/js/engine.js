@@ -5,9 +5,10 @@ import { milestonesFor } from './gen/reading.js';
 import * as M from './model.js';
 import { expectedNow, schoolYearFraction } from './scale.js';
 import { shuffle, weighted, normal, pick } from './rng.js';
-import { learn, recordMastery } from './growth.js';
+import { learn, recordMastery, factsOf } from './growth.js';
 import { typingFor, asDigits } from './typing.js';
 import { noteMiss, noteReview, takeReview, fromSnapshot } from './review.js';
+import { FACT_SKILLS, chooseFact, isCurrent } from './facts.js';
 
 const DAY = 86400000;
 const STATUS_OFFSET = { above: 0.5, at: 0.1, below: -0.4, wellbelow: -0.9 };
@@ -164,7 +165,7 @@ export function newSession(player, subject, { rng = Math.random, settings = {}, 
   return {
     player, subject, rng, settings, placement: isPlacement, started: now,
     length: isPlacement ? Math.min(10, Math.max(4, PLACEMENT_MAX(player, subject) - sub.placement.n)) : roundLength(player, settings),
-    i: 0, queue: [], keys: new Set(), results: [], strandsUsed: [], skillsUsed: {}, stars: 0,
+    i: 0, queue: [], keys: new Set(), factIds: new Set(), closed: new Set(), results: [], strandsUsed: [], skillsUsed: {}, stars: 0,
   };
 }
 
@@ -204,6 +205,8 @@ function chooseStrand(sess) {
     if (focus[id]) w *= 2.5;
     if (recent[1] === id) w *= 0.15; else if (recent[0] === id) w *= 0.5;
     if (Date.now() - (i.last || 0) > 3 * DAY) w *= 1.3;
+    // nothing to ask here at this grade or level (a 3rd grader's sight words are all hear-and-tap)
+    if (sess.closed.has(id) || !skillsOf(id).some((s) => skillWeight(s, player.grade) > 0)) w = 0;
     return { id, w };
   });
   return weighted(rng, cands).id;
@@ -232,9 +235,26 @@ function targetDifficulty(sess, strandId, c = 0.25) {
 // Two-choice questions say little about a child's level, so the level check uses them sparingly.
 const LOW_INFO = new Set(['comp.truefalse', 'oa.evenodd', 'nf.compare', 'nf.decimal']);
 function chooseSkill(sess, strandId, b) {
-  const skills = skillsOf(strandId).filter((s) => !s.available || s.available(sess.player)); // Blend it needs the letter sounds on the device
-  let fits = skills.filter((s) => b >= s.lo - 0.05 && b <= s.hi + 0.05);
-  if (!fits.length) fits = [...skills].sort((x, y) => Math.min(Math.abs(b - x.lo), Math.abs(b - x.hi)) - Math.min(Math.abs(b - y.lo), Math.abs(b - y.hi))).slice(0, 1);
+  // Blend it needs the letter sounds on the device; in practice, skills not for this grade are left out
+  const skills = skillsOf(strandId).filter((s) => (!s.available || s.available(sess.player)) && (sess.placement || skillWeight(s, sess.player.grade) > 0));
+  if (!skills.length) return null;
+  // in practice a facts skill (facts.js) fits while it is the child's current work, whatever this
+  // question's aim: which fact to ask comes from what the child knows
+  const lv = strandInfo(sess.player, strandId).mean;
+  let fits = skills.filter((s) => (b >= s.lo - 0.05 && b <= s.hi + 0.05) || (!sess.placement && isCurrent(s.id, lv)));
+  const gap = (s) => Math.max(0, s.lo - b, b - s.hi);
+  // in practice, formats kept for younger children (weight under 0.2 at this grade) give way to a
+  // skill for this grade within reach (asked at its easiest): a 1st grader's easy sound work is
+  // blending, not rhyming, and one near sentence reading reads a sentence instead of hearing a Pre-K story
+  const sw = (s) => skillWeight(s, sess.player.grade);
+  if (!sess.placement && fits.length && fits.every((s) => sw(s) < 0.2)) fits = [...fits, ...skills.filter((s) => sw(s) >= 0.2 && !fits.includes(s) && gap(s) <= 1)];
+  if (!fits.length) {
+    // none fits: the nearest, asked at its easiest or hardest; but in practice, a child past all of a
+    // strand's skills gets another strand (a 3rd grader isn't asked 1st-grade phonics to fill time)
+    const near = [...skills].sort((x, y) => gap(x) - gap(y))[0];
+    if (!sess.placement && b > near.hi + 0.35) return null;
+    fits = [near];
+  }
   const lastSkill = sess.results[sess.results.length - 1]?.skill;
   const stats = sess.player.skills || {};
   // Skills answered a lot step back so others get a turn, but the core ones (weight over 1) only a little.
@@ -292,14 +312,21 @@ export function nextItem(sess) {
       if (sess.placement) borrowPrior(sess.player, sess.subject, strandId);
       const b = targetDifficulty(sess, strandId);
       const skill = want || chooseSkill(sess, strandId, b);
+      if (!skill) { sess.closed.add(strandId); continue; }
       // a number-pad question (math facts, sums, word problems) when the child types answers; it and
       // the other answers a child builds (spelling, sound boxes) are aimed a little easier
       const typed = skill.typed === 'digits' && typingFor(sess.player, 'digits');
       const built = typed || (skill.typed && skill.typed !== 'digits');
       const bb = Math.max(skill.lo, Math.min(skill.hi, built ? targetDifficulty(sess, strandId, 0.02) : b));
+      // a math fact in practice: one the child doesn't know yet (or, less often, one to keep), from the
+      // growth grid (facts.js), asked at its own difficulty; after two misses, a known one
+      const last2 = sess.results.slice(-2);
+      const fact = !sess.placement && FACT_SKILLS.has(skill.id)
+        ? chooseFact(sess.player, skill.id, { level: strandInfo(sess.player, strandId).mean, rng: sess.rng, avoid: sess.factIds, ease: last2.length === 2 && last2.every((x) => !x.correct), now: sess.started })
+        : null;
       let made = null;
       for (let k = 0; k < 4 && !made; k++) {
-        const it = skill.gen(bb, sess.rng, { recent: seen, player: sess.player });
+        const it = skill.gen(fact ? fact.b : bb, sess.rng, { recent: seen, player: sess.player, fact, level: strandInfo(sess.player, strandId).mean });
         if (it && !(sess.keys.has(it.key) && k < 3)) made = it;
       }
       if (made && typed) made = asDigits(made);
@@ -317,6 +344,7 @@ export function nextItem(sess) {
     if (!item) return null;
   }
   sess.keys.add(item.key);
+  for (const [, id] of factsOf(item)) sess.factIds.add(id);
   sess.i++;
   sess.strandsUsed.push(item.strand);
   sess.skillsUsed[item.skill] = (sess.skillsUsed[item.skill] || 0) + 1;
@@ -353,7 +381,7 @@ export function answer(sess, item, response, now = Date.now()) {
   }
   // missed questions come back; ones from before move on to a longer gap
   if (item.again === 'day') noteReview(player, item, correct, now);
-  else if (!correct) noteMiss(sess, item, now, { stretch: levelBefore != null && item.b > levelBefore + 0.3 });
+  else if (!correct) noteMiss(sess, item, now, { stretch: levelBefore != null && item.b > levelBefore + 0.3, levelOf: (id) => strandInfo(player, id).mean });
   // what was asked, so content isn't repeated soon
   if (!item.again) player.seen = [...(player.seen || []).slice(-299), item.key];
   // daily activity

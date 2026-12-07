@@ -359,6 +359,9 @@ function editPlayer(player) {
         <option value="auto" ${!['on', 'off'].includes(p.settings.readToMe) ? 'selected' : ''}>Automatic (Kindergarten to 2nd grade)</option>
         <option value="on" ${p.settings.readToMe === 'on' ? 'selected' : ''}>On</option>
         <option value="off" ${p.settings.readToMe === 'off' ? 'selected' : ''}>Off</option></select></label>
+      <label>📖 Ask for Read to me first <select name="readToMeAsk">
+        <option value="on" ${p.settings.readToMeAsk !== 'off' ? 'selected' : ''}>On (about 4 days a week, before the first round)</option>
+        <option value="off" ${p.settings.readToMeAsk === 'off' ? 'selected' : ''}>Off</option></select></label>
       <label>⌨️ Typed answers <select name="typeAnswers">
         <option value="auto" ${!['on', 'off'].includes(p.settings.typeAnswers) ? 'selected' : ''}>Automatic (a number pad for math facts from Kindergarten, the letter keys for spelling from 1st grade)</option>
         <option value="on" ${p.settings.typeAnswers === 'on' ? 'selected' : ''}>On at any grade</option>
@@ -422,7 +425,7 @@ function editPlayer(player) {
       name, grade: +fd.get('grade'), avatar: $('.av-pick.on', f)?.dataset.a || p.avatar, color: $('.col-pick.on', f)?.dataset.c || p.color,
       school: { ...(anyIxl ? { ixl: ixlNew } : {}), ...(anyDib ? { dibels: dibNew } : {}) },
     };
-    const settings = { ...p.settings, subjectMode: fd.get('subjectMode'), readAloud: fd.get('readAloud'), readToMe: fd.get('readToMe') || 'auto', typeAnswers: fd.get('typeAnswers') || 'auto', teach: fd.get('teach') || 'on', speed: fd.get('speed') || 'auto', chessMode: fd.get('chessMode') || 'auto', team: !!fd.get('team') };
+    const settings = { ...p.settings, subjectMode: fd.get('subjectMode'), readAloud: fd.get('readAloud'), readToMe: fd.get('readToMe') || 'auto', readToMeAsk: fd.get('readToMeAsk') || 'on', typeAnswers: fd.get('typeAnswers') || 'auto', teach: fd.get('teach') || 'on', speed: fd.get('speed') || 'auto', chessMode: fd.get('chessMode') || 'auto', team: !!fd.get('team') };
     if (!isNew) { settings.focus = {}; for (const id of Object.keys(STRANDS)) if (fd.get('focus_' + id)) settings.focus[id] = true; }
     let target;
     if (isNew) target = store.addPlayer({ ...fields, settings });

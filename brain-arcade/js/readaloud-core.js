@@ -3,11 +3,26 @@
 // every two weeks. A child reads each story aloud three times while a grown-up listens and taps the
 // words they miss. No DOM here (the screens are in readaloud.js).
 import { STEP_G } from './gen/reading.js';
+import { dayKey } from './engine.js';
 
 export const READS = 3; // reads of each story
 export const CHECK_EVERY_DAYS = 14; // the made-up words check
 export const CHECK_SECONDS = 60;
+export const ASK_DAYS = 4; // Read to me first, on about 4 days a week
 const DAY = 86400000;
+
+// Read to me first (the educator's review, 2026-12-07: about 10 minutes, 3 or 4 days a week, first
+// in the session, with the game calling the grown-up). When a child it is on for (shown) opens their
+// games on a day with no Read to me and no round yet, and fewer than ASK_DAYS of the 6 days before had
+// a Read to me, the game asks them to get a grown-up. It asks once a day; a grown-up can turn it off.
+export function readAloudAsk(player, shown, now = Date.now()) {
+  if (!shown || player.settings?.readToMeAsk === 'off') return false;
+  const today = dayKey(now), days = player.days || {};
+  if (player.raAsked === today || days[today]?.ra || days[today]?.q) return false;
+  let n = 0;
+  for (let k = 1; k < 7; k++) if (days[dayKey(now - k * DAY)]?.ra) n++;
+  return n < ASK_DAYS;
+}
 
 // The Phonics Match steps, in teaching order, with what each one adds.
 export const STEPS = ['1A', '1B', '2A', '2B', '2C', '3A', '3B', '3C', '3D', '4A', '4B', '4C', '5A', '5B', '5C', '6A', '6B', '6C', '6D', '6E', '7A', '7B', '7C'];

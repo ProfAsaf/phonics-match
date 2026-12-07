@@ -36,7 +36,7 @@ const IMPORTANCE = {
   letters: [1.6, 1.4, 0.6, 0.3, 0.3, 0.3],
   pa: [1.4, 1.4, 1.2, 0.6, 0.4, 0.4],
   phonics: [0.4, 1.3, 1.7, 1.3, 0.7, 0.6],
-  sight: [0.4, 1.0, 1.3, 1.0, 0.5, 0.5],
+  sight: [0.4, 1.0, 0.45, 0.4, 0.5, 0.5], // sight words are hear-and-tap, so less from 1st grade (Read to me has them in stories)
   vocab: [1.3, 1.0, 0.9, 1.2, 1.4, 1.4],
   comp: [1.3, 1.0, 1.0, 1.5, 2.0, 2.0],
   spell: [0.3, 0.6, 0.8, 0.8, 0.7, 0.7],
@@ -50,8 +50,14 @@ const IMPORTANCE = {
 export const strandImportance = (strandId, grade) => IMPORTANCE[strandId]?.[Math.max(0, Math.min(5, Math.round(grade) + 1))] ?? 1;
 
 // Inside a strand: the skills that matter most at a grade (core) come up more often when they fit
-// the child's level (twice, or x times), a few formats that teach little come up less (w), and
-// skills for younger children step back after their grade (late: the last grade they're for).
+// the child's level (twice, or x times), a few formats that teach little come up less (w), skills
+// for younger children step back after their grade (late: the last grade they're for), and some
+// change by grade (from: [grade, times as often] pairs, the last one reached counts; 0 = not at all).
+// The educator's review (2026-12-07): "tap the word you hear" lets hearing the word do half the
+// work, so from 1st grade decoding comes first (read a word, find its picture; real or made-up) and
+// from 3rd grade it isn't asked; a 1st grader's sound work is segmenting and blending, not rhyme,
+// syllables or first sounds; and their stories are read, not heard (listening stories are for Pre-K
+// and kindergarten).
 const SKILL_WEIGHTS = {
   'count.objects': { core: [-1, 0] }, 'count.numeral': { core: [-1, 0] }, 'count.next': { core: [-1, 0] },
   'oa.add': { core: [0, 2] }, 'oa.sub': { core: [0, 2] }, 'oa.missing': { core: [1, 2] }, 'oa.word': { core: [1, 2] }, 'oa.groups': { core: [2, 2] },
@@ -61,14 +67,16 @@ const SKILL_WEIGHTS = {
   'md.measure': { core: [1, 2] }, 'md.time': { core: [1, 3] }, 'md.money': { core: [2, 2] }, 'md.area': { core: [3, 3] },
   'geo.quads': { w: 0.5 }, 'geo.symmetry': { w: 0.7 }, 'geo.polygons': { w: 0.8 },
   'letters.sound': { core: [-1, 0] }, 'letters.picture': { core: [-1, 0] },
-  'pa.rhyme': { late: 0 }, 'pa.syllables': { late: 0 }, 'pa.first': { late: 0 }, 'pa.blend': { core: [0, 1] }, 'pa.segment': { core: [0, 1] },
-  'phonics.readpic': { core: [0, 2] }, 'phonics.real': { core: [1, 2] }, 'phonics.heard': { w: 0.5 },
-  'comp.listen': { core: [-1, 0] }, 'comp.maze': { core: [2, 5] }, 'comp.passage': { core: [2, 5], x: 3 }, 'comp.truefalse': { w: 0.4 },
+  'pa.rhyme': { late: 0 }, 'pa.syllables': { late: 0 }, 'pa.first': { late: 0 }, 'pa.blend': { core: [0, 1], x: 3 }, 'pa.segment': { core: [0, 2], x: 4 },
+  'phonics.readpic': { core: [0, 2], x: 3 }, 'phonics.real': { core: [1, 2], x: 3 }, 'phonics.heard': { w: 0.5, from: [[1, 0.15], [3, 0]] },
+  'sight.heard': { from: [[3, 0]] },
+  'comp.listen': { core: [-1, 0], late: 0 }, 'comp.maze': { core: [2, 5] }, 'comp.passage': { core: [2, 5], x: 3 }, 'comp.truefalse': { w: 0.4 },
   'spell.build': { core: [0, 2] }, 'spell.choose': { w: 0.5 }, 'spell.write': { core: [1, 3] },
 };
 export function skillWeight(skill, grade) {
   const s = SKILL_WEIGHTS[skill.id];
-  return (skill.weight ?? 1) * (s?.w ?? 1) * (s?.core && grade >= s.core[0] && grade <= s.core[1] ? s.x ?? 2 : 1) * (s?.late != null && grade > s.late ? 0.4 : 1);
+  const from = (s?.from || []).reduce((f, [g, x]) => (grade >= g ? x : f), 1);
+  return (skill.weight ?? 1) * (s?.w ?? 1) * (s?.core && grade >= s.core[0] && grade <= s.core[1] ? s.x ?? 2 : 1) * (s?.late != null && grade > s.late ? 0.1 : 1) * from;
 }
 export const SKILL = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
 export const skillsOf = (strandId) => SKILLS.filter((s) => s.strand === strandId);

@@ -23,7 +23,7 @@ const SHAPE_RE = new RegExp(`^(${[...SHAPES].sort((a, b) => b.length - a.length)
 export const BASIC_SHAPES = new Set(['circle', 'square', 'triangle', 'rectangle', 'oval', 'star', 'heart', 'rhombus', 'cube', 'sphere', 'cone', 'cylinder']);
 const nums = (id, op) => id.split(op).map(Number);
 // a number for the calendar day (local time), to tell days apart
-const dayOf = (t) => { const d = new Date(t); return d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate(); };
+export const dayOf = (t) => { const d = new Date(t); return d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate(); };
 
 // The collections, in the order the page shows them. grades: when it is worth showing before the
 // child has anything in it. table: a grid of rows x cols, cell(r, c) gives the fact id; grid: the
@@ -73,6 +73,10 @@ function pair(a, b, op) { a = +a; b = +b; return `${Math.min(a, b)}${op}${Math.m
 
 export const wordsIn = (text) => String(text || '').trim().split(/\s+/).filter(Boolean).length;
 
+// The math facts whose misses are kept (player.missAt[set][id]: the day of the latest), so facts.js
+// can tell a fact missed from one never asked, or one right once from one right once after a miss.
+const MISS_SETS = new Set(['add', 'sub', 'times', 'divide']);
+
 // One scored answer (the first try). Returns the facts this answer made known ([[set, id]]).
 // player.know[set][id]: 1 light, FULL solid (older saves counted every right answer: 2 or more is
 // solid). player.knowAt[set][id]: the day it was last right, or last missed.
@@ -98,6 +102,7 @@ export function learn(player, item, correct, sess, now = Date.now()) {
     const before = Math.min(s[id] || 0, FULL);
     if (!correct) { // a miss: a solid fact turns light, and a light one needs another day
       if (before) { s[id] = 1; d[id] = today; }
+      if (MISS_SETS.has(set)) ((player.missAt ||= {})[set] ||= {})[id] = today; // facts.js asks a missed math fact again
       continue;
     }
     if (!before) { s[id] = 1; d[id] = today; }

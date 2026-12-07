@@ -380,8 +380,8 @@ export const TEACH = {
   'sight.heard': HEARD,
   'spell.build': SPELL,
   'spell.write': SPELL,
-  'vocab.item': [{
-    lo: -9, hi: 99, title: 'Look for clues', steps: [
+  'vocab.item': [{ // only for words met in a sentence (not "Tap the dog", opposites or word parts)
+    lo: -9, hi: 99, types: ['context', 'multimeaning'], title: 'Look for clues', steps: [
       { html: sentence('The <u>enormous</u> elephant was as big as a truck.'), say: 'What does enormous mean? Read the whole sentence: the enormous elephant was as big as a truck.' },
       { html: sentence(`The <u>enormous</u> elephant was ${hl('as big as a truck')}.`), say: 'Look for clues. The elephant was as big as a truck.' },
       { html: stack(sentence(`The <u>enormous</u> elephant was ${hl('as big as a truck')}.`), eq(`enormous = ${ok('very big')}`)), say: 'So enormous must mean very big. The words around a word can tell you what it means.' },
@@ -436,16 +436,16 @@ export function teachDue(player, item, { placement = false, shown = 0, level = n
   const missed = (sk?.recent || []).slice(-2).join('') === '00' && (!rec || now - rec.last > 18 * HOURS);
   if (!fresh && !missed) return null;
   if (fresh && level != null && hi != null && level - hi > 0.3) return null; // easy for this child
-  return pickExample(item.skill, item.b, rec);
+  return pickExample(item.skill, item.b, rec, item.vocabType);
 }
 
 // The example whose range fits difficulty b (the nearest one if none does), taking turns with the
-// ones already shown.
-export function pickExample(skillId, b = 0, rec = null) {
-  const list = TEACH[skillId] || [];
+// ones already shown. An example made for some kinds of question only (types) is not shown for others.
+export function pickExample(skillId, b = 0, rec = null, type = null) {
+  const list = (TEACH[skillId] || []).map((ex, i) => ({ ex, i })).filter(({ ex }) => !ex.types || ex.types.includes(type));
   if (!list.length) return null;
-  const fit = list.map((ex, i) => ({ ex, i })).filter(({ ex }) => b >= ex.lo && b < ex.hi);
-  const pool = fit.length ? fit : [list.map((ex, i) => ({ ex, i })).sort((x, y) => Math.min(Math.abs(b - x.ex.lo), Math.abs(b - x.ex.hi)) - Math.min(Math.abs(b - y.ex.lo), Math.abs(b - y.ex.hi)))[0]];
+  const fit = list.filter(({ ex }) => b >= ex.lo && b < ex.hi);
+  const pool = fit.length ? fit : [[...list].sort((x, y) => Math.min(Math.abs(b - x.ex.lo), Math.abs(b - x.ex.hi)) - Math.min(Math.abs(b - y.ex.lo), Math.abs(b - y.ex.hi)))[0]];
   const seen = rec?.seen || [];
   const fresh = pool.filter(({ i }) => !seen.includes(i));
   const pickFrom = fresh.length ? fresh : pool;

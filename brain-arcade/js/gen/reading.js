@@ -538,7 +538,11 @@ const comp = [
       // part is read the next one usually comes next, when it fits the child's level.
       const reads = ctx?.player?.reads || {};
       const all = C.passages?.passages || [];
-      const open = all.filter((x) => !x.set || x.part === 1 || reads[`${x.set}-${x.part - 1}`]);
+      // A child reading at 2nd-grade level or above, from 3rd grade, gets no texts below 2nd grade: their
+      // questions can be answered by matching words (the educator's review, 2026-12-07).
+      const floor = Math.min((ctx?.player?.grade ?? -1) - 1, (ctx?.level ?? -9) - 1.2);
+      const unlocked = all.filter((x) => !x.set || x.part === 1 || reads[`${x.set}-${x.part - 1}`]);
+      const open = unlocked.some((x) => x.g >= floor) ? unlocked.filter((x) => x.g >= floor) : unlocked;
       const next = open.filter((x) => x.set && x.part > 1 && !reads[x.id] && Math.abs(x.g - b) <= 0.6);
       const p = next.length && rng() < 0.75 ? next.sort((x, y) => x.part - y.part)[0] : nearest(open, b, rng, ctx?.recent, (x) => `ps${x.id}`, { spread: 0.35 });
       if (!p) return null;

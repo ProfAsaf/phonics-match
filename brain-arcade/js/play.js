@@ -82,6 +82,10 @@ export async function runRound(root, { player, players = null, subject, game, pl
     turn: $('.turn-chip', root), hearts: $('.hud-hearts', root),
   };
   if (!settings.showDontKnow) el.notsure.classList.add('hidden');
+  // While answer cards or keys cover the game, its corner buttons (Rocket Ride's map and garage, the
+  // monster's dress-up and castle) can't be reached, so they hide until the game shows again.
+  const covering = new MutationObserver(() => el.play.classList.toggle('covered', !el.cards.classList.contains('hidden') || !el.spell.classList.contains('hidden')));
+  for (const x of [el.cards, el.spell]) covering.observe(x, { attributes: true, attributeFilter: ['class'] });
 
   let resolvePick = null;
   const pick = (r) => { if (resolvePick) { const f = resolvePick; resolvePick = null; f(r); } };
@@ -142,7 +146,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
     if (p) {
       el.passage.className = `passage ${p.mode}`;
       el.passage.innerHTML = p.mode === 'listen'
-        ? `${p.scene ? sceneHTML(p.scene, { cls: 'story-scene' }) : ''}<div class="story-card">${p.scene ? '' : `<span class="story-emoji">${p.emoji || '📖'}</span>`}<b>${esc(p.title)}</b><button class="btn small hear">🔊 Hear the story</button></div>`
+        ? `${p.scene ? sceneHTML(p.scene, { cls: 'story-scene' }) : ''}<div class="story-card">${p.scene ? '' : `<span class="story-emoji">${p.emoji || '📖'}</span>`}<b>Story time</b><button class="btn small hear">🔊 Hear the story</button></div>`
         : `${p.setTitle ? `<div class="set-tag">📚 ${esc(p.setTitle)} · part ${p.part} of 3</div>` : ''}<h3>${p.emoji ? p.emoji + ' ' : ''}${esc(p.title)}</h3>${p.text.split(/\n\n+/).map((t) => `<p>${esc(t)}</p>`).join('')}`;
       $('.hear', el.passage)?.addEventListener('click', () => { lastPassage = null; speakItem(item, true); });
       if (lastPassage !== p.id) el.passage.scrollTop = 0;
@@ -453,6 +457,8 @@ export async function runRound(root, { player, players = null, subject, game, pl
   }
   stopSpeech();
   spellState?.destroy?.();
+  covering.disconnect();
+  el.play.classList.remove('covered');
   if (exiting) {
     for (const st of seats) if (st.sess.results.length) { const r = E.finishRound(st.sess, STICKERS); familyAdd(store.family, r.stars); }
     store.save();

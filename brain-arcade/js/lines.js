@@ -123,6 +123,7 @@ export const READ_ALOUD = {
   faster: 'Wow! You read it smoother than the first time!',
   three: 'You read it three times! Great reading!',
   check: 'These are silly made-up words. Read each one the best you can.',
+  first: 'Read to me first! Go and get a grown-up to listen to you read.',
 };
 
 // ---- chess

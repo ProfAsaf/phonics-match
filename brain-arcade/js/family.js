@@ -63,10 +63,25 @@ export function gardenNext(stars) {
   return n >= GARDEN.length ? null : { ...GARDEN[n], at: (n + 1) * GARDEN_EVERY };
 }
 
-// Where each garden thing sits (0-100 across, 0-100 down), the same every time.
+// Where each garden thing sits (0-100 across, 0-100 down; row 0 is the back), the same every time.
+// The grass has three staggered rows of spots (11, 10 and 11: one for each of the 32 grass things),
+// the sky one row of 8 at two heights, so nothing lands on top of another. Things take the spots in
+// an order that spreads them out: each new one goes to the free spot farthest from those taken
+// (distances as on a garden about four times wider than tall), so the garden looks even at every size.
+// The back rows are a little smaller, and the front row is drawn on top.
+const spread = (spots, first) => {
+  const order = [first], far = (a, b) => Math.hypot((a.x - b.x) * 4, a.y - b.y);
+  while (order.length < spots.length) {
+    let best = -1, bestD = -1;
+    spots.forEach((s, k) => { if (order.includes(k)) return; const d = Math.min(...order.map((o) => far(s, spots[o]))); if (d > bestD + 1e-9) { best = k; bestD = d; } });
+    order.push(best);
+  }
+  return order.map((k) => spots[k]);
+};
+const GRASS_ROWS = [{ y: 60, n: 11, x0: 6, size: 25 }, { y: 73, n: 10, x0: 10.4, size: 28 }, { y: 86, n: 11, x0: 6, size: 31 }];
+const GRASS = spread(GRASS_ROWS.flatMap((r, row) => Array.from({ length: r.n }, (_, j) => ({ x: +(r.x0 + j * 8.8).toFixed(1), y: r.y, row, size: r.size }))), 26); // first: the front row's middle
+const SKY = spread(Array.from({ length: 8 }, (_, j) => ({ x: 8 + j * 12, y: j % 2 ? 31 : 17, row: 0, size: 28 })), 4);
 export function gardenSpot(i) {
-  const g = GARDEN[i];
-  const x = 6 + ((i * 37 + (i % 3) * 11) % 88);
-  const y = g.sky ? 12 + ((i * 17) % 22) : 58 + ((i * 23) % 30);
-  return { x, y };
+  const sky = !!GARDEN[i].sky, k = GARDEN.slice(0, i).filter((g) => !!g.sky === sky).length;
+  return (sky ? SKY : GRASS)[k];
 }

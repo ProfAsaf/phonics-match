@@ -301,10 +301,13 @@ const oa = [
   },
   {
     id: 'oa.add', strand: 'oa', name: 'Addition facts', lo: 0.3, hi: 1.9, typed: 'digits',
-    gen(b, rng) {
-      const t = lerpT(b, 0.3, 1.9);
+    // ctx.fact: a fact chosen from what the child knows (facts.js), asked at its own difficulty
+    gen(b, rng, ctx) {
+      const f = ctx?.fact;
+      const t = lerpT(f ? f.b : b, 0.3, 1.9);
       let x, y, z = 0;
-      if (t < 0.18) { x = int(rng, 0, 4); y = int(rng, 1, 5 - x); }
+      if (f) [x, y] = chance(rng, 0.5) ? [f.x, f.y] : [f.y, f.x];
+      else if (t < 0.18) { x = int(rng, 0, 4); y = int(rng, 1, 5 - x); }
       else if (t < 0.45) { x = int(rng, 2, 8); y = int(rng, 1, 10 - x); }
       else if (t < 0.8) { x = int(rng, 5, 9); y = int(rng, 11 - x, 9); }
       else { x = int(rng, 2, 7); y = int(rng, 2, 7); z = int(rng, 2, 6); }
@@ -317,23 +320,25 @@ const oa = [
         prompt: disp, say: z ? `What is ${x} plus ${y} plus ${z}?` : `What is ${x} plus ${y}?`, autoSayLevel: 1.2,
         visual: s <= 10 && t < 0.45 ? { html: S.emojiSumHTML([{ e: '🔴', n: x }, '+', { e: '🔵', n: y }]) } : null,
         options: numItem(rng, s, [s - 1, s + 1, s + 2, s - 2, s + 10], nOpts(b), { min: 0 }),
-        why, key: `ad${x}+${y}+${z}`, ...hint(addHint(x, y, z)),
+        why, key: `ad${x}+${y}+${z}`, ...hint(addHint(x, y, z)), ...(f ? { b: f.b } : {}),
       };
     },
   },
   {
     id: 'oa.sub', strand: 'oa', name: 'Subtraction facts', lo: 0.5, hi: 2.0, typed: 'digits',
-    gen(b, rng) {
-      const t = lerpT(b, 0.5, 2.0);
+    gen(b, rng, ctx) {
+      const f = ctx?.fact;
+      const t = lerpT(f ? f.b : b, 0.5, 2.0);
       let x, y;
-      if (t < 0.2) { x = int(rng, 2, 5); y = int(rng, 1, x); }
+      if (f) { x = f.x; y = f.y; }
+      else if (t < 0.2) { x = int(rng, 2, 5); y = int(rng, 1, x); }
       else if (t < 0.5) { x = int(rng, 5, 10); y = int(rng, 1, x - 1); }
       else { x = int(rng, 11, 18); y = int(rng, x - 9, 9); }
       const d = x - y;
       return {
         prompt: `${x} ${MINUS} ${y} = ?`, say: `What is ${x} minus ${y}?`, autoSayLevel: 1.2,
         options: numItem(rng, d, [d - 1, d + 1, d + 2, x + y, d - 2], nOpts(b), { min: 0 }),
-        why: x > 10 ? `Think addition: ${y} + ${d} = ${x}. So ${x} ${MINUS} ${y} = ${d}.` : `Start at ${x} and count back ${y}: ${d}.`, key: `sb${x}-${y}`, ...hint(subHint(x, y)),
+        why: x > 10 ? `Think addition: ${y} + ${d} = ${x}. So ${x} ${MINUS} ${y} = ${d}.` : `Start at ${x} and count back ${y}: ${d}.`, key: `sb${x}-${y}`, ...hint(subHint(x, y)), ...(f ? { b: f.b } : {}),
       };
     },
   },
@@ -418,10 +423,12 @@ const oa = [
   },
   {
     id: 'oa.mult', strand: 'oa', name: 'Multiplication facts', lo: 2.7, hi: 4.1, typed: 'digits',
-    gen(b, rng) {
-      const t = lerpT(b, 2.7, 4.1);
+    gen(b, rng, ctx) {
+      const f = ctx?.fact;
+      const t = lerpT(f ? f.b : b, 2.7, 4.1);
       let x, y;
-      if (t < 0.3) { x = pick(rng, [0, 1, 2, 5, 10]); y = int(rng, 1, 10); }
+      if (f) { x = f.x; y = f.y; }
+      else if (t < 0.3) { x = pick(rng, [0, 1, 2, 5, 10]); y = int(rng, 1, 10); }
       else if (t < 0.55) { x = pick(rng, [3, 4]); y = int(rng, 2, 10); }
       else if (t < 0.85) { x = int(rng, 6, 9); y = int(rng, 3, 9); }
       else { x = int(rng, 6, 12); y = int(rng, 6, 12); }
@@ -431,22 +438,23 @@ const oa = [
         prompt: `${x} × ${y} = ?`, say: `What is ${x} times ${y}?`, autoSayLevel: 3.5,
         visual: t < 0.3 && x * y <= 30 && x > 0 && y > 0 ? { svg: S.arraySVG(x, y) } : null,
         options: numItem(rng, p, [x * (y + 1), x * (y - 1), x + y, (x + 1) * y, p + 1, p + 10], 4, { min: 0 }),
-        why: x === 0 || y === 0 ? 'Anything times 0 is 0.' : `${x} × ${y} means ${x} groups of ${y}: ${p}.`, key: `mu${Math.min(x, y)}x${Math.max(x, y)}`, ...hint(multHint(x, y)),
+        why: x === 0 || y === 0 ? 'Anything times 0 is 0.' : `${x} × ${y} means ${x} groups of ${y}: ${p}.`, key: `mu${Math.min(x, y)}x${Math.max(x, y)}`, ...hint(multHint(x, y)), ...(f ? { b: f.b } : {}),
       };
     },
   },
   {
     id: 'oa.div', strand: 'oa', name: 'Division facts', lo: 3.1, hi: 4.2, typed: 'digits',
-    gen(b, rng) {
-      const t = lerpT(b, 3.1, 4.2);
-      const d = t < 0.3 ? int(rng, 2, 5) : t < 0.7 ? int(rng, 2, 9) : int(rng, 6, 12);
-      const q = t < 0.3 ? int(rng, 2, 5) : int(rng, 2, 10), n = d * q;
+    gen(b, rng, ctx) {
+      const f = ctx?.fact;
+      const t = lerpT(f ? f.b : b, 3.1, 4.2);
+      const d = f ? f.d : t < 0.3 ? int(rng, 2, 5) : t < 0.7 ? int(rng, 2, 9) : int(rng, 6, 12);
+      const q = f ? f.q : t < 0.3 ? int(rng, 2, 5) : int(rng, 2, 10), n = d * q;
       const o = pick(rng, OBJS);
       const vis = t < 0.3 ? { html: `<div class="groups">${Array.from({ length: d }, () => `<span class="grp">${S.emojiGroupHTML(o.e, q)}</span>`).join('')}</div>` } : null;
       return {
         prompt: `${n} ÷ ${d} = ?`, say: `What is ${n} divided by ${d}?`, autoSayLevel: 3.6, visual: vis,
         options: numItem(rng, q, [q + 1, q - 1, d, n - d, q + 2], 4, { min: 1 }),
-        why: `${d} × ${q} = ${n}, so ${n} ÷ ${d} = ${q}.`, key: `dv${n}/${d}`, ...hint(`Think multiplication: ${d} × what makes ${n}?`),
+        why: `${d} × ${q} = ${n}, so ${n} ÷ ${d} = ${q}.`, key: `dv${n}/${d}`, ...hint(`Think multiplication: ${d} × what makes ${n}?`), ...(f ? { b: f.b } : {}),
       };
     },
   },

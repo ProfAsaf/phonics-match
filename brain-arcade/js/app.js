@@ -11,12 +11,13 @@ import { runRound } from './play.js';
 import { speak, stopSpeech, configureSpeech, unlockSpeech, loadClips, recordedVoice } from './speech.js';
 import { loadSounds, hasSound } from './sounds.js';
 import { openReadAloud, readAloudShown } from './readaloud.js';
+import { readAloudAsk } from './readaloud-core.js';
 import { openSpeed } from './speed-ui.js';
 import { openTogether } from './together.js';
 import { speedShown } from './speed.js';
 import { sfx, setSfx, unlockAudio } from './sfx.js';
 import { $, $$, esc, wait, holdToOpen, burst } from './ui.js';
-import { hiPickGame, HI_PICK_GAME, MATH_OR_READING, levelIntro, roundDone, NEW_STICKER, GROWTH, TREASURE, GARDEN_NEW, TEAM, TOGETHER } from './lines.js';
+import { hiPickGame, HI_PICK_GAME, MATH_OR_READING, levelIntro, roundDone, NEW_STICKER, GROWTH, TREASURE, GARDEN_NEW, TEAM, TOGETHER, READ_ALOUD } from './lines.js';
 import { showGrowth } from './growth-ui.js';
 import { growthMoment } from './growth.js';
 import { TREASURES, GARDEN, gardenCount, gardenNext, gardenSpot } from './family.js';
@@ -118,7 +119,7 @@ function teamHTML() {
 // The family garden: everyone's stars together. Things that arrived since it was last shown pop in.
 function gardenHTML() {
   const fam = store.family, n = gardenCount(fam.stars), fresh = fam.shown ?? 0, next = gardenNext(fam.stars);
-  const things = GARDEN.slice(0, n).map((g, i) => { const p = gardenSpot(i); return `<span class="gd-item${i >= fresh ? ' new' : ''}" style="left:${p.x}%;top:${p.y}%" title="${esc(g.name)}">${g.e}</span>`; }).join('');
+  const things = GARDEN.slice(0, n).map((g, i) => { const p = gardenSpot(i); return `<span class="gd-item${i >= fresh ? ' new' : ''}" style="left:${p.x}%;top:${p.y}%;font-size:${p.size}px;z-index:${p.row + 1}" title="${esc(g.name)}">${g.e}</span>`; }).join('');
   return `<div class="garden"><div class="gd-scene">${things}${n ? '' : '<span class="gd-empty">Every star you all earn helps the garden grow!</span>'}</div>
     <p class="gd-cap">🌻 Our family garden · ⭐ ${fam.stars.toLocaleString()}${next ? ` · next ${next.e} at ${next.at.toLocaleString()}` : ' · all grown!'}</p></div>`;
 }
@@ -150,7 +151,23 @@ export function showHome(player) {
   $('.sp-tile', root)?.addEventListener('click', () => { sfx.tap(); openSpeed(root, player, { onHome: () => showHome(player) }); });
   const cheers = takeCheers(player);
   if (cheers.length || player.team?.prizes?.length) { store.saveSoon(); teamArrivals(player, cheers); return; }
+  if (window.__BA_TEST?.readAsk !== false && readAloudAsk(player, readAloudShown(player))) { askReadToMe(player); return; } // the UI test turns it off but in its own check
   if (!player.greeted || Date.now() - player.greeted > 3600e3) { player.greeted = Date.now(); speak(recordedVoice().on && recordedVoice().clips ? HI_PICK_GAME : hiPickGame(player.name)); }
+}
+
+// Read to me first: on about 4 days a week, before the day's first round, the game asks the child to
+// get a grown-up (readaloud-core.js says when). Once a day, whichever button they tap.
+function askReadToMe(player) {
+  player.raAsked = E.dayKey();
+  store.saveSoon();
+  const el = document.createElement('div');
+  el.className = 'sheet-wrap ra-ask';
+  el.innerHTML = `<div class="sheet"><div class="ra-ask-art">📖👂</div><h2>Read to me first!</h2><p>Get a grown-up to listen to you read a story.</p>
+    <button class="btn primary big yes">👂 A grown-up is here</button><button class="link later">Not now</button></div>`;
+  root.appendChild(el);
+  speak(READ_ALOUD.first);
+  $('.yes', el).addEventListener('click', () => { sfx.tap(); el.remove(); openReadAloud(root, player, { onHome: () => showHome(player) }); });
+  $('.later', el).addEventListener('click', () => { sfx.tap(); stopSpeech(); el.remove(); });
 }
 
 // Arriving home: cheers from brothers and sisters, then any team prizes to open, one by one.
