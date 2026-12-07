@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spelling Hive</title>
+<meta name="claude:search" content="A spelling bee study app for kids. It reads each word aloud, the child spells it on a big on-screen keyboard, and the app shows exactly which letters were off, with a memory trick and the spelling rule. Words come back on a spaced-review schedule, tricky words more often, and a honeycomb fills in as words are mastered. Includes a mock spelling bee, rule guide, progress tracker and word-list editor.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spelling Hive">
+<meta name="theme-color" content="#f5b10c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning for a 3rd-4th grader: warm, cheerful, calm while spelling
+   IDEA a beehive: every word is a honeycomb cell that fills with honey as it is mastered; the quiz is the bee stage
+   PICTURE the hive of word cells on the home screen; in practice, the big word card and keyboard are the picture
+   COLOUR honey gold fields, dark brown ink, leaf green for right, coral for the tricky letters
+   TYPE Fredoka for headings and buttons, Andika (made for young readers) for every word and letter
+   LAYOUT laptop/iPad: action column beside the hive; phone: greeting, hive, actions stacked; quiz: card on top, keyboard pinned at the bottom */
+/* fonts: Google Fonts when online; the copies in fonts/ (SIL Open Font License) take over offline in the home-screen app */
+@font-face{font-family:"Fredoka Local";src:url("fonts/fredoka.woff2") format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"Andika Local";src:url("fonts/andika-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Andika Local";src:url("fonts/andika-700.woff2") format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15100a);--ink:light-dark(#2a1c0c,#fbf2e2);--muted:light-dark(#6e5939,#cdb994);--honey:#f5b10c;--honey-ink:#2a1c0c;--honey2:light-dark(#ffe9a8,#5c450f);--comb:light-dark(#fff7dc,#231a0e);--card:light-dark(#ffffff,#1f170d);--line:light-dark(#ecdbae,#4b3a1b);--good:light-dark(#1d8a4b,#55d38f);--good2:light-dark(#dff5e7,#173b26);--bad:light-dark(#cf3f22,#ff8a6b);--bad2:light-dark(#ffe0d6,#5a2113);--hi:light-dark(#ffd36b,#8a6514)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Fredoka","Fredoka Local",ui-rounded,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
+.word,.kbd button,.ans,.mono{font-family:"Andika","Andika Local",ui-rounded,system-ui,sans-serif}
+#app{min-height:100%;display:flex;flex-direction:column;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.top{background:var(--honey);color:var(--honey-ink);padding:max(12px,env(safe-area-inset-top,0px)) max(16px,4vw) 12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{margin:0;font-size:clamp(24px,4vw,34px);line-height:1.05;font-weight:700;letter-spacing:-.02em;flex:1 1 auto}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.55);border-radius:999px;padding:4px 12px;font-weight:600;font-size:15px;white-space:nowrap;color:var(--honey-ink)}
+.iconbtn{border:0;background:rgba(255,255,255,.55);border-radius:12px;min-width:44px;height:44px;display:inline-grid;place-items:center;color:var(--honey-ink)}
+.iconbtn svg,.btn svg,.tool svg{width:22px;height:22px;flex:none}
+main{flex:1;padding:clamp(16px,3vw,32px) max(16px,4vw) 40px;max-width:1240px;width:100%;margin:0 auto}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.05;margin:0 0 12px;letter-spacing:-.02em}
+h3{font-size:20px;margin:0 0 6px}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}
+.small{font-size:15px}
+.home{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(16px,3vw,36px);align-items:start}
+@media(max-width:760px){.home{grid-template-columns:minmax(0,1fr)}.home .hivebox{order:-1}}
+.go{display:block;width:100%;text-align:left;border:0;border-radius:24px;background:var(--ink);color:var(--bg);padding:22px 24px;box-shadow:0 6px 0 color-mix(in srgb,var(--ink) 60%,var(--honey))}
+.go b{display:block;font-size:clamp(26px,3.2vw,32px);line-height:1.1}
+.go span{opacity:.85;font-size:16px}
+.go:active{transform:translateY(3px);box-shadow:0 3px 0 color-mix(in srgb,var(--ink) 60%,var(--honey))}
+.plan{margin-top:14px;background:var(--card);border:2px solid var(--honey);border-radius:18px;padding:12px 16px;font-size:16px;line-height:1.35}
+.plan ol{margin:6px 0 6px;padding-left:22px}.plan li{margin:3px 0}.plan li.done{opacity:.55;text-decoration:line-through}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.tile{border:2px solid var(--line);background:var(--card);border-radius:18px;padding:14px 16px;text-align:left;min-height:84px;display:flex;flex-direction:column;justify-content:center}
+.tile b{font-size:19px;line-height:1.15}
+.tile span{font-size:14px;color:var(--muted);line-height:1.3;margin-top:2px}
+.tile:active{background:var(--comb)}
+.hivebox{background:var(--comb);border-radius:28px;padding:16px;border:2px solid var(--line)}
+.hive{width:100%;display:block}
+.hive text{font-family:"Andika","Andika Local",system-ui,sans-serif;pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:8px;font-size:15px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px;border:1.5px solid var(--line)}
+.btn{border:2px solid var(--line);background:var(--card);border-radius:14px;min-height:48px;padding:8px 16px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.pri{background:var(--honey);border-color:var(--honey);color:var(--honey-ink)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.good{background:var(--good);border-color:var(--good);color:#fff}
+.btn:disabled{opacity:.45}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{justify-content:space-between}
+/* session */
+.sess{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);z-index:5}
+.sbar{display:flex;align-items:center;gap:12px;padding:max(10px,env(safe-area-inset-top,0px)) max(16px,4vw) 10px;background:var(--honey);color:var(--honey-ink)}
+.prog{flex:1;height:14px;border-radius:99px;background:rgba(255,255,255,.55);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--honey-ink);border-radius:99px;transition:width .3s}
+.stage{flex:1;overflow:auto;padding:16px max(16px,4vw) 12px;display:flex;flex-direction:column;align-items:center}
+.card{width:100%;max-width:760px;background:var(--card);border:2px solid var(--line);border-radius:26px;padding:clamp(16px,3vw,28px)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tool{border:2px solid var(--line);background:var(--comb);border-radius:14px;min-height:48px;padding:6px 14px;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:16px}
+.tool.big{min-height:76px;padding:10px 26px;font-size:21px;background:var(--honey);border-color:var(--honey);color:var(--honey-ink);border-radius:20px}
+.tool.big svg{width:34px;height:34px}
+.clue{margin-top:12px;font-size:19px;text-align:center}
+.clue .blank{display:inline-block;min-width:4em;border-bottom:3px solid var(--ink);margin:0 4px}
+.ans{min-height:76px;margin:16px auto 4px;max-width:760px;width:100%;border-radius:18px;border:3px solid var(--ink);background:var(--card);font-size:clamp(34px,6vw,52px);line-height:1;padding:12px 16px;display:flex;align-items:center;justify-content:center;letter-spacing:.04em;overflow-wrap:anywhere;text-align:center}
+.ans.empty::before{content:"Type the word";font-size:20px;color:var(--muted);letter-spacing:0;font-family:"Fredoka","Fredoka Local",system-ui,sans-serif}
+.ans .car{display:inline-block;width:3px;height:.9em;background:var(--ink);margin-left:3px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.kbd{width:100%;max-width:820px;margin:0 auto;padding:8px max(6px,1.5vw) max(10px,env(safe-area-inset-bottom,0px));display:grid;gap:7px;user-select:none;-webkit-user-select:none}
+.kbd .kr{display:flex;gap:6px;justify-content:center}
+.kbd button{flex:1 1 0;max-width:76px;height:clamp(46px,7.2vh,64px);border:0;border-radius:12px;background:var(--comb);box-shadow:0 3px 0 var(--line);font-size:clamp(21px,3.4vw,28px);font-weight:700;padding:0}
+.kbd button:active,.kbd button.down{transform:translateY(2px);box-shadow:0 1px 0 var(--line);background:var(--honey2)}
+.kbd svg{width:30px;height:30px}
+.kbd .wide{max-width:120px;flex-grow:1.6;font-family:"Fredoka","Fredoka Local",system-ui,sans-serif;font-size:18px}
+.kbd .chk{background:var(--good);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--good) 60%,#000);max-width:160px;flex-grow:2.4;font-family:"Fredoka","Fredoka Local",system-ui,sans-serif;font-size:20px}
+.kbdwrap{background:var(--comb);border-top:2px solid var(--line)}
+.big-word{font-size:clamp(44px,9vw,84px);line-height:1.05;text-align:center;letter-spacing:.03em;overflow-wrap:anywhere;margin:6px 0}
+.big-word .h{background:var(--hi);border-radius:8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.big-word .x{background:var(--bad2);color:var(--bad);border-radius:6px;text-decoration:underline 4px;text-underline-offset:8px}
+.syl{text-align:center;font-size:clamp(22px,3.6vw,30px);color:var(--muted);letter-spacing:.04em}
+.trick{background:var(--comb);border:2px dashed var(--honey);border-radius:18px;padding:12px 16px;margin-top:14px;font-size:19px}
+.trick b{display:block;font-size:15px;color:var(--muted);font-weight:600}
+.rulechips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:center}
+.rchip{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-size:15px;font-weight:600;min-height:40px}
+.verdict{font-size:clamp(28px,4.4vw,40px);font-weight:700;text-align:center;margin:0 0 4px;line-height:1.1}
+.verdict.good{color:var(--good)}
+.verdict.bad{color:var(--bad)}
+.wrote{text-align:center;font-size:18px;color:var(--muted)}
+.wrote s{font-family:"Andika","Andika Local",system-ui,sans-serif;font-size:22px;text-decoration-thickness:2px}
+.why{text-align:center;font-size:18px;margin-top:8px}
+.steps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.steps span{border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600;background:var(--comb);color:var(--muted);border:2px solid var(--line)}
+.steps span.on{background:var(--honey);border-color:var(--honey);color:var(--honey-ink)}
+.hearts{display:flex;gap:4px}
+.hearts svg{width:26px;height:26px}
+.center{text-align:center}
+.mt{margin-top:16px}
+.cover{height:120px;border-radius:18px;background:repeating-linear-gradient(135deg,var(--honey2) 0 14px,var(--comb) 14px 28px);display:grid;place-items:center;font-size:20px;font-weight:600;color:var(--muted)}
+/* lists, tables, progress */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:12px 0 20px}
+.stat{background:var(--comb);border-radius:16px;padding:12px 14px;border:2px solid var(--line)}
+.stat b{display:block;font-size:clamp(26px,3.6vw,34px);line-height:1.1}
+.stat span{font-size:14px;color:var(--muted)}
+.bars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:120px;margin:8px 0 4px}
+.bars div{background:var(--honey);border-radius:6px 6px 2px 2px;min-height:3px;position:relative}
+.bars div.zero{background:var(--line)}
+.blabels{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;font-size:13px;color:var(--muted);text-align:center}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.filters button{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:44px;font-weight:600;font-size:15px}
+.filters button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wlist{display:grid;gap:8px}
+.wrow{display:grid;grid-template-columns:44px minmax(0,1.3fr) minmax(0,1fr) 64px 44px;gap:10px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:6px 10px 6px 6px}
+.wrow .wname{font-family:"Andika","Andika Local",system-ui,sans-serif;font-size:21px;font-weight:700;border:0;background:none;text-align:left;padding:4px 0;min-height:44px}
+.wrow .meta{font-size:14px;color:var(--muted);line-height:1.3}
+.wrow .acc{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.lvl{display:flex;gap:3px;margin-top:2px}
+.lvl i{width:14px;height:8px;border-radius:3px;background:var(--line)}
+.lvl i.f{background:var(--honey)}
+.check{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--comb);display:grid;place-items:center;padding:0}
+.check.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.star{border:0;background:none;width:44px;height:44px;display:grid;place-items:center;padding:0;color:var(--line)}
+.star.on{color:var(--honey)}
+.star svg{width:26px;height:26px}
+@media(max-width:560px){.wrow{grid-template-columns:44px minmax(0,1fr) 56px 40px}.wrow .meta{display:none}}
+.sticky{position:sticky;bottom:0;padding:12px 0;background:linear-gradient(transparent,var(--bg) 30%)}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.rule{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px}
+.rule .ws{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.wchip{font-family:"Andika","Andika Local",system-ui,sans-serif;border-radius:10px;padding:3px 10px;background:var(--comb);border:2px solid var(--line);font-size:16px}
+.wchip.mastered{background:var(--honey);border-color:var(--honey);color:var(--honey-ink)}
+.wchip.tricky{border-color:var(--bad)}
+.strats{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:28px}
+.strat{background:var(--comb);border-radius:18px;padding:14px 16px}
+/* forms & dialogs */
+label.f{display:grid;gap:4px;font-weight:600;font-size:15px}
+input[type=text],input[type=date],input[type=number],select,textarea{font:16px/1.4 "Fredoka","Fredoka Local",system-ui,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px;min-height:48px;width:100%}
+textarea{min-height:140px;font-family:"Andika","Andika Local",system-ui,sans-serif}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 18px}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(16px,2.6vw,24px);margin-bottom:18px}
+.toggle{display:flex;align-items:center;gap:10px;font-weight:600;min-height:48px}
+.toggle input{width:24px;height:24px;accent-color:var(--honey)}
+.sheet{position:fixed;inset:0;background:rgba(20,12,4,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:12px}
+.sheet .card{max-height:88vh;overflow:auto;margin-bottom:env(safe-area-inset-bottom,0px)}
+@media(min-width:700px){.sheet{align-items:center}}
+.note{background:var(--good2);border-radius:14px;padding:10px 14px;font-size:15px}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
+.sync i{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.sync.cloud i{background:var(--good)}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.pop{animation:pop .45s ease-out}
+@keyframes pop{0%{transform:scale(.85);opacity:.2}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.pop,.ans .car{animation:none}.prog i{transition:none}}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<div id="app"><div class="top"><h1>Spelling Hive</h1></div><main><p>Loading your words…</p></main></div>
+<script src="words.js"></script>
+<script src="rules.js"></script>
+<script src="engine.js"></script>
+<script src="ui.js"></script>
+<script src="views.js"></script>
+<script>
+/* offline copy for the home-screen app on the hosted site (not inside Claude, not on a dev server) */
+if ("serviceWorker" in navigator && location.protocol === "https:" && !/claude|anthropic/i.test(location.hostname))
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+</script>
+</body>
+</html>
