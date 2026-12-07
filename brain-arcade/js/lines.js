@@ -33,6 +33,12 @@ export function roundDone({ doneCheck, moreCheck, left, correct, total }) {
 }
 export const NEW_STICKER = 'You got a new sticker!';
 export const GROWTH = { open: 'Look how much you know!', skill: 'You mastered a new skill!', facts: 'You learned something new!' };
+// Your own scores (scores.js): the growth page's 📊 card, and the results card's news.
+export const SCORES = {
+  page: 'These are your scores. They go up as you learn!',
+  here: { math: 'Here is your math score!', reading: 'Here is your reading score!' },
+  up: { math: 'Your math score went up!', reading: 'Your reading score went up!' },
+};
 export const TREASURE = { chest: 'A treasure chest! Tap it to open it.', found: 'You found a treasure!' };
 export const GARDEN_NEW = 'Something new is in the family garden!';
 export const BALLOON = { newTheme: 'You unlocked new bubbles!' };

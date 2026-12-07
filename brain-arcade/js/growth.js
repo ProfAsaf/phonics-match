@@ -1,6 +1,6 @@
 // What a child has learned, for the kids' growth page (🌱) and the growth moment after a round.
-// Everything is counted from the child's own answers and is never compared with a grade (grade
-// levels stay in the grown-ups' report, so siblings aren't ranked):
+// Everything here is counted from the child's own answers and is never compared with a grade (the
+// child's levels, the same numbers as the grown-ups' report, are the page's 📊 card: scores.js):
 // - Collections fill from right answers on the first try: letters, letter sounds, numbers, shapes,
 //   adding, taking away, times tables, dividing, sight words, words read, spelling words. A cell is
 //   light after one right answer and solid (dark; that is when the round's growth moment says it was

@@ -17,6 +17,7 @@ import { chessSummary } from './chess-rewards.js';
 import { reviewSummary } from './review.js';
 import { speedSummary } from './speed.js';
 import { GAMES } from './games.js';
+import { scoresShown } from './scores.js';
 
 const AVATARS = ['🦊', '🐼', '🐯', '🦁', '🐸', '🐵', '🐨', '🐧', '🦄', '🐙', '🦖', '🐶', '🐱', '🐰', '🐻', '🐲'];
 const COLORS = ['#ff6b6b', '#ffa94d', '#f7c531', '#51cf66', '#4dabf7', '#9775fa', '#f783ac', '#20c997'];
@@ -60,7 +61,7 @@ function parentHome() {
       <button class="btn settings">⚙️ Settings</button>
       <button class="btn backup">💾 Backup</button>
     </div>
-    <p class="fine">Levels use a grade scale like IXL's diagnostic: 270 means "ready for late-2nd-grade skills". They are estimates from the questions answered here, not a standardized test; the band on each bar shows how sure the estimate is.</p>`, { back: () => { store.save(); onClose?.(); } });
+    <p class="fine">Levels use a grade scale like IXL's diagnostic: 270 means "ready for late-2nd-grade skills". They are estimates from the questions answered here, not a standardized test; the band on each bar shows how sure the estimate is. From kindergarten up, each child also sees their own numbers on their 🌱 My growth page (Edit player can turn that off).</p>`, { back: () => { store.save(); onClose?.(); } });
   $$('.p-kid', body).forEach((b) => b.addEventListener('click', () => report(store.player(b.dataset.id))));
   $('.add', body).addEventListener('click', () => editPlayer(null));
   $('.setupcode', body).addEventListener('click', () => setupCodeScreen(parentHome));
@@ -123,6 +124,7 @@ function report(player, tab = 'math') {
       ${gs && gs.overall != null ? `<div class="ov-growth">${delta(gs.overall)} points since the level check${gs.since ? ` on ${when(gs.since)}` : ''}${nLearned ? ` · ${nLearned} skill${nLearned === 1 ? '' : 's'} learned` : ''}</div>` : ''}
     </div>
     <div class="legend"><span><i class="lg-dot"></i> estimate (band = likely range)</span><span><i class="lg-exp"></i> typical for grade now</span><span><i class="lg-base"></i> from school scores</span></div>
+    ${scoresShown(player) ? `<p class="muted small sc-note">📊 ${esc(player.name)} sees these numbers too, on their own 🌱 My growth page once the level check is done: the overall level, each area, and the ▲ rise since the level check. Not the “typical for grade” line, the colours or the ▼ drops. After a round, the game tells them when a score reaches a new high.</p>` : ''}
     <div class="strands">${SUBJECTS[subject].strands.map((id) => {
       const st = STRANDS[id], info = E.strandInfo(player, id);
       const txt = info.state === 'mastered' ? '<span class="ok">Mastered ✓</span>' : info.state === 'notyet' ? '<span class="muted">Not started yet</span>' : info.n === 0 ? `<span class="muted">${info.generic ? 'Not measured yet' : 'Starting guess: ' + levelText(info.mean)}</span>` : `<b>${levelText(info.mean)}</b>${info.sd > 0.45 ? ' <span class="muted">(still measuring)</span>' : ''}`;
@@ -369,6 +371,10 @@ function editPlayer(player) {
       <label>⚡ Speed round on the home screen <select name="speed">
         <option value="auto" ${p.settings.speed !== 'off' ? 'selected' : ''}>On (from Kindergarten)</option>
         <option value="off" ${p.settings.speed === 'off' ? 'selected' : ''}>Off</option></select></label>
+      <label>📊 Scores for ${isNew ? 'the child' : esc(p.name)} <select name="showScores">
+        <option value="auto" ${!['on', 'off'].includes(p.settings.showScores) ? 'selected' : ''}>Automatic (from Kindergarten: their own levels, the same numbers as this report, on their 🌱 My growth page)</option>
+        <option value="on" ${p.settings.showScores === 'on' ? 'selected' : ''}>On at any grade</option>
+        <option value="off" ${p.settings.showScores === 'off' ? 'selected' : ''}>Off: levels only in this report</option></select></label>
       <label>👀 Show how first <select name="teach">
         <option value="on" ${p.settings.teach !== 'off' ? 'selected' : ''}>On: a short worked example when a skill is new, or after two misses</option>
         <option value="off" ${p.settings.teach === 'off' ? 'selected' : ''}>Off</option></select></label>
@@ -399,7 +405,7 @@ function editPlayer(player) {
   $$('.st-chip', f).forEach((b) => b.addEventListener('click', () => { const on = b.classList.contains('on'); $$(`.st-chip[data-m="${b.dataset.m}"]`, f).forEach((x) => x.classList.remove('on')); if (!on) b.classList.add('on'); }));
   $('.restart', f)?.addEventListener('click', async () => {
     if (!(await confirmBox(`Start ${p.name} over? This erases their answers, levels, history, stars, stickers and chess games. School scores and settings stay.`, { ok: 'Start over', danger: true }))) return;
-    for (const k of ['subjects', 'skills', 'history', 'log', 'days', 'seen', 'fluency', 'readAloud', 'lastSubject', 'greeted', 'chess', 'taught', 'review', 'reviewDone', 'speed', 'fast']) delete player[k];
+    for (const k of ['subjects', 'skills', 'history', 'log', 'days', 'seen', 'fluency', 'readAloud', 'lastSubject', 'greeted', 'chess', 'taught', 'review', 'reviewDone', 'speed', 'fast', 'scoreBest']) delete player[k];
     player.stars = 0;
     player.stickers = [];
     E.reseed(player);
@@ -425,7 +431,7 @@ function editPlayer(player) {
       name, grade: +fd.get('grade'), avatar: $('.av-pick.on', f)?.dataset.a || p.avatar, color: $('.col-pick.on', f)?.dataset.c || p.color,
       school: { ...(anyIxl ? { ixl: ixlNew } : {}), ...(anyDib ? { dibels: dibNew } : {}) },
     };
-    const settings = { ...p.settings, subjectMode: fd.get('subjectMode'), readAloud: fd.get('readAloud'), readToMe: fd.get('readToMe') || 'auto', readToMeAsk: fd.get('readToMeAsk') || 'on', typeAnswers: fd.get('typeAnswers') || 'auto', teach: fd.get('teach') || 'on', speed: fd.get('speed') || 'auto', chessMode: fd.get('chessMode') || 'auto', team: !!fd.get('team') };
+    const settings = { ...p.settings, subjectMode: fd.get('subjectMode'), readAloud: fd.get('readAloud'), readToMe: fd.get('readToMe') || 'auto', readToMeAsk: fd.get('readToMeAsk') || 'on', typeAnswers: fd.get('typeAnswers') || 'auto', teach: fd.get('teach') || 'on', speed: fd.get('speed') || 'auto', showScores: fd.get('showScores') || 'auto', chessMode: fd.get('chessMode') || 'auto', team: !!fd.get('team') };
     if (!isNew) { settings.focus = {}; for (const id of Object.keys(STRANDS)) if (fd.get('focus_' + id)) settings.focus[id] = true; }
     let target;
     if (isNew) target = store.addPlayer({ ...fields, settings });

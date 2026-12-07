@@ -172,6 +172,38 @@ button.g-card:active { transform: scale(.99); }
 .key { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; }
 .key.full { background: #1c7ed6; }
 .key.half { background: #a5d8ff; }
+/* ---- the child's own scores (scores.js): the growth page's card and sheet, the results card's news */
+.g-scores h3 { flex-wrap: wrap; }
+.sc-same { font-size: 14px; color: var(--muted); font-weight: 600; }
+.sc-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sc-tile { display: grid; align-content: start; gap: 2px; min-height: 56px; padding: 10px 12px; border: 0; border-radius: 18px; background: #e7f5ff; text-align: left; font: inherit; color: inherit; }
+button.sc-tile:active { transform: scale(.98); }
+.sc-tile.off { background: #f1f3f7; }
+.sc-tile.off small { color: var(--muted); }
+.sc-sub { font-weight: 800; font-size: 17px; }
+.sc-num { font-size: 42px; line-height: 1.05; font-weight: 800; color: #1864ab; font-variant-numeric: tabular-nums; }
+.sc-num.sc-word { font-size: 24px; }
+.sc-tile small { font-size: 15px; }
+.sc-up { color: #2b8a3e; font-weight: 800; }
+.sc-sheet h3 { margin: 0 40px 8px 0; font-size: 22px; }
+.sc-top { display: flex; align-items: center; gap: 14px; }
+.sc-top span { display: grid; gap: 2px; font-size: 18px; }
+.sc-bar { display: block; width: 100%; max-width: 440px; height: auto; margin: 4px 0 2px; }
+.sc-sheet h4 { margin: 14px 0 6px; }
+.sc-areas { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.sc-areas li { background: #f8f9fb; border-radius: 14px; padding: 8px 12px; }
+.sc-a-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.sc-a-head > span:first-child { display: grid; }
+.sc-a-head b { font-size: 17px; }
+.sc-a-head small { color: var(--muted); font-size: 13px; }
+.sc-a-num { font-size: 24px; font-weight: 800; color: #1864ab; white-space: nowrap; display: flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums; }
+.sc-a-head .sc-up { font-size: 15px; color: #2b8a3e; }
+.sc-done { color: #2b8a3e; font-weight: 800; white-space: nowrap; }
+.sc-note { margin: 6px 0 0; }
+.score-news { display: grid; gap: 4px; width: 100%; margin: 6px 0 14px; padding: 10px 14px; border: 0; border-radius: 18px; background: #e7f5ff; text-align: center; font: inherit; color: inherit; cursor: pointer; animation: up .3s ease-out; }
+.score-news > b { font-size: 20px; color: #1864ab; }
+.score-news span { font-size: 18px; }
+.score-news span b { font-size: 22px; color: #1864ab; }
 .growth-moment { margin: 6px 0 14px; padding: 10px 14px; border-radius: 18px; background: #ebfbee; display: grid; gap: 4px; cursor: pointer; animation: up .3s ease-out; }
 .growth-moment b { font-size: 20px; color: #2b8a3e; }
 .growth-moment span { font-size: 18px; }
@@ -854,7 +886,7 @@ button.g-card:active { transform: scale(.99); }
 .s-head .ok { color: #2b8a3e; font-weight: 600; }
 .lvlbar { width: 100%; height: auto; display: block; }
 .strand-sheet h3 { margin: 4px 40px 4px 0; }
-.strand-sheet .x, .g-sheet .x { position: absolute; right: 14px; top: 14px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: #f1f3f5; font-size: 18px; }
+.strand-sheet .x, .g-sheet .x, .sc-sheet .x { position: absolute; right: 14px; top: 14px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #f1f3f5; font-size: 18px; }
 .spark { width: 100%; height: auto; background: #f8f9fc; border-radius: 12px; }
 .skills { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
 .skills li { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border-radius: 12px; background: #f8f9fc; font-size: 15px; }

@@ -1,11 +1,12 @@
-// The kids' growth page (🌱 on the home screen): skills mastered since the level check, the
+// The kids' growth page (🌱 on the home screen): their own scores (📊, the same numbers as the
+// grown-ups' report, from kindergarten up; scores.js), skills mastered since the level check, the
 // collections of things they know (letters, numbers, facts, words), stories read, and totals.
-// Never a grade level: those are for the grown-ups' report.
 import { growthSummary, collectionsFor, FULL, BASIC_SHAPES } from './growth.js';
+import { scoresShown, subjectScores } from './scores.js';
 import { sightWordTotal } from './gen/reading.js';
 import { shapeSVG, solidSVG } from './svg.js';
 import { speak, stopSpeech } from './speech.js';
-import { GROWTH } from './lines.js';
+import { GROWTH, SCORES } from './lines.js';
 import { $, $$, esc } from './ui.js';
 import { sfx } from './sfx.js';
 
@@ -17,7 +18,8 @@ const shapeCell = (id, n) => (SOLIDS.has(id) ? solidSVG(id, shapeColor(n)) : sha
 // facts sorted: known first, then the newest (objects keep their keys in the order they were added)
 const sortedFacts = (counts) => Object.entries(counts).map(([id, n], i) => ({ id, n, i })).sort((a, b) => (b.n >= FULL) - (a.n >= FULL) || b.i - a.i);
 
-export function showGrowth(root, player, { onBack }) {
+// open: a subject whose scores sheet opens straight away (from the results card's score news)
+export function showGrowth(root, player, { onBack, open = null }) {
   stopSpeech();
   const sum = growthSummary(player, { sightTotal: sightWordTotal() });
   const cols = collectionsFor(player, sum);
@@ -26,6 +28,7 @@ export function showGrowth(root, player, { onBack }) {
   root.innerHTML = `<div class="screen growth" style="--c:${player.color}">
     <header class="home-top"><button class="back" aria-label="Back">‹</button><div class="me"><span class="av">${player.avatar}</span><b>${esc(player.name)} is growing!</b></div><span class="g-sprout">🌱</span></header>
     <div class="g-body">
+      ${scoresShown(player) ? scoresHTML(player) : ''}
       ${skillsHTML(sum)}
       ${cols.map((c) => colHTML(c, player)).join('')}
       ${storiesHTML(sum)}
@@ -38,7 +41,54 @@ export function showGrowth(root, player, { onBack }) {
     speak(c.say);
     if (c.table || c.words) openDetail(root, c, player);
   }));
-  speak(GROWTH.open);
+  $$('.sc-tile', root).forEach((el) => el.addEventListener('click', () => { sfx.tap(); speak(SCORES.page); openScores(root, player, el.dataset.s); }));
+  if (open && scoresShown(player) && subjectScores(player, open).ready) { speak(SCORES.page); openScores(root, player, open); } else speak(GROWTH.open);
+}
+
+// 📊 My scores: a tile per subject. The number appears once the level check is done.
+function scoresHTML(player) {
+  const tile = (sc) => {
+    if (!sc.ready) return `<div class="sc-tile off"><span class="sc-sub">${sc.icon} ${sc.name}</span><small>${sc.started ? `Finding your score: ${sc.done} of ${sc.of} rounds done` : `Play a ${sc.name.toLowerCase()} game to find your score!`}</small></div>`;
+    return `<button class="sc-tile" data-s="${sc.subject}"><span class="sc-sub">${sc.icon} ${sc.name}</span><b class="sc-num${sc.score == null ? ' sc-word' : ''}">${sc.score ?? esc(sc.label)}</b>${sc.score != null ? `<small>${esc(sc.label)}</small>` : ''}${upText(sc)}</button>`;
+  };
+  return `<section class="g-card g-scores"><h3><span>📊 My scores</span><small class="sc-same">the same ones your grown-up sees</small></h3>
+    <div class="sc-row">${['math', 'reading'].map((s) => tile(subjectScores(player, s))).join('')}</div></section>`;
+}
+
+// ▲ 30 since Sep 4: the rise since the level check. Nothing when it hasn't risen (no ▼ for kids).
+const upText = (x, { short = false } = {}) => (x.up >= 5 ? `<small class="sc-up">▲ ${x.up}${short || !x.since ? '' : ` since ${day(x.since)}`}</small>` : '');
+
+// The bar: kindergarten (Pre-K for the youngest) to 6th grade, the dot at the score, and a green
+// trail from where the level check put it.
+function scoreBar(g, start, lo) {
+  const hi = 6, X = (v) => 10 + ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * 280;
+  let s = '<svg viewBox="0 0 300 30" class="sc-bar" aria-hidden="true"><rect x="10" y="9" width="280" height="10" rx="5" fill="#eef1f6"/>';
+  for (let k = lo; k <= hi; k++) s += `<line x1="${X(k)}" y1="6" x2="${X(k)}" y2="22" stroke="#d5dbe6"/><text x="${X(k)}" y="29.5" font-size="8" text-anchor="middle" fill="#8a93a6">${k < 0 ? 'PK' : k === 0 ? 'K' : k}</text>`;
+  if (start != null && g - start >= 0.05) s += `<rect x="${X(start)}" y="10" width="${Math.max(0, X(g) - X(start))}" height="8" rx="4" fill="#8ce99a"/>`;
+  return `${s}<circle cx="${X(g)}" cy="14" r="7" fill="#1c7ed6" stroke="#fff" stroke-width="2"/></svg>`;
+}
+
+// One subject's scores: the overall number and each part, as in the grown-ups' report.
+function openScores(root, player, subject) {
+  const sc = subjectScores(player, subject);
+  if (!sc.ready) return;
+  const lo = (player.grade ?? 1) < 1 ? -1 : 0;
+  const month = (d) => new Date(`${d}T12:00`).toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+  const area = (a) => {
+    const right = a.state === 'done' ? '<span class="sc-done">All done ✓</span>' : a.state === 'later' ? '<span class="muted">Later</span>' : a.state === 'unmeasured' ? '<span class="muted">Not yet</span>'
+      : `<span class="sc-a-num">${a.score ?? esc(a.label)}${upText(a, { short: true })}</span>`;
+    return `<li class="sca-${a.state}"><div class="sc-a-head"><span><b>${esc(a.kid)}</b>${a.kid !== a.name ? `<small>${esc(a.name)}</small>` : ''}</span>${right}</div>${a.state === 'level' ? scoreBar(a.g, a.start, lo) + (a.unsure ? '<small class="muted">still finding out</small>' : '') : ''}</li>`;
+  };
+  const el = document.createElement('div');
+  el.className = 'sheet-wrap';
+  el.innerHTML = `<div class="sheet sc-sheet"><button class="x" aria-label="Close">✕</button><h3>${sc.icon} My ${sc.name.toLowerCase()} scores</h3>
+    <div class="sc-top"><b class="sc-num${sc.score == null ? ' sc-word' : ''}">${sc.score ?? esc(sc.label)}</b><span>${sc.score != null ? `<b>${esc(sc.label)}</b>` : ''}${upText(sc)}</span></div>
+    ${scoreBar(sc.g, sc.start, lo)}
+    ${sc.school ? `<p class="muted small">🏫 At school (IXL${sc.school.date ? `, ${month(sc.school.date)}` : ''}): ${sc.school.score}</p>` : ''}
+    <h4>Each part</h4><ul class="sc-areas">${sc.areas.map(area).join('')}</ul>
+    <p class="muted small">Every 100 points is a grade: 100 is the start of 1st grade, 200 the start of 2nd grade, 300 the start of 3rd grade. Your grown-up sees the same numbers.</p></div>`;
+  root.appendChild(el);
+  el.addEventListener('click', (e) => { if (e.target === el || e.target.closest('.x')) { stopSpeech(); el.remove(); } });
 }
 
 // a skill whose recent answers went wrong shows as practising again (🔁) until it's back

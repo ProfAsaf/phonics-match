@@ -17,9 +17,10 @@ import { openTogether } from './together.js';
 import { speedShown } from './speed.js';
 import { sfx, setSfx, unlockAudio } from './sfx.js';
 import { $, $$, esc, wait, holdToOpen, burst } from './ui.js';
-import { hiPickGame, HI_PICK_GAME, MATH_OR_READING, levelIntro, roundDone, NEW_STICKER, GROWTH, TREASURE, GARDEN_NEW, TEAM, TOGETHER, READ_ALOUD } from './lines.js';
+import { hiPickGame, HI_PICK_GAME, MATH_OR_READING, levelIntro, roundDone, NEW_STICKER, GROWTH, TREASURE, GARDEN_NEW, TEAM, TOGETHER, READ_ALOUD, SCORES } from './lines.js';
 import { showGrowth } from './growth-ui.js';
 import { growthMoment } from './growth.js';
+import { takeScoreNews } from './scores.js';
 import { TREASURES, GARDEN, gardenCount, gardenNext, gardenSpot } from './family.js';
 import { FRIENDS } from './bubble-album.js';
 import { teamOn, todayStatus, questStatus, canCheer, sendCheer, takeCheers, openPrize, teamPlayers, TEAM_STICKERS } from './team.js';
@@ -261,6 +262,7 @@ async function showResults(player, res) {
     <h2>${title}</h2><p>${line}</p>
     <div class="new-sticker hidden"></div>
     <div class="growth-moment hidden"></div>
+    <button class="score-news hidden"></button>
     <button class="treasure hidden"></button>
     <div class="garden-news hidden"></div>
     <div class="team-news hidden"></div>
@@ -276,6 +278,7 @@ async function showResults(player, res) {
   const card = $('.res-card', root);
   const here = () => document.body.contains(card);
   const gm = growthMoment(res.growth);
+  const sn = takeScoreNews(player, res.subject, { finished: !!doneCheck, peek: true }); // the score found, or a new high (scores.js); taken once shown
   const sticker = res.newStickers?.[0];
   const treasure = res.treasure, garden = res.garden?.length ? res.garden : null;
   $$('.cheer-btn', root).forEach((b) => b.addEventListener('click', () => {
@@ -289,7 +292,7 @@ async function showResults(player, res) {
     store.save();
   }));
   const team = res.team?.teamDay || res.team?.questDone ? res.team : null;
-  if (!sticker && !gm && !treasure && !garden && !team) return;
+  if (!sticker && !gm && !sn && !treasure && !garden && !team) return;
   await wait(1400);
   if (!here()) return;
   if (sticker) {
@@ -302,6 +305,15 @@ async function showResults(player, res) {
     g.innerHTML = `<b>${gm.icon} ${esc(gm.title)}</b><span>${gm.items.map(esc).join(' · ')}${gm.more ? ` · +${gm.more} more` : ''}</span>`;
     g.classList.remove('hidden');
     g.addEventListener('click', () => showGrowth(root, player, { onBack: () => showHome(player) }));
+  }
+  if (sn) {
+    const sb = $('.score-news', root), num = sn.score ?? esc(sn.label);
+    sb.innerHTML = sn.kind === 'here' ? `<b>📊 Your ${sn.name.toLowerCase()} score: ${num}</b><span>${sn.score != null ? `${esc(sn.label)} · ` : ''}tap to see each part</span>`
+      : `<b>📊 ${sn.name} score up!</b><span>${sn.from != null ? `${sn.from} → ` : ''}<b>${num}</b></span>`;
+    sb.classList.remove('hidden');
+    sb.addEventListener('click', () => showGrowth(root, player, { onBack: () => showHome(player), open: sn.subject }));
+    takeScoreNews(player, res.subject, { finished: !!doneCheck });
+    store.saveSoon();
   }
   if (treasure) {
     const tb = $('.treasure', root);
@@ -327,7 +339,7 @@ async function showResults(player, res) {
     gn.classList.remove('hidden');
   }
   sfx.star();
-  for (const line of [team && (team.questDone ? TEAM.quest : TEAM.day), sticker && NEW_STICKER, gm && (gm.kind === 'skill' ? GROWTH.skill : GROWTH.facts), treasure && TREASURE.chest, garden && GARDEN_NEW].filter(Boolean)) {
+  for (const line of [team && (team.questDone ? TEAM.quest : TEAM.day), sticker && NEW_STICKER, gm && (gm.kind === 'skill' ? GROWTH.skill : GROWTH.facts), sn && SCORES[sn.kind][sn.subject], treasure && TREASURE.chest, garden && GARDEN_NEW].filter(Boolean)) {
     await talking;
     if (!here()) return;
     talking = speak(line);
