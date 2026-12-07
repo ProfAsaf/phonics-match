@@ -11,7 +11,8 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    for (const key of await caches.keys()) if (key !== VERSION && key !== CLIPS) await caches.delete(key);
+    // other games on profasaf.github.io share this cache storage, so only this game's own old caches are deleted
+    for (const key of await caches.keys()) if (key.startsWith('brain-arcade-') && key !== VERSION && key !== CLIPS) await caches.delete(key);
     await self.clients.claim();
   })());
 });

@@ -27,7 +27,8 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    for (const key of await caches.keys()) if (key !== CACHE) await caches.delete(key);
+    // other games on profasaf.github.io share this cache storage, so only this game's own old caches are deleted
+    for (const key of await caches.keys()) if (key !== CACHE && key.startsWith('phonics-v')) await caches.delete(key);
     await self.clients.claim();
   })());
   event.waitUntil(cacheAudio());
