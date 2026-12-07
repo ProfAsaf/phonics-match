@@ -222,19 +222,29 @@ E.clipKey = function(text){   // cyrb53, written in base 36
 let clips = null;
 E.loadClips = async () => { try { const r = await fetch("audio/clips.json", {cache: "no-cache"}); clips = new Set((await r.json()).keys || []); } catch (e) { clips = new Set(); } return clips.size; };
 E.clipCount = () => (clips ? clips.size : 0);
-/* how many recordings the offline copy (sw.js) has saved; null where there is no offline copy */
+/* how many recordings the offline copy (sw.js) has saved; null where there is no offline copy.
+   AUDIO_CACHE must match AUDIO in sw.js (both change when the lines are recorded again). */
+const AUDIO_CACHE = "spelling-hive-audio-2";
 E.offlineAudio = async () => {
   if (!clips || !clips.size || !("caches" in window) || !(navigator.serviceWorker && navigator.serviceWorker.controller)) return null;
-  try { const have = new Set((await (await caches.open("spelling-hive-audio")).keys()).map(r => r.url.split("/").pop().replace(".mp3", ""))); return [...clips].filter(k => have.has(k)).length; } catch (e) { return null; }
+  try { const have = new Set((await (await caches.open(AUDIO_CACHE)).keys()).map(r => r.url.split("/").pop().replace(".mp3", ""))); return [...clips].filter(k => have.has(k)).length; } catch (e) { return null; }
 };
 E.hasClip = t => !!clips && clips.has(E.clipKey(t));
 const player = typeof Audio !== "undefined" ? new Audio() : null;   // one player, reused: iOS lets it play later once a tap has started it
-const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
+const SILENT = "data:audio/wav;base64,UklGRmQBAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUAB" + "A".repeat(430) + "==";   // 20 ms of silence
 let seq = 0, cutPlaying = null;
-/* iOS needs the first sound to come from a tap */
+/* iOS lets a page start sound only from a tap, and a finger's pointerdown doesn't count (touchend and click do).
+   Once the player has played it may play again at any time, so every tap tries until it has; the device voice too. */
 E.unlockAudio = () => {
-  if (player && !player.dataset.unlocked) { try { player.src = SILENT; const p = player.play(); if (p) p.then(() => player.pause()).catch(() => {}); player.dataset.unlocked = "1"; } catch (e) {} }
-  if (E.hasSpeech && !E.unlockedSpeech) { E.unlockedSpeech = true; try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; synth.speak(u); } catch (e) {} }
+  if (player && !E.audioOk && !E.audioTrying && player.paused) {
+    E.audioTrying = true;
+    const done = ok => { E.audioTrying = false; if (ok) E.audioOk = true; };
+    try { player.src = SILENT; const p = player.play(); if (p) p.then(() => done(true), () => done(false)); else done(true); } catch (e) { done(false); }
+  }
+  if (E.hasSpeech && !E.speechOk) {
+    if (synth.speaking) E.speechOk = true;
+    else if (!synth.pending) try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; u.onstart = u.onend = () => { E.speechOk = true; }; synth.speak(u); } catch (e) {}
+  }
 };
 function playClip(text, my){
   return new Promise(resolve => {
@@ -245,7 +255,7 @@ function playClip(text, my){
     player.onended = () => finish(true); player.onerror = () => finish(false);
     player.src = "audio/" + E.clipKey(text) + ".mp3";
     player.playbackRate = Math.max(0.7, Math.min(1.3, (S.settings.rate || 0.85) / 0.85));
-    const p = player.play(); if (p) p.catch(() => finish(false));
+    const p = player.play(); if (p) p.then(() => { E.audioOk = true; }, () => finish(false));
     if (my !== seq) finish(true);
   });
 }

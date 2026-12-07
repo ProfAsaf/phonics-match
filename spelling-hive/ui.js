@@ -141,7 +141,7 @@ function press(k){
   U.updAns();
 }
 app.addEventListener("pointerdown", e => { const b = e.target.closest(".kbd [data-k]"); if (!b) return; e.preventDefault(); b.classList.add("down"); setTimeout(() => b.classList.remove("down"), 120); press(b.dataset.k); });
-document.addEventListener("pointerdown", E.unlockAudio, {capture: true});   // iOS: the first sound must follow a tap
+for (const ev of ["pointerdown", "touchend", "click"]) document.addEventListener(ev, E.unlockAudio, {capture: true});   // iOS: the first sound must follow a tap
 document.addEventListener("keydown", e => {
   E.unlockAudio();
   if (U.sheetEl || e.metaKey || e.ctrlKey || e.altKey) return;

@@ -28,6 +28,8 @@ After changing words or sentences in `words.js`, record the new lines, then publ
 
 `make-voices.mjs --check` lists any sentence that says its word differently from the word alone; words the voice gets wrong go in its `FIX` list. The voice model is the one Phonics Match set up (`node ../phonics/tools/make-voices.mjs --setup`).
 
+Kokoro garbles a short line said on its own ("lead" came out "eh-lee-duh", "D" as "uh-dee"), so words, letters and parts of speech are said after a lead-in sentence and cut out at the pause (`tools/kokoro.py` explains). If lines that already have clips are recorded again (`--redo`), bump `AUDIO` in `sw.js` and `AUDIO_CACHE` in `engine.js` together (`spelling-hive-audio-2` to `-3`): a clip keeps its name while its words stay the same, so without that, devices keep playing the copy they saved.
+
 ## Files
 
 | File | What it holds |

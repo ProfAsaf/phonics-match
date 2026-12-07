@@ -3,9 +3,11 @@
    launch whenever the iPad is online; the saved copies are used offline. Fonts, icons and the recorded voice are
    cache-first. The recordings listed in audio/clips.json are saved in the background, in a cache of their own that
    a new version keeps, and each launch fills in anything missing. Other games on this site keep their own caches:
-   only spelling-hive-* ones are touched here. Bump CACHE (v2 -> v3 -> ...) when the file list changes. */
-const CACHE = 'spelling-hive-v2';
-const AUDIO = 'spelling-hive-audio';
+   only spelling-hive-* ones are touched here. Bump CACHE (v2 -> v3 -> ...) when the file list changes, and AUDIO
+   (with AUDIO_CACHE in engine.js) when the lines are recorded again: a clip keeps its name when its words stay the
+   same, so without a new AUDIO a device would keep playing the copy it saved. */
+const CACHE = 'spelling-hive-v3';
+const AUDIO = 'spelling-hive-audio-2';
 const CORE = ['./', './index.html', './words.js', './rules.js', './engine.js', './ui.js', './views.js', './manifest.webmanifest',
   './audio/clips.json', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png',
   './fonts/andika-400.woff2', './fonts/andika-700.woff2', './fonts/fredoka.woff2'];
@@ -55,7 +57,7 @@ self.addEventListener('fetch', (event) => {
       const audio = await caches.open(AUDIO);
       let res = await audio.match(url.href, { ignoreSearch: true });
       if (!res) {
-        res = await fetch(url.href);                                       // the whole file (no Range), so it can be kept
+        res = await fetch(url.href, { cache: 'no-cache' });                // the whole file (no Range), so it can be kept
         if (res.ok && res.status === 200) await audio.put(url.href, res.clone());
       }
       return ranged(req, res);
@@ -103,7 +105,7 @@ function saveAll() {
       for (let i = 0; i < urls.length; i += 20) {
         const batch = [];
         for (const u of urls.slice(i, i + 20)) if (!(await audio.match(u))) batch.push(u);
-        await Promise.all(batch.map((u) => audio.add(u).catch(() => {})));
+        await Promise.all(batch.map((u) => audio.add(new Request(u, { cache: 'no-cache' })).catch(() => {})));
       }
     } catch (e) {
       // offline: try again next launch
