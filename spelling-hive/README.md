@@ -7,8 +7,8 @@ Spelling bee practice for 3rd and 4th graders, made to run as a home-screen app 
 - **Hear it, spell it.** The app says the word and a sentence. She types on a big on-screen keyboard (so autocorrect can't help), writes on paper, or spells out loud and checks herself.
 - **Fix every miss on the spot.** The wrong letters light up, with a short reason, a memory trick and the spelling rule. Then she hides the word and spells it again from memory.
 - **Spaced review.** Each word moves up through boxes as she gets it right on different days. A miss sends it back, and tricky words come back more often.
-- **New words** get a look, say, cover, write, check lesson first.
-- **Bee plan.** When the bee is a week away or less, every word gets a quick check: she spells it cold and fixes it on the spot if needed. After that, practice goes to the words she missed. Words she knew come back once, for a final check before the bee.
+- **Learn the words first.** Before any test, she goes through every word, 10 at a time, picking up where she left off: the voice says the word, spells it while each letter lights up, says it again and reads its memory trick, then asks her to try. She spells it with the word covered; a slip shows what went wrong and she tries again, and after two slips she copies it while looking. The home screen leads with this until all the words are learned, and with a bee date it shows each day's share, so everything is learned by the day before the bee. (Parent can switch this off.)
+- **Bee plan.** When the bee is a week away or less, rounds test the words she has learned, with no help, and any she misses come back in the next round. (With Learn first switched off, every word instead gets a quick check: she spells it cold and fixes it on the spot if needed, and words she knew come back once, for a final check before the bee.)
 - **Bee challenge**: a pretend spelling bee with three hearts. Use *Say* mode to match the real thing.
 
 ## Put it on an iPad
@@ -19,12 +19,14 @@ Progress is saved on that device, and the home-screen app keeps its own copy, ap
 
 ## The voice
 
-The words, sentences, meanings and letters are recorded ahead of time with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), a free voice that runs on the computer (voice `af_heart`, the same as Brain Arcade), so they sound the same on every device. Anything not recorded (a word added later, or saying a word in parts) uses the device's own voice, and Parent can switch the recordings off.
+The words, sentences, meanings, memory tricks and letters are recorded ahead of time with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), a free voice that runs on the computer (voice `af_heart`, the same as Brain Arcade), so they sound the same on every device. Anything not recorded (a word added later, or saying a word in parts) uses the device's own voice, and Parent can switch the recordings off.
 
 After changing words or sentences in `words.js`, record the new lines, then publish:
 
     node tools/make-voices.mjs
     node tools/publish.mjs
+
+The memory tricks are recorded as `TIP_SAY` in `words.js` says them, not as the screen shows them: letters are spelled out with commas ("L, E, A, D"), because the voice reads "EA" as a word and a lone A before a word as "uh". A new or changed trick needs its spoken version there too (a word without one has its trick read by the device voice).
 
 `make-voices.mjs --check` lists any sentence that says its word differently from the word alone; words the voice gets wrong go in its `FIX` list. The voice model is the one Phonics Match set up (`node ../phonics/tools/make-voices.mjs --setup`).
 
@@ -35,10 +37,10 @@ Kokoro garbles a short line said on its own ("lead" came out "eh-lee-duh", "D" a
 | File | What it holds |
 |---|---|
 | `index.html` | the page and its styles |
-| `words.js` | the word list (`MY_LIST`: groups, order, bee date) and a study line for each word: `word\|syllables\|part of speech\|meaning\|sentence\|trick\|tricky parts\|rule tags\|origin\|say` |
+| `words.js` | the word list (`MY_LIST`: groups, order, bee date), a study line for each word: `word\|syllables\|part of speech\|meaning\|sentence\|trick\|tricky parts\|rule tags\|origin\|say`, and `TIP_SAY`, the tricks as the voice says them |
 | `rules.js` | spelling rules, strategies, homophones, syllable splitting |
 | `engine.js` | schedule, bee plan, error analysis, speech, saving |
-| `ui.js` | home screen, practice rounds, keyboard |
+| `ui.js` | home screen, Learn the words, practice rounds, keyboard |
 | `views.js` | bee challenge, progress, rules, parent settings |
 | `sw.js` | offline copy (bump `CACHE` when the file list changes) |
 | `audio/` | the recorded voice: `<key>.mp3` for each line, listed in `clips.json` |

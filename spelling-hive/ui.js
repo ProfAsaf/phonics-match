@@ -24,13 +24,14 @@ const I = U.I = {
 U.toast = function(msg){ const t = document.createElement("div"); t.className = "toast pop"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 1900); };
 U.name = () => S.settings.name ? S.settings.name : "speller";
 
-/* word with tricky parts (h) and error letters (x) marked */
-U.wordHTML = function(word, hard, bad){
+/* word with tricky parts (h) and error letters (x) marked; each letter in its own span (class L) when letters is true */
+U.wordHTML = function(word, hard, bad, letters){
   const w = word, low = w.toLowerCase(), mark = Array(w.length).fill("");
   for (const h of hard || []) { const i = low.indexOf(String(h).toLowerCase()); if (i >= 0 && h) for (let k = i; k < i + h.length; k++) mark[k] = "h"; }
   for (const i of bad || []) if (i < w.length) mark[i] = "x";
   let out = "", cur = null, buf = "";
-  const flush = () => { if (buf) out += cur ? '<span class="' + cur + '">' + esc(buf) + "</span>" : esc(buf); buf = ""; };
+  const inner = s => letters ? [...s].map(ch => '<span class="L">' + esc(ch) + "</span>").join("") : esc(s);
+  const flush = () => { if (buf) out += cur ? '<span class="' + cur + '">' + inner(buf) + "</span>" : inner(buf); buf = ""; };
   for (let i = 0; i < w.length; i++) { if (mark[i] !== cur) { flush(); cur = mark[i]; } buf += w[i]; }
   flush();
   return out;
@@ -66,23 +67,35 @@ U.views.home = function(){
   const sub = !items ? "All caught up! Tap for bonus practice" : cram
     ? (dueN ? dueN + " to practice" : "") + (dueN && chk ? " · " : "") + (chk ? chk + " quick checks" : "") + " · about " + mins + " min"
     : (due ? due + " to review" : "") + (due && newToday ? " · " : "") + (newToday ? newToday + " new" : "") + " · about " + mins + " min";
-  const pc = E.planCounts();
+  const pc = E.planCounts(), teach = S.settings.teach !== false, tl = E.teachList().length, lf = teach && tl > 0, learned = S.list.length - tl;
+  const pace = E.teachToday(), setN = Math.min(E.SET, tl), tested = S.list.filter(w => (E.p(w) || {}).n).length;
+  const shaky = S.list.filter(w => { const p = E.p(w); return p && p.n && p.b <= 1; }).length;
   const plan = !cram ? "" : '<div class="plan"><b>' + (d === 0 ? "Bee day! Practice the shaky words, then relax." : "Bee plan: " + d + " day" + (d === 1 ? "" : "s") + " to go") + "</b><ol>" +
-    "<li" + (pc.unchecked ? "" : ' class="done"') + ">Check every word, " + E.round() + " at a time (about " + Math.ceil(S.list.length / E.round()) + " rounds). A word she spells right is done until one final check.</li>" +
-    "<li>Each day, do rounds until it says all caught up, with breaks between. Missed words come back in the next round.</li>" +
+    (teach
+      ? "<li" + (tl ? "" : ' class="done"') + ">Learn every word, " + E.SET + " at a time: she hears it spelled and hears its memory trick, then spells it herself." +
+        (tl && pace ? " <b>Today: " + (pace.left ? pace.left + " words</b> (" + Math.ceil(pace.left / E.SET) + " set" + (pace.left > E.SET ? "s" : "") + ", with a break between)." : "done!</b> More is fine if she's keen.") : "") + "</li>" +
+        "<li>Then rounds: she spells each word with no help, " + E.round() + " at a time. Do rounds until it says all caught up. Missed words come back in the next round.</li>"
+      : "<li" + (pc.unchecked ? "" : ' class="done"') + ">Check every word, " + E.round() + " at a time (about " + Math.ceil(S.list.length / E.round()) + " rounds). A word she spells right is done until one final check.</li>" +
+        "<li>Each day, do rounds until it says all caught up, with breaks between. Missed words come back in the next round.</li>") +
     "<li>Day before the bee: a Bee challenge using Say, like the real thing.</li></ol>" +
-    '<p class="small muted">' + pc.checked + " of " + S.list.length + " checked · knew " + pc.knew + " · practicing " + pc.practicing + (pc.learned ? " · learned " + pc.learned : "") + "</p></div>";
+    '<p class="small muted">' + (teach ? learned + " of " + S.list.length + " learned" + (tested ? " · tested " + tested + " · " + shaky + " to practice" : "")
+      : pc.checked + " of " + S.list.length + " checked · knew " + pc.knew + " · practicing " + pc.practicing + (pc.learned ? " · learned " + pc.learned : "")) + "</p></div>";
+  const go = lf
+    ? '<button class="go" data-act="teach"><b>Learn the words</b><span>' + (learned ? learned + " of " + S.list.length + " learned · next " + setN : S.list.length + " words, " + E.SET + " at a time") + " · about " + Math.max(3, Math.round(setN * 0.75)) + " min</span></button>"
+    : '<button class="go" data-act="daily"><b>' + (!items ? "Bonus practice" : cram ? "Start a round" : "Start today's practice") + "</b><span>" + esc(sub) + "</span></button>";
   const mode = S.settings.answer;
   app.innerHTML = '<div class="top"><h1>Hi, ' + esc(U.name()) + "!</h1>" +
     (d !== null && d >= 0 ? '<span class="chip">' + (d === 0 ? "Bee day!" : "Bee in " + d + " day" + (d === 1 ? "" : "s")) + "</span>" : "") +
     (streak ? '<span class="chip">' + streak + "-day streak</span>" : "") +
     '<button class="iconbtn" data-act="parent" aria-label="Parent settings and word list" style="padding:0 12px;gap:6px;display:inline-flex;align-items:center;font-weight:600">' + I.gear + "Parent</button></div>" +
     '<main><div class="home"><div>' +
-    '<button class="go" data-act="daily"><b>' + (!items ? "Bonus practice" : cram ? "Start a round" : "Start today's practice") + "</b><span>" + esc(sub) + "</span></button>" + plan +
+    go + plan +
     '<div class="row mt" role="group" aria-label="How to answer"><span class="small muted">Spell it by</span>' +
     [["type", "Type", I.keys], ["paper", "Write", I.pencil], ["aloud", "Say", I.mouth]].map(([k, l, ic]) => '<button class="tool' + (mode === k ? '" style="background:var(--ink);color:var(--bg);border-color:var(--ink)' : "") + '" data-act="mode" data-m="' + k + '" aria-pressed="' + (mode === k) + '">' + ic + esc(l.split(" ")[0]) + "</button>").join("") + "</div>" +
     '<div class="tiles">' +
-    (cram ? tile("learn", "Quick check", news ? news + (news === 1 ? " word" : " words") + " not checked yet" : "Every word checked!")
+    (lf ? tile("daily", "Practice round", learned ? "Spell the words you've learned, with no help" : "Learn some words first")
+      : teach ? tile("reteach", "Learn again", tr ? "Hear the tricky words spelled, with their tricks" : "Go over words and their tricks again")
+      : cram ? tile("learn", "Quick check", news ? news + (news === 1 ? " word" : " words") + " not checked yet" : "Every word checked!")
       : tile("learn", "Learn new words", news ? news + (news === 1 ? " word" : " words") + " not started yet" : "Every word started!")) +
     tile("bee", "Bee challenge", S.best ? "Best: " + S.best + " in a row" : "A pretend spelling bee") +
     tile("tricky", "Tricky words", tr ? tr + (tr === 1 ? " word needs" : " words need") + " extra love" : "None right now") +
@@ -157,12 +170,14 @@ document.addEventListener("keydown", e => {
 let X = null; // the running session
 U.startSession = function(kind, words, label){
   const q = E.buildSession(kind, words);
-  if (!q.length) { U.toast(kind === "learn" ? "No new words left. Great job!" : "No words to practice yet"); return; }
-  X = U.X = {q, i: 0, kind, label: label || (kind === "learn" ? "Learn new words" : "Practice"), t0: Date.now(), seen: new Set(), first: 0, firstOk: 0, fixed: [], missed: new Set(), mastered: [], extra: {}};
+  if (!q.length) { U.toast(kind === "teach" ? "Every word is learned!" : kind === "learn" ? "No new words left. Great job!" : "No words to practice yet"); return; }
+  X = U.X = {q, i: 0, kind, label: label || (kind === "teach" ? "Learn the words" : kind === "learn" ? "Learn new words" : "Practice"), t0: Date.now(), seen: new Set(), first: 0, firstOk: 0, fixed: [], missed: new Set(), mastered: [], extra: {}, taught: []};
   U.view = "session"; next(true);
 };
 A.daily = () => U.startSession("daily");
 A.learn = () => U.startSession("learn");
+A.teach = () => U.startSession("teach");
+A.reteach = () => { const t = E.trickyList(), rest = S.list.filter(w => !t.includes(w)).sort((a, b) => ((E.p(a) || {}).b || 0) - ((E.p(b) || {}).b || 0)); U.startSession("teach", t.concat(rest).slice(0, E.SET), "Learn again"); };
 A.tricky = () => { const t = E.trickyList(); if (!t.length) { U.toast("No tricky words right now. Nice!"); return; } U.startSession("custom", t.slice(0, S.settings.sessionSize), "Tricky words"); };
 A.quit = () => finish(true);
 
@@ -176,36 +191,81 @@ function next(firstCall){
   U.enterAct = null; U.inp = null;
   if (X.i >= X.q.length) return finish(false);
   const it = X.q[X.i];
-  if (it.k === "learn") learnCard(it.w, "look", null); else testCard(it.w);
+  if (it.k === "teach" || it.k === "learn") teachCard(it.w, null); else testCard(it.w);
 }
 
-/* LEARN: look, say, cover, write, check */
-function learnCard(w, step, typed){
-  const info = E.info(w), bad = typed ? E.diff(info.w, typed).bad : [];
-  const steps = '<div class="steps">' + ["Look", "Say it", "Cover", "Write", "Check"].map((s, i) => "<span" + ((step === "look" && i < 2) || (step === "write" && (i === 2 || i === 3)) || (step === "check" && i === 4) ? ' class="on"' : "") + ">" + s + "</span>").join("") + "</div>";
-  if (step === "write") {
-    frame('<div class="card">' + steps + '<div class="cover">Covered! Spell it from memory.</div><div class="tools mt"><button class="tool" data-act="lSay">' + I.speaker + "Hear it</button></div></div>" + U.ansHTML(), true);
-    U.startTyping(v => { const ok = v.toLowerCase() === info.w.toLowerCase(); if (ok) { E.beep("good"); E.markIntroduced(w); learnCard(w, "check", null); } else { E.beep("bad"); learnCard(w, "look", v); } });
-    A.lSay = () => E.sayWord(info.w);
-    return;
+/* LEARN (Learn the words, and new words in other sessions): the voice says the word, spells it while each letter lights
+   up, says it again and reads the memory trick, then asks her to try. She spells it with the word covered (typed, on
+   paper or out loud, as set on the home screen). A slip shows what went wrong and she tries again; after two slips
+   she copies it while she looks, so every word ends spelled right. */
+function teachTalk(info, what, after){
+  const word = E.lines.word(info), said = E.spoken(info), tip = E.lines.tip(info), letters = E.lines.letters(info.w), names = window.letterNames(info.w).split(", ");
+  const parts = [], device = [], gaps = [], on = [];
+  const add = (text, dev, gap, f) => { parts.push(text); device.push(dev); gaps.push(gap); on.push(f); };
+  const light = i => document.querySelectorAll("#tw .L").forEach((el, k) => el.classList.toggle("now", k === i));
+  const reading = y => { const t = document.getElementById("tt"); if (t) t.classList.toggle("reading", y); };
+  if (what !== "tip") {
+    add(word, said, 450, () => light(-1));
+    letters.forEach((l, i) => add(l, names[i], i < letters.length - 1 ? 170 : 450, () => light(i)));
+    add(word, said, 650, () => light(-1));
   }
-  if (step === "check") {
-    frame('<div class="card center">' + steps + '<p class="verdict good pop">You spelled it from memory!</p><div class="big-word word">' + U.wordHTML(info.w, info.hard) + '</div><p class="muted">It will come back in a few minutes to see if it stuck.</p><div class="row mt" style="justify-content:center"><button class="btn pri" data-act="next">Next</button></div></div>');
-    A.next = () => next(); U.enterAct = A.next; return;
+  if (what !== "spell" && tip) add(tip, tip, 500, () => reading(true));
+  if (what === "all") add(E.lines.turn(), E.lines.turn(), 0, () => reading(false));
+  E.say(parts, {device, gaps, onpart: i => on[i](), rate: Math.max(0.6, S.settings.rate - 0.1), onend: () => { light(-1); reading(false); if (after) after(); }});
+}
+function teachCard(w, typed){
+  const info = E.info(w), it = X.q[X.i], miss = typed != null, bad = typed ? E.diff(info.w, typed).bad : [];
+  it.tries = it.tries || 0;
+  frame('<div class="card">' +
+    (miss ? '<p class="verdict bad">' + (it.tries > 1 ? "Still a little off." : "Not quite!") + " Look again.</p>" + (typed ? '<p class="wrote">You wrote <s>' + esc(typed) + "</s></p>" : "")
+      : '<p class="center muted small">' + (X.kind === "teach" ? "Listen and look" : "New word") + "</p>") +
+    '<div class="big-word word" id="tw">' + U.wordHTML(info.w, info.hard, bad, true) + "</div>" + U.syl(info) +
+    (typed ? '<p class="why">' + esc(E.explain(info.w, typed)) + "</p>" : "") +
+    (info.def ? '<p class="clue"><b>' + esc(info.pos || "") + "</b> " + esc(info.def) + "</p>" : "") +
+    (info.tip ? '<div class="trick" id="tt"><b>Memory trick</b>' + esc(info.tip) + "</div>" : "") +
+    (info.homos.length ? '<p class="center small mt">Sounds like: <b>' + esc(info.homos.join(", ")) + "</b>. The meaning tells you which one.</p>" : "") +
+    '<div class="tools mt"><button class="tool" data-act="kAll">' + I.speaker + 'Hear it all</button><button class="tool" data-act="kSpell">' + I.abc + "Spell it</button>" +
+    (info.tip ? '<button class="tool" data-act="kTip">' + I.bulb + "Trick</button>" : "") + "</div>" +
+    '<div class="row mt" style="justify-content:center"><button class="btn dark turn" id="kGo" data-act="kGo">' + (miss ? "Try again" : "My turn!") + "</button></div></div>");
+  const ready = () => { const b = document.getElementById("kGo"); if (b) b.classList.add("ready"); };
+  A.kAll = () => teachTalk(info, "all", ready); A.kSpell = () => teachTalk(info, "spell"); A.kTip = () => teachTalk(info, "tip");
+  A.kGo = () => { E.hush(); teachTry(w); };
+  U.enterAct = A.kGo;
+  if (S.settings.autoSay) teachTalk(info, miss ? "spell" : "all", ready); else ready();
+}
+function teachTry(w){
+  const info = E.info(w), it = X.q[X.i], mode = S.settings.answer, copy = it.tries >= 2;
+  const top = copy ? '<p class="center muted">Copy it while you look at it.</p><div class="big-word word">' + U.wordHTML(info.w, info.hard) + "</div>"
+    : '<div class="cover">' + (mode === "type" ? "Covered! Spell it from memory." : mode === "paper" ? "Covered! Write it on paper." : "Covered! Spell it out loud.") + "</div>";
+  const hear = '<div class="tools mt"><button class="tool" data-act="kSay">' + I.speaker + "Hear it</button></div>";
+  A.kSay = () => E.sayWord(info.w);
+  if (mode === "type") {
+    frame('<div class="card center">' + top + hear + "</div>" + U.ansHTML(), true);
+    U.startTyping(v => { if (v.toLowerCase() === info.w.toLowerCase()) teachDone(w); else { E.beep("bad"); it.tries++; teachCard(w, v); } });
+  } else {
+    frame('<div class="card center">' + top + hear + '<div class="row mt" style="justify-content:center"><button class="btn dark turn" data-act="kCheck">' + (copy ? "Done" : mode === "paper" ? "I wrote it. Check!" : "I said it. Check!") + "</button></div></div>");
+    A.kCheck = () => copy ? teachDone(w) : teachCheck(w);
+    U.enterAct = A.kCheck;
   }
-  frame('<div class="card">' + steps + (typed ? '<p class="why"><b style="color:var(--bad)">Not quite.</b> ' + esc(E.explain(info.w, typed)) + " Look again.</p>" : '<p class="center muted small">New word</p>') +
-    '<div class="big-word word">' + U.wordHTML(info.w, info.hard, bad) + "</div>" + (info.syl.includes("·") ? '' + U.syl(info) + "" : "") +
-    '<div class="tools mt"><button class="tool" data-act="lSay">' + I.speaker + 'Hear it</button><button class="tool" data-act="lChunks">' + I.chunks + 'Slowly</button><button class="tool" data-act="lSpell">' + I.abc + "Spell it to me</button></div>" +
-    (info.def ? '<p class="clue"><b>' + esc(info.pos || "") + "</b> " + esc(info.def) + "</p>" : "") + (info.sent ? '<p class="center muted">' + esc(info.sent) + "</p>" : "") +
-    (info.tip ? '<div class="trick"><b>Memory trick</b>' + esc(info.tip) + "</div>" : "") +
-    (info.homos.length ? '<p class="center small mt">Sounds like: <b>' + esc(info.homos.join(", ")) + "</b>. Use the sentence to know which one.</p>" : "") +
-    '<div class="rulechips">' + U.ruleChips(info) + "</div>" +
-    '<p class="center small muted mt">Look at the yellow part. Spell it out loud while you look. Then cover it.</p>' +
-    '<div class="row" style="justify-content:center"><button class="btn dark" data-act="lCover">Cover it and write it</button></div></div>');
-  A.lSay = () => E.sayWord(info.w); A.lChunks = () => E.sayChunks(info); A.lSpell = () => E.spellOut(info.w);
-  A.lCover = () => { E.hush(); learnCard(w, "write", null); };
-  U.enterAct = A.lCover;
-  if (!typed && S.settings.autoSay) E.sayWord(info.w);
+  E.sayWord(info.w);
+}
+function teachCheck(w){
+  const info = E.info(w), it = X.q[X.i];
+  frame('<div class="card center"><p class="muted">Check it letter by letter</p><div class="big-word word" id="tw">' + U.wordHTML(info.w, info.hard, [], true) + "</div>" + U.syl(info) +
+    '<div class="row mt" style="justify-content:center"><button class="btn good" data-act="kOk" style="min-height:60px;font-size:20px">' + I.check + 'I got it right</button><button class="btn" data-act="kNo" style="min-height:60px;font-size:20px">I made a mistake</button></div></div>');
+  A.kOk = () => teachDone(w); A.kNo = () => { it.tries++; teachCard(w, ""); };
+  teachTalk(info, "spell");
+}
+function teachDone(w){
+  const info = E.info(w), it = X.q[X.i];
+  E.hush(); E.taught(w); E.beep("good");
+  if (!X.taught.includes(info.w)) X.taught.push(info.w);
+  const last = X.i + 1 >= X.q.length;
+  frame('<div class="card center"><p class="verdict good pop">' + (it.tries ? "You got it!" : ["Yes!", "Perfect!", "You got it!", "Nailed it!", "Super speller!"][Math.floor(Math.random() * 5)]) + "</p>" +
+    '<div class="big-word word">' + U.wordHTML(info.w, []) + "</div>" +
+    '<p class="muted mt">' + (S.list.length - E.teachList().length) + " of " + S.list.length + " words learned</p>" +
+    '<div class="row mt" style="justify-content:center"><button class="btn pri turn" data-act="next">' + (last ? "Finish" : "Next word") + "</button></div></div>");
+  A.next = () => next(); U.enterAct = A.next;
 }
 
 /* TEST: hear it, spell it */
@@ -291,6 +351,8 @@ function fixWrite(w, tries){
 
 /* END of session */
 function finish(early){
+  E.hush();
+  if (X.kind === "teach") return finishTeach(early);
   const ms = Date.now() - X.t0; E.addMinutes(ms);
   const missed = [...X.missed], cram = E.cram(), more = cram && (E.dueList().length || E.newList().length), knew = X.knew || 0;
   if (!early || X.first) E.beep("great");
@@ -301,6 +363,20 @@ function finish(early){
     (missed.length ? '<p><b>Words to watch:</b> <span class="word">' + missed.map(esc).join(", ") + '</span></p><p class="small muted">' + (cram ? "These come back in your next round. Take a short break first, even 10 minutes: spelling them after you have forgotten a little is what makes them stick." : "These will come back tomorrow. Spelling them again later, after you have forgotten a little, is what makes them stick.") + "</p>" : '<p class="muted">No misses on the last try. Wow!</p>') +
     '<div class="row mt">' + (more ? '<button class="btn pri" data-act="daily">Next round</button>' : missed.length ? '<button class="btn pri" data-act="again">Practice the misses now</button>' : "") + '<button class="btn dark" data-act="home">Back to the hive</button></div></div></main>';
   A.again = () => U.startSession("custom", missed, "Words to watch");
+  X = U.X = null;
+}
+function finishTeach(early){
+  const ms = Date.now() - X.t0, got = X.taught, left = E.teachList().length, N = S.list.length, pace = E.teachToday(), nextN = Math.min(E.SET, left);
+  E.addMinutes(ms);
+  if (got.length) E.beep("great");
+  U.inp = null;
+  app.innerHTML = U.top(X.label) + '<main><div class="card" style="margin:0 auto"><h2>' + (got.length ? (early ? "Nice work! " : "Great job, " + esc(U.name()) + "! ") + "You learned " + got.length + (got.length === 1 ? " word." : " words.") : "Come back when you're ready!") + "</h2>" +
+    '<div class="stats"><div class="stat"><b>' + (N - left) + " / " + N + '</b><span>words learned</span></div><div class="stat"><b>' + Math.max(1, Math.round(ms / 60000)) + ' min</b><span>this time</span></div><div class="stat"><b>' + E.streak() + "</b><span>day streak</span></div></div>" +
+    (got.length ? '<p><b>Just learned:</b> <span class="word">' + got.map(esc).join(", ") + "</span></p>" : "") +
+    (left ? '<p class="muted">' + (pace ? (pace.left ? "Today's goal: " + pace.left + " more. " : "That's today's goal done! ") : "") + "Take a short break, then learn the next " + nextN + ".</p>"
+      : '<p><b>You learned every word!</b> Next come rounds: you spell each word with no help, and any you miss come back in the next round.</p>') +
+    '<div class="row mt">' + (left ? '<button class="btn pri" data-act="teach">Learn the next ' + nextN + "</button>" : '<button class="btn pri" data-act="daily">Start a round</button>') +
+    '<button class="btn dark" data-act="home">Back to the hive</button></div></div></main>';
   X = U.X = null;
 }
 

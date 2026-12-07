@@ -33,7 +33,7 @@ for (const raw of window.BANK_RAW.split("\n")) {
 /* ---------- state ---------- */
 const ML = window.MY_LIST || {v: 1, order: Object.values(BANK).map(b => b.w), known: [], groups: []};
 E.MY_LIST = ML;
-const DEFAULT_SETTINGS = {name: "", beeDate: "", newPerDay: 0, sessionSize: 15, voice: "", rate: 0.85, kb: "qwerty", sounds: true, autoSay: true, natural: true, answer: "type", u: 0};
+const DEFAULT_SETTINGS = {name: "", beeDate: "", newPerDay: 0, sessionSize: 15, voice: "", rate: 0.85, kb: "qwerty", sounds: true, autoSay: true, natural: true, answer: "type", teach: true, u: 0};
 const S = window.S = {v: 1, settings: {...DEFAULT_SETTINGS}, list: ML.order.slice(), listU: 0, listV: ML.v, seedV: 0, custom: {}, prog: {}, log: {}, best: 0};
 E.key = w => w.toLowerCase().trim();
 
@@ -45,6 +45,8 @@ E.info = function(w){
   if (!b && !c) { const auto = window.detectPatterns(base.w, new Set(S.list.map(E.key))); base.tags = auto.tags; base.hard = auto.parts; }
   else { base.tags = base.tags || []; if (!base.hard || !base.hard.length) base.hard = window.detectPatterns(base.w).parts; }
   base.homos = window.homophonesOf(base.w);
+  const ts = window.TIP_SAY && window.TIP_SAY[k];   // the trick as the voice says it, unless the trick was edited
+  if (ts && b && base.tip === b.tip) base.tipSay = ts;
   base.rich = !!(base.tip && base.def);
   return base;
 };
@@ -97,15 +99,38 @@ E.addMinutes = function(ms){ const L = S.log[E.today()] || (S.log[E.today()] = {
 
 E.streak = function(){
   let n = 0, d = E.today();
-  if (!(S.log[d] && S.log[d].a)) d = E.addDays(d, -1);
-  while (S.log[d] && S.log[d].a) { n++; d = E.addDays(d, -1); }
+  const active = L => !!(L && (L.a || L.tg));   // a day she spelled words or learned some
+  if (!active(S.log[d])) d = E.addDays(d, -1);
+  while (active(S.log[d])) { n++; d = E.addDays(d, -1); }
   return n;
 };
 
 E.dueList = () => S.list.filter(E.isDue).sort((a, b) => (E.p(a).due < E.p(b).due ? -1 : E.p(a).due > E.p(b).due ? 1 : E.p(a).b - E.p(b).b));
 E.newList = () => S.list.filter(w => E.status(w) === "new");
 
-/* Build a session queue. Items: {w, k:"learn"|"test"} */
+/* Learn the words: she goes through every word once, in list order and E.SET at a time (the voice says it, spells it,
+   says it again and reads its memory trick; then she spells it covered), before rounds test her with no help.
+   p.tg is the day she learned it. While words are left (and the parent setting is on), new words come only this way. */
+E.SET = 10;
+E.teachList = () => S.list.filter(w => !(E.p(w) || {}).tg);
+E.learnFirst = () => S.settings.teach !== false && E.teachList().length > 0;
+E.taught = function(w){
+  E.markIntroduced(w);
+  const p = E.ensure(w), today = E.today();
+  if (!p.tg) { p.tg = today; const L = S.log[today] || (S.log[today] = {a: 0, c: 0, nw: 0, m: 0}); L.tg = (L.tg || 0) + 1; }
+  if (!p.b) p.b = 1;
+  if (!p.due) p.due = today;   // ready for her next round
+  p.t = Date.now(); E.save();
+};
+/* Today's share, so the words are all learned the day before the bee, which is left for rounds. null without a bee date. */
+E.teachToday = function(){
+  const left = E.teachList().length, d = E.daysToBee(), done = (S.log[E.today()] || {}).tg || 0;
+  if (d === null || d < 0) return null;
+  const goal = Math.ceil((left + done) / Math.max(1, d - 1));
+  return {goal, done, left: Math.min(left, Math.max(0, goal - done))};
+};
+
+/* Build a session queue. Items: {w, k:"teach"|"learn"|"test"} (a "learn" item is a teach card followed by a test later) */
 E.buildSession = function(kind, words){
   const size = S.settings.sessionSize;
   let q = [];
@@ -117,10 +142,12 @@ E.buildSession = function(kind, words){
     for (const w of news) { const at = out.findIndex(it => it.w === w && it.k === "learn"); out.splice(Math.min(out.length, at + 4), 0, {w, k: "test"}); }
     return out;
   };
+  const lf = E.learnFirst();
+  if (kind === "teach" || (kind === "learn" && lf)) return (words || E.teachList()).slice(0, E.SET).map(w => ({w, k: "teach"}));
   if (E.cram() && (kind === "daily" || kind === "learn")) {
-    // a round: words to practice mixed with quick checks of words not checked yet
-    const R = E.round(), due = kind === "daily" ? E.dueList().slice(0, E.newList().length ? 15 : R) : [];
-    const checks = E.newList().slice(0, kind === "learn" ? R : Math.max(5, R - due.length));
+    // a round: words to practice mixed with quick checks of words not checked yet (none while she is learning them first)
+    const R = E.round(), due = kind === "daily" ? E.dueList().slice(0, E.newList().length && !lf ? 15 : R) : [];
+    const checks = lf ? [] : E.newList().slice(0, kind === "learn" ? R : Math.max(5, R - due.length));
     const per = due.length ? Math.max(1, Math.round(checks.length / due.length)) : checks.length;
     let i = 0, j = 0;
     while (i < due.length || j < checks.length) {
@@ -133,7 +160,7 @@ E.buildSession = function(kind, words){
   if (kind === "daily") {
     const due = E.dueList().slice(0, size);
     const room = Math.max(0, E.newPerDay() - E.introducedToday());
-    const news = due.length >= size + 5 ? [] : E.newList().slice(0, Math.min(room, Math.max(2, size + 5 - due.length)));
+    const news = due.length >= size + 5 || lf ? [] : E.newList().slice(0, Math.min(room, Math.max(2, size + 5 - due.length)));
     q = spread(due, news);
     if (!q.length) return E.buildSession("extra");
   } else if (kind === "learn") {
@@ -141,7 +168,7 @@ E.buildSession = function(kind, words){
   } else if (kind === "extra") {
     const seen = S.list.filter(w => E.status(w) !== "new");
     seen.sort((a, b) => score(b) - score(a));
-    q = spread(seen.slice(0, size), seen.length < 5 ? E.newList().slice(0, 5) : []);
+    q = spread(seen.slice(0, size), seen.length < 5 && !lf ? E.newList().slice(0, 5) : []);
   } else {
     const list = (words || []).slice(0, 30);
     q = spread(list.filter(w => E.status(w) !== "new"), list.filter(w => E.status(w) === "new"));
@@ -271,11 +298,13 @@ function device(text, rate, my, wasBusy, onend){
 /* Say one line, or several parts in order: E.say(text) or E.say([word, sentence], {rate, gap, sep, device, onend}).
    rate is for the device voice (the recordings are made at their own pace); gap is the pause between recorded parts,
    sep joins the parts for the device voice; device, when given, is what the device voice says for each part instead
-   (the recordings say "A", which some device voices read as "uh", so they get "ay"). */
+   (the recordings say "A", which some device voices read as "uh", so they get "ay"). With recordings, gaps (one per
+   part) sets each pause on its own, and onpart(i) runs as part i starts (Learn lights up each letter as it is said). */
 E.say = function(parts, o){
   o = o || {};
   const raw = Array.isArray(parts) ? parts : [parts], dev = o.device || raw, list = [], talk = [];
-  raw.forEach((p, i) => { const t = E.normalize(p); if (t) { list.push(t); talk.push(E.normalize(dev[i]) || t); } });
+  const at = [];   // where each part that is said came from in parts (for gaps and onpart)
+  raw.forEach((p, i) => { const t = E.normalize(p); if (t) { list.push(t); talk.push(E.normalize(dev[i]) || t); at.push(i); } });
   const busy = E.hasSpeech && (synth.speaking || synth.pending);
   E.hush();
   const my = seq, onend = () => { if (my === seq && o.onend) o.onend(); };
@@ -284,8 +313,9 @@ E.say = function(parts, o){
     (async () => {
       for (let i = 0; i < list.length; i++) {
         if (my !== seq) return;
+        if (o.onpart) o.onpart(at[i]);
         if (!(await playClip(list[i], my))) { if (my === seq) device(talk.slice(i).join(o.sep || ". "), o.rate, my, false, onend); return; }   // can't play it (say, offline and never saved): the device says the rest
-        if (i < list.length - 1) await new Promise(r => setTimeout(r, o.gap == null ? 420 : o.gap));
+        if (i < list.length - 1) await new Promise(r => setTimeout(r, o.gaps ? o.gaps[at[i]] : o.gap == null ? 420 : o.gap));
       }
       onend();
     })();
@@ -303,6 +333,8 @@ E.lines = {
   pos: info => info.pos || "",
   beeIntro: info => "Your word is " + E.spoken(info) + ".",
   origin: info => info.origin ? "It comes from " + info.origin : "",
+  tip: info => info.tipSay || String(info.tip || "").replace(/\s*\+\s*/g, ", plus ").replace(/[()"“”]/g, ""),
+  turn: () => "Your turn!",
   chunks: info => info.syl.split("·"),
   letters: w => w.toUpperCase().split("").map(ch => ch === "'" ? "apostrophe" : ch === "-" ? "hyphen" : ch)
 };
@@ -363,7 +395,7 @@ function merge(o){
   S.seedV = Math.max(S.seedV || 0, o.seedV || 0);
   for (const [k, c] of Object.entries(o.custom || {})) if (!S.custom[k] || (c.u || 0) > (S.custom[k].u || 0)) S.custom[k] = c;
   for (const [k, p] of Object.entries(o.prog || {})) if (!S.prog[k] || (p.t || 0) > (S.prog[k].t || 0)) S.prog[k] = p;
-  for (const [d, L] of Object.entries(o.log || {})) { const M = S.log[d]; S.log[d] = M ? {a: Math.max(M.a, L.a), c: Math.max(M.c, L.c), nw: Math.max(M.nw, L.nw), m: Math.max(M.m, L.m)} : L; }
+  for (const [d, L] of Object.entries(o.log || {})) { const M = S.log[d]; S.log[d] = M ? {a: Math.max(M.a, L.a), c: Math.max(M.c, L.c), nw: Math.max(M.nw, L.nw), m: Math.max(M.m, L.m), tg: Math.max(M.tg || 0, L.tg || 0)} : L; }
   S.best = Math.max(S.best || 0, o.best || 0);
   tidy();
 }
