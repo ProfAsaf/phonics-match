@@ -8,6 +8,7 @@ const I = U.I = {
   bubble: svg('<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'),
   book: svg('<path d="M4 5a2 2 0 0 1 2-2h6v17H6a2 2 0 0 0-2 2z"/><path d="M20 5a2 2 0 0 0-2-2h-6v17h6a2 2 0 0 1 2 2z"/>'),
   bulb: svg('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'),
+  smile: svg('<circle cx="12" cy="12" r="9"/><path d="M8.3 14.2a4.6 4.6 0 0 0 7.4 0M9 9.6h.01M15 9.6h.01"/>'),
   close: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
   gear: svg('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>'),
   star: svg('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', true),
@@ -23,6 +24,17 @@ const I = U.I = {
 };
 U.toast = function(msg){ const t = document.createElement("div"); t.className = "toast pop"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 1900); };
 U.name = () => S.settings.name ? S.settings.name : "speller";
+
+/* a word's memory tricks: the funny one first, then the plain spelling pattern ("How it works"); a word with no funny
+   trick shows its pattern as the memory trick. ids: tf and tt, so Learn can light up the one being read. fold: the
+   pattern opens with a tap (the fix screen, so its button stays on a phone's screen). */
+U.tricks = (info, ids, fold) => {
+  const id = n => ids ? ' id="' + n + '"' : "";
+  return (info.fun ? '<div class="trick fun"' + id("tf") + "><b>Funny trick</b>" + esc(info.fun) + "</div>" : "") +
+    (!info.tip ? "" : !info.fun ? '<div class="trick"' + id("tt") + "><b>Memory trick</b>" + esc(info.tip) + "</div>"
+      : fold ? '<details class="trick how"' + id("tt") + "><summary>How it works</summary>" + esc(info.tip) + "</details>"
+      : '<div class="trick how"' + id("tt") + "><b>How it works</b>" + esc(info.tip) + "</div>");
+};
 
 /* word with tricky parts (h) and error letters (x) marked; each letter in its own span (class L) when letters is true */
 U.wordHTML = function(word, hard, bad, letters){
@@ -72,7 +84,7 @@ U.views.home = function(){
   const shaky = S.list.filter(w => { const p = E.p(w); return p && p.n && p.b <= 1; }).length;
   const plan = !cram ? "" : '<div class="plan"><b>' + (d === 0 ? "Bee day! Practice the shaky words, then relax." : "Bee plan: " + d + " day" + (d === 1 ? "" : "s") + " to go") + "</b><ol>" +
     (teach
-      ? "<li" + (tl ? "" : ' class="done"') + ">Learn every word, " + E.SET + " at a time: she hears it spelled and hears its memory trick, then spells it herself." +
+      ? "<li" + (tl ? "" : ' class="done"') + ">Learn every word, " + E.SET + " at a time: she hears it spelled and hears a funny trick for it, then spells it herself." +
         (tl && pace ? " <b>Today: " + (pace.left ? pace.left + " words</b> (" + Math.ceil(pace.left / E.SET) + " set" + (pace.left > E.SET ? "s" : "") + ", with a break between)." : "done!</b> More is fine if she's keen.") : "") + "</li>" +
         "<li>Then rounds: she spells each word with no help, " + E.round() + " at a time. Do rounds until it says all caught up. Missed words come back in the next round.</li>"
       : "<li" + (pc.unchecked ? "" : ' class="done"') + ">Check every word, " + E.round() + " at a time (about " + Math.ceil(S.list.length / E.round()) + " rounds). A word she spells right is done until one final check.</li>" +
@@ -195,23 +207,29 @@ function next(firstCall){
 }
 
 /* LEARN (Learn the words, and new words in other sessions): the voice says the word, spells it while each letter lights
-   up, says it again and reads the memory trick, then asks her to try. She spells it with the word covered (typed, on
+   up, says it again and reads the funny trick, then asks her to try. She spells it with the word covered (typed, on
    paper or out loud, as set on the home screen). A slip shows what went wrong and she tries again; after two slips
    she copies it while she looks, so every word ends spelled right. */
+/* what: the parts to say, from "spell fun tip turn". spell: the word, its letters as each lights up (#tw), the word
+   again; fun: the funny trick (#tf), or the plain one (#tt) for a word without one; tip: the plain one; turn: "Your turn!" */
 function teachTalk(info, what, after){
-  const word = E.lines.word(info), said = E.spoken(info), tip = E.lines.tip(info), letters = E.lines.letters(info.w), names = window.letterNames(info.w).split(", ");
+  const has = k => what.split(" ").includes(k);
+  const word = E.lines.word(info), said = E.spoken(info), letters = E.lines.letters(info.w), names = window.letterNames(info.w).split(", ");
+  const fun = has("fun") && E.lines.fun(info), tip = (has("tip") || (has("fun") && !fun)) && E.lines.tip(info);
   const parts = [], device = [], gaps = [], on = [];
   const add = (text, dev, gap, f) => { parts.push(text); device.push(dev); gaps.push(gap); on.push(f); };
   const light = i => document.querySelectorAll("#tw .L").forEach((el, k) => el.classList.toggle("now", k === i));
-  const reading = y => { const t = document.getElementById("tt"); if (t) t.classList.toggle("reading", y); };
-  if (what !== "tip") {
-    add(word, said, 450, () => light(-1));
+  const reading = id => document.querySelectorAll(".trick").forEach(el => el.classList.toggle("reading", !!id && el.id === id));
+  if (has("spell")) {
+    add(word, said, 450, () => { light(-1); reading(""); });
     letters.forEach((l, i) => add(l, names[i], i < letters.length - 1 ? 170 : 450, () => light(i)));
     add(word, said, 650, () => light(-1));
   }
-  if (what !== "spell" && tip) add(tip, tip, 500, () => reading(true));
-  if (what === "all") add(E.lines.turn(), E.lines.turn(), 0, () => reading(false));
-  E.say(parts, {device, gaps, onpart: i => on[i](), rate: Math.max(0.6, S.settings.rate - 0.1), onend: () => { light(-1); reading(false); if (after) after(); }});
+  if (fun) add(fun, fun, 500, () => reading("tf"));
+  if (tip) add(tip, tip, 500, () => reading("tt"));
+  if (has("turn")) add(E.lines.turn(), E.lines.turn(), 0, () => reading(""));
+  if (!parts.length) { if (after) after(); return; }
+  E.say(parts, {device, gaps, onpart: i => on[i](), rate: Math.max(0.6, S.settings.rate - 0.1), onend: () => { light(-1); reading(""); if (after) after(); }});
 }
 function teachCard(w, typed){
   const info = E.info(w), it = X.q[X.i], miss = typed != null, bad = typed ? E.diff(info.w, typed).bad : [];
@@ -222,16 +240,19 @@ function teachCard(w, typed){
     '<div class="big-word word" id="tw">' + U.wordHTML(info.w, info.hard, bad, true) + "</div>" + U.syl(info) +
     (typed ? '<p class="why">' + esc(E.explain(info.w, typed)) + "</p>" : "") +
     (info.def ? '<p class="clue"><b>' + esc(info.pos || "") + "</b> " + esc(info.def) + "</p>" : "") +
-    (info.tip ? '<div class="trick" id="tt"><b>Memory trick</b>' + esc(info.tip) + "</div>" : "") +
+    U.tricks(info, true) +
     (info.homos.length ? '<p class="center small mt">Sounds like: <b>' + esc(info.homos.join(", ")) + "</b>. The meaning tells you which one.</p>" : "") +
     '<div class="tools mt"><button class="tool" data-act="kAll">' + I.speaker + 'Hear it all</button><button class="tool" data-act="kSpell">' + I.abc + "Spell it</button>" +
-    (info.tip ? '<button class="tool" data-act="kTip">' + I.bulb + "Trick</button>" : "") + "</div>" +
+    (info.fun ? '<button class="tool" data-act="kFun">' + I.smile + "Funny trick</button>" : "") +
+    (info.tip ? '<button class="tool" data-act="kTip">' + I.bulb + (info.fun ? "How it works" : "Trick") + "</button>" : "") + "</div>" +
     '<div class="row mt" style="justify-content:center"><button class="btn dark turn" id="kGo" data-act="kGo">' + (miss ? "Try again" : "My turn!") + "</button></div></div>");
   const ready = () => { const b = document.getElementById("kGo"); if (b) b.classList.add("ready"); };
-  A.kAll = () => teachTalk(info, "all", ready); A.kSpell = () => teachTalk(info, "spell"); A.kTip = () => teachTalk(info, "tip");
+  A.kAll = () => teachTalk(info, "spell fun turn", ready); A.kSpell = () => teachTalk(info, "spell");
+  A.kFun = () => teachTalk(info, "fun"); A.kTip = () => teachTalk(info, "tip");
   A.kGo = () => { E.hush(); teachTry(w); };
   U.enterAct = A.kGo;
-  if (S.settings.autoSay) teachTalk(info, miss ? "spell" : "all", ready); else ready();
+  // a first slip hears the funny trick again, since it holds the hard part; a second just hears the spelling
+  if (S.settings.autoSay) teachTalk(info, !miss ? "spell fun turn" : it.tries > 1 ? "spell" : "spell fun", ready); else ready();
 }
 function teachTry(w){
   const info = E.info(w), it = X.q[X.i], mode = S.settings.answer, copy = it.tries >= 2;
@@ -323,17 +344,17 @@ function showFix(w, typed, tries){
   const info = E.info(w), d = typed ? E.diff(info.w, typed) : {bad: []};
   frame('<div class="card"><p class="verdict bad">' + (tries ? "Still a little off. Look again." : "Almost! Let's fix it.") + "</p>" +
     (typed ? '<p class="wrote">You wrote <s>' + esc(typed) + "</s></p>" : "") +
-    '<div class="big-word word">' + U.wordHTML(info.w, info.hard, d.bad) + '</div>' + U.syl(info) + "" +
+    '<div class="big-word word" id="tw">' + U.wordHTML(info.w, info.hard, d.bad, true) + '</div>' + U.syl(info) + "" +
     (typed ? '<p class="why">' + esc(E.explain(info.w, typed)) + "</p>" : "") +
-    (info.tip ? '<div class="trick"><b>Memory trick</b>' + esc(info.tip) + "</div>" : "") +
+    U.tricks(info, true, true) +
     '<div class="rulechips">' + U.ruleChips(info) + "</div>" +
     '<div class="tools mt"><button class="tool" data-act="fSay">' + I.speaker + 'Hear it</button><button class="tool" data-act="fSpell">' + I.abc + "Spell it to me</button></div>" +
-    '<p class="center small muted mt">Look at the colored letters and say them out loud. Then hide the word and spell it from memory.</p>' +
+    '<p class="center small muted mt">Say the colored letters out loud. Then hide the word and spell it from memory.</p>' +
     '<div class="row" style="justify-content:center"><button class="btn dark" data-act="fHide" style="min-height:56px">Hide it and try again</button></div></div>');
-  A.fSay = () => E.sayWord(info.w); A.fSpell = () => E.spellOut(info.w);
+  A.fSay = () => E.sayWord(info.w); A.fSpell = () => teachTalk(info, "spell");
   A.fHide = () => fixWrite(w, tries);
   U.enterAct = A.fHide;
-  E.spellOut(info.w);
+  teachTalk(info, tries ? "spell" : "spell fun");   // the first miss hears the funny trick too
 }
 function fixWrite(w, tries){
   const info = E.info(w), mode = S.settings.answer;

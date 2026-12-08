@@ -60,7 +60,7 @@ function beeResult(ok, typed){
   const d = typed && !ok ? E.diff(info.w, typed) : {bad: []};
   beeFrame('<div class="card center"><p class="verdict ' + (ok ? "good" : "bad") + ' pop">' + (ok ? "Correct!" : "Oh no! The judge rings the bell.") + "</p>" +
     (typed && !ok ? '<p class="wrote">You spelled <s>' + esc(typed) + "</s></p>" : "") + '<div class="big-word word">' + U.wordHTML(info.w, ok ? [] : info.hard, d.bad) + "</div>" +
-    (!ok && info.tip ? '<div class="trick" style="text-align:left"><b>Memory trick</b>' + esc(info.tip) + "</div>" : "") +
+    (!ok && (info.fun || info.tip) ? '<div style="text-align:left">' + U.tricks(info) + "</div>" : "") +
     '<div class="row mt" style="justify-content:center"><button class="btn pri" data-act="bNext" style="min-height:60px;font-size:20px">Next word</button></div></div>');
   A.bNext = beeWord; U.enterAct = beeWord;
 }
@@ -127,9 +127,10 @@ function wordSheet(k){
   const hot = Object.entries(p.h || {}).filter(([, n]) => n >= 1).map(([i]) => +i);
   U.sheet('<div class="row between"><span class="muted small">' + esc(E.LEVELS[p.b] || "New") + (E.tricky(w) ? " · tricky" : "") + '</span><button class="iconbtn" data-act="closeSheet" aria-label="Close">' + I.close + "</button></div>" +
     '<div class="big-word word" style="font-size:clamp(40px,8vw,64px)">' + U.wordHTML(info.w, info.hard, hot) + '</div>' + U.syl(info) + "" +
-    '<div class="tools mt"><button class="tool" data-act="sSay" data-w="' + esc(k) + '">' + I.speaker + 'Hear it</button><button class="tool" data-act="sSpell" data-w="' + esc(k) + '">' + I.abc + "Spell it</button></div>" +
+    '<div class="tools mt"><button class="tool" data-act="sSay" data-w="' + esc(k) + '">' + I.speaker + 'Hear it</button><button class="tool" data-act="sSpell" data-w="' + esc(k) + '">' + I.abc + "Spell it</button>" +
+      (info.fun ? '<button class="tool" data-act="sFun" data-w="' + esc(k) + '">' + I.smile + "Funny trick</button>" : "") + "</div>" +
     (info.def ? '<p class="clue"><b>' + esc(info.pos || "") + "</b> " + esc(info.def) + "</p>" : "") + (info.sent ? '<p class="center muted">' + esc(info.sent) + "</p>" : "") +
-    (info.tip ? '<div class="trick"><b>Memory trick</b>' + esc(info.tip) + "</div>" : "") + '<div class="rulechips">' + U.ruleChips(info) + "</div>" +
+    U.tricks(info) + '<div class="rulechips">' + U.ruleChips(info) + "</div>" +
     (hot.length ? '<p class="small center mt">Red letters are where she has slipped before.</p>' : "") +
     '<div class="stats" style="margin-top:14px"><div class="stat"><b>' + (p.n ? p.c + "/" + p.n : "0") + '</b><span>right / tries</span></div><div class="stat"><b>' + (p.l || 0) + '</b><span>times forgotten</span></div><div class="stat"><b style="font-size:22px">' + esc(p.due ? fmtDay(p.due) : "–") + "</b><span>next review</span></div></div>" +
     (p.x && p.x.length ? '<p><b>Her misspellings:</b> <span class="word">' + p.x.map(esc).join(", ") + "</span></p>" : "") +
@@ -137,6 +138,7 @@ function wordSheet(k){
 }
 A.sSay = b => E.sayWord(E.info(b.dataset.w).w);
 A.sSpell = b => E.spellOut(E.info(b.dataset.w).w);
+A.sFun = b => E.say(E.lines.fun(E.info(b.dataset.w)));
 A.sPractice = b => { const w = S.list.find(x => E.key(x) === b.dataset.w) || b.dataset.w; U.closeSheet(); U.startSession("custom", [w], "One word"); };
 A.resetWord = b => { const k = b.dataset.w; U.confirm("Reset the progress for \"" + k + "\"? It will start over as a new word.", "Reset word", () => { delete S.prog[k]; E.save(); U.go(U.view, U.arg); }); };
 A.editWord = b => {
@@ -194,7 +196,7 @@ U.views.parent = function(){
     "<li><b>Testing beats re-reading.</b> She spells each word from memory (a dictation test) instead of copying it. Retrieval practice beat copying for elementary spellers (Jones et al., 2016).</li>" +
     "<li><b>Spacing.</b> A word comes back after 1, 2, 4, 7 and 14 days when she gets it right, and the next day when she misses it. Spaced drills beat cramming for spelling (Fishman, Keller &amp; Atkinson, 1968). The gaps shrink automatically as the bee gets close.</li>" +
     "<li><b>Successive relearning.</b> A missed word is fixed right away, comes back a few words later in the same session, and again on later days until it sticks (Rawson &amp; Dunlosky).</li>" +
-    "<li><b>Learn first, then test.</b> Each word is taught first: the app says it, spells it as each letter lights up, says it again and reads its memory trick. Then she spells it with the word covered and fixes any slip right away (look, say, cover, write, check: cover-copy-compare, a well-supported spelling routine). Rounds then test the words she has learned, with no help.</li>" +
+    "<li><b>Learn first, then test.</b> Each word is taught first: the app says it, spells it as each letter lights up, says it again and reads its funny trick: a silly picture or story that holds on to the hard letters (pennies: Y says bye-bye, I-E-S say hi), with the plain spelling pattern shown under it. Then she spells it with the word covered and fixes any slip right away (look, say, cover, write, check: cover-copy-compare, a well-supported spelling routine). Rounds then test the words she has learned, with no help.</li>" +
     "<li><b>Exact feedback, no wrong spellings to stare at.</b> She sees the correct word with the slipped letters marked. The app never shows lists of misspellings to choose from, since seeing wrong spellings can make spelling worse (Brown, 1988).</li>" +
     "<li><b>Spelling voice, syllables, patterns and memory tricks.</b> Saying words as spelled (Wed-nes-day) helps children remember silent and unclear letters (Drake &amp; Ehri, 1984); explicit patterns and word parts also help.</li>" +
     "<li><b>Mastered</b> means spelled right on the first try on about five separate days with growing gaps. <b>Tricky</b> means missed after being learned, under 70% right, or starred.</li></ul></div>" +

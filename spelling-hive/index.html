@@ -103,9 +103,16 @@ p{margin:0 0 10px}
 .syl{text-align:center;font-size:clamp(22px,3.6vw,30px);color:var(--muted);letter-spacing:.04em}
 .trick{background:var(--comb);border:2px dashed var(--honey);border-radius:18px;padding:12px 16px;margin-top:14px;font-size:19px}
 .trick b{display:block;font-size:15px;color:var(--muted);font-weight:600}
+.trick.how{background:none;border:2px solid var(--line);font-size:16px;margin-top:8px;padding:8px 14px}
+details.trick.how{padding-top:0;padding-bottom:0}
+details.trick.how[open]{padding-bottom:8px}
+.trick.how summary{font-size:15px;color:var(--muted);font-weight:600;list-style:none}
+.trick.how summary::-webkit-details-marker{display:none}
+.trick.how summary::before{content:"";border:solid currentColor;border-width:0 2px 2px 0;padding:3px;transform:rotate(-45deg);margin:0 10px 0 2px}
+.trick.how[open] summary::before{transform:rotate(45deg)}
 /* Learn: the letter being spelled, the trick being read, and the button that asks her to try */
 .big-word .L.now{background:var(--ink);color:var(--bg);border-radius:6px;box-shadow:0 0 0 3px var(--ink)}
-.trick.reading{border-style:solid;box-shadow:0 0 0 4px color-mix(in srgb,var(--honey) 35%,transparent)}
+.trick.reading{border-style:solid;border-color:var(--honey);box-shadow:0 0 0 4px color-mix(in srgb,var(--honey) 35%,transparent)}
 .btn.turn{min-height:64px;font-size:22px;padding:10px 34px}
 .btn.turn.ready{animation:nudge 1.2s ease-in-out 2}
 @keyframes nudge{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}

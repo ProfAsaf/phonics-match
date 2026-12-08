@@ -47,6 +47,8 @@ E.info = function(w){
   base.homos = window.homophonesOf(base.w);
   const ts = window.TIP_SAY && window.TIP_SAY[k];   // the trick as the voice says it, unless the trick was edited
   if (ts && b && base.tip === b.tip) base.tipSay = ts;
+  const fun = window.FUN && window.FUN[k];   // her words' funny tricks (words.js): what the screen shows, and what is said
+  if (fun) { base.fun = fun.show; base.funSay = fun.say; }
   base.rich = !!(base.tip && base.def);
   return base;
 };
@@ -334,6 +336,7 @@ E.lines = {
   beeIntro: info => "Your word is " + E.spoken(info) + ".",
   origin: info => info.origin ? "It comes from " + info.origin : "",
   tip: info => info.tipSay || String(info.tip || "").replace(/\s*\+\s*/g, ", plus ").replace(/[()"“”]/g, ""),
+  fun: info => info.funSay || "",
   turn: () => "Your turn!",
   chunks: info => info.syl.split("·"),
   letters: w => w.toUpperCase().split("").map(ch => ch === "'" ? "apostrophe" : ch === "-" ? "hyphen" : ch)
