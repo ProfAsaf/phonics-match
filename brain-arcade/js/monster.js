@@ -16,10 +16,11 @@ import { speak, speakParts } from './speech.js';
 import { burst, centerIn, fitLabels, optionInner, esc } from './ui.js';
 import { Skin, Waits } from './skin.js';
 import { store } from './store.js';
-import { MENUS, menuOf, menusFor, traitOf, favourites, NAMES, UNLOCKS, HATCH, STAGES, loadPet, isEgg, stageOf, isGrown, treat, moveOut, unlocked, unlockedFor, growthLine, extraLine } from './monster-pet.js';
+import { MENUS, menuOf, menusFor, traitOf, NAMES, UNLOCKS, HATCH, STAGES, loadPet, isEgg, stageOf, isGrown, treat, moveOut, unlocked, unlockedFor, growthLine, extraLine } from './monster-pet.js';
 import { TEAM } from './lines.js';
 import { monsterSVG, eggSVG, mouthAt } from './monster-art.js';
 import { roomArt, roomProp } from './art.js';
+import { castleHall, castleTap } from './castle.js';
 import { MONSTER } from './lines.js';
 import { dayKey } from './engine.js';
 
@@ -393,35 +394,16 @@ export class MonsterGame extends Skin {
     this.phase = 'house';
     const fam = this.pet.family;
     const who = isEgg(this.m) ? 'your monster' : esc(this.m.name || 'your monster');
-    // the grown-ups wander about the castle hall; tap one and it jumps and says hello
-    const fresh = fam.filter((f) => f.newEx);
-    const shown = [...fresh.slice(-12), ...fam.filter((f) => !f.newEx).slice(-(12 - Math.min(12, fresh.length)))].slice(0, 12);
-    const walkers = shown.map((f, i) => {
-      const fav = favourites(f)[0];
-      return `<button class="mwalker${f.newEx ? ' fresh' : ''}" data-i="${i}" style="--x:${8 + ((i * 37) % 76)}%;--y:${i % 2 ? 6 : 26}%;--dur:${9 + ((i * 7) % 8)}s;--del:-${(i * 1.7) % 6}s"><span class="mw-say">${esc(f.name || '')} ${fav ? fav.emoji : ''}</span>${monsterSVG(f, { cls: 'mini', big: true })}</button>`;
-    }).join('');
-    const rare = fam.filter((f) => f.trait).length;
-    const c = this.cover(`<div class="cpanel mpanel mhouse-panel"><h2>🏰 Monster Castle${fam.length ? ` <small>${fam.length} monster${fam.length === 1 ? '' : 's'}${rare ? ` · ${rare} rare ✨` : ''}</small>` : ''}</h2>
-      ${fam.length ? `<div class="mhall"><div class="mh-wall">🏰</div>${walkers}</div>${fam.length > shown.length ? `<p class="mp-note">and ${fam.length - shown.length} more in the towers</p>` : ''}<p class="mh-news" aria-live="polite">${fresh.length ? '✨ Tap a sparkly monster to see what’s new!' : ''}</p>`
-        : `<p>When ${who} grows up, it will move in here.</p>`}
+    // the grown-ups wander about the castle hall (castle.js); tap one and it jumps and says hello
+    const hall = castleHall(fam);
+    const c = this.cover(`<div class="cpanel mpanel mhouse-panel"><h2>🏰 Monster Castle${fam.length ? ` <small>${fam.length} monster${fam.length === 1 ? '' : 's'}${hall.rare ? ` · ${hall.rare} rare ✨` : ''}</small>` : ''}</h2>
+      ${fam.length ? hall.html : `<p>When ${who} grows up, it will move in here.</p>`}
       <button class="btn primary big m-ok">Back</button></div>`);
     sfx.tap();
     for (;;) {
       const b = await this.tapIn(c, '.m-ok, .mwalker');
       if (!b || b.classList.contains('m-ok')) break;
-      sfx.giggle();
-      b.classList.remove('jump');
-      void b.offsetWidth;
-      b.classList.add('jump');
-      const f = shown[+b.dataset.i];
-      if (f?.newEx) { // what it got, said once
-        const line = extraLine(f.newEx);
-        delete f.newEx;
-        store.saveSoon();
-        b.classList.remove('fresh');
-        c.querySelector('.mh-news').textContent = `✨ ${f.name ? line.replace(/^Your monster/, f.name) : line}`;
-        speak(line);
-      }
+      castleTap(b, hall.shown[+b.dataset.i], c.querySelector('.mh-news'));
     }
     this.closeCover(c);
     this.phase = back;

@@ -13,6 +13,7 @@ import { speak, stopSpeech } from './speech.js';
 import { TOGETHER } from './lines.js';
 import { sfx } from './sfx.js';
 import { $, $$, esc } from './ui.js';
+import { levelOf } from './milestones.js';
 
 export const PER_TURNS = { 2: 5, 3: 4 }; // questions each: 10 or 12 in all
 
@@ -87,5 +88,6 @@ export function partyPlayer(players) {
     grade: Math.min(...players.map((p) => p.grade ?? 1)),
     stars: Math.max(...players.map((p) => p.stars || 0)),
     settings: {}, balloons: (fam.party ||= {}), trip: (fam.partyTrip ||= {}),
+    hillsLevel: Math.max(...players.map((p) => levelOf(p).level)), // Balloon Pop's hills (hills.js): the furthest along
   };
 }

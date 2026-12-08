@@ -54,6 +54,7 @@ export function loadRecord(player) {
   r.friends ||= {};
   r.themesSeen ||= ['soap'];
   r.teamThemes ||= [];
+  r.sceneSeen ||= []; // the things the hills have shown (hills.js), so each arrives with a sparkle once
   if (!themesFor(player.stars, r).some((t) => t.id === r.theme)) r.theme = 'soap';
   return r;
 }

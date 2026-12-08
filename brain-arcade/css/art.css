@@ -263,8 +263,55 @@
 .play.g-monster.docked .stage { background: #d29a5e; }
 .play.g-rocket.docked .stage { background: #6a619c; }
 
+/* ---- Balloon Pop's hills grow with the child (js/hills.js): the friends freed from bubbles live on
+   the hills, and each level brings something to the sky (behind the hills) or the hills */
+.scene.sky .grow-sky { position: absolute; inset: 0; pointer-events: none; }
+.scene.sky:is(.th-ocean, .th-space) .grow-sky { display: none; } /* no kites under the sea */
+.scene.sky .grow-sky .gw { position: absolute; display: block; }
+.scene.sky .gw-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.scene.sky .gw-kite { left: 4%; top: 5%; width: clamp(36px, 7vmin, 78px); aspect-ratio: 100 / 240; transform-origin: 100% 100%; animation: gwSway 4.6s ease-in-out infinite alternate; }
+@keyframes gwSway { from { transform: rotate(-5deg); } to { transform: rotate(4deg); } }
+.scene.sky .grow-sky .gw-birds { left: 0; top: 13%; width: 100%; animation: artDrift 44s linear -14s infinite; }
+.scene.sky .gw-flock { position: relative; display: block; width: clamp(64px, 12vmin, 120px); height: clamp(30px, 6vmin, 56px); }
+.scene.sky .gw-bird { position: absolute; left: 30%; top: 0; width: 36%; height: auto; overflow: visible; transform-origin: 50% 60%; animation: gwFlap .45s ease-in-out infinite alternate; }
+.scene.sky .gw-bird:nth-child(2) { left: 0; top: 42%; width: 28%; animation-delay: -.2s; }
+.scene.sky .gw-bird:nth-child(3) { left: 68%; top: 52%; width: 26%; animation-delay: -.33s; }
+@keyframes gwFlap { to { transform: scaleY(.4); } }
+.scene.sky .grow-sky :is(.gw-hab, .gw-hab2) { aspect-ratio: 80 / 104; animation: gwFloat 7s ease-in-out infinite alternate; }
+.scene.sky .grow-sky .gw-hab { left: 26%; top: 3%; width: clamp(36px, 7vmin, 74px); --h1: #ff8787; --h2: #ffd43b; }
+.scene.sky .grow-sky .gw-hab2 { left: 63%; top: 8%; width: clamp(28px, 5.5vmin, 58px); --h1: #74c0fc; --h2: #fff; animation-duration: 9s; animation-delay: -4s; }
+.scene.sky .gw-svg .h1 { fill: var(--h1, #ff8787); } .scene.sky .gw-svg .h2 { fill: var(--h2, #ffd43b); }
+@keyframes gwFloat { to { transform: translate(-18px, 10px); } }
+.scene.sky.grow-rainbow:not(.th-ocean, .th-space) .sky-arc { display: block; }
+.scene.sky .gw-turn { transform-box: fill-box; transform-origin: 50% 50%; animation: gwSpin 9s linear infinite; }
+.scene.sky .gw-turn.slow { animation-duration: 26s; }
+@keyframes gwSpin { to { transform: rotate(360deg); } }
+.scene.sky .gw-smoke circle { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; animation: gwSmoke 3s ease-out infinite; }
+@keyframes gwSmoke { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 15% { opacity: .9; } 100% { transform: translate(6px, -26px) scale(1.8); opacity: 0; } }
+.scene.sky .gw-flag { transform-box: fill-box; transform-origin: 0 50%; animation: gwFlag 1.1s ease-in-out infinite alternate; }
+@keyframes gwFlag { to { transform: skewY(-12deg) scaleX(.85); } }
+/* a new thing arrives with a sparkle */
+.scene.sky .gw.arrive > *, .scene.sky .sky-arc.arrive svg { transform-origin: 50% 100%; animation: gwArrive 1.1s cubic-bezier(.3, 1.6, .5, 1) .6s both; }
+@keyframes gwArrive { from { transform: scale(0); opacity: 0; } 30% { opacity: 1; } }
+.scene.sky .gw.arrive:not(.gw-birds)::after { content: '✨'; position: absolute; left: 50%; top: 0; font-size: clamp(22px, 4vmin, 40px); pointer-events: none; animation: gwSparkle 2s 1s ease-out both; }
+@keyframes gwSparkle { from { opacity: 0; transform: translate(-50%, 0) scale(.4); } 30% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -80%) scale(1.3); } }
+/* the friends: big in the front meadow, smaller farther back; sized by the landscape (it shrinks
+   when the answers dock below), each bobbing in its own time */
+.scene.sky .hills { container-type: size; }
+.scene.sky .hf { position: absolute; display: block; line-height: 1; transform: translateX(-50%); font-size: clamp(13px, calc(var(--s) * .46vh), 44px); font-size: clamp(13px, calc(var(--s) * 1cqh), 46px); animation: hfBob 2.4s ease-in-out var(--dl, 0s) infinite alternate; }
+@keyframes hfBob { from { transform: translateX(-50%) rotate(-4deg); } to { transform: translateX(-50%) translateY(-.1em) rotate(4deg); } }
+.scene.sky .hf.r1 { filter: drop-shadow(0 0 2px rgba(255, 255, 255, .95)); }
+.scene.sky .hf.r2 { filter: drop-shadow(0 0 3px #fff3bf) drop-shadow(0 0 7px #ffd43b); }
+.scene.sky .hf.arrive { animation: hfArrive .9s cubic-bezier(.3, 1.5, .5, 1) both, hfBob 2.4s ease-in-out .9s infinite alternate; }
+@keyframes hfArrive { from { transform: translateX(-50%) translateY(-300%) scale(.4); opacity: 0; } 40% { opacity: 1; } }
+.scene.sky .hf.arrive::after { content: '✨'; position: absolute; left: 70%; top: -40%; font-size: .55em; animation: gwSparkle 1.6s .7s ease-out both; }
+.scene.sky .hf.hop { animation: hfHop .6s ease-out, hfBob 2.4s ease-in-out .6s infinite alternate; }
+@keyframes hfHop { 40% { transform: translateX(-50%) translateY(-.8em) scale(1.18); } }
+
 @media (prefers-reduced-motion: reduce) {
   .scene.sky .cloud { animation: none; transform: translateX(var(--rest, 10%)); }
+  .scene.sky .gw, .scene.sky .gw *, .scene.sky .gw::after, .scene.sky .hf, .scene.sky .hf::after, .scene.sky .sky-arc svg { animation: none !important; }
+  .scene.sky .gw-smoke circle { opacity: .6; }
   .scene.sky .sun-rays, .sp-tw, .rtrip .stars, .rtrip.flying::after, .r-flame { animation: none; }
   .sp-ground, .sp-planet { transition: none; }
 }

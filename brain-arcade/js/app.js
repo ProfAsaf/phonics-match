@@ -25,6 +25,7 @@ import { takeScoreNews } from './scores.js';
 import { TREASURES, gardenCount, familyAdd, BOOK_STARS } from './family.js';
 import { gameArt, gardenHTML, stickerSlot, extraTileArt } from './art.js';
 import { checkMilestones, markShown, nextMilestone } from './milestones.js';
+import { showWorld, statsBar } from './world.js';
 import { giftsFor, openGift, queueGift } from './gifts.js';
 import { FRIENDS } from './bubble-album.js';
 import { teamOn, todayStatus, questStatus, canCheer, sendCheer, teamPlayers, TEAM_STICKERS } from './team.js';
@@ -150,11 +151,16 @@ function teamHTML() {
   </div>`;
 }
 
-
-function todayBadges(player) {
-  const d = player.days?.[E.dayKey()] || {};
-  const read = d.reading || d.ra || d.book; // a reading round, a story read to a grown-up, or a real book
-  return `<div class="today"><span class="${d.math ? 'done' : ''}">🔢 Math ${d.math ? '✓' : ''}</span><span class="${read ? 'done' : ''}">📖 Reading ${read ? '✓' : ''}</span><button class="grow-btn">🌱 My growth</button></div>`;
+// My World (world.js), and the pages its cards open, which come back to it.
+function openWorld(player) {
+  const again = () => openWorld(player);
+  showWorld(root, player, {
+    gifts: giftsFor(player).length,
+    onBack: () => showHome(player),
+    onGrowth: (open = null) => showGrowth(root, player, { onBack: again, open }),
+    onStickers: () => showStickers(player, again),
+    onGifts: () => openGifts(player, again),
+  });
 }
 
 export function showHome(player) {
@@ -168,16 +174,14 @@ export function showHome(player) {
       <button class="back" aria-label="Switch player">‹</button>
       <div class="me"><span class="av">${player.avatar}</span><b>${esc(player.name)}</b></div>
       ${gifts ? `<button class="gift-btn" aria-label="Presents: ${gifts}">🎁<b>${gifts}</b></button>` : ''}
-      <button class="stars-btn" aria-label="Sticker book">⭐ <b>${player.stars || 0}</b> <span class="book">📒</span></button>
     </header>
+    ${statsBar(player)}
     <div class="games">${Object.entries(GAMES).map(([id, g]) => `<button class="game-tile gt-${id}" data-g="${id}">${GAME_ART[id](player)}<b>${g.name}</b></button>`).join('')}</div>
     <div class="extra-tiles">${readAloudShown(player) ? `<button class="ra-tile"><span>${extraTileArt('read')}</span><b>Read to me</b><small>Read a story to a grown-up</small></button>` : ''}${speedShown(player) ? `<button class="sp-tile"><span>${extraTileArt('speed')}</span><b>Speed round</b><small>How many in one minute?</small></button>` : ''}<button class="bk-tile"><span>📚</span><b>We read a book</b><small>A real book, with a grown-up</small></button></div>
-    ${todayBadges(player)}
   </div>`;
   $('.back', root).addEventListener('click', showPicker);
-  $('.stars-btn', root).addEventListener('click', () => showStickers(player));
+  $('.me-btn', root).addEventListener('click', () => { sfx.tap(); openWorld(player); });
   $('.gift-btn', root)?.addEventListener('click', () => { sfx.tap(); openGifts(player); });
-  $('.grow-btn', root).addEventListener('click', () => { sfx.tap(); showGrowth(root, player, { onBack: () => showHome(player) }); });
   $$('.game-tile', root).forEach((b) => b.addEventListener('click', () => { sfx.tap(); chooseSubject(player, b.dataset.g); }));
   $('.ra-tile', root)?.addEventListener('click', () => { sfx.tap(); openReadAloud(root, player, { onHome: () => showHome(player) }); });
   $('.sp-tile', root)?.addEventListener('click', () => { sfx.tap(); openSpeed(root, player, { onHome: () => showHome(player) }); });
@@ -248,7 +252,7 @@ function movedOutSheet(player) {
 
 // The gift box: everything the results cards didn't show, one present at a time (gifts.js). Close it
 // any time; what is left stays for later.
-async function openGifts(player) {
+async function openGifts(player, back = () => showHome(player)) {
   stopSpeech();
   const el = document.createElement('div');
   el.className = 'sheet-wrap gift-sheet';
@@ -256,7 +260,7 @@ async function openGifts(player) {
   root.appendChild(el);
   const inner = $('.gift-in', el);
   let closed = false;
-  const close = () => { if (closed) return; closed = true; stopSpeech(); el.remove(); store.save(); showHome(player); };
+  const close = () => { if (closed) return; closed = true; stopSpeech(); el.remove(); store.save(); back(); };
   $('.later', el).addEventListener('click', () => { sfx.tap(); close(); });
   const tapped = (sel) => new Promise((r) => inner.querySelector(sel).addEventListener('click', () => { sfx.tap(); r(); }, { once: true }));
   let first = true;
@@ -522,14 +526,14 @@ function bubbleFriendsHTML(player) {
   return `<section class="tr-page"><h3>🫧 Bubble friends <span class="count">${n} of ${FRIENDS.length}</span></h3><div class="grid">${FRIENDS.map((x) => stickerSlot(x.e, !!f[x.e], { rare: x.r === 2 })).join('')}</div></section>`;
 }
 
-function showStickers(player) {
+function showStickers(player, back = () => showHome(player)) {
   const have = new Set(player.stickers || []);
   const next = E.STICKER_EVERY - ((player.stars || 0) % E.STICKER_EVERY);
   root.innerHTML = `<div class="screen book" style="--c:${player.color}">
     <header class="home-top"><button class="back">‹</button><div class="me"><b>${esc(player.name)}'s stickers</b></div><span class="count">${have.size}</span></header>
     <p class="next">⭐ ${next} more star${next === 1 ? '' : 's'} for a new sticker</p>
     <div class="pages">${teamPageHTML(player)}${treasuresHTML(player)}${bubbleFriendsHTML(player)}${STICKER_PAGES.map((pg) => `<section><h3>${pg.name}</h3><div class="grid">${pg.items.map((s) => stickerSlot(s, have.has(s))).join('')}</div></section>`).join('')}</div></div>`;
-  $('.back', root).addEventListener('click', () => showHome(player));
+  $('.back', root).addEventListener('click', () => { sfx.tap(); back(); });
 }
 
 async function boot() {

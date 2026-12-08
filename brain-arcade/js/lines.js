@@ -230,6 +230,14 @@ export const MONSTER = {
 };
 // The monster buddy: the monster a child is raising, in the corner of every game (play.js) and at
 // home (app.js). Its surprises are said by extraLine (monster-pet.js).
+// ---- My World (world.js): the page behind the level badge on the home screen
+// (the level and how far to the next surprise are said as two recorded parts: levels 1 to 40, 1 to 60 more)
+export const WORLD = {
+  open: 'This is your world! Everything you learned and found is here.',
+  levelIs: (level) => `You are on level ${level}!`,
+  toNext: (left) => `Learn ${left} more ${left === 1 ? 'thing' : 'things'} for your next surprise.`,
+};
+
 export const BUDDY = {
   hatched: 'Your egg hatched! Give it a name at home.',
   castle: 'The monsters in your castle grew some surprises! Go and see them in Monster Munch.',

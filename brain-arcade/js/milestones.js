@@ -113,3 +113,12 @@ export function nextMilestone(player) {
   const n = learnedCount(player) - ms.base;
   return { left: Math.max(1, thresholdAt(ms.k) - n), learned: learnedCount(player), reached: ms.k };
 }
+
+// The one number on the home screen (the level badge) and at the top of My World (world.js): the
+// level, one more than the surprises learning has brought, and how full the ring around it is on the
+// way to the next one (0 to 1). Only learning moves it (stars don't), and it never goes down.
+export function levelOf(player) {
+  const ms = loadMs(player), learned = learnedCount(player), n = learned - ms.base;
+  const lo = ms.k ? thresholdAt(ms.k - 1) : 0, hi = thresholdAt(ms.k);
+  return { level: ms.k + 1, frac: Math.max(0, Math.min(1, (n - lo) / (hi - lo))), left: Math.max(1, hi - n), learned };
+}

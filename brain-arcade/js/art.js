@@ -111,6 +111,8 @@ const PROPS = [
   [0.09, 'near', 8, 13, 'flower'], [0.2, 'near', 7, 7, 'flower'], [0.29, 'near', 8, 14, 'flower'], [0.62, 'near', 7, 9, 'flower'], [0.71, 'near', 8, 15, 'flower'], [0.83, 'near', 7, 8, 'flower'], [0.92, 'near', 8, 13, 'flower'],
 ];
 const RIDGES = { far: FAR, mid: MID, near: NEAR };
+// How high a ridge is at t (0..1 across), as % of the landscape from its foot (hills.js stands things on them).
+export const ridgeUp = (id, t) => up({ ...RIDGES, front: FRONT }[id](Math.min(1, Math.max(0, t))));
 const SUN = `<svg class="sun-svg" viewBox="-60 -60 120 120" aria-hidden="true">
   <circle r="58" class="sun-halo"/><circle r="45" class="sun-halo"/>
   <g class="v v-sun"><g class="sun-rays">${Array.from({ length: 12 }, (_, i) => `<path d="M -5 -34 L 0 -47 L 5 -34 Z" fill="#ffd43b" stroke="#f59f00" stroke-width="2" stroke-linejoin="round" transform="rotate(${i * 30})"/>`).join('')}</g>

@@ -7,7 +7,10 @@
 // the child's album (bubble-album.js). A golden bubble (rarer friends) comes from a learning moment, not
 // chance: an answer that made a fact solid, or an earlier miss answered right (play.js sets
 // skin.special), at most two a round. Stars unlock bubble themes (🎨; new ones wait in the home
-// screen's gift box). The round ends with the bubbles popped, the friends found, and the totals so far.
+// screen's gift box). The round ends with the bubbles popped, the friends found, and the totals so far,
+// as balloons rise (they pop too, if tapped).
+// The scene grows with the child (hills.js): the friends found live on the hills, and each level
+// brings something new to the sky or the hills.
 import { sfx } from './sfx.js';
 import { wait, burst, centerIn, fitLabels, optionInner, esc } from './ui.js';
 import { Skin, Waits, COLORS } from './skin.js';
@@ -17,8 +20,12 @@ import { FRIENDS, THEMES, pickFriend, themeOf, themesFor, loadRecord, rarityOf }
 import { speak } from './speech.js';
 import { BALLOON } from './lines.js';
 import { skyArt } from './art.js';
+import { growArt, friendHTML, friendsHTML, SPOTS, GROW } from './hills.js';
+import { levelOf } from './milestones.js';
 
 const GOLD_MAX = 2; // golden bubbles a round
+export const POP_WAIT = 9000; // ms a surprise balloon waits for its tap
+const GROW_SAY = Object.fromEntries(GROW.map((g) => [g.id, g.say]));
 
 export class Balloons extends Skin {
   maxWord = 8;
@@ -34,13 +41,18 @@ export class Balloons extends Skin {
     this.newFriends = [];
     this.goldens = 0;
     const theme = themeOf(this.rec.theme);
-    this.stage.innerHTML = `<div class="scene sky th-${theme.id}">${skyArt()}<div class="layer"></div>
+    const grow = growArt(p.hillsLevel ?? (this.player ? levelOf(this.player).level : 1), this.rec.sceneSeen); // a team: its furthest along
+    this.stage.innerHTML = `<div class="scene sky th-${theme.id}${grow.rainbow ? ' grow-rainbow' : ''}">${skyArt()}<div class="layer"></div>
       <div class="bub-count hidden" aria-label="Bubbles popped"><i class="bub-ico"></i><b>0</b></div>
       ${themesFor(p.stars, this.rec).length > 1 ? '<button class="bub-theme-btn" aria-label="Pick your bubbles">🎨</button>' : ''}<div class="bub-toast hidden"></div><div class="fx"></div></div>`;
     this.scene = this.stage.querySelector('.scene');
     this.layer = this.stage.querySelector('.layer');
     this.fx = this.stage.querySelector('.fx');
     this.countEl = this.stage.querySelector('.bub-count');
+    this.hills = this.stage.querySelector('.hills');
+    this.hills.insertAdjacentHTML('beforebegin', `<div class="grow-sky">${grow.sky}</div>`);
+    this.hills.insertAdjacentHTML('beforeend', grow.ground + friendsHTML(this.rec.friends));
+    if (grow.fresh.length) this.grew(grow.fresh);
     this.field = new BubbleField(this.scene, {
       big: (p.grade ?? 1) < 0, theme, onPop: (n) => this.counted(n),
       pickFriend: (gold) => pickFriend(this.rec.friends, { gold }), onFriend: (e) => this.freed(e),
@@ -69,16 +81,34 @@ export class Balloons extends Skin {
     fitLabels(this.stage);
   }
 
-  // A friend freed from a bubble joins the album; a new one gets a cheer.
+  // A friend freed from a bubble joins the album; a new one gets a cheer and jumps onto the hills,
+  // one already there hops.
   freed(e) {
     const f = this.rec.friends;
     const isNew = !f[e];
     f[e] = (f[e] || 0) + 1;
+    const on = [...this.hills.querySelectorAll('.hf')].find((h) => h.dataset.e === e);
+    if (on) { on.classList.remove('hop', 'arrive'); void on.offsetWidth; on.classList.add('hop'); }
     if (isNew) {
       this.newFriends.push(e);
       this.toast(`<span class="bt-friend">${e}</span> New friend${rarityOf(e) === 2 ? ' (a rare one!)' : ''}!`, 1600);
+      const n = this.hills.querySelectorAll('.hf').length;
+      if (!on && n < SPOTS.length) this.hills.insertAdjacentHTML('beforeend', friendHTML(e, n, 'arrive'));
     }
     store.saveSoon();
+  }
+  // Something new came with a level: it arrives with a sparkle (css), said in the toast, once.
+  grew(fresh) {
+    const seen = (this.rec.sceneSeen ||= []);
+    for (const id of fresh) if (!seen.includes(id)) seen.push(id);
+    store.saveSoon();
+    if (fresh.includes('rainbow')) this.scene.querySelector('.sky-arc')?.classList.add('arrive');
+    const one = fresh.length === 1 ? GROW_SAY[fresh[0]] : null;
+    setTimeout(() => {
+      if (this.w.aborted) return;
+      sfx.star();
+      this.toast(one ? `✨ ${one} came to your hills!` : '✨ Your hills grew!', 3200);
+    }, 900);
   }
   toast(html, ms = 1600) {
     const t = this.stage.querySelector('.bub-toast');
@@ -92,7 +122,7 @@ export class Balloons extends Skin {
   }
   // 🎨: the bubble themes, with the locked ones showing how many stars they need
   pickTheme() {
-    if (this.scene.querySelector('.bub-sheet')) return;
+    if (this.stage.querySelector('.bub-sheet')) return;
     const p = this.player || { stars: 0 };
     const sheet = document.createElement('div');
     sheet.className = 'bub-sheet';
@@ -100,7 +130,7 @@ export class Balloons extends Skin {
       const open = themesFor(p.stars, this.rec).includes(t);
       return `<button class="bs-theme th-${t.id}${t.id === this.rec.theme ? ' on' : ''}" data-id="${t.id}" ${open ? '' : 'disabled'}><span>${open ? t.icon : '🔒'}</span><b>${esc(t.name)}</b>${open ? '' : `<small>${t.team ? '🤝 team prize' : `⭐ ${t.stars}`}</small>`}</button>`;
     }).join('')}</div></div>`;
-    this.scene.appendChild(sheet);
+    this.stage.appendChild(sheet); // the stage, not the scene: with the answers docked the scene is short
     sheet.addEventListener('click', (e) => {
       const b = e.target.closest('.bs-theme');
       if (b && !b.disabled) {
@@ -167,6 +197,13 @@ export class Balloons extends Skin {
       b.style.setProperty('--c', COLORS[Math.floor(Math.random() * COLORS.length)]);
       b.style.setProperty('--fill', '0.5');
       b.innerHTML = '<span class="b-body"></span><span class="b-knot"></span><span class="b-string"></span>';
+      b.addEventListener('pointerdown', () => { // not full yet: it wobbles (the answer fills it)
+        if (!b.classList.contains('pump') || b.classList.contains('flyaway')) return;
+        sfx.bump();
+        b.classList.remove('nudge');
+        void b.offsetWidth;
+        b.classList.add('nudge');
+      });
       this.layer.appendChild(b);
       this.pump = b;
       return;
@@ -187,7 +224,8 @@ export class Balloons extends Skin {
   }
 
   // A right answer given on a card or by spelling: the balloon that was filling up (or a surprise
-  // one) floats up and pops (a tap pops it sooner).
+  // one) floats up and waits for the child to pop it (a hand points after a moment). The user saw
+  // it pop by itself and asked why (2026-12-08); now it does only if nobody taps it for 9 seconds.
   async reward() {
     if (this.w.aborted) return;
     this.busy = true;
@@ -203,9 +241,11 @@ export class Balloons extends Skin {
     this.layer.appendChild(b);
     this.els = [b];
     await this.w.until((done) => {
-      const t = setTimeout(() => done(true), 1300);
-      b.addEventListener('click', () => { clearTimeout(t); done(true); }, { once: true });
+      const hint = setTimeout(() => b.classList.add('tap-me'), 1400);
+      const t = setTimeout(() => done(true), POP_WAIT);
+      b.addEventListener('click', () => { clearTimeout(hint); clearTimeout(t); done(true); }, { once: true });
     });
+    b.classList.remove('tap-me');
     await this.popOut(0);
   }
 
@@ -220,6 +260,13 @@ export class Balloons extends Skin {
       b.style.left = 5 + Math.random() * 90 + '%';
       b.style.setProperty('--d', k * 0.08 + 's');
       b.innerHTML = '<span class="b-body"></span><span class="b-knot"></span><span class="b-string"></span>';
+      b.addEventListener('pointerdown', () => {
+        if (b.classList.contains('popped')) return;
+        const c = centerIn(b.querySelector('.b-body'), this.scene);
+        b.classList.add('popped');
+        sfx.pop();
+        burst(this.fx, c.x, c.y, { n: 8, spread: 50 });
+      });
       this.layer.appendChild(b);
     }
     const n = this.field.total;
