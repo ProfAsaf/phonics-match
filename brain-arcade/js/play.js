@@ -27,15 +27,7 @@ import { PER_TURNS, partyPlayer } from './together.js';
 
 export { sayTextOf };
 
-function autoSay(item, player) {
-  if (item.listen) return true;
-  const mode = player.settings?.readAloud || 'auto';
-  if (mode === 'tap') return false;
-  if (mode === 'always') return true;
-  const lvl = E.readingLevel(player);
-  if (item.readingTest) return lvl < 1.0; // only the instruction, for early readers
-  return lvl < Math.min(item.autoSayLevel ?? 2.0, 3.0);
-}
+const { autoSay } = E; // is a question read aloud without a tap (engine.js)
 
 export async function runRound(root, { player, players = null, subject, game, placement = null, onExit, onDone }) {
   const settings = store.settings;

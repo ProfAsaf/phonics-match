@@ -3,7 +3,8 @@
 // (voice-clips.js) and listed in audio/clips.json. Anything without a clip (math with random
 // numbers, a child's name) uses the device's own voice (Web Speech API). On iPads and iPhones Safari
 // often offers web pages only the basic voices, whatever else is downloaded, hence the clips.
-import { clipKey, normalize } from './voice-clips.js';
+// Either voice says a line as speakable() words it (voice-clips.js): "3/4" is "three fourths".
+import { clipKey, normalize, speakable } from './voice-clips.js';
 
 const synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
 const PREFERRED = ['Samantha (Enhanced)', 'Ava (Premium)', 'Ava (Enhanced)', 'Zoe (Premium)', 'Zoe (Enhanced)', 'Noelle (Enhanced)', 'Allison (Enhanced)', 'Susan (Enhanced)', 'Nicky (Enhanced)',
@@ -166,7 +167,7 @@ function device(text, r, my, wasBusy) {
   return new Promise((resolve) => {
     let done = false;
     const finish = () => { if (!done) { done = true; resolve(); } };
-    const u = new SpeechSynthesisUtterance(text);
+    const u = new SpeechSynthesisUtterance(speakable(text));
     if (!voice) voice = chooseVoice();
     if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-US';
     u.rate = r;

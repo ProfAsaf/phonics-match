@@ -524,6 +524,7 @@ const oa = [
       const t = lerpT(b, -0.7, 3.6);
       if (t < 0.19) {
         const sets = [['🍎', '🍌', '🍇'], ['🔴', '🔵', '🟡'], ['⭐', '🌙', '☀️'], ['🐶', '🐱', '🐭'], ['🚗', '🚌', '🚲'], ['🟥', '🟦', '🟩']];
+        const named = { '🍎': 'apple', '🍌': 'banana', '🍇': 'grapes', '🔴': 'red', '🔵': 'blue', '🟡': 'yellow', '⭐': 'star', '🌙': 'moon', '☀️': 'sun', '🐶': 'dog', '🐱': 'cat', '🐭': 'mouse', '🚗': 'car', '🚌': 'bus', '🚲': 'bike', '🟥': 'red', '🟦': 'blue', '🟩': 'green' };
         const set = shuffle(rng, pick(rng, sets));
         const units = t < 0.08 ? ['AB'] : ['AB', 'AAB', 'ABB', 'ABC', 'AABB'];
         const unit = pick(rng, units).split('').map((ch) => set['ABC'.indexOf(ch)]);
@@ -533,7 +534,7 @@ const oa = [
         const opts = [...new Set([ans, ...set])].slice(0, 3);
         return {
           prompt: 'What comes next?', say: 'What comes next in the pattern?', visual: { html: S.seqHTML([...seq, '?']) },
-          options: opts.map((e) => ({ label: '', emoji: e })), why: `The pattern repeats: ${unit.join(' ')}.`, key: `pt${seq.join('')}`,
+          options: opts.map((e) => ({ label: '', emoji: e })), why: `The pattern repeats: ${unit.join(' ')}.`, whySay: `The pattern repeats: ${unit.map((e) => named[e]).join(', ')}.`, key: `pt${seq.join('')}`,
         };
       }
       let step, start, n = 4, kind = 'next';
@@ -615,7 +616,7 @@ const nbt = [
         return {
           prompt: `${fmtN(a)} ○ ${fmtN(c)}`, say: `Which symbol goes in the circle? ${fmtN(a)}, ${fmtN(c)}.`,
           options: [{ label: sym, say: say[sym] }, ...['>', '<', '='].filter((x) => x !== sym).map((x) => ({ label: x, say: say[x] }))],
-          why: a === c ? 'They are the same number, so use =.' : `${fmtN(a)} ${say[sym]} ${fmtN(c)}. The open side faces the bigger number.`, key: `cs${a}-${c}`,
+          why: a === c ? 'They are the same number, so use =.' : `${fmtN(a)} ${say[sym]} ${fmtN(c)}. The open side faces the bigger number.`, ...(a === c ? { whySay: 'They are the same number, so the sign is equals.' } : {}), key: `cs${a}-${c}`,
         };
       }
       const base = String(randDigits(rng, digits)).split('');
@@ -942,7 +943,7 @@ const nf = [
       const t = lerpT(b, 4.2, 5.0);
       if (t < 0.5) {
         const k = int(rng, 1, 9);
-        return { prompt: `Which decimal equals ${k}/10?`, say: `Which decimal equals ${fracSay(k, 10)}?`, options: [{ label: `0.${k}` }, { label: `0.0${k}` }, { label: `${k}.10` }, { label: `${k}.0` }], why: `${k} tenths is written 0.${k}.`, key: `dc${k}` };
+        return { prompt: `Which decimal equals ${k}/10?`, say: `Which decimal equals ${fracSay(k, 10)}?`, options: [{ label: `0.${k}` }, { label: `0.0${k}` }, { label: `${k}.10` }, { label: `${k}.0` }], why: `${k} tenth${k === 1 ? '' : 's'} is written 0.${k}.`, key: `dc${k}` };
       }
       const a = int(rng, 11, 89) / 100, c = int(rng, 1, 9) / 10;
       if (Math.abs(a - c) < 0.001) return this.gen(b, rng);
@@ -1117,7 +1118,7 @@ const md = [
       let i = int(rng, 0, k - 1);
       let j = (i + int(rng, 1, k - 1)) % k;
       const q = t < 0.2 ? pick(rng, ['count', 'most']) : t < 0.45 ? pick(rng, ['count', 'most', 'least', 'more']) : pick(rng, ['more', 'total', 'count', 'more']);
-      if (q === 'count') return { prompt: `How many ${cats[i][1]}?`, say: `Look at the graph. How many ${cats[i][1]} are there?`, autoSayLevel: 9, visual, options: numItem(rng, vals[i], [...vals.filter((v, x) => x !== i), vals[i] + scale, vals[i] - scale], 4, { min: 0 }), sortOptions: true, why: `The ${cats[i][0]} row shows ${vals[i]}.`, key: `gc${th.title}${vals}${i}` };
+      if (q === 'count') return { prompt: `How many ${cats[i][1]}?`, say: `Look at the graph. How many ${cats[i][1]} are there?`, autoSayLevel: 9, visual, options: numItem(rng, vals[i], [...vals.filter((v, x) => x !== i), vals[i] + scale, vals[i] - scale], 4, { min: 0 }), sortOptions: true, why: `The ${cats[i][0]} row shows ${vals[i]}.`, whySay: `The ${cats[i][1]} row shows ${vals[i]}.`, key: `gc${th.title}${vals}${i}` };
       if (q === 'most' || q === 'least') {
         const target = q === 'most' ? Math.max(...vals) : Math.min(...vals), ti = vals.indexOf(target);
         return { prompt: `Which has the ${q}?`, say: `Look at the graph. Which one has the ${q}?`, visual, options: [cats[ti], ...cats.filter((_, x) => x !== ti)].map(([e]) => ({ label: '', emoji: e })), why: `${cats[ti][1][0].toUpperCase() + cats[ti][1].slice(1)}: ${target}. That is the ${q === 'most' ? 'biggest' : 'smallest'} number.`, key: `gm${th.title}${vals}${q}` };

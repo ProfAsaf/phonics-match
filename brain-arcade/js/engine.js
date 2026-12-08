@@ -4,11 +4,12 @@ import { SUBJECTS, STRANDS, SKILL, skillsOf, strandImportance, skillWeight } fro
 import { milestonesFor } from './gen/reading.js';
 import * as M from './model.js';
 import { expectedNow, schoolYearFraction } from './scale.js';
-import { shuffle, weighted, normal, pick } from './rng.js';
+import { shuffle, weighted, normal, pick, seeded } from './rng.js';
 import { learn, recordMastery, factsOf } from './growth.js';
 import { typingFor, asDigits } from './typing.js';
 import { noteMiss, noteReview, takeReview, fromSnapshot } from './review.js';
 import { FACT_SKILLS, chooseFact, isCurrent } from './facts.js';
+import { POOLED, fromPool } from './pools.js';
 
 const DAY = 86400000;
 const STATUS_OFFSET = { above: 0.5, at: 0.1, below: -0.4, wellbelow: -0.9 };
@@ -110,6 +111,19 @@ export function readingLevel(player) {
   ensureSubject(player, 'reading');
   const p = strandInfo(player, 'phonics'), s = strandInfo(player, 'sight');
   return Math.min(p.mean, s.mean);
+}
+
+// Is a question read aloud without a tap? A listening question always; otherwise as the child's
+// setting says, and in "auto" when the child reads below the question's own level (its
+// autoSayLevel, 2.0 unless it says, and never past 3rd grade).
+export function autoSay(item, player) {
+  if (item.listen) return true;
+  const mode = player.settings?.readAloud || 'auto';
+  if (mode === 'tap') return false;
+  if (mode === 'always') return true;
+  const lvl = readingLevel(player);
+  if (item.readingTest) return lvl < 1.0; // only the instruction, for early readers
+  return lvl < Math.min(item.autoSayLevel ?? 2.0, 3.0);
 }
 
 // ---------------------------------------------------------------- placement
@@ -328,6 +342,11 @@ export function nextItem(sess) {
       for (let k = 0; k < 4 && !made; k++) {
         const it = skill.gen(fact ? fact.b : bb, sess.rng, { recent: seen, player: sess.player, fact, level: strandInfo(sess.player, strandId).mean });
         if (it && !(sess.keys.has(it.key) && k < 3)) made = it;
+      }
+      // big-number math the child will hear read aloud: from the recorded set instead (pools.js)
+      if (made && !fact && POOLED.has(skill.id) && sess.settings?.natural !== false) {
+        ensureSubject(sess.player, 'reading', sess.started); // (dated by the round, as simulations need)
+        if (autoSay(made, sess.player)) made = fromPool(skill, bb, seeded((sess.started + 7919 * sess.i + attempt) >>> 0), seen) || made; // its own luck, so the round's stays as it was
       }
       if (made && typed) made = asDigits(made);
       if (made) {

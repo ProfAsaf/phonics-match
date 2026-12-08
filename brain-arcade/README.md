@@ -154,14 +154,17 @@ Questions, instructions and the games' lines are read aloud in a natural voice r
   - every reading question;
   - every question in the Pre-K and kindergarten skills;
   - math skills with up to 300 different questions;
+  - every math fact the practice can ask (from the growth grid), in either order: 3 + 9 as well as 9 + 3;
   - the listening stories, praise and instructions;
-  - every line the pet monster, the rocket's alien friends and chess say.
-
+  - every line the pet monster, the rocket's alien friends and chess say;
+  - the hint after a first miss and the explanation after a second, for the same questions, and every step of the worked examples;
   - every word of the Read to me stories on its own (for the missed words), and the words of Blend it and Sound boxes.
 
-  That's about 12,500 clips and roughly 120 MB.
-- **Bigger math sets fall back to the device voice.** These are math with big random numbers, word problems, and skills with thousands of different questions, such as division facts. Lines with a child's name do too; names are never recorded.
-- **Clip names** are a hash of exactly what is said (`js/voice-clips.js`), and `audio/clips.json` lists them. A line is spoken from clips only when every part of it has one, so a sentence never switches voices halfway.
+  That's about 34,100 clips and roughly 398 MB, with the fixed math sets below.
+- **Big-number math comes from fixed sets when it's read aloud.** Math with big random numbers and word problems has millions of possible questions, too many to record. A child who hears the questions read aloud (a young reader, with the natural voice on) gets those 15 skills from fixed sets instead (`js/pools.js`): 24 questions at each tenth of a grade up to 4th grade, the same every time and all recorded with their hints and explanations (about 7,200 of the clips). A child who reads the questions alone keeps the endless variety. Level checks find the same levels either way (`test/pools.test.mjs`).
+- **What still uses the device voice:** big-number math past 4th grade read aloud, the rarer explanations of the biggest math sets, and lines with a child's name (names are never recorded).
+- **Said the way a teacher says it.** Both voices are given words, not the symbols on the screen (`speakable()` in `js/voice-clips.js`): 3/4 is "three fourths", 8:00 "8 o'clock" and 9:05 "9 oh 5", $1.25 "1 dollar and 25 cents", 26 in. "26 inches", 0.5 "0 point 5", × ÷ − = < > as words, and a ? or ___ standing for a number is "blank". Left alone, the voice model says "three slash four" and "eight zero zero". Words spelled one way but said two ways are respelled for the voice: "read" after he, she, Mom or Dad is "red" (unless it follows did, can, to...), "live" is "liv" (bees live in a hive), and "lives" before a place is "livz". `node --test test/speakable.test.mjs` checks these.
+- **Clip names** are a hash of exactly what is said (those words), and `audio/clips.json` lists them. So changing what a line says records again just that line, and lines that say the same thing share a clip. A line is spoken from clips only when every part of it has one, so a sentence never switches voices halfway.
 - **On the device,** a clip is kept for offline use once it has played.
 - **Grown-ups → Settings** has a "Natural recorded voice" switch, and the device voice used for everything else.
 
@@ -171,7 +174,7 @@ To record after changing questions or lines (it records only what's missing, the
 node tools/make-voices.mjs           # --list to count, --limit 40 to try, --prune to delete unused clips
 ```
 
-The voice model is Phonics Match's (set up once with `node ../phonics/tools/make-voices.mjs --setup`). `tools/speech-catalog.mjs` decides what to record; all the spoken lines other than questions live in `js/lines.js`.
+The voice model is Phonics Match's (set up once with `node ../phonics/tools/make-voices.mjs --setup`). `tools/speech-catalog.mjs` decides what to record; all the spoken lines other than questions live in `js/lines.js`. To see how much of what children hear comes from the recorded voice, `node tools/voice-audit.mjs` plays 60 rounds as a Pre-K child, a 1st grader who is ahead in math and behind in reading, and a 3rd grader, the way the play screen speaks, and counts the lines by kind (`--list 20` shows the device-voice lines heard most).
 
 ## Chess
 
