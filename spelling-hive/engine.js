@@ -110,15 +110,22 @@ E.streak = function(){
 E.dueList = () => S.list.filter(E.isDue).sort((a, b) => (E.p(a).due < E.p(b).due ? -1 : E.p(a).due > E.p(b).due ? 1 : E.p(a).b - E.p(b).b));
 E.newList = () => S.list.filter(w => E.status(w) === "new");
 
-/* Learn the words: she goes through every word once, in list order and E.SET at a time (the voice says it, spells it,
-   says it again and reads its memory trick; then she spells it covered), before rounds test her with no help.
-   p.tg is the day she learned it. While words are left (and the parent setting is on), new words come only this way. */
+/* Learn the words: she goes through every word once, in list order, as many at a sitting as she likes (the voice says
+   it, spells it, says it again and reads its funny trick; then she spells it covered), before rounds test her with no
+   help. p.tg is the day she learned it. A word she skips (p.sk, when) goes to the end of the line, still to learn.
+   While words are left (and the parent setting is on), new words come only this way. E.SET: a break is suggested
+   after every E.SET words. */
 E.SET = 10;
-E.teachList = () => S.list.filter(w => !(E.p(w) || {}).tg);
+E.teachList = function(){
+  const L = S.list.filter(w => !(E.p(w) || {}).tg), sk = w => (E.p(w) || {}).sk || 0;
+  return L.filter(w => !sk(w)).concat(L.filter(sk).sort((a, b) => sk(a) - sk(b)));
+};
 E.learnFirst = () => S.settings.teach !== false && E.teachList().length > 0;
+E.skip = function(w){ const p = E.ensure(w); p.sk = Date.now(); p.t = Date.now(); E.save(); };
 E.taught = function(w){
   E.markIntroduced(w);
   const p = E.ensure(w), today = E.today();
+  delete p.sk;
   if (!p.tg) { p.tg = today; const L = S.log[today] || (S.log[today] = {a: 0, c: 0, nw: 0, m: 0}); L.tg = (L.tg || 0) + 1; }
   if (!p.b) p.b = 1;
   if (!p.due) p.due = today;   // ready for her next round
@@ -145,7 +152,7 @@ E.buildSession = function(kind, words){
     return out;
   };
   const lf = E.learnFirst();
-  if (kind === "teach" || (kind === "learn" && lf)) return (words || E.teachList()).slice(0, E.SET).map(w => ({w, k: "teach"}));
+  if (kind === "teach" || (kind === "learn" && lf)) return (words || E.teachList()).map(w => ({w, k: "teach"}));   // she stops when she likes
   if (E.cram() && (kind === "daily" || kind === "learn")) {
     // a round: words to practice mixed with quick checks of words not checked yet (none while she is learning them first)
     const R = E.round(), due = kind === "daily" ? E.dueList().slice(0, E.newList().length && !lf ? 15 : R) : [];

@@ -80,12 +80,12 @@ U.views.home = function(){
     ? (dueN ? dueN + " to practice" : "") + (dueN && chk ? " · " : "") + (chk ? chk + " quick checks" : "") + " · about " + mins + " min"
     : (due ? due + " to review" : "") + (due && newToday ? " · " : "") + (newToday ? newToday + " new" : "") + " · about " + mins + " min";
   const pc = E.planCounts(), teach = S.settings.teach !== false, tl = E.teachList().length, lf = teach && tl > 0, learned = S.list.length - tl;
-  const pace = E.teachToday(), setN = Math.min(E.SET, tl), tested = S.list.filter(w => (E.p(w) || {}).n).length;
+  const pace = E.teachToday(), tested = S.list.filter(w => (E.p(w) || {}).n).length;
   const shaky = S.list.filter(w => { const p = E.p(w); return p && p.n && p.b <= 1; }).length;
   const plan = !cram ? "" : '<div class="plan"><b>' + (d === 0 ? "Bee day! Practice the shaky words, then relax." : "Bee plan: " + d + " day" + (d === 1 ? "" : "s") + " to go") + "</b><ol>" +
     (teach
-      ? "<li" + (tl ? "" : ' class="done"') + ">Learn every word, " + E.SET + " at a time: she hears it spelled and hears a funny trick for it, then spells it herself." +
-        (tl && pace ? " <b>Today: " + (pace.left ? pace.left + " words</b> (" + Math.ceil(pace.left / E.SET) + " set" + (pace.left > E.SET ? "s" : "") + ", with a break between)." : "done!</b> More is fine if she's keen.") : "") + "</li>" +
+      ? "<li" + (tl ? "" : ' class="done"') + ">Learn every word: she hears it spelled and hears a funny trick for it, then spells it herself. She does as many as she likes, can skip a word for later, and can stop any time." +
+        (tl && pace ? " <b>Today: " + (pace.left ? pace.left + " words</b> (a short break every " + E.SET + " or so helps)." : "done!</b> More is fine if she's keen.") : "") + "</li>" +
         "<li>Then rounds: she spells each word with no help, " + E.round() + " at a time. Do rounds until it says all caught up. Missed words come back in the next round.</li>"
       : "<li" + (pc.unchecked ? "" : ' class="done"') + ">Check every word, " + E.round() + " at a time (about " + Math.ceil(S.list.length / E.round()) + " rounds). A word she spells right is done until one final check.</li>" +
         "<li>Each day, do rounds until it says all caught up, with breaks between. Missed words come back in the next round.</li>") +
@@ -93,7 +93,7 @@ U.views.home = function(){
     '<p class="small muted">' + (teach ? learned + " of " + S.list.length + " learned" + (tested ? " · tested " + tested + " · " + shaky + " to practice" : "")
       : pc.checked + " of " + S.list.length + " checked · knew " + pc.knew + " · practicing " + pc.practicing + (pc.learned ? " · learned " + pc.learned : "")) + "</p></div>";
   const go = lf
-    ? '<button class="go" data-act="teach"><b>Learn the words</b><span>' + (learned ? learned + " of " + S.list.length + " learned · next " + setN : S.list.length + " words, " + E.SET + " at a time") + " · about " + Math.max(3, Math.round(setN * 0.75)) + " min</span></button>"
+    ? '<button class="go" data-act="teach"><b>Learn the words</b><span>' + (learned ? learned + " of " + S.list.length + " learned · " + tl + " to go" : S.list.length + " words") + " · as many as you like</span></button>"
     : '<button class="go" data-act="daily"><b>' + (!items ? "Bonus practice" : cram ? "Start a round" : "Start today's practice") + "</b><span>" + esc(sub) + "</span></button>";
   const mode = S.settings.answer;
   app.innerHTML = '<div class="top"><h1>Hi, ' + esc(U.name()) + "!</h1>" +
@@ -183,19 +183,21 @@ let X = null; // the running session
 U.startSession = function(kind, words, label){
   const q = E.buildSession(kind, words);
   if (!q.length) { U.toast(kind === "teach" ? "Every word is learned!" : kind === "learn" ? "No new words left. Great job!" : "No words to practice yet"); return; }
-  X = U.X = {q, i: 0, kind, label: label || (kind === "teach" ? "Learn the words" : kind === "learn" ? "Learn new words" : "Practice"), t0: Date.now(), seen: new Set(), first: 0, firstOk: 0, fixed: [], missed: new Set(), mastered: [], extra: {}, taught: []};
+  X = U.X = {q, i: 0, kind, label: label || (kind === "teach" ? "Learn the words" : kind === "learn" ? "Learn new words" : "Practice"), t0: Date.now(), seen: new Set(), first: 0, firstOk: 0, fixed: [], missed: new Set(), mastered: [], extra: {}, taught: [], skipped: [],
+    overall: kind === "teach" && !words};   // Learn the words: the bar shows words learned out of the whole list
   U.view = "session"; next(true);
 };
 A.daily = () => U.startSession("daily");
 A.learn = () => U.startSession("learn");
 A.teach = () => U.startSession("teach");
-A.reteach = () => { const t = E.trickyList(), rest = S.list.filter(w => !t.includes(w)).sort((a, b) => ((E.p(a) || {}).b || 0) - ((E.p(b) || {}).b || 0)); U.startSession("teach", t.concat(rest).slice(0, E.SET), "Learn again"); };
+A.reteach = () => { const t = E.trickyList(), rest = S.list.filter(w => !t.includes(w)).sort((a, b) => ((E.p(a) || {}).b || 0) - ((E.p(b) || {}).b || 0)); U.startSession("teach", t.concat(rest), "Learn again"); };
 A.tricky = () => { const t = E.trickyList(); if (!t.length) { U.toast("No tricky words right now. Nice!"); return; } U.startSession("custom", t.slice(0, S.settings.sessionSize), "Tricky words"); };
 A.quit = () => finish(true);
 
 function frame(body, withKbd){
-  const total = X.q.length, pct = Math.round(X.i / Math.max(1, total) * 100);
-  app.innerHTML = '<div class="sess"><div class="sbar"><button class="iconbtn" data-act="quit" aria-label="Stop and see results">' + I.close + '</button><div class="prog" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div><b class="small">' + Math.min(X.i + 1, total) + " / " + total + "</b></div>" +
+  const N = S.list.length, learned = N - E.teachList().length, total = X.q.length;
+  const pct = Math.round((X.overall ? learned / Math.max(1, N) : X.i / Math.max(1, total)) * 100);
+  app.innerHTML = '<div class="sess"><div class="sbar"><button class="iconbtn" data-act="quit" aria-label="Stop and see results">' + I.close + '</button><div class="prog" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div><b class="small">' + (X.overall ? learned + " / " + N + " learned" : Math.min(X.i + 1, total) + " / " + total) + "</b></div>" +
     '<div class="stage">' + body + "</div>" + (withKbd ? U.kbdHTML() : "") + "</div>";
 }
 function next(firstCall){
@@ -245,11 +247,12 @@ function teachCard(w, typed){
     '<div class="tools mt"><button class="tool" data-act="kAll">' + I.speaker + 'Hear it all</button><button class="tool" data-act="kSpell">' + I.abc + "Spell it</button>" +
     (info.fun ? '<button class="tool" data-act="kFun">' + I.smile + "Funny trick</button>" : "") +
     (info.tip ? '<button class="tool" data-act="kTip">' + I.bulb + (info.fun ? "How it works" : "Trick") + "</button>" : "") + "</div>" +
-    '<div class="row mt" style="justify-content:center"><button class="btn dark turn" id="kGo" data-act="kGo">' + (miss ? "Try again" : "My turn!") + "</button></div></div>");
+    '<div class="row mt" style="justify-content:center"><button class="btn dark turn" id="kGo" data-act="kGo">' + (miss ? "Try again" : "My turn!") + "</button>" +
+    (X.kind === "teach" ? '<button class="btn" data-act="kSkip">Skip</button>' : "") + "</div></div>");
   const ready = () => { const b = document.getElementById("kGo"); if (b) b.classList.add("ready"); };
   A.kAll = () => teachTalk(info, "spell fun turn", ready); A.kSpell = () => teachTalk(info, "spell");
   A.kFun = () => teachTalk(info, "fun"); A.kTip = () => teachTalk(info, "tip");
-  A.kGo = () => { E.hush(); teachTry(w); };
+  A.kGo = () => { E.hush(); teachTry(w); }; A.kSkip = () => skipWord(w);
   U.enterAct = A.kGo;
   // a first slip hears the funny trick again, since it holds the hard part; a second just hears the spelling
   if (S.settings.autoSay) teachTalk(info, !miss ? "spell fun turn" : it.tries > 1 ? "spell" : "spell fun", ready); else ready();
@@ -258,8 +261,8 @@ function teachTry(w){
   const info = E.info(w), it = X.q[X.i], mode = S.settings.answer, copy = it.tries >= 2;
   const top = copy ? '<p class="center muted">Copy it while you look at it.</p><div class="big-word word">' + U.wordHTML(info.w, info.hard) + "</div>"
     : '<div class="cover">' + (mode === "type" ? "Covered! Spell it from memory." : mode === "paper" ? "Covered! Write it on paper." : "Covered! Spell it out loud.") + "</div>";
-  const hear = '<div class="tools mt"><button class="tool" data-act="kSay">' + I.speaker + "Hear it</button></div>";
-  A.kSay = () => E.sayWord(info.w);
+  const hear = '<div class="tools mt"><button class="tool" data-act="kSay">' + I.speaker + "Hear it</button>" + (X.kind === "teach" ? '<button class="tool" data-act="kSkip">Skip</button>' : "") + "</div>";
+  A.kSay = () => E.sayWord(info.w); A.kSkip = () => skipWord(w);
   if (mode === "type") {
     frame('<div class="card center">' + top + hear + "</div>" + U.ansHTML(), true);
     U.startTyping(v => { if (v.toLowerCase() === info.w.toLowerCase()) teachDone(w); else { E.beep("bad"); it.tries++; teachCard(w, v); } });
@@ -279,14 +282,26 @@ function teachCheck(w){
 }
 function teachDone(w){
   const info = E.info(w), it = X.q[X.i];
-  E.hush(); E.taught(w); E.beep("good");
+  E.hush(); E.taught(w);
   if (!X.taught.includes(info.w)) X.taught.push(info.w);
-  const last = X.i + 1 >= X.q.length;
+  const last = X.i + 1 >= X.q.length, n = X.taught.length, pause = !last && n % E.SET === 0;   // a break is suggested every E.SET words
+  E.beep(pause ? "great" : "good");
   frame('<div class="card center"><p class="verdict good pop">' + (it.tries ? "You got it!" : ["Yes!", "Perfect!", "You got it!", "Nailed it!", "Super speller!"][Math.floor(Math.random() * 5)]) + "</p>" +
     '<div class="big-word word">' + U.wordHTML(info.w, []) + "</div>" +
     '<p class="muted mt">' + (S.list.length - E.teachList().length) + " of " + S.list.length + " words learned</p>" +
-    '<div class="row mt" style="justify-content:center"><button class="btn pri turn" data-act="next">' + (last ? "Finish" : "Next word") + "</button></div></div>");
+    (pause ? "<p><b>That's " + n + " words this time!</b> Keep going, or take a little break and come back.</p>" : "") +
+    '<div class="row mt" style="justify-content:center"><button class="btn pri turn" data-act="next">' + (last ? "Finish" : "Next word") + "</button>" +
+    (last ? "" : '<button class="btn" data-act="quit">Done for now</button>') + "</div></div>");
   A.next = () => next(); U.enterAct = A.next;
+}
+/* Learn: not now. A word she hasn't learned goes to the end of the line (E.skip) and comes back after the others. */
+function skipWord(w){
+  const info = E.info(w);
+  E.hush();
+  if (!(E.p(w) || {}).tg) E.skip(w);
+  if (!X.skipped.includes(info.w)) X.skipped.push(info.w);
+  U.toast("Skipped! It comes back later.");
+  next();
 }
 
 /* TEST: hear it, spell it */
@@ -387,16 +402,17 @@ function finish(early){
   X = U.X = null;
 }
 function finishTeach(early){
-  const ms = Date.now() - X.t0, got = X.taught, left = E.teachList().length, N = S.list.length, pace = E.teachToday(), nextN = Math.min(E.SET, left);
+  const ms = Date.now() - X.t0, got = X.taught, skipped = X.skipped.filter(w => !got.includes(w)), left = E.teachList().length, N = S.list.length, pace = E.teachToday();
   E.addMinutes(ms);
   if (got.length) E.beep("great");
   U.inp = null;
   app.innerHTML = U.top(X.label) + '<main><div class="card" style="margin:0 auto"><h2>' + (got.length ? (early ? "Nice work! " : "Great job, " + esc(U.name()) + "! ") + "You learned " + got.length + (got.length === 1 ? " word." : " words.") : "Come back when you're ready!") + "</h2>" +
     '<div class="stats"><div class="stat"><b>' + (N - left) + " / " + N + '</b><span>words learned</span></div><div class="stat"><b>' + Math.max(1, Math.round(ms / 60000)) + ' min</b><span>this time</span></div><div class="stat"><b>' + E.streak() + "</b><span>day streak</span></div></div>" +
     (got.length ? '<p><b>Just learned:</b> <span class="word">' + got.map(esc).join(", ") + "</span></p>" : "") +
-    (left ? '<p class="muted">' + (pace ? (pace.left ? "Today's goal: " + pace.left + " more. " : "That's today's goal done! ") : "") + "Take a short break, then learn the next " + nextN + ".</p>"
+    (skipped.length ? '<p><b>Skipped for later:</b> <span class="word">' + skipped.map(esc).join(", ") + "</span></p>" : "") +
+    (left ? '<p class="muted">' + (pace ? (pace.left ? "Today's goal: " + pace.left + " more. " : "That's today's goal done! ") : "") + left + (left === 1 ? " word" : " words") + " left to learn. Take a short break, then keep going whenever you like.</p>"
       : '<p><b>You learned every word!</b> Next come rounds: you spell each word with no help, and any you miss come back in the next round.</p>') +
-    '<div class="row mt">' + (left ? '<button class="btn pri" data-act="teach">Learn the next ' + nextN + "</button>" : '<button class="btn pri" data-act="daily">Start a round</button>') +
+    '<div class="row mt">' + (left ? '<button class="btn pri" data-act="teach">Keep learning</button>' : '<button class="btn pri" data-act="daily">Start a round</button>') +
     '<button class="btn dark" data-act="home">Back to the hive</button></div></div></main>';
   X = U.X = null;
 }

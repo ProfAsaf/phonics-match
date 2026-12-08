@@ -6,7 +6,7 @@
    only spelling-hive-* ones are touched here. Bump CACHE (v2 -> v3 -> ...) when the file list changes, and AUDIO
    (with AUDIO_CACHE in engine.js) when the lines are recorded again: a clip keeps its name when its words stay the
    same, so without a new AUDIO a device would keep playing the copy it saved. */
-const CACHE = 'spelling-hive-v5';   // v5: funny memory tricks (words.js, engine.js, ui.js, views.js, index.html)
+const CACHE = 'spelling-hive-v6';   // v6: Learn runs as long as she likes, with Skip (engine.js, ui.js)
 const AUDIO = 'spelling-hive-audio-2';
 const CORE = ['./', './index.html', './words.js', './rules.js', './engine.js', './ui.js', './views.js', './manifest.webmanifest',
   './audio/clips.json', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png',
