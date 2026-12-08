@@ -20,6 +20,10 @@ export const sayTextOf = (item) => sayPartsOf(item).join(' ');
 export const PRAISE = ['Yes!', 'Great job!', 'You got it!', 'Awesome!', 'Nice!', 'Super!', 'Way to go!'];
 export const SECOND_TRY = 'Yes! You got it.';
 export const TRY_AGAIN = 'Try again!';
+// An answer faster than the words could be read (play.js) isn't counted: read first.
+export const FAST = { story: 'Read the story first, then pick your answer.', question: 'Read the question and every answer first.' };
+// Pre-K and kindergarten, the first counting question of a round (play.js): counting pictures can be tapped.
+export const COUNT_TIP = 'Tap each one as you count.';
 
 // ---- kid screens
 export const hiPickGame = (name) => `Hi ${name}! Pick a game.`; // has the child's name, so it is never recorded
@@ -42,6 +46,21 @@ export const SCORES = {
 export const TREASURE = { chest: 'A treasure chest! Tap it to open it.', found: 'You found a treasure!' };
 export const GARDEN_NEW = 'Something new is in the family garden!';
 export const BALLOON = { newTheme: 'You unlocked new bubbles!' };
+// the gift box on the home screen (gifts.js); the unlocks' own lines are in milestones.js
+export const GIFTS = {
+  box: 'You have presents! Tap the present to open them.',
+  open: 'Tap the present!',
+  monster: 'New things for your monster!',
+  board: 'A new chess board!',
+  next: 'Keep learning! Every new thing you learn brings you closer to a surprise.',
+};
+// the end of a session (two rounds, then reading: the educator's review) and real books
+export const SESSION = {
+  read: 'Great playing! Now it is time to read. Read a story to a grown-up, or read a book together.',
+  readBook: 'Great playing! Now it is time to read a book with a grown-up.',
+  book: 'Did you read a book with a grown-up? Hooray! It goes on your bookshelf.',
+  shelf: 'Your book is on your bookshelf!',
+};
 export const TEAM = {
   day: 'Team day! You played as a team today, so everyone gets a team prize!',
   quest: 'Team quest done! Everyone gets a special prize!',
@@ -91,10 +110,23 @@ export const HINTS = {
   listen: 'Think back to the story. Tap the speaker to hear it again.',
 };
 
+// After a first miss on a passage question: the part of the text where the answer is lights up.
+export const LOOK = { shown: 'Look again at the part in yellow.', say: 'Look again at the part in yellow.' };
+
 // ---- playing together (together.js)
+// Turns are said by each child's picture ("Fox's turn!"), since names are never recorded.
+export const AVATAR_NAMES = { '🦊': 'Fox', '🐼': 'Panda', '🐯': 'Tiger', '🦁': 'Lion', '🐸': 'Frog', '🐵': 'Monkey', '🐨': 'Koala', '🐧': 'Penguin', '🦄': 'Unicorn', '🐙': 'Octopus', '🦖': 'Dino', '🐶': 'Puppy', '🐱': 'Kitty', '🐰': 'Bunny', '🐻': 'Bear', '🐲': 'Dragon' };
 export const TOGETHER = {
   who: 'Who is playing together? Tap two or three of you.',
-  heart: '❤️ Teamwork! Right after the hint.', // shown, not said
+  game: 'Which game?',
+  turn: (avatar) => (AVATAR_NAMES[avatar] ? `${AVATAR_NAMES[avatar]}'s turn!` : 'Your turn!'),
+  yourTurn: 'your turn!', // shown under the name
+  help: 'Who can help? Tap your picture, and explain it in your own words.',
+  helpShown: 'Who can help?', // shown
+  justHint: 'Just the hint', // shown
+  explain: 'explain it in your own words:', // shown after the helper's name
+  noHint: 'How would you work it out?', // shown when a question has no hint of its own
+  heart: '❤️ Teamwork! A heart for you both.', // shown, not said
   done: 'Great teamwork!',
   prize: 'Everyone gets a team prize for playing together!',
 };
@@ -130,6 +162,9 @@ export const READ_ALOUD = {
   three: 'You read it three times! Great reading!',
   check: 'These are silly made-up words. Read each one the best you can.',
   first: 'Read to me first! Go and get a grown-up to listen to you read.',
+  talk: 'You read it three times! Now talk about the story with your grown-up.',
+  list: 'Read each word out loud to your grown-up.',
+  listAll: 'You read every word right!',
 };
 
 // ---- chess

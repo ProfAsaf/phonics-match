@@ -422,10 +422,11 @@ export function answer(sess, item, response, now = Date.now()) {
   // the child's collections (letters, facts, words, stories) for the growth page
   const learned = fresh ? learn(player, item, correct, sess, now) : [];
   if (learned.length) (sess.newFacts ||= []).push(...learned);
-  return { correct, scored: true, star };
+  // learnedNow: this answer made a fact solid (not just a story read), for a golden bubble
+  return { correct, scored: true, star, learnedNow: learned.some(([set]) => set !== 'stories') };
 }
 
-export const STICKER_EVERY = 12;
+export const STICKER_EVERY = 24; // halved in v24 (the designer's review: too many look-alike rewards)
 export function finishRound(sess, stickerPool, now = Date.now()) {
   const { player, subject } = sess;
   const sub = player.subjects[subject];
@@ -474,7 +475,7 @@ export function finishRound(sess, stickerPool, now = Date.now()) {
   while (player.stickers.length < due) {
     const left = stickerPool.filter((s) => !player.stickers.includes(s));
     if (!left.length) break;
-    const s = pick(sess.rng, left);
+    const s = pick(Math.random, left); // not the questions' generator: rewards never change which questions come
     player.stickers.push(s);
     newStickers.push(s);
   }

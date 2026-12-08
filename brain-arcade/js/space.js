@@ -94,8 +94,9 @@ export function addFuel(t, now = Date.now()) {
   t.fuel = 0;
   t.prev = t.leg;
   t.leg++;
-  // after the pretend planets comes deep space, once; then the pretend planets go round again
-  if (t.leg === DEEP && t.deep) { t.leg = PRETEND; t.lap++; }
+  // after the pretend planets comes deep space, once (when learning has opened it: deepOpen false keeps
+  // the rocket going round the pretend planets); then the pretend planets go round again
+  if (t.leg === DEEP && (t.deep || t.deepOpen === false)) { t.leg = PRETEND; t.lap++; }
   else if (t.leg >= STOPS.length) { t.deep = true; t.leg = PRETEND; t.lap++; }
   return { arrived: stop, friend };
 }

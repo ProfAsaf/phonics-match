@@ -9,8 +9,9 @@ import { sfx } from './sfx.js';
 const ABC = 'abcdefghijklmnopqrstuvwxyz'.split('');
 const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
 
-// host: the .spell panel. item: { input: 'digits' | 'letters', answerText, slots }. onSubmit(text).
-export function renderKeypad(host, item, { onSubmit }) {
+// host: the .spell panel. item: { input: 'digits' | 'letters', answerText, slots }. onSubmit(text);
+// onType(n): how many characters are typed now, after each key (the game watches them go in).
+export function renderKeypad(host, item, { onSubmit, onType = () => {} }) {
   const digits = item.input === 'digits';
   const ans = String(item.answerText);
   const slots = !!item.slots;
@@ -35,9 +36,10 @@ export function renderKeypad(host, item, { onSubmit }) {
     st.typed += k;
     sfx.tap();
     draw();
+    onType(st.typed.length);
     if (slots && st.typed.length === max) { lock(true); setTimeout(() => onSubmit(st.typed), 250); }
   }
-  function back() { if (st.locked) return; st.typed = st.typed.slice(0, -1); draw(); }
+  function back() { if (st.locked) return; st.typed = st.typed.slice(0, -1); draw(); onType(st.typed.length); }
   function submit() { if (st.locked || !st.typed.length) return; lock(true); onSubmit(st.typed); }
   host.querySelectorAll('.kp').forEach((b) => b.addEventListener('click', () => press(b.dataset.k)));
   host.querySelector('.undo').addEventListener('click', back);
@@ -61,6 +63,7 @@ export function renderKeypad(host, item, { onSubmit }) {
       st.typed = st.typed.slice(0, keep);
       lock(false);
       draw();
+      onType(st.typed.length);
     },
     // the right answer, in green (or as the reveal)
     show(cls) {

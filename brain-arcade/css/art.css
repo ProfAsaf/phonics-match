@@ -1,0 +1,270 @@
+/* The art pass: the four game scenes, the home tiles, the family garden and the sticker book, drawn
+   in the outlined style of the monster and the rocket (js/art.js draws; this file places and colours).
+   Loaded after app.css and overriding it where the two meet. Only transform and opacity animate,
+   and nothing moves for prefers-reduced-motion. */
+
+/* =========================================================== Balloon Pop: a landscape with depth */
+/* One drawing for every bubble theme: the th-* class on the scene sets the palette. */
+.scene.sky {
+  --sk1: #5db6f0; --sk2: #a8dcff; --sk3: #e6f6ff;
+  --mtn: #bfd2ee; --mtn-o: #98b0d8; --snow: #f7faff;
+  --far: #a9d8b0; --far-o: #86be92;
+  --mid: #8acb60; --mid-o: #5c9d40;
+  --near: #74c04a; --near2: #62ae3c; --near-o: #3f7f2a;
+  --leaf: #5cb85c; --leaf2: #3f9a46; --trunk: #9a6a3f; --bush: #6cc35a;
+  --petal: #fff; --petal2: #ffd43b;
+  --cloud: #fff; --cloud-o: #bcd8ef;
+  background: linear-gradient(var(--sk1) 0%, var(--sk2) 50%, var(--sk3) 100%);
+}
+.scene.sky.th-rainbow {
+  --sk1: #93c9ff; --sk2: #d3c6ff; --sk3: #ffe3f0;
+  --mtn: #cdbff2; --mtn-o: #a996e0; --snow: #fdfbff;
+  --far: #b6e4c6; --far-o: #91cba6; --mid: #9cd987; --mid-o: #6db05a;
+  --near: #8bcf6c; --near2: #77bd58; --near-o: #4b8a38;
+  --leaf: #ffa6cc; --leaf2: #f783ac; --bush: #9ad97c; --petal: #ffd6f0; --petal2: #fff3bf; --cloud-o: #cdc1f0;
+}
+.scene.sky.th-ocean {
+  --sk1: #66d2ef; --sk2: #2393dc; --sk3: #1764ad;
+  --mtn: #295f9c; --mtn-o: #1c4a80; --snow: #295f9c;
+  --far: #2c77a8; --far-o: #1f5d86; --mid: #2ea596; --mid-o: #1c7c70;
+  --near: #f2d58e; --near2: #e3bf6e; --near-o: #b38c3c;
+  --leaf: #3cc05a; --leaf2: #2b9a3f; --bush: #ff8a7a; --petal: #ffc9d2; --petal2: #fff;
+}
+.scene.sky.th-candy {
+  --sk1: #f47fb0; --sk2: #fcc2d7; --sk3: #fff0f6;
+  --mtn: #f8b6d5; --mtn-o: #e48fb8; --snow: #fff;
+  --far: #d9aaf2; --far-o: #bb86dc; --mid: #ffa2c6; --mid-o: #de6f9b;
+  --near: #b9f0d2; --near2: #95e0b8; --near-o: #4cab80;
+  --leaf: #ff6b9b; --leaf2: #fff; --bush: #ffd43b; --petal: #74c0fc; --petal2: #ffd43b;
+  --cloud: #fff0f7; --cloud-o: #f3b3d2;
+}
+.scene.sky.th-space {
+  --sk1: #100b2e; --sk2: #231a5a; --sk3: #3b2f82;
+  --mtn: #463a8a; --mtn-o: #2c2462; --snow: #6556ad;
+  --far: #5a4ca2; --far-o: #3a2f7e; --mid: #8274c7; --mid-o: #54449e;
+  --near: #a99cd8; --near2: #8e80c4; --near-o: #574a9c;
+  --leaf: #8ff0ff; --leaf2: #4dc3e6; --bush: #7a6cb8; --petal: #7d70ba; --petal2: #fff;
+}
+.scene.sky.th-jelly {
+  --sk1: #ffc48c; --sk2: #ffe2c2; --sk3: #fff4e6;
+  --mtn: #ffb7a5; --mtn-o: #ee8d7b; --snow: #fff1ea;
+  --far: #ffd166; --far-o: #e3a93a; --mid: #ff8f7e; --mid-o: #d65a4b;
+  --near: #ffd47e; --near2: #f5bd56; --near-o: #c4892a;
+  --leaf: #7bd66b; --leaf2: #4fb846; --trunk: #b0784a; --bush: #a2e36b; --petal: #fff; --petal2: #ff6b6b;
+  --cloud: #fffaf0; --cloud-o: #f1cfa8;
+}
+.scene.sky.th-hearts {
+  --sk1: #f5a3c7; --sk2: #fcd0e2; --sk3: #fff0f6;
+  --mtn: #e9b8d9; --mtn-o: #cf93bf; --snow: #fff;
+  --far: #b9e3c6; --far-o: #94cca6; --mid: #a0d88b; --mid-o: #6fae5b;
+  --near: #8fd172; --near2: #79c05c; --near-o: #4f8c3a;
+  --leaf: #ff6fa3; --leaf2: #e64980; --bush: #9edc80; --petal: #ff8fb8; --petal2: #fff; --cloud-o: #f2bfd6;
+}
+.scene.sky.th-party {
+  --sk1: #b9a6ff; --sk2: #fff1b8; --sk3: #dcf9e2;
+  --mtn: #cbbbff; --mtn-o: #a893ec; --snow: #fff;
+  --far: #bfe9c9; --far-o: #98d0a7; --mid: #a4dc8b; --mid-o: #73b25c;
+  --near: #8fd172; --near2: #79c05c; --near-o: #4f8c3a;
+  --bush: #9edc80; --petal: #ff8787; --petal2: #ffd43b; --cloud-o: #cbbdf5;
+}
+.scene.sky.th-party .pr.tree:nth-of-type(4n + 1) { --leaf: #ff8787; }
+.scene.sky.th-party .pr.tree:nth-of-type(4n + 2) { --leaf: #ffd43b; }
+.scene.sky.th-party .pr.tree:nth-of-type(4n + 3) { --leaf: #74c0fc; }
+.scene.sky.th-party .pr.tree:nth-of-type(4n) { --leaf: #b197fc; }
+.scene.sky.th-party .pr.flower:nth-of-type(odd) { --petal: #74c0fc; }
+
+.scene.sky .sun { right: 5%; top: 4%; width: clamp(58px, 13vmin, 118px); height: auto; aspect-ratio: 1; background: none; box-shadow: none; border-radius: 0; pointer-events: none; }
+.scene.sky.th-space .sun { display: block; }
+.scene.sky .sun svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.scene.sky .sun-halo { fill: #fff6c8; opacity: .3; }
+.scene.sky.th-space .sun-halo { fill: #b197fc; opacity: .18; }
+.scene.sky .sun-rays { animation: artSpin 120s linear infinite; }
+@keyframes artSpin { to { transform: rotate(360deg); } }
+
+/* clouds drift right across the whole scene (each is a full-width strip moved by transform) */
+.scene.sky .cloud { left: 0; right: auto; width: 100%; height: auto; background: none; border-radius: 0; opacity: 1; pointer-events: none; animation: artDrift 100s linear infinite; }
+.scene.sky .cloud::before, .scene.sky .cloud::after { content: none; }
+.scene.sky .cloud svg { display: block; width: clamp(84px, 17%, 200px); height: auto; overflow: visible; }
+.scene.sky .cloud.c1 { top: 8%; animation-duration: 110s; animation-delay: -38s; --rest: 6%; }
+.scene.sky .cloud.c2 { top: 20%; transform: none; animation-duration: 150s; animation-delay: -112s; --rest: 52%; }
+.scene.sky .cloud.c2 svg { width: clamp(58px, 11%, 128px); }
+.scene.sky .cloud.c3 { top: 2%; animation-duration: 130s; animation-delay: -14s; --rest: 34%; }
+@keyframes artDrift { from { transform: translateX(-22%); } to { transform: translateX(100%); } }
+.scene.sky .c-cloud { fill: var(--cloud); }
+.scene.sky .o-cloud { stroke: var(--cloud-o); }
+
+.scene.sky .sky-arc { display: none; position: absolute; left: 50%; bottom: 21%; width: min(94%, 780px); transform: translateX(-50%); opacity: .5; pointer-events: none; }
+.scene.sky.th-rainbow .sky-arc { display: block; }
+.scene.sky .sky-arc svg { display: block; width: 100%; height: auto; }
+
+/* the landscape: the bottom 46% of the scene, so it shrinks with it when the answers dock below */
+.scene.sky .hills, .scene.sky.th-space .hills, .scene.sky.th-ocean .hills, .scene.sky.th-candy .hills { display: block; left: 0; right: 0; bottom: 0; height: 46%; background: none; pointer-events: none; }
+.scene.sky .land { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.scene.sky .c-mtn { fill: var(--mtn); } .scene.sky .o-mtn { stroke: var(--mtn-o); stroke-width: 2; stroke-linejoin: round; }
+.scene.sky .c-snow { fill: var(--snow); }
+.scene.sky .c-far { fill: var(--far); } .scene.sky .o-far { stroke: var(--far-o); stroke-width: 2.2; }
+.scene.sky .c-mid { fill: var(--mid); } .scene.sky .o-mid { stroke: var(--mid-o); stroke-width: 2.8; }
+.scene.sky .c-near { fill: var(--near); } .scene.sky .o-near { stroke: var(--near-o); stroke-width: 3.2; }
+.scene.sky .c-near2 { fill: var(--near2); }
+.scene.sky .tuft { fill: none; stroke: var(--near-o); stroke-width: 2; stroke-linecap: round; opacity: .4; }
+.scene.sky .pr { position: absolute; display: block; transform: translateX(-50%); pointer-events: none; }
+.scene.sky .pr.tree { aspect-ratio: 84 / 110; }
+.scene.sky .pr.flower { aspect-ratio: 28 / 38; }
+.scene.sky .pr.bush { aspect-ratio: 120 / 66; }
+.scene.sky .pr-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.scene.sky .c-leaf { fill: var(--leaf); } .scene.sky .c-leaf2 { fill: var(--leaf2); } .scene.sky .o-leaf { stroke: var(--leaf2); } .scene.sky .o-leaf2 { stroke: var(--leaf2); }
+.scene.sky .c-trunk { fill: var(--trunk); } .scene.sky .c-bush { fill: var(--bush); } .scene.sky .o-bush { stroke: var(--bush); }
+.scene.sky .c-petal { fill: var(--petal); } .scene.sky .c-petal2 { fill: var(--petal2); }
+/* far trees fade into the haze */
+.scene.sky .pr.far .c-leaf, .scene.sky .pr.far .c-leaf2 { fill: color-mix(in srgb, var(--leaf) 45%, var(--far)); }
+.scene.sky .pr.far .c-trunk { fill: color-mix(in srgb, var(--trunk) 45%, var(--far)); }
+.scene.sky .pr.far [stroke="#2b2d42"] { stroke: var(--far-o); }
+/* which version of each thing a theme shows */
+.scene.sky .v { display: none; }
+.scene.sky .v-land, .scene.sky .sun .v-sun { display: inline; }
+.scene.sky:is(.th-candy, .th-hearts, .th-ocean, .th-space) .v-land { display: none; }
+.scene.sky.th-candy .v-candy, .scene.sky.th-hearts .v-heart, .scene.sky.th-ocean .v-sea, .scene.sky.th-space .v-space { display: inline; }
+.scene.sky.th-space .sun .v-sun { display: none; }
+.scene.sky.th-space .sun .v-planet { display: inline; }
+/* stars for space, light rays for the sea, confetti for a party */
+.scene.sky .stars-bg { display: none; }
+.scene.sky.th-space .stars-bg { display: block; position: absolute; inset: 0; background-image: radial-gradient(2px 2px at 20% 30%, #fff, transparent), radial-gradient(2px 2px at 70% 20%, #fff, transparent), radial-gradient(1.5px 1.5px at 40% 70%, #fff, transparent), radial-gradient(2px 2px at 85% 60%, #fff, transparent), radial-gradient(1.5px 1.5px at 10% 85%, #fff, transparent), radial-gradient(1.5px 1.5px at 55% 45%, #fff, transparent), radial-gradient(1px 1px at 33% 12%, #fff, transparent), radial-gradient(1px 1px at 92% 38%, #ffe8a3, transparent); background-size: 260px 210px; }
+.scene.sky.th-ocean .stars-bg { display: block; position: absolute; inset: 0; background: repeating-linear-gradient(106deg, rgba(255, 255, 255, 0) 0 70px, rgba(255, 255, 255, .13) 70px 104px, rgba(255, 255, 255, 0) 104px 190px); -webkit-mask-image: linear-gradient(#000, transparent 72%); mask-image: linear-gradient(#000, transparent 72%); }
+.scene.sky.th-party .stars-bg { display: block; position: absolute; inset: 0 0 45%; background-image: radial-gradient(circle at 12% 22%, #ff8787 3px, transparent 4px), radial-gradient(circle at 34% 64%, #74c0fc 3px, transparent 4px), radial-gradient(circle at 58% 18%, #ffd43b 3px, transparent 4px), radial-gradient(circle at 80% 48%, #b197fc 3px, transparent 4px), radial-gradient(circle at 90% 12%, #69db7c 3px, transparent 4px); background-size: 280px 220px; opacity: .8; }
+
+/* ================================================================ Monster Munch: the monster's room */
+.scene.kitchen.mroom { background: linear-gradient(#ffd9b3 0%, #ffe9d2 38%, #ffe4c6 69%); }
+.scene.mroom::before { background: repeating-linear-gradient(90deg, transparent 0 40px, rgba(255, 255, 255, .42) 40px 46px, transparent 46px 86px), radial-gradient(circle at 63px 30px, rgba(255, 160, 100, .2) 3.5px, transparent 4.5px) 0 0 / 86px 64px; }
+.mr-art { position: absolute; inset: 0; pointer-events: none; container-type: size; }
+.mr-panel { position: absolute; left: 0; right: 0; bottom: 31%; height: 13%; background: repeating-linear-gradient(90deg, transparent 0 calc(12.5% - 3px), rgba(141, 85, 36, .16) calc(12.5% - 3px) 12.5%), linear-gradient(#fbd2a6, #f1c08c); border-top: 5px solid #fff3e0; box-shadow: 0 -2px 0 rgba(141, 85, 36, .35); }
+.mr-base { position: absolute; left: 0; right: 0; bottom: calc(31% - 5px); height: 11px; background: #fff3e0; border-top: 2.5px solid #8d5524; border-bottom: 3px solid #8d5524; }
+.mr-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 31%; }
+.mr-floor svg { display: block; width: 100%; height: 100%; }
+.mr-floor .seam { stroke: #8f5a2c; stroke-width: 1.5; opacity: .5; }
+.mr-win { position: absolute; left: 5%; top: 8%; width: 21vmin; width: clamp(64px, 21cqmin, 200px); }
+.mr-win svg { display: block; width: 100%; height: auto; overflow: visible; }
+.mr-rug { position: absolute; left: 50%; bottom: 5.8%; width: min(82%, 54vmin, 360px); width: min(82cqw, 54cqh, 360px); transform: translateX(-50%); }
+.mr-rug svg { display: block; width: 100%; height: auto; }
+.scene.mroom .table { background: none; border-top: 0; }
+.scene.mroom .mtag { box-shadow: 0 3px 0 rgba(0, 0, 0, .15), 0 0 0 2px #fff8ee; }
+
+/* the room's things: each is placed by --x (its middle, from the left), --b (its foot, from the
+   bottom) and --w (its width, in hundredths of the room's smaller side); back things behind front */
+.scene.mroom .mdecos { container-type: size; }
+.scene.mroom .mdeco { top: auto; right: auto; left: var(--x, 10%); bottom: var(--b, 10%); width: calc(var(--w, 14) * 1vmin); width: calc(var(--w, 14) * 1cqmin); font-size: calc(var(--w, 14) * .8vmin); font-size: calc(var(--w, 14) * .8cqmin); line-height: 1; text-align: center; transform: translateX(-50%); filter: none; opacity: 1; z-index: var(--z, 1); }
+.scene.mroom .mdeco svg { display: block; width: 100%; height: auto; overflow: visible; }
+.scene.mroom .mdeco:not(.drawn) { filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .12)); }
+.scene.mroom .m-cloud { fill: #fff; }
+.scene.mroom .d-rainbow { --x: 50%; --b: 47%; --w: 50; --z: 0; opacity: .45; }
+.scene.mroom .d-picture { --x: 85%; --b: 49%; --w: 17; --z: 1; }
+.scene.mroom .d-clock { --x: 88%; --b: 73%; --w: 10; --z: 1; }
+.scene.mroom .d-kite { --x: 31%; --b: 60%; --w: 8; --z: 1; transform: translateX(-50%) rotate(-12deg); }
+.scene.mroom .d-disco { --x: 69%; --w: 8; --z: 1; bottom: auto; top: 0; }
+.scene.mroom .d-teamtrophy { --x: 15%; --b: 46%; --w: 9; --z: 1; }
+.scene.mroom .d-tent { --x: 5%; --b: 22%; --w: 27; --z: 2; }
+.scene.mroom .d-slide { --x: 95%; --b: 20%; --w: 31; --z: 2; }
+.scene.mroom .d-couch { --x: 17%; --b: 25%; --w: 31; --z: 3; }
+.scene.mroom .d-piano { --x: 85%; --b: 25%; --w: 25; --z: 3; }
+.scene.mroom .d-balloons { --x: 72%; --b: 26%; --w: 9; --z: 2; }
+.scene.mroom .d-fountain { --x: 31%; --b: 19%; --w: 15; --z: 3; }
+.scene.mroom .d-teddy { --x: 9%; --b: 3%; --w: 14; --z: 4; }
+.scene.mroom .d-ball { --x: 25%; --b: 3%; --w: 8; --z: 4; }
+.scene.mroom .d-plant { --x: 91%; --b: 3%; --w: 13; --z: 4; }
+.scene.mroom .d-rocketpet { --x: 76%; --b: 4%; --w: 7; --z: 4; }
+.scene.mroom .d-rocketpet .r-flame { display: none; }
+/* a short room (the answers docked below it on a phone) keeps only its big things, so it stays calm */
+@container (max-height: 240px) { .scene.mroom :is(.d-kite, .d-clock, .d-disco, .d-teamtrophy, .d-ball, .d-rocketpet, .d-fountain, .d-balloons) { display: none; } }
+
+/* ====================================================================== Rocket Ride: deep space */
+.sp-back, .sp-front { position: absolute; inset: 0; pointer-events: none; }
+.sp-neb { position: absolute; inset: 0; background: radial-gradient(ellipse 62% 42% at 16% 30%, rgba(204, 93, 232, .26), transparent 70%), radial-gradient(ellipse 58% 46% at 86% 62%, rgba(59, 201, 219, .18), transparent 70%), radial-gradient(ellipse 52% 30% at 60% 8%, rgba(255, 146, 43, .12), transparent 70%); }
+.sp-far { position: absolute; inset: 0; opacity: .55; background-image: radial-gradient(1px 1px at 13px 17px, #fff, transparent), radial-gradient(1px 1px at 61px 44px, #cfe8ff, transparent), radial-gradient(1px 1px at 37px 79px, #fff, transparent), radial-gradient(1px 1px at 88px 63px, #ffe8a3, transparent), radial-gradient(.8px .8px at 79px 11px, #fff, transparent); background-size: 97px 89px; }
+.sp-tw { position: absolute; width: calc(15px * var(--s, 1)); height: calc(15px * var(--s, 1)); opacity: .25; animation: artTwinkle 3.4s ease-in-out infinite; }
+.sp-tw svg { display: block; width: 100%; height: 100%; }
+@keyframes artTwinkle { 50% { opacity: .95; transform: scale(1.2); } }
+.sp-planet { position: absolute; right: -5%; top: 32%; width: clamp(84px, 24vmin, 200px); transition: transform 8s linear; }
+.sp-planet svg { display: block; width: 100%; height: auto; overflow: visible; }
+.rtrip.flying .sp-planet { transform: translateY(45%); }
+.sp-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 15%; transition: transform 1s ease-out; }
+.sp-ground svg { display: block; width: 100%; height: 100%; }
+.rtrip.flying .sp-ground { transform: translateY(110%); transition: transform 1.6s ease-in; }
+/* the moving stars scroll by transform (a seamless loop of one tile) rather than by background */
+.rtrip .stars { top: -210px; animation: artStarsA 40s linear infinite; will-change: transform; }
+.rtrip .stars.s2 { top: -290px; animation: artStarsB 75s linear infinite; }
+@keyframes artStarsA { to { transform: translateY(210px); } }
+@keyframes artStarsB { to { transform: translateY(290px); } }
+.rtrip::after { top: -180px; animation: none; }
+.rtrip.flying::after { animation: artWarp .4s linear infinite; }
+@keyframes artWarp { to { transform: translateY(180px); } }
+
+/* ================================================================= Chess: a cozy room behind the board */
+.chessroom > .cwrap { position: relative; z-index: 1; }
+.ch-room { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; container-type: size; }
+.ch-wall { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 52px, rgba(255, 255, 255, .14) 52px 58px), linear-gradient(color-mix(in srgb, var(--bg2, #e2cba3) 55%, var(--bg1, #fbf3e4)), var(--bg1, #fbf3e4) 60%); }
+.ch-win { position: absolute; top: 9%; width: clamp(80px, 15vw, 190px); width: clamp(80px, 17cqw, 190px); }
+.ch-win.l { left: 3.5%; } .ch-win.r { right: 3.5%; }
+.ch-win svg { display: block; width: 100%; height: auto; }
+.ch-glass { fill: #b3dcf5; fill: color-mix(in srgb, var(--bg2, #e2cba3) 30%, #9ad4ff); }
+.ch-hill { fill: #a6d48e; fill: color-mix(in srgb, var(--bg2, #e2cba3) 30%, #8fd27a); }
+.ch-moon { fill: #fff3bf; stroke: #2b2d42; stroke-width: 2; }
+.ch-lamp { position: absolute; left: 50%; top: 0; width: clamp(60px, 11vmin, 120px); width: clamp(60px, 11cqmin, 120px); transform: translateX(-50%); }
+.ch-lamp::before { content: ''; position: absolute; left: 50%; top: 70%; width: 320%; aspect-ratio: 1; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(255, 236, 170, .5), rgba(255, 236, 170, 0)); }
+.ch-lamp svg { position: relative; display: block; width: 100%; height: auto; }
+.ch-glow { display: none; }
+.ch-table { position: absolute; left: 0; right: 0; bottom: 0; height: 44%; }
+.ch-table svg { display: block; width: 100%; height: 100%; }
+.ch-top { fill: #c98b55; }
+.ch-grain { stroke: #b37843; stroke-width: 2; fill: none; opacity: .6; }
+.ch-edge { fill: #9a6436; }
+.ch-mug, .ch-plant { position: absolute; bottom: 2.5%; width: clamp(40px, 9vmin, 92px); width: clamp(40px, 9cqmin, 92px); }
+.ch-mug { left: 5%; } .ch-plant { right: 5%; }
+.ch-mug svg, .ch-plant svg { display: block; width: 100%; height: auto; }
+@container (max-aspect-ratio: 1 / 1) { .ch-win { display: none; } }
+
+/* ================================================================================ the home tiles */
+.game-tile.gt-balloons { background: radial-gradient(ellipse 78% 30% at 16% 104%, #74c04a 96%, #3f7f2a 96.5% 99%, transparent 99.5%), radial-gradient(ellipse 72% 26% at 90% 106%, #62ae3c 96%, #3f7f2a 96.5% 99%, transparent 99.5%), radial-gradient(ellipse 110% 38% at 46% 112%, #a9d8b0 97%, transparent 98%), radial-gradient(circle at 86% 16%, #fff6c8 0 13px, transparent 22px), linear-gradient(#5db6f0, #a8dcff 70%, #e6f6ff); }
+.game-tile.gt-rocket { background: radial-gradient(ellipse 120% 22% at 50% 114%, #9b93cf 96%, #2b2d42 96.5% 99%, transparent 99.5%), radial-gradient(1.5px 1.5px at 16% 22%, #fff, transparent), radial-gradient(2px 2px at 78% 14%, #fff, transparent), radial-gradient(1.5px 1.5px at 62% 40%, #ffe8a3, transparent), radial-gradient(1.5px 1.5px at 9% 58%, #fff, transparent), radial-gradient(2px 2px at 90% 52%, #cfe8ff, transparent), radial-gradient(1px 1px at 36% 8%, #fff, transparent), radial-gradient(ellipse 60% 40% at 20% 28%, rgba(204, 93, 232, .3), transparent 70%), linear-gradient(160deg, #2a2470, #0f1440); }
+.game-tile.gt-monster { background: repeating-linear-gradient(90deg, transparent 0 34px, rgba(255, 255, 255, .4) 34px 39px, transparent 39px 74px) 0 0 / 100% 64% no-repeat, linear-gradient(#ffe0be 0 62%, #fff3e0 62% 64%, #8d5524 64% 65%, #d7a061 65% 100%); }
+.game-tile.gt-chess { background: linear-gradient(170deg, transparent 0 58%, #2b2d42 58% 59%, #c98b55 59% 92%, #9a6436 92%), linear-gradient(#f6e6c8, #ead2a6); }
+.game-tile.gt-chess > b, .game-tile.gt-monster > b { text-shadow: 0 2px 0 rgba(0, 0, 0, .28), 0 0 6px rgba(0, 0, 0, .25); }
+.gt-art { display: block; position: relative; }
+.gt-bal { width: clamp(92px, 15vw, 150px); }
+.gt-bal svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .14)); }
+.gt-rkt { width: clamp(104px, 17vw, 168px); aspect-ratio: 1.2; }
+.gt-rkt .gt-planet { position: absolute; left: -4%; bottom: -6%; width: 58%; }
+.gt-rkt .gt-planet svg { display: block; width: 100%; height: auto; }
+.gt-rkt .gt-ship { position: absolute; right: 16%; top: -4%; height: 104%; aspect-ratio: 60 / 112; transform: rotate(26deg); transform-origin: 50% 60%; }
+.gt-rkt .gt-ship svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .25)); }
+.xt-art { display: block; width: 56px; height: auto; }
+
+/* ============================================================================ the family garden */
+.gd-scene { background: linear-gradient(#a6d8ff 0%, #d7efff 48%, #e9f7ff 62%); box-shadow: 0 4px 0 #cfe9c4; }
+.gd-back { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+/* each thing is a sticker: a white edge and, on the grass, a soft shadow at its foot */
+.gd-item { text-shadow: 2px 0 #fff, -2px 0 #fff, 0 2px #fff, 0 -2px #fff, 1.4px 1.4px #fff, -1.4px 1.4px #fff, 1.4px -1.4px #fff, -1.4px -1.4px #fff, 0 3px 4px rgba(0, 0, 0, .2); }
+.gd-item:not(.gd-sky)::after { content: ''; position: absolute; left: 50%; top: 80%; width: 90%; height: 26%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(40, 80, 20, .36), rgba(40, 80, 20, 0)); z-index: -1; }
+.gd-empty { text-shadow: 0 1px 0 #fff; font-weight: 700; }
+
+/* ============================================================================== the sticker book */
+/* a sticker still to come shows as a faint dark shape of itself, in a dashed spot to stick it */
+.slot-st:not(.got) { background: #f7f5f0; box-shadow: none; outline: 2px dashed #e0dbcf; outline-offset: -6px; }
+.slot-st > i { display: block; font-style: normal; line-height: 1; }
+.slot-st:not(.got) > i { filter: brightness(0); opacity: .12; }
+.slot-st.got > i { transform: rotate(var(--t, 0deg)); text-shadow: 2px 0 #fff, -2px 0 #fff, 0 2px #fff, 0 -2px #fff, 1.4px 1.4px #fff, -1.4px 1.4px #fff, 1.4px -1.4px #fff, -1.4px -1.4px #fff, 0 3px 3px rgba(0, 0, 0, .22); }
+
+/* ====================================== the strip behind docked answers: the scene's own ground */
+.play.g-balloons.docked .stage { background: #62ae3c; }
+.play.g-balloons.docked .stage:has(> .th-rainbow) { background: #77bd58; }
+.play.g-balloons.docked .stage:has(> .th-ocean) { background: #e3bf6e; }
+.play.g-balloons.docked .stage:has(> .th-candy) { background: #95e0b8; }
+.play.g-balloons.docked .stage:has(> .th-space) { background: #8e80c4; }
+.play.g-balloons.docked .stage:has(> .th-jelly) { background: #f5bd56; }
+.play.g-balloons.docked .stage:has(> :is(.th-hearts, .th-party)) { background: #79c05c; }
+.play.g-monster.docked .stage { background: #d29a5e; }
+.play.g-rocket.docked .stage { background: #6a619c; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene.sky .cloud { animation: none; transform: translateX(var(--rest, 10%)); }
+  .scene.sky .sun-rays, .sp-tw, .rtrip .stars, .rtrip.flying::after, .r-flame { animation: none; }
+  .sp-ground, .sp-planet { transition: none; }
+}

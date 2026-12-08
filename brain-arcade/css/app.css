@@ -385,7 +385,7 @@ button.sc-tile:active { transform: scale(.98); }
 
 /* particles */
 .fx { position: absolute; inset: 0; pointer-events: none; z-index: 8; }
-.particle { position: absolute; width: 10px; height: 14px; border-radius: 3px; animation: burst 1s ease-out forwards; }
+.particle { position: absolute; width: 10px; height: 14px; border-radius: 3px; animation: burst 1s ease-out forwards; pointer-events: none; } /* confetti never takes a tap */
 .particle.char { width: auto; height: auto; font-size: 22px; background: none !important; }
 @keyframes burst { from { transform: translate(-50%, -50%); opacity: 1; } to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 60px)) rotate(var(--rot)); opacity: 0; } }
 @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
@@ -627,7 +627,7 @@ button.sc-tile:active { transform: scale(.98); }
 .mtag i { display: block; height: 7px; border-radius: 4px; background: #f1dcc0; overflow: hidden; }
 .mtag s { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff922b, #f06595); border-radius: 4px; transition: width .6s; text-decoration: none; }
 .mbtn { position: absolute; bottom: calc(1.5% + var(--safe-b) * .5); z-index: 4; width: 52px; height: 52px; border-radius: 16px; border: 0; background: #fff8ee; font-size: 28px; box-shadow: 0 4px 0 rgba(0, 0, 0, .18); }
-.mbtn.mdress { left: 12px; } .mbtn.mhouse { right: 12px; }
+.mbtn.mdress { left: 12px; } .mbtn.mhouse { right: 12px; } .mbtn.mfood { left: 74px; }
 .mbtn:active { transform: translateY(2px); }
 .play.covered .mbtn { visibility: hidden; } /* under answer cards or keys they could not be tapped */
 .mbanner { position: absolute; left: 50%; top: 6%; transform: translateX(-50%); z-index: 8; pointer-events: none; background: #fff; border-radius: 18px; padding: 10px 18px; font-size: clamp(18px, 1.4vw + 12px, 24px); font-weight: 700; color: #5c3d1e; box-shadow: 0 10px 30px rgba(0, 0, 0, .18); width: max-content; max-width: 90%; text-align: center; animation: up .3s ease-out; }
@@ -1272,3 +1272,219 @@ summary { font-weight: 600; font-size: 16px; padding: 4px 0; }
 .ra-head { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .ra-res .ra-scene { width: min(100%, 440px, calc(26dvh * 16 / 9)); margin: 0 auto 2px; }
 @media (max-width: 600px), (max-height: 900px) { .ra-head { flex-direction: row; gap: 12px; justify-content: center; } .ra-head h2 { margin: 0; font-size: 22px; text-align: left; } .ra-res .ra-scene { width: min(46%, 220px); margin: 0; flex: none; } }
+
+/* ---- v24: the answers dock at the foot of the game, and the world stays in view above them, at
+   full strength (play.js sets --dock to the panel's height; the scene ends where the panel starts) */
+.play:not(.g-chess) .cards, .play:not(.g-chess) .spell { align-self: end; max-height: 100%; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.play:not(.g-chess) .cards { justify-content: flex-end; }
+.play:not(.g-chess) .spell { justify-self: center; width: min(100%, 560px); border-radius: 26px 26px 0 0; background: rgba(255, 255, 255, .66); box-shadow: 0 -8px 30px rgba(0, 0, 0, .12); padding: 10px 12px calc(10px + var(--safe-b)); gap: 12px; }
+.play:not(.g-chess) .spell.typed { background: rgba(255, 255, 255, .66); }
+.play:not(.g-chess) .spell.typed.abc { width: min(100%, 700px); }
+.play:not(.g-chess) .spell .slots { background: rgba(255, 255, 255, .94); border-radius: 16px; padding: 4px 12px 8px; }
+.play:not(.g-chess) .stage > .scene { transition: bottom .28s ease; }
+.play.docked:not(.g-chess) .stage > .scene { bottom: var(--dock, 0px); }
+.play.g-monster.docked .stage { background: #c98b55; } /* the keys sit on the monster's table */
+.play.g-balloons.docked .stage { background: #9bd46d; }
+/* the monster watches the answer go in */
+.monster .pupil { transition: transform .25s ease; }
+.monster.watch .pupil { transform: translate(0, 5px); }
+.monster.nod .m-body { animation: nod .3s ease-out; transform-origin: 100px 200px; }
+@keyframes nod { 45% { transform: translateY(6px) scaleY(.95); } }
+/* the rocket ticks over, and the next fuel light charges with each key */
+.rship.idle svg { animation: idle .5s ease-in-out infinite alternate; }
+.rship.rev svg { animation: rev .35s ease-out; }
+@keyframes idle { to { transform: translateY(2px); } }
+@keyframes rev { 40% { transform: translateY(-7px) scale(1.04); } }
+.rb-pips i.charging { background: conic-gradient(#ffd43b calc(var(--fill, 0) * 360deg), rgba(255, 255, 255, .28) 0); box-shadow: 0 0 6px rgba(255, 212, 59, .8); transition: none; }
+/* a balloon fills up above the answers */
+.balloon.pump { top: auto; bottom: 4%; left: 50%; --bw: min(120px, 28vw); animation: none; transform: translateX(-50%) scale(var(--fill, .5)); transform-origin: 50% 100%; transition: transform .3s cubic-bezier(.3, 1.6, .5, 1); pointer-events: none; }
+.balloon.pump.puff .b-body { animation: puff .3s ease-out; }
+.balloon.pump.flyaway { animation: none; transition: transform .9s ease-in, opacity .9s; transform: translate(-50%, -120%) scale(var(--fill, .5)) rotate(8deg); opacity: 0; }
+@keyframes puff { 50% { transform: scale(1.06, .96); } }
+@media (prefers-reduced-motion: reduce) { .rship.idle svg, .rship.rev svg, .monster.nod .m-body { animation: none; } }
+
+/* ---- v24: playing together as a team: whose turn (big), helping, one team total, two games */
+.turn-card { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(20, 24, 40, .35); animation: fadeIn .2s; }
+.turn-card .tc-in { display: flex; flex-direction: column; align-items: center; gap: 2px; background: #fff; border-radius: 32px; padding: 18px 38px 22px; box-shadow: 0 0 0 8px var(--c, #20c997), 0 20px 50px rgba(0, 0, 0, .3); animation: turnpop .5s ease-out; }
+.turn-card .tc-av { font-size: clamp(90px, 22vw, 150px); line-height: 1.05; }
+.turn-card b { font-size: clamp(30px, 6vw, 44px); }
+.turn-card small { font-size: clamp(20px, 4vw, 28px); color: var(--muted); font-weight: 700; }
+.turn-card.out { opacity: 0; transition: opacity .25s; }
+.qhint .helpbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.qhint .helpbar > b { font-size: 18px; }
+.hb-kids { display: flex; gap: 8px; flex-wrap: wrap; }
+.hb-kid { display: flex; align-items: center; gap: 6px; min-height: 56px; padding: 4px 14px 4px 8px; border: 0; border-radius: 18px; background: #fff; box-shadow: 0 0 0 3px var(--c) inset, 0 3px 0 rgba(0, 0, 0, .1); font: 700 18px var(--ui); }
+.hb-kid .av { font-size: 32px; }
+.hb-hint { min-height: 48px; border: 0; border-radius: 14px; background: #fff9db; padding: 4px 12px; font: 600 16px var(--ui); color: #8a6d00; }
+.qhint > .av { font-size: 34px; line-height: 1; }
+.tg-games { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 10px; }
+.tg-g { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; text-align: left; min-width: 220px; padding: 10px 16px; border: 3px solid #dee2e6; border-radius: 20px; background: #fff; box-shadow: 0 4px 0 #dee2e6; }
+.tg-g span { grid-row: span 2; font-size: 40px; }
+.tg-g b { font-size: 19px; } .tg-g small { color: var(--muted); font-size: 14px; }
+.tg-g.on { border-color: #20c997; box-shadow: 0 4px 0 #96f2d7; background: #e6fcf5; }
+.tg-team { display: flex; justify-content: center; gap: 4px; margin: 4px 0 6px; }
+.tg-team .av { font-size: 52px; line-height: 1.1; width: 76px; height: 76px; display: grid; place-items: center; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px var(--c) inset; margin: 0 -6px; }
+.tg-total { display: flex; flex-direction: column; align-items: center; gap: 0; margin: 4px 0; }
+.tg-total b { font-size: 56px; line-height: 1; color: #087f5b; }
+.tg-total span { font-size: 20px; font-weight: 700; } .tg-total small { color: var(--muted); font-size: 15px; }
+.tg-hearts.muted { color: var(--muted); font-size: 15px; }
+/* a passage question's second try: the part of the text where the answer is */
+mark.look { background: #fff3a3; color: inherit; border-radius: 4px; padding: 0 2px; box-shadow: 0 0 0 2px #ffe066; animation: lookIn .6s ease-out; }
+@keyframes lookIn { from { background: #ffe066; box-shadow: 0 0 0 6px #ffe066; } }
+
+/* ---- v24 Read to me: the word list (10 words, scored by a grown-up) and talking about the story */
+.ra-wl { background: #fff; border-radius: 20px; padding: 10px 14px; width: 100%; display: flex; align-items: center; gap: 12px; box-shadow: 0 4px 0 #f1e6c8; }
+.ra-wl-icon { font-size: 32px; }
+.ra-wl > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; text-align: left; }
+.ra-wl small { color: var(--muted); }
+.ra-wl .btn { min-height: 48px; }
+.wl-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; width: 100%; max-width: 900px; margin: 0 auto; }
+.wl-w { background: #fff; border: 0; border-radius: 16px; min-height: 76px; padding: 8px 4px; font: 700 clamp(26px, 4.4vw, 40px) var(--read); box-shadow: 0 3px 0 #e9ecef; color: var(--ink, #222); }
+.wl-w.miss { background: #ffc9c9; text-decoration: line-through; text-decoration-color: #e03131; }
+.ra.wlist { padding-bottom: calc(120px + var(--safe-b)); }
+.ra-talk { background: #e7f5ff; border-radius: 16px; padding: 10px 14px; width: 100%; text-align: left; display: flex; flex-direction: column; gap: 6px; }
+.ra-talk small { color: var(--muted); }
+.ra-talk details { background: #fff; border-radius: 12px; padding: 8px 12px; }
+.ra-talk summary { font-weight: 700; cursor: pointer; min-height: 32px; }
+.ra-talk details span { display: block; margin-top: 4px; color: #1864ab; }
+@media (max-width: 560px) { .wl-grid { grid-template-columns: repeat(2, 1fr); } .ra-wl { flex-wrap: wrap; } .ra-wl .btn { width: 100%; } }
+
+/* ---- v24 rewards: one highlight on the results card, the gift box at home, books */
+.res-high { width: 100%; margin: 6px 0 10px; padding: 10px 14px; border: 0; border-radius: 18px; display: grid; gap: 4px; text-align: center; animation: up .3s ease-out; background: #ebfbee; }
+.res-high b { font-size: 20px; color: #2b8a3e; }
+.res-high span { font-size: 17px; }
+.res-high.hl-unlock { background: linear-gradient(160deg, #fff9db, #e6fcf5); box-shadow: 0 0 0 3px #ffe066 inset; grid-template-columns: auto 1fr; text-align: left; column-gap: 12px; align-items: center; }
+.res-high.hl-unlock .hl-ic { grid-row: span 2; font-size: 52px; line-height: 1; animation: stickerPop .6s cubic-bezier(.3, 1.6, .5, 1); }
+.res-high.hl-unlock b { color: #5f3dc4; }
+.res-high.hl-skill, .res-high.hl-facts, .res-high.hl-score { cursor: pointer; }
+.res-high.hl-score { background: #e7f5ff; } .res-high.hl-score > b, .res-high.hl-score span b { color: #1864ab; }
+.res-high.hl-team { background: #e7f5ff; } .res-high.hl-team b { color: #1864ab; }
+.res-high.hl-sticker { background: none; font-size: 22px; } .res-high.hl-sticker .sticker { font-size: 64px; }
+.res-high.hl-treasure { background: #fff4e6; grid-template-columns: auto 1fr; text-align: left; column-gap: 12px; align-items: center; cursor: pointer; }
+.res-high.hl-treasure .chest { grid-row: span 2; font-size: 46px; line-height: 1; }
+.res-high.hl-treasure:not(.open) .chest { animation: wiggle 1.1s ease-in-out infinite; }
+.res-high.hl-treasure .chest.found { animation: stickerPop .6s cubic-bezier(.3, 1.6, .5, 1); }
+.res-high.hl-treasure .chest.rare { filter: drop-shadow(0 0 8px #ffd43b); }
+.res-high.hl-treasure b { color: #d9480f; } .res-high.hl-treasure small { color: #8a6a4a; font-size: 15px; }
+.res-next { margin: 0 0 10px; font-size: 15px; color: #2b8a3e; }
+.res-session { width: 100%; margin: 4px 0 12px; padding: 12px 14px; border-radius: 20px; background: linear-gradient(160deg, #fff4e6, #ffe8cc); display: grid; gap: 6px; justify-items: center; }
+.res-session > b { font-size: 22px; color: #d9480f; }
+.res-session .row { margin: 4px 0 0; }
+
+.gift-btn { position: relative; border: 0; background: #fff; border-radius: 24px; min-height: 48px; min-width: 64px; padding: 6px 14px; font-size: 26px; box-shadow: 0 3px 0 #e3e6ee; animation: giftWiggle 2.4s ease-in-out infinite; }
+.gift-btn b { position: absolute; top: -6px; right: -6px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: #fa5252; color: #fff; font-size: 14px; line-height: 24px; }
+@keyframes giftWiggle { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-10deg); } 90% { transform: rotate(9deg); } 95% { transform: rotate(-5deg); } }
+.gift-sheet .sheet { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.gift-in { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+.gift-in h2 { margin: 0; }
+.gift-in p { margin: 0; color: var(--muted); font-size: 17px; }
+.gift-box-big { border: 0; background: none; font-size: 110px; line-height: 1.1; animation: giftWiggle 1.6s ease-in-out infinite; cursor: pointer; }
+.gift-open { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; font-size: 72px; line-height: 1.1; }
+.gift-open span { animation: stickerPop .6s cubic-bezier(.3, 1.6, .5, 1); }
+.gift-open.rare span { filter: drop-shadow(0 0 10px #ffd43b); }
+.gift-in .btn small { font-size: 14px; opacity: .8; }
+
+.bk-tile { border: 0; border-radius: 26px; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 14px; align-items: center; text-align: left; padding: 12px 20px; min-height: 76px; width: 100%; background: linear-gradient(160deg, #d3f9d8, #8ce99a); color: #1b4d24; box-shadow: 0 6px 0 rgba(0, 0, 0, .12); }
+.bk-tile span { grid-row: span 2; font-size: 40px; }
+.bk-tile b { font-size: clamp(20px, 3vw, 26px); }
+.bk-tile small { font-size: 16px; opacity: .85; }
+@media (max-width: 520px) { .extra-tiles > :last-child:nth-child(odd):not(:only-child) { grid-column: 1 / -1; } }
+.book-sheet .sheet { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.bk-art { font-size: 72px; line-height: 1.1; }
+.book-sheet h2 { margin: 0; }
+.bk-title-l { display: grid; gap: 4px; width: 100%; max-width: 420px; font-size: 15px; color: var(--muted); text-align: left; }
+.bk-title { font: inherit; font-size: 18px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line); }
+.bk-covers { display: grid; grid-template-columns: repeat(6, minmax(0, 56px)); gap: 6px; justify-content: center; } /* one row, even on a phone */
+.bk-cover { border: 3px solid transparent; background: #fff; border-radius: 14px; font-size: 30px; min-width: 0; min-height: 52px; padding: 0; }
+.bk-cover.on { border-color: var(--blue, #4dabf7); }
+.bk-yes { position: relative; overflow: hidden; }
+.bk-yes b { position: relative; }
+.bk-fill { position: absolute; inset: 0; width: 0; background: rgba(255, 255, 255, .35); }
+.bk-yes.holding .bk-fill { width: 100%; transition: width 1.2s linear; }
+.bk-stars { font-size: 26px; font-weight: 800; color: #f08c00; margin: 0; }
+@media (prefers-reduced-motion: reduce) { .gift-btn, .gift-box-big { animation: none; } }
+.g-surprise { background: linear-gradient(160deg, #fff, #ebfbee); }
+.gs-got { display: flex; flex-wrap: wrap; gap: 6px; font-size: 32px; }
+.shelf { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; padding-bottom: 6px; border-bottom: 6px solid #c98b55; border-radius: 0 0 4px 4px; }
+.sh-book { display: grid; justify-items: center; max-width: 96px; text-align: center; }
+.sh-book i { font-style: normal; font-size: 40px; line-height: 1; }
+.sh-book small { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+/* ------------------------------------------------------------ v24 educator items (play.js) */
+/* Pre-K: the answers wait until the question has been said; the 🔊 button pulses meanwhile */
+.play.listen-first .cards .card, .play.listen-first .stage :is(.plate, .orb, .balloon, .ctile) { opacity: .55; filter: saturate(.6); }
+.play.listen-first .speak { animation: listenPulse 1.1s ease-in-out infinite; }
+@keyframes listenPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); box-shadow: 0 0 0 8px rgba(77, 171, 247, .25); } }
+/* answered before it could be read */
+.cards.shake { animation: shake .45s; }
+/* counting by touching: each tap puts the next number on a picture */
+.egroup .e { position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.egroup .e.counted { filter: saturate(.7); }
+.egroup .e.counted::after { content: attr(data-n); position: absolute; right: -6px; top: -6px; min-width: 24px; height: 24px; padding: 0 5px; border-radius: 12px; background: #ffd43b; color: #5c3c00; font: 800 15px/24px system-ui, sans-serif; text-align: center; box-shadow: 0 2px 0 rgba(0, 0, 0, .18); pointer-events: none; animation: popin .25s; }
+/* Pre-K: every button at least 56px */
+.play.prek .hud-btn { width: 56px; height: 56px; font-size: 26px; }
+.play.prek .notsure { min-height: 56px; font-size: 18px; padding: 8px 16px; }
+.play.prek .speak { width: 60px; height: 60px; font-size: 26px; }
+.play.prek .card { min-height: 64px; }
+.play.prek .mbtn { width: 58px; height: 58px; }
+.prek .cheer-btn { min-height: 56px; }
+
+/* ------------------------------------------------------------ chess: the board in view during a question (chess-ui.js fit) */
+/* the question at the top, the answers at the foot and the board between them (beside them on a wide
+   screen); c-cover: too little room, so the question covers the board as before */
+.g-chess .qwrap { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "q" "." "a"; }
+.g-chess:not(.c-move) .qwrap > * { pointer-events: auto; }
+.g-chess .qwrap > .cards, .g-chess .qwrap > .spell { align-self: end; }
+.g-chess .ctiles { height: clamp(110px, 22vh, 240px); } /* chess-ui.js fit() uses the same numbers */
+.g-chess .chessroom { transition: padding .3s ease, background .4s; }
+.g-chess .cboard, .g-chess .cbar { transition: width .3s ease, height .3s ease, background .2s, box-shadow .2s; }
+.g-chess.c-cover .qwrap { background: rgba(239, 226, 200, .82); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); pointer-events: auto; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "q" "a"; }
+.g-chess.c-cover .ctiles { height: auto; }
+@media (min-aspect-ratio: 5/4) and (min-width: 700px) {
+  .g-chess .qwrap { grid-template-columns: minmax(340px, 40%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "q ." "a ."; }
+  .g-chess .ctiles { height: auto; }
+  .g-chess.c-cover .qwrap { grid-template-columns: minmax(340px, 44%) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: "q a"; }
+}
+
+/* phones: a reading passage gets the room above the answers while they are up (it was a quarter of
+   the screen); the game's world is behind it until the answer, then comes back for the turn */
+@media (max-width: 520px) {
+  .play.has-passage.covered:not(.g-chess) .qpanel { grid-row: 2 / 4; align-self: start; max-height: calc(100% - var(--dock, 0px) - 8px); z-index: 8; } /* over the game's corner chips (z 7) */
+  .play.has-passage.covered:not(.g-chess) .qpanel > * { flex-shrink: 0; }
+  .play.has-passage.covered:not(.g-chess) .qpanel > .passage { flex-shrink: 1; max-height: none; min-height: 96px; }
+  /* a story's 🔊 sits on its picture: below it, the passage's height cut it off */
+  .passage.listen { position: relative; }
+  .passage.listen .story-scene + .story-card { position: absolute; right: 22px; bottom: 12px; padding: 0; }
+  .passage.listen .story-scene + .story-card b { display: none; }
+  .passage.listen .story-scene + .story-card .hear { min-height: 44px; font-size: 16px; padding: 6px 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); }
+}
+/* the room's lamp hangs over the board when it moves aside for a question (chess-ui.js fit sets --cl) */
+.g-chess .ch-lamp { left: calc(50% + var(--cl, 0px) / 2); transition: left .3s ease; }
+
+/* A phone or a short screen: seven rows (five animals, a guest, puzzles) and the boards fit without scrolling */
+@media (max-height: 860px) {
+  .cpick h2 { margin-bottom: 8px; }
+  .cpick .cp-list { gap: 6px; }
+  .cpick .cp-opp { padding: 3px 12px; border-radius: 16px; }
+  .cpick .cp-em { font-size: 32px; }
+  .cpick .cp-txt b { font-size: 19px; line-height: 1.15; }
+  .cpick .cp-txt small { font-size: 13px; line-height: 1.25; }
+  .cpick .cp-boards { margin-top: 8px; }
+}
+
+/* a phone during a question: the name bars fold away (--bh is 0) so the board can be bigger; they come back for the move */
+.chessroom .cwrap { transition: gap .3s ease; }
+.chessroom.c-slim .cwrap { gap: 0; }
+.cwrap > .cbar { flex: none; } /* the player's bar is also .me, whose flex: 1 (the home header) made it ignore --bh */
+.chessroom.c-slim .cbar { padding: 0; opacity: 0; overflow: hidden; pointer-events: none; }
+.g-chess .cbar { transition: width .3s ease, height .3s ease, opacity .3s ease, padding .3s ease, background .2s, box-shadow .2s; }
+
+/* A long listening story's answers have words under their pictures: a white label, clear on any colour.
+   In a balloon it sits under the picture; in a Rocket Ride orb the picture shrinks and the label crosses the orb's lower half
+   (hanging under the orb, labels ran into the other orbs and the trip bar on a phone). */
+.b-body .o-cap, .orb .o-cap { color: var(--ink); text-shadow: none; background: rgba(255, 255, 255, .94); border-radius: 10px; padding: 1px 7px 2px; line-height: 1.1; text-align: center; }
+.b-body .o-cap { margin-top: 3px; max-width: 94%; }
+.orb.capt .orb-in { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.orb.capt .o-emoji { width: 66%; flex: none; font-size: calc(var(--ow, 110px) * .3); }
+.orb.capt .o-cap { position: relative; margin-top: -8%; width: max-content; max-width: calc(var(--ow, 110px) * 1.1); font-size: max(13px, calc(var(--ow, 110px) * .13)); box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
+.ctile .o-cap { font-size: max(14px, calc(var(--tw, 120px) * .12)); }

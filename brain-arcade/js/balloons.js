@@ -3,19 +3,22 @@
 // ones (bubbles.js), 13 pops in all. When the last one is gone, the next balloons float up. A
 // second-try answer lets out none: the balloon lights up and floats away. During a level check
 // every answer lets one out (there is no right or wrong shown then), and a question answered on a
-// card or by spelling gets a surprise balloon that pops by itself. Friends freed from bubbles go into the child's album (bubble-album.js), about one burst
-// in seven has a golden bubble, and stars unlock bubble themes (🎨). The round ends with the bubbles
-// popped, the friends found, and the totals so far.
+// card or by spelling gets a surprise balloon that pops by itself. Friends freed from bubbles go into
+// the child's album (bubble-album.js). A golden bubble (rarer friends) comes from a learning moment, not
+// chance: an answer that made a fact solid, or an earlier miss answered right (play.js sets
+// skin.special), at most two a round. Stars unlock bubble themes (🎨; new ones wait in the home
+// screen's gift box). The round ends with the bubbles popped, the friends found, and the totals so far.
 import { sfx } from './sfx.js';
 import { wait, burst, centerIn, fitLabels, optionInner, esc } from './ui.js';
 import { Skin, Waits, COLORS } from './skin.js';
 import { BubbleField } from './bubbles.js';
 import { store } from './store.js';
-import { FRIENDS, THEMES, pickFriend, themeOf, themesFor, loadRecord, newThemes, rarityOf } from './bubble-album.js';
+import { FRIENDS, THEMES, pickFriend, themeOf, themesFor, loadRecord, rarityOf } from './bubble-album.js';
 import { speak } from './speech.js';
 import { BALLOON } from './lines.js';
+import { skyArt } from './art.js';
 
-const GOLD_CHANCE = 1 / 7;
+const GOLD_MAX = 2; // golden bubbles a round
 
 export class Balloons extends Skin {
   maxWord = 8;
@@ -31,7 +34,7 @@ export class Balloons extends Skin {
     this.newFriends = [];
     this.goldens = 0;
     const theme = themeOf(this.rec.theme);
-    this.stage.innerHTML = `<div class="scene sky th-${theme.id}"><div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="hills"></div><div class="stars-bg"></div><div class="layer"></div>
+    this.stage.innerHTML = `<div class="scene sky th-${theme.id}">${skyArt()}<div class="layer"></div>
       <div class="bub-count hidden" aria-label="Bubbles popped"><i class="bub-ico"></i><b>0</b></div>
       ${themesFor(p.stars, this.rec).length > 1 ? '<button class="bub-theme-btn" aria-label="Pick your bubbles">🎨</button>' : ''}<div class="bub-toast hidden"></div><div class="fx"></div></div>`;
     this.scene = this.stage.querySelector('.scene');
@@ -43,13 +46,6 @@ export class Balloons extends Skin {
       pickFriend: (gold) => pickFriend(this.rec.friends, { gold }), onFriend: (e) => this.freed(e),
     });
     this.stage.querySelector('.bub-theme-btn')?.addEventListener('click', () => this.pickTheme());
-    const fresh = newThemes(p, this.rec);
-    if (fresh.length) { // new bubbles to try: say so once
-      this.rec.themesSeen.push(...fresh.map((t) => t.id));
-      store.saveSoon();
-      this.toast(`${fresh[fresh.length - 1].icon} New bubbles: ${fresh[fresh.length - 1].name}! Tap 🎨 to try them.`, 3800);
-      speak(BALLOON.newTheme);
-    }
     if (window.__BA_TEST) window.__BA_TEST.bubbles = { spots: () => this.field.spots(), count: () => this.field.count(), sizes: () => this.field.sizes.slice(), popped: () => this.field.total, busy: () => this.busy, friends: () => ({ ...this.rec.friends }), goldens: () => this.goldens };
   }
   show(item) {
@@ -143,7 +139,8 @@ export class Balloons extends Skin {
     if (this.w.aborted) return;
     this.busy = true;
     burst(this.fx, c.x, c.y, { n: 10, spread: 70 });
-    const gold = Math.random() < GOLD_CHANCE;
+    const gold = !!this.special && this.goldens < GOLD_MAX;
+    this.special = false;
     if (gold) { this.goldens++; this.rec.golden++; }
     await this.w.until((done) => this.field.burst(c.x, c.y, { gold }).then(() => done(true)));
     this.busy = false;
@@ -159,19 +156,50 @@ export class Balloons extends Skin {
     this.clear();
   }
 
-  // A right answer given on a card or by spelling: a surprise balloon floats up and pops (a tap
-  // pops it sooner).
+  // While the child types or picks a card below, a balloon waits just above the answers and fills a
+  // little with each key or tile; a right answer lets it float up and pop (reward), otherwise it
+  // drifts away.
+  thinking(on, how) {
+    if (on) {
+      if (this.pump || this.w.aborted) return;
+      const b = document.createElement('div');
+      b.className = 'balloon pump';
+      b.style.setProperty('--c', COLORS[Math.floor(Math.random() * COLORS.length)]);
+      b.style.setProperty('--fill', '0.5');
+      b.innerHTML = '<span class="b-body"></span><span class="b-knot"></span><span class="b-string"></span>';
+      this.layer.appendChild(b);
+      this.pump = b;
+      return;
+    }
+    if (!this.pump || how === 'right' || how === 'turn') return; // reward() lets it go
+    const b = this.pump;
+    this.pump = null;
+    b.classList.add('flyaway');
+    setTimeout(() => b.remove(), 900);
+  }
+  typing(n) {
+    const b = this.pump;
+    if (!b) return;
+    b.style.setProperty('--fill', Math.min(0.92, 0.5 + n * 0.12).toFixed(2));
+    b.classList.remove('puff');
+    void b.offsetWidth;
+    b.classList.add('puff');
+  }
+
+  // A right answer given on a card or by spelling: the balloon that was filling up (or a surprise
+  // one) floats up and pops (a tap pops it sooner).
   async reward() {
     if (this.w.aborted) return;
     this.busy = true;
-    const b = document.createElement('button');
+    const b = this.pump || document.createElement('button');
+    this.pump = null;
     b.className = 'balloon surprise';
-    b.style.setProperty('--c', COLORS[Math.floor(Math.random() * COLORS.length)]);
+    if (!b.style.getPropertyValue('--c')) b.style.setProperty('--c', COLORS[Math.floor(Math.random() * COLORS.length)]);
     b.style.setProperty('--d', '0s');
     b.style.setProperty('--bob', '2.6s');
-    b.style.left = 30 + Math.random() * 40 + '%';
+    b.style.left = b.isConnected ? '50%' : 30 + Math.random() * 40 + '%';
     b.style.top = '26%';
-    b.innerHTML = '<span class="b-body"></span><span class="b-knot"></span><span class="b-string"></span>';
+    if (!b.isConnected) b.innerHTML = '<span class="b-body"></span><span class="b-knot"></span><span class="b-string"></span>';
     this.layer.appendChild(b);
     this.els = [b];
     await this.w.until((done) => {

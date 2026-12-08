@@ -337,7 +337,13 @@
    "title": "Pam and the ram",
    "emoji": "🐏",
    "text": "Pam had a ram. The ram had a cap. The ram had a mat. The ram sat at the mat. Pam sat at the map. The ram ran to Pam. The ram had a bag. The bag had ham! The ram can pat Pam. Pam can pat the ram. Dad had a fan. The ram sat at the fan and had a nap. The ram is a bad ram! The ram had the ham.",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why is the ram a bad ram?",
+     "a": "He had the ham, so he took the food."
+    }
+   ]
   },
   {
    "id": "the-pig-in-the-pit",
@@ -361,7 +367,13 @@
    "title": "Tim and the big fig",
    "emoji": "🐷🍈",
    "text": "Tim had a big fig in a tin. Tim hid it in a bin. A pig ran to the bin. The pig did dig and dig. The pig hit the bin. The lid hit the pig! Tim sat in the pit. The pig sat in the pit. Tim bit the fig. The pig bit the fig. It is a big fig, and it is a hit! Tim had a sip.",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Tim hide the fig in the bin?",
+     "a": "He did not want the pig to get it."
+    }
+   ]
   },
   {
    "id": "the-fox-in-the-box",
@@ -369,7 +381,13 @@
    "title": "The fox in the box",
    "emoji": "🦊📦",
    "text": "A fox got in a box. The box sat on a log. A dog ran to the log. The dog can hop, hop, hop. The fox can hop. The fox hid in the box. Is the fox in the box? It is! Mom had a pot. The pot is hot. The dog and the fox sat on a mat. Mom got the fox a hot dog!",
-   "src": "pm"
+   "src": "pm",
+   "why": [
+    {
+     "q": "Why did the fox hide in the box?",
+     "a": "To hide from the dog."
+    }
+   ]
   },
   {
    "id": "kim-can-win",
@@ -377,7 +395,13 @@
    "title": "Kim can win!",
    "emoji": "⚽🏆",
    "text": "Kim and Tom jog to the top. Kim can zip. Tom can zap. Kim hit it to Tom. Tom hit it to Kim. Kim hit it in! It is a win! Mom got Kim a hot dog. Tom got a pop. Kim had a nap in the van. Tom had a nap on a mat.",
-   "src": "pm"
+   "src": "pm",
+   "why": [
+    {
+     "q": "Why did Mom get Kim a hot dog?",
+     "a": "Kim won, so it was a treat."
+    }
+   ]
   },
   {
    "id": "tom-and-the-wig",
@@ -385,7 +409,13 @@
    "title": "Tom and the wig",
    "emoji": "🐕👱",
    "text": "Tom got a wig. A dog got the wig! Tom ran. Kim ran. The dog ran on top of a log. The dog hid in a box. Kim got the box. Tom got the wig. The dog had jam on his lip. Mom said the dog is bad. Kim said no, the dog is not bad. The dog is a hit! Mom got a hot dog. The dog got a pat. Mom got a mop.",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Mom say the dog is bad, and why did Kim say he is not?",
+     "a": "He took Tom's wig and had jam on his lip, but Kim thought he was just playing and was fun."
+    }
+   ]
   },
   {
    "id": "the-pup-and-the-bug",
@@ -393,7 +423,13 @@
    "title": "The pup and the bug",
    "emoji": "🐶🐛",
    "text": "A pup sat in the sun. A bug sat on a rug. The pup ran to the bug. The bug hid in a cup. The pup dug and dug. The pup got mud on the rug. Mom got the pup. The pup sat in a tub. The pup had fun in the tub! The bug sat on the pup. Yum, a bun! The pup and the bug had a bun in the sun.",
-   "src": "pm"
+   "src": "pm",
+   "why": [
+    {
+     "q": "Why did the pup get in the tub?",
+     "a": "He got mud on him from digging."
+    }
+   ]
   },
   {
    "id": "run-gus-run",
@@ -409,7 +445,13 @@
    "title": "Gus and the bus",
    "emoji": "🚌🐻",
    "text": "Gus had a bus. It was a big bus. A pup got on the bus. A cub got on the bus. A bug got on the bus. The bus hit mud. Gus got up. Gus dug and dug. The pup dug. The cub dug. The bug dug up, up, up! Gus got a rug. Gus got the rug in the mud. The bus ran up! Gus had a bun. Yum!",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Gus dig and dig?",
+     "a": "The bus hit the mud and was stuck."
+    }
+   ]
   },
   {
    "id": "ben-and-his-hen",
@@ -417,7 +459,13 @@
    "title": "Ben and his hen",
    "emoji": "🐔🛏️",
    "text": "Ben had a pet hen. The red hen sat in a pen. Ben fed the hen. The hen sat on a net. The net is wet, and the hen got wet! Ben got the hen. Ben set the hen on his bed. Can a hen nap in a bed? Yes! Ben and his hen had a nap. Mom met the hen in the bed. The hen is a fun pet. Get up, hen! Get up, Ben!",
-   "src": "pm"
+   "src": "pm",
+   "why": [
+    {
+     "q": "Why did Ben set the hen on his bed?",
+     "a": "The hen was wet, so he took care of her."
+    }
+   ]
   },
   {
    "id": "meg-hit-it-in",
@@ -433,7 +481,13 @@
    "title": "Meg and the vet",
    "emoji": "🐶🩺",
    "text": "Meg had a pet pup. The pup had a bug on his leg. Meg ran to the vet. The vet met Meg. The vet set the pup on a bed. The vet got a net. The vet got the bug in the net. Yes! The bug ran. The pup had a hug. Meg had a hug. The vet had a hug. Ben fed the pup.",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Meg run to the vet?",
+     "a": "Her pup had a bug on his leg."
+    }
+   ]
   },
   {
    "id": "the-fish-shop",
@@ -441,7 +495,13 @@
    "title": "The fish shop",
    "emoji": "🐟🏪",
    "text": "Mom and Sam got to the fish shop. The shop had a big fish in a tub. Sam had a wish. He had to get a fish! Mom got the fish and a dish. Sam set the dish on the rug. The fish had a sip. The pup ran to the dish. Hush, pup! The fish is his. Sam and the pup had a nap. The fish had a nap in the dish.",
-   "src": "pm"
+   "src": "pm",
+   "why": [
+    {
+     "q": "Why did Sam say, Hush, pup?",
+     "a": "The fish was not for the pup, and he must not scare it."
+    }
+   ]
   },
   {
    "id": "sam-and-the-fish-shop",
@@ -449,7 +509,13 @@
    "title": "Sam and the fish shop",
    "emoji": "🐟💰",
    "text": "Sam had a fish shop. Sam had a wish to be rich. Chop, chop, chop! Sam had much fish. A man ran in. Six men ran in. What a rush! They had cash. Sam put fish in a dish, and a man had the dish. Sam was in such a rush! All the men had fish. Sam had cash. Such fun!",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Sam say, What a rush?",
+     "a": "Six men ran in at once to buy fish, so he was very busy."
+    }
+   ]
   },
   {
    "id": "dad-and-the-mush",
@@ -457,7 +523,13 @@
    "title": "Dad and the mush",
    "emoji": "🥣😋",
    "text": "Dad had a dish of mush. Pam and Sam had a chat. \"What is it?\" said Pam. \"It is mush,\" said Dad. Pam had a bit. Sam had a bit. Such mush! Mush was on Sam and on Pam. Sam had mush on his chin. Pam had mush on the lip. Dad had mush on his shin! There was a rush to the tub. Mush is such fun!",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why was there a rush to the tub?",
+     "a": "Mush was all over Sam, Pam, and Dad, so they had to get clean."
+    }
+   ]
   },
   {
    "id": "the-moth-in-the-bath",
@@ -465,7 +537,13 @@
    "title": "The moth in the bath",
    "emoji": "🛀🦋",
    "text": "Tim had a hot bath. Then a moth got in the bath! The moth got wet. Tim got the moth with a cup. The moth was not sad. Tim set the moth on the path in the sun. The moth sat and sat. Then the moth got up, up, up! When Tim got in bed, a moth sat on his hat. Which moth is that? It is the moth from the bath!",
-   "src": "pm"
+   "src": "pm",
+   "why": [
+    {
+     "q": "Why did Tim get the moth out of the bath with a cup?",
+     "a": "The moth was wet, and he wanted to help it."
+    }
+   ]
   },
   {
    "id": "the-pup-can-do-math",
@@ -473,7 +551,13 @@
    "title": "The pup can do math",
    "emoji": "🐶🔢",
    "text": "Tim had a pup. The pup can do math! \"What is one and one?\" said Dad. Tap, tap! That is two! \"What is two and one?\" said Mom. Tap, tap, tap! Yes! Then Dad said, \"What is ten and ten?\" The pup sat. Then the pup had a nap. Thud! \"Math is not that fun,\" said Tim.",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did the pup nap at the end?",
+     "a": "Ten and ten was too hard, so he gave up."
+    }
+   ]
   },
   {
    "id": "the-thin-pig",
@@ -489,7 +573,13 @@
    "title": "The duck and the chick",
    "emoji": "🦆🐤",
    "text": "A duck and a chick sat on a hill. Quack, quack! The duck had a bell. The chick had a kick at the bell, and the bell was in the mud! The duck was sad. The chick ran to get the bell. It was in a big mess of mud. The chick got the bell and ran back up the hill. The duck said, \"Quack!\" The duck and the chick had a kiss. What luck!",
-   "src": "pm"
+   "src": "pm",
+   "why": [
+    {
+     "q": "Why was the duck sad?",
+     "a": "The chick kicked the bell into the mud."
+    }
+   ]
   },
   {
    "id": "the-duck-and-the-sock",
@@ -497,7 +587,13 @@
    "title": "The duck and the sock",
    "emoji": "🦆🧦",
    "text": "Kim had a sock. A duck got it! Quack, quack! The duck ran off with the sock up the hill. Kim ran up the hill. The duck sat on a rock. \"I will tell Mom!\" said Kim. The duck did not quit. Then Kim got a bun. The duck got the bun, and Kim got the sock back. Quack! What luck!",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Kim give the duck a bun?",
+     "a": "To trade it for the sock."
+    }
+   ]
   },
   {
    "id": "the-chess-pup",
@@ -521,7 +617,13 @@
    "title": "The pink ring",
    "emoji": "💍🚰",
    "text": "Kim had a pink ring. Bang! The ring was in the sink. Kim had to think. \"It is in the sink, Dad!\" said Kim. Dad got a long thing and a chunk of gum. The gum hung on the long thing. Dad had to dip it in the sink. The ring was on the gum! \"Thank you, Dad!\" said Kim. Kim had a hug and a kiss.",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Dad use gum on a long thing?",
+     "a": "The ring would stick to the gum so he could lift it out."
+    }
+   ]
   },
   {
    "id": "gus-and-the-long-song",
@@ -537,7 +639,13 @@
    "title": "The black sled",
    "emoji": "🛷",
    "text": "Kim had a black sled. Kim got on the sled at the top of the hill. Zip! The sled can spin and spin. Kim did not stop. Snap! The sled hit a big rock. Kim did a flip! Kim got up. Kim was glad. Kim had a snack and a sip. Then Kim got on the sled at the top of the hill and did it again! Spin, spin, stop!",
-   "src": "pm"
+   "src": "pm",
+   "why": [
+    {
+     "q": "Why did Kim go down the hill again?",
+     "a": "It was fun, even when she flipped."
+    }
+   ]
   },
   {
    "id": "the-pup-and-the-plum",
@@ -545,7 +653,13 @@
    "title": "The pup and the plum",
    "emoji": "🐶🍑",
    "text": "Gus had a big plum. The pup did a sniff. Sniff, sniff, sniff! \"This is my plum! Stop, pup!\" said Gus. The pup did a flip. The pup did a spin. Then the pup sat still. Gus had a plan. Gus cut the plum. Gus let the pup have a bit. Yum, yum! The pup was glad. Gus was glad. The pup and Gus sat in the sun and had the plum.",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Gus give the pup a bit of the plum?",
+     "a": "The pup wanted it, so Gus made a plan to share."
+    }
+   ]
   },
   {
    "id": "spill",
@@ -553,7 +667,13 @@
    "title": "Spill!",
    "emoji": "🥤😬",
    "text": "Tom had a glass of pop. Tom did a skip. Tom did a hop. Then the glass did a flip! Spill, spill, spill! The pop ran on the rug. \"Mom, a spill!\" said Tom. Mom had a mop. Tom had a mop. Mop, mop, mop! Then the pup ran in and sat in the spot. The pup had pop on his back. \"Not you, pup,\" said Mom. Then Tom and the pup had a bath.",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did the pup get a bath?",
+     "a": "He sat in the spill and got pop on his back."
+    }
+   ]
   },
   {
    "id": "the-frog-and-the-crab",
@@ -569,7 +689,13 @@
    "title": "The pig and the drum",
    "emoji": "🐷🥁",
    "text": "A pig had a drum. Drum, drum, drum! The pig sat in the grass and did a trick on the drum. A hen ran up. \"Stop! I can not nap!\" said the hen. A frog ran up. \"Stop! It is such a mess!\" said the frog. Then the pig had a plan. \"Hen, get a pan. Frog, get a twig,\" said the pig. The hen hit the pan. The frog hit a tin with a twig. Drum, drum, tap, tap! Now it was such fun. The hen had a grin. The frog had a grin.",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did the hen and the frog say Stop?",
+     "a": "The drum was too loud and messy, and they could not nap."
+    }
+   ]
   },
   {
    "id": "the-truck-in-the-mud",
@@ -577,7 +703,13 @@
    "title": "The truck in the mud",
    "emoji": "🚚🐖",
    "text": "Ben had a red truck. Ben ran the truck in the grass. Zip, zip, zip! Then the truck got stuck in the mud. Ben did a big tug. The truck did not go. \"Get Dad,\" said Ben. Dad ran to Ben with the pup. Dad did a tug. The pup did a tug. Ben did a tug. Pop! The truck got out of the mud. Mom got a look. \"Look at the mess. Get in the tub, Ben. Get in the tub, Dad. Get in the tub, pup,\" said Mom.",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Mom say get in the tub?",
+     "a": "They were all muddy from tugging the truck."
+    }
+   ]
   },
   {
    "id": "at-camp",
@@ -585,7 +717,13 @@
    "title": "At camp",
    "emoji": "⛺",
    "text": "Dad and Meg went to camp. Dad had a tent. Meg had a lamp and a gift. The wind was fast. The tent went up! Meg had to help Dad. They set the tent in the sand at a pond. An ant got in the tent. Meg did not jump. Meg said it is just an ant. The ant went back to the sand. At last, Dad and Meg had a rest. Camp is the best!",
-   "src": "pm"
+   "src": "pm",
+   "why": [
+    {
+     "q": "Why did the tent go up?",
+     "a": "The wind was fast and lifted it."
+    }
+   ]
   },
   {
    "id": "the-left-sock",
@@ -593,7 +731,13 @@
    "title": "The left sock",
    "emoji": "🧦🐶",
    "text": "Tom had one sock. Where is the left sock? Tom must hunt. He went to his bed. He went to the desk. He went to the tent in the den. \"Not in the tent,\" said Tom. Then Tom saw the pup. The pup sat in his bed. The pup had a soft nest, and the left sock was in the nest! The pup did not get up. Tom had to tug and tug! At last, Tom got the sock. It was wet and a mess, but Tom had a grin.",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why was the sock in the pup's nest?",
+     "a": "The pup took it, because it was soft and he wanted a nest."
+    }
+   ]
   },
   {
    "id": "the-wind-and-the-hat",
@@ -601,7 +745,17 @@
    "title": "The wind and the hat",
    "emoji": "💨🎩",
    "text": "Dad had a red hat. The wind got his hat! Up, up, up it went. Dad ran fast. The hat went in the pond. \"My hat!\" said Dad. Ben must get it. Ben did a jump, and he got the hat in his hand. It was wet and soft. Dad put on the wet hat. Drip, drop! Dad had a big grin. \"Ben, you are the best,\" said Dad.",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did the hat go in the pond?",
+     "a": "The wind blew it there."
+    },
+    {
+     "q": "Why did Dad say Ben was the best?",
+     "a": "Ben jumped and got the hat out."
+    }
+   ]
   },
   {
    "id": "the-snake-at-the-lake",
@@ -609,7 +763,13 @@
    "title": "The snake at the lake",
    "emoji": "🐍🎂",
    "text": "A snake came to the lake. The snake had a cake! \"Make a wave,\" said a whale in the lake. The snake gave the whale some cake. The whale gave the snake a game. They had fun at the lake. Then it got late. The snake had to go back to the cave. The snake will come back to the lake. The whale will save some cake!",
-   "src": "pm"
+   "src": "pm",
+   "why": [
+    {
+     "q": "Why did the snake go back to the cave?",
+     "a": "It got late."
+    }
+   ]
   },
   {
    "id": "dad-and-the-cake",
@@ -617,7 +777,13 @@
    "title": "Dad and the cake",
    "emoji": "🎂👨",
    "text": "Pam and Sam had a plan. They had to bake a cake. Pam got the pan. Sam got the plate. Bake, bake, bake! The cake was flat, flat, flat. The pup had a lick of the cake. \"No, pup,\" said Sam. Then Dad came in late. \"A cake? I love it,\" said Dad. The cake was flat, but Dad did love it. Dad gave Pam a hug, Sam a hug, and the pup a hug.",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Dad love the flat cake?",
+     "a": "His kids made it for him, so it was special."
+    }
+   ]
   },
   {
    "id": "tim-and-the-cape",
@@ -625,7 +791,13 @@
    "title": "Tim and the cape",
    "emoji": "🦸🐈",
    "text": "Tim had a cape. \"I am a brave man. I will save a cat,\" said Tim. Tim ran to the gate. A cat sat on the gate. \"I will save you, cat,\" said Tim. Tim got the cat. The cat gave Tim a look. Then the cat ran back and sat on the gate again. \"It is your gate, cat,\" said Tim. Tim sat by the gate with the cat. They had a nap.",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did the cat go back to the gate?",
+     "a": "It was the cat's place, and it did not need to be saved."
+    }
+   ]
   },
   {
    "id": "the-white-kite",
@@ -633,7 +805,13 @@
    "title": "The white kite",
    "emoji": "🪁",
    "text": "Ben had a white kite. It was time to get the kite up. The wind was fine. Ben ran and ran. The kite was up! It went up and up, up to the pine. Then the kite was stuck in the pine. Ben had to hike up the hill. Ben had a smile. He got the kite. Ben ran and the kite went up again. It was a fine time with the kite!",
-   "src": "pm"
+   "src": "pm",
+   "why": [
+    {
+     "q": "Why did Ben hike up the hill?",
+     "a": "His kite was stuck in the pine."
+    }
+   ]
   },
   {
    "id": "the-pig-and-the-bike",
@@ -641,7 +819,13 @@
    "title": "The pig and the bike",
    "emoji": "🐷🚲",
    "text": "Tim had a bike. A pig ran up to Tim. \"I like your bike. Can I ride it?\" said the pig. \"Yes,\" said Tim. The pig got on the bike. Ride, ride, ride! The bike went down a hill. The pig did a dive in the mud! The pig had a wide smile. The bike had mud on it. \"Time to wipe the bike. You wipe it, pig,\" said Tim.",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Tim say, Wipe the bike?",
+     "a": "The pig got mud on it."
+    }
+   ]
   },
   {
    "id": "time-to-hide",
@@ -649,7 +833,13 @@
    "title": "Time to hide",
    "emoji": "🙈🛁",
    "text": "\"Time to hide. Ben, sit and hum. I will hide,\" said Meg. Ben sat and did a hum, hum, hum. Meg ran to the side of the shed. No, it was not a fine spot. Meg hid in a big tub. Ben got up. Ben ran and ran. Where is Meg? Then Ben saw the pup. The pup sat by the tub. Ben did lift the lid. Meg was in the tub! \"That pup is no fun!\" said Meg with a grin. It was the best time.",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Ben find Meg?",
+     "a": "The pup sat by the tub and gave her away."
+    }
+   ]
   },
   {
    "id": "the-lost-bone",
@@ -657,7 +847,13 @@
    "title": "Gus and the bone",
    "emoji": "🦴",
    "text": "Gus had a dog. The dog had a bone. The dog dug a hole and hid the bone. Then the dog had a nap. The dog woke up. Where is the bone? The dog had to hope. He dug and dug. Is it in this hole? No! Gus had a cone. The dog had a lick of the cone. Then the dog dug up the bone at last! The dog was so cute with the bone. Home at last!",
-   "src": "pm"
+   "src": "pm",
+   "why": [
+    {
+     "q": "Why did the dog dig and dig?",
+     "a": "He had hidden the bone and forgot where."
+    }
+   ]
   },
   {
    "id": "the-mule-and-the-flute",
@@ -673,7 +869,13 @@
    "title": "Smoke at home",
    "emoji": "💨🌭",
    "text": "Dad had a hot dog on the stove at home. Dad set the stove on hot. Hot, hot, hot! Then, smoke! \"No, no, no,\" said Dad. Mom got the lid. The hot dog was a black rock. Dad had a joke. \"Is it a hot dog? Is it a rock?\" said Dad. We had to smile. Then Mom got us a cone. We had a cone, and Dad had a cone. It was the best joke.",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why was there smoke?",
+     "a": "Dad set the stove on hot and the hot dog burned."
+    }
+   ]
   },
   {
    "id": "the-bee-and-the-queen",
@@ -689,7 +891,13 @@
    "title": "The sheep and the jeep",
    "emoji": "🐑🚙",
    "text": "A sheep had a green jeep. The sheep went on a ride. Honk, honk! The jeep went by a tree. It went by the sea. Then the jeep went deep in the mud. It was stuck! \"Help!\" said the sheep. A bee came to help. The bee had a rope. The bee and the sheep did tug and tug. The jeep got free! The sheep gave the bee a sweet treat.",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did the sheep need help?",
+     "a": "The jeep was stuck in the mud."
+    }
+   ]
   },
   {
    "id": "the-crab-at-the-beach",
@@ -697,7 +905,13 @@
    "title": "The crab at the beach",
    "emoji": "🦀🍑",
    "text": "Meg and Ben went to the beach. It was hot. Ben had a peach. Meg had sweet tea. A crab came up on the sand. Snap, snap! The crab got the peach! \"No!\" said Ben. \"That is my peach!\" Meg said, \"The crab can eat it. I have a treat, Ben.\" Meg gave Ben the treat. Ben had a grin. The crab had a grin. What a fun trip to the beach!",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Meg give Ben a treat?",
+     "a": "The crab took his peach."
+    }
+   ]
   },
   {
    "id": "the-snail-in-the-rain",
@@ -713,7 +927,13 @@
    "title": "Pam and the clay",
    "emoji": "🐌🌧️",
    "text": "Pam had a pail of gray clay. \"I will make a snail,\" said Pam. Pam did make a snail with a long tail. She did make a train, and she did make a pig. Pam set the pig, the train, and the snail on a tray. Then the rain came! Drip, drip, drip! \"Wait!\" said Pam. The pig got wet. The train got wet. The snail got wet! But the snail had fun. It had a bath in the rain.",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Pam say, Wait?",
+     "a": "The rain would get her clay animals wet."
+    }
+   ]
   },
   {
    "id": "gus-and-the-mail",
@@ -721,7 +941,13 @@
    "title": "Gus and the mail",
    "emoji": "📬🚂",
    "text": "Gus sat on the main path. Gus had to wait. \"Mail, mail, mail!\" said Gus. A gray cat came by. It was not the mail. A snail came by. It was not the mail. Then the rain came. Gus had to stay in. Then the mail came! A big box came to Gus. In the box was a train! \"A train!\" said Gus. \"I will play all day!\"",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Gus wait on the path?",
+     "a": "He was waiting for the mail, with a train in it."
+    }
+   ]
   },
   {
    "id": "the-goat-in-the-boat",
@@ -737,7 +963,13 @@
    "title": "The toad in the foam",
    "emoji": "🐸🛁",
    "text": "A toad had a bath in a tub. The toad had soap. Foam, foam, foam! The foam did grow and grow. A goat came down the road. \"Where is the toad?\" said the goat. \"I see foam, but no toad.\" The goat did blow on the foam. The foam did float up and up. There was the toad! \"Now I am clean!\" said the toad.",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why could the goat not see the toad?",
+     "a": "The toad was hidden in all the foam."
+    }
+   ]
   },
   {
    "id": "the-show-in-the-snow",
@@ -745,7 +977,13 @@
    "title": "The show in the snow",
    "emoji": "❄️🥣",
    "text": "Tom and Gus had a show in the snow. Tom had a coat and Gus had a bowl. \"Look at me!\" said Tom. \"I can throw the bowl up!\" Tom did throw the bowl. Down came the bowl on Tom! It sat on Tom like a hat. Gus did clap and clap. \"Do it again!\" said Gus. Tom did throw the bowl. Down came the bowl on Gus! Now Tom and Gus had a bowl on top. What a show!",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Gus clap?",
+     "a": "He thought the bowl on Tom was funny, like a hat."
+    }
+   ]
   },
   {
    "id": "the-shark-and-the-star",
@@ -753,7 +991,13 @@
    "title": "The shark and the star",
    "emoji": "🦈⭐",
    "text": "A shark swam in the dark. The shark had a wish for a star. The shark swam north, far from the park. A fish said to look up. A star was up in the dark! The star said to swim up to it. The shark swam up, up, up. The star sat on the shark. Then the shark and the star swam in the dark. The shark was not sad. What a smart shark!",
-   "src": "pm"
+   "src": "pm",
+   "why": [
+    {
+     "q": "Why was the shark not sad at the end?",
+     "a": "He had his wish, a star to be with."
+    }
+   ]
   },
   {
    "id": "the-fox-at-the-farm",
@@ -761,7 +1005,17 @@
    "title": "The fox at the farm",
    "emoji": "🦊🌽",
    "text": "A fox came to the farm in the dark. \"I want some corn,\" said the fox. He went in the barn. A sheep sat in the barn. A hen sat in the barn. \"Who is there?\" said the sheep. \"It is me, the fox,\" said the fox. \"I want corn.\" \"Do not be sad,\" said the hen. \"We have corn.\" The sheep gave the fox corn. The hen gave the fox corn. The fox sat in the barn with the sheep and the hen. What a fun farm!",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did the fox go to the farm?",
+     "a": "He wanted corn."
+    },
+    {
+     "q": "Why did the sheep and the hen give the fox corn?",
+     "a": "They were kind, and he was sad."
+    }
+   ]
   },
   {
    "id": "dad-and-the-cart",
@@ -769,7 +1023,13 @@
    "title": "Dad and the cart",
    "emoji": "🛒🏞️",
    "text": "Tom and Dad went to the park. Dad had a cart. Tom sat in the cart. \"Start!\" said Tom. Dad ran and ran. The cart went far. Dad was hot. He sat on the grass. \"Now I will sit in the cart,\" said Dad. Tom had to run. The cart went slow, slow, slow. \"Dad, you are big!\" said Tom. Dad did laugh. Then Dad and Tom sat on the grass and had a snack.",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Dad and Tom change places?",
+     "a": "Dad was hot from pulling the cart."
+    }
+   ]
   },
   {
    "id": "the-bird-and-the-girl",
@@ -785,7 +1045,13 @@
    "title": "Meg and the pig",
    "emoji": "🐷👗",
    "text": "Meg had a skirt. It was pink and clean. \"I will not get dirt on it,\" said Meg. Then a pig came up to Meg. The pig sat in the dirt. The pig did a big shake! Dirt went on Meg. Dirt went on the skirt! Meg did not yell. Meg did laugh and laugh. Then Meg sat in the dirt with the pig. It was fun!",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Meg laugh and not yell?",
+     "a": "It was funny, and she could not keep the skirt clean anyway."
+    }
+   ]
   },
   {
    "id": "the-cat-in-the-shirt",
@@ -793,7 +1059,13 @@
    "title": "The cat in the shirt",
    "emoji": "🐈👕",
    "text": "Dad had to go to the shop. \"Where is my shirt?\" said Dad. Kim did look. Mom did look. Then Kim saw fur. It was the cat! The cat did curl up in the shirt, and the cat had a nap. \"Not now, cat!\" said Dad. Dad did get the shirt. It had gray fur on it. Dad did laugh. It was a fur shirt!",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why was there gray fur on the shirt?",
+     "a": "The cat had been napping in it."
+    }
+   ]
   },
   {
    "id": "cats-and-dogs",
@@ -809,7 +1081,13 @@
    "title": "Eight pretty pigs",
    "emoji": "🐷🎂",
    "text": "Eight pretty pigs had dresses and hats. The pigs had cakes on dishes. Then eight bugs came to the cakes! \"Get the bugs!\" said one pig. \"No,\" said a pig in a hat. \"The bugs are not bad. Let the bugs have the cakes.\" The pigs gave the bugs the cakes. Then the pigs had peaches on the dishes. The bugs had cakes. What a great day!",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did the pig say to let the bugs have the cakes?",
+     "a": "The bugs were not bad, and the pigs could share."
+    }
+   ]
   },
   {
    "id": "the-ducks-in-the-boxes",
@@ -817,7 +1095,13 @@
    "title": "The ducks in the boxes",
    "emoji": "🦆📦",
    "text": "Eight ducks had boxes. \"Boxes can be boats,\" said a duck. The ducks sat in the boxes. The boxes went on the pond. Then the boxes got wet. The boxes did sink! \"Help!\" said the ducks. But ducks can swim! The ducks swam and swam. Then the ducks had a great time. The ducks had a wish for eight boats.",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did the boxes sink?",
+     "a": "They got wet, because a box is not really a boat."
+    }
+   ]
   },
   {
    "id": "camping",
@@ -825,7 +1109,13 @@
    "title": "Camping",
    "emoji": "🏕️",
    "text": "We went camping! Dad was resting in the tent. Mom was fishing in the pond. I was jumping and kicking. Then it rained and rained. We played in the tent. Mom painted a fish. Dad was singing. Then the rain ended. We helped Dad get wood for the fire, and we fished with Mom. We had fish at camp. Mom and Dad were singing and I was reading. It was the best day of camping!",
-   "src": "pm"
+   "src": "pm",
+   "why": [
+    {
+     "q": "Why did they play in the tent?",
+     "a": "It rained and rained."
+    }
+   ]
   },
   {
    "id": "the-mud-cake",
@@ -833,7 +1123,13 @@
    "title": "The mud cake",
    "emoji": "🎂🟤",
    "text": "Meg was playing in the mud. She filled a pail with mud. Then she mixed it and mixed it. She planted a twig in it. It was a mud cake! Ben came. \"Is it a cake? Yum!\" said Ben. \"No, no, no!\" yelled Meg. \"It is a mud cake!\" Then Mom came with a cake to eat. \"A mud cake is not for eating,\" said Mom. Meg and Ben had the cake.",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Meg yell, No?",
+     "a": "Ben was going to eat a cake made of mud."
+    }
+   ]
   },
   {
    "id": "gus-on-the-bed",
@@ -841,7 +1137,13 @@
    "title": "Gus on the bed",
    "emoji": "🛏️🧦",
    "text": "Gus was jumping on the bed. \"Not on the bed, Gus!\" yelled Mom. Gus jumped and kicked. His socks went up. One sock landed on the lamp. One sock landed on Dad. \"Gus!\" said Dad. Then Gus rested. Mom waited. Then Mom was jumping on the bed! \"This is fun!\" said Mom. Gus and Mom were jumping and jumping.",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why was it funny that Mom jumped on the bed?",
+     "a": "She had just told Gus not to."
+    }
+   ]
   },
   {
    "id": "the-picnic",
@@ -849,7 +1151,13 @@
    "title": "The picnic",
    "emoji": "🧺",
    "text": "We had a picnic at sunset. Mom had a basket with a hotdog and a cupcake. A chipmunk came up to the picnic. The chipmunk had popcorn! Then a big rocket went up in the sunset. Look! A rainbow! We sat on the hilltop. The chipmunk sat in the backpack. It was the best picnic until the rain came. We ran to the van with the basket. We were not upset. What a picnic!",
-   "src": "pm"
+   "src": "pm",
+   "why": [
+    {
+     "q": "Why did they run to the van?",
+     "a": "The rain came."
+    }
+   ]
   },
   {
    "id": "the-pumpkin-in-the-backpack",
@@ -857,7 +1165,13 @@
    "title": "The pumpkin in the backpack",
    "emoji": "🎃🎒",
    "text": "Tim had a pumpkin. It was big. \"I will put it in my backpack,\" said Tim. The pumpkin did not fit. Tim did tug and tug. \"Mom, help me!\" said Tim. Mom did tug. Dad did tug. The pumpkin did not fit! \"The pumpkin is so big!\" said Dad. Then Mom got a basket. The pumpkin went in the basket. A chipmunk ran up and sat in the backpack! What a day!",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Mom get a basket?",
+     "a": "The pumpkin was too big to fit in the backpack."
+    }
+   ]
   },
   {
    "id": "meg-and-the-comet",
@@ -865,7 +1179,496 @@
    "title": "Meg and the comet",
    "emoji": "🚀☄️",
    "text": "Meg sat in the sandbox. She had a helmet and a box. \"This is my rocket,\" said Meg. \"Three, two, one, go!\" The rocket went up, up, up. Meg saw a comet. The comet had a trumpet. Honk, honk! \"Do you want some popcorn?\" said the comet. Meg had popcorn. Then Mom said, \"It is time for a bath, Meg.\" Meg went home. The rocket sat in the sandbox.",
-   "src": "ba"
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Mom say it was time for a bath?",
+     "a": "Meg had been playing in the sandbox."
+    }
+   ]
+  },
+  {
+   "id": "pop-in-the-fog",
+   "step": "2A",
+   "title": "Pop in the fog",
+   "emoji": "🌫️🍳",
+   "text": "Kim and Tom did a jog. Mom had to mop, so Mom did not jog. \"Go on,\" said Mom. \"Do a jog. Be fit!\" Jog, jog, jog! The fog got big, big, big. Kim sat on a log. \"I can not go on,\" said Kim. \"I am sad. We can not go to Mom.\" \"Do not be sad,\" said Tom. \"Sit on the log. Do not hop.\" Pop! Pop! Pop! \"It is a fox!\" said Kim. \"A fox can not pop,\" said Tom. \"It is a dog!\" \"A dog can not pop,\" said Tom. \"It is a man in a van!\" Pop, pop, pop. Kim and Tom did hop on. Kim and Tom did a hop to the pop. Pop, pop, pop! The pop got big. It was Mom! Mom had a pot. Mom hit the pot. Pop! Pop! Pop! \"I did the pop so you can go to me,\" said Mom. \"A pop can go in a fog.\" \"Mom, it is a big hit!\" said Tom.",
+   "long": true,
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Kim sit on the log?",
+     "a": "She could not find the way in the fog and felt sad, so she stopped."
+    },
+    {
+     "q": "Why did Mom hit the pot?",
+     "a": "So Kim and Tom could hear the pop and follow it to her in the fog."
+    },
+    {
+     "q": "What would you do if you were in a fog and heard a pop?",
+     "a": "Any sensible answer, like walk toward the sound or stay together."
+    }
+   ]
+  },
+  {
+   "id": "gus-and-the-mud-rug",
+   "step": "2B",
+   "title": "Gus and the mud rug",
+   "emoji": "🐶🧺",
+   "text": "Gus had a fun job. He had a rug, a jug, a cup, and a bun. He had a nut. \"I can sit in the sun on the rug,\" said Gus. \"I can sip. I can hum. Yum, yum, yum!\" Gus sat on the rug. He had a nut. He had a sip. He had a bun. Hum, hum, hum. His pup sat up. The pup ran at the bun. Zip! The pup got the bun and ran. \"Bad pup! Not the bun!\" Gus got up and ran. The pup ran and ran. Gus ran and ran. The pup ran in the mud. Gus ran in the mud. Gus hit the mud, bam! Gus sat in the mud. The pup sat in the mud. The bun sat in the mud. \"You are a mud pup,\" said Gus. \"And I am a mud kid!\" Mom ran up. \"Gus! Pup! Up, up, up! Hop in the tub!\" Gus hop in the tub. The pup hop in the tub. Mud, mud, mud! Mom had a bun. Gus had the bun. The pup had a nut. Yum, yum, yum!",
+   "long": true,
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did the pup run at the bun?",
+     "a": "The pup wanted to eat it."
+    },
+    {
+     "q": "Why did Gus run in the mud?",
+     "a": "He was chasing the pup to save his bun and did not stop to look where he ran."
+    },
+    {
+     "q": "What do you think the pup will do the next time Gus has a bun?",
+     "a": "Any answer, like try to grab it again, or sit and beg."
+    }
+   ]
+  },
+  {
+   "id": "meg-and-the-hen-in-the-bed",
+   "step": "2C",
+   "title": "Meg and the hen in the bed",
+   "emoji": "🐔🛏️",
+   "text": "Meg had a pet hen. The hen was red. Ben had a bed in the den. \"Get in the pen, hen!\" said Meg. \"Yes, get in!\" said Ben. But the hen did not get in the pen. The pen was wet, wet, wet. The hen ran. She ran in the den. She got up on the bed. The hen sat on the bed. She sat and sat and sat. \"Get up, hen!\" said Ben. \"It is my bed!\" \"Let the hen be,\" said Meg. \"She is not bad. The pen is wet. The hen had no bed yet.\" \"But I can not nap in my bed,\" said Ben. \"A hen is in it. My bed is a hen bed!\" \"We can get a mop,\" said Meg. \"We can mop the pen. It can be set.\" Ben got a mop. Meg got a mop. Mop, mop, mop! The pen was not wet. It was set. Meg set the hen in the pen. The hen sat. She did not get up. \"Yes!\" said Ben. He got in his bed. Ben had a nap in his bed. The hen had a nap in the pen. Yes, yes, yes!",
+   "long": true,
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did the hen get on Ben's bed?",
+     "a": "Her pen was wet, so she went to find a dry place to sit."
+    },
+    {
+     "q": "Why did Meg say, \"Let the hen be\"?",
+     "a": "She felt sorry for the hen, because the hen had no dry bed."
+    },
+    {
+     "q": "What would you do if a pet sat in your bed?",
+     "a": "Any answer, like find it another cozy spot."
+    }
+   ]
+  },
+  {
+   "id": "sam-and-the-chip-fish",
+   "step": "3A",
+   "title": "Sam and the chip fish",
+   "emoji": "🐟🐠",
+   "text": "Sam had a fish in a dish. The fish sat and sat. He did not chat. \"Fish, what is it?\" said Sam. The fish was sad. \"Dad!\" said Sam. \"I wish he had a fish. A fish can chat to a fish! I have cash. I can get one at the shop!\" \"Yes,\" said Dad. \"Rush on!\" \"What can I get you?\" said the chap at the shop. Sam had a look at all the fish. There was a big fish. And there was one fish in a dish. He sat and sat. He had a chip in his fin. \"Not the big fish,\" said Sam. \"I wish to get the fish in the dish.\" \"Him?\" said the chap. \"He had a chip in his fin. He is not much of a fish.\" \"He is the one,\" said Sam. \"He is sad, and my fish is sad. Two sad fish can chat!\" Sam put the cash on the mat. The chap put the fish in a dish. Sam ran to his fish. He put the chip fish in the dish. They did chat, and chat, and chat. Sam did a hop. \"It is a hit!\" said Sam.",
+   "long": true,
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Sam want a second fish?",
+     "a": "His fish looked sad and alone, so he wished it had a friend."
+    },
+    {
+     "q": "Why did Sam pick the fish with the chip in his fin?",
+     "a": "That fish sat alone and looked sad too, so Sam felt two sad fish could be friends."
+    },
+    {
+     "q": "What do you think the two fish will do now?",
+     "a": "Any answer, like swim together and be happy."
+    }
+   ]
+  },
+  {
+   "id": "tom-hid-from-the-bath",
+   "step": "3B",
+   "title": "Tom hid from the bath",
+   "emoji": "🛁🦋",
+   "text": "Mom said, \"Tom, get in the bath!\" \"No!\" said Tom. \"I wish I did not have a bath.\" Whiz! Tom ran. He ran on the path. He ran to the shed. He hid in the shed. The shed had a bin, a mop, a pot, and a moth. The moth sat on Tom. Tom did not hit it. He sat and sat. Mom had a look on the path. Dad had a look in the bath. Tom was not there. Tom sat in the shed. The moth sat on his chin. Then Tom hit the mop. Thud! The mop hit the pot. Wham! The pot hit the bin. The bin had mud. The mud hit Tom! Mud on his chin. Mud on his shin. Mud on his lip. Mom ran to the shed. \"Tom! Look at you! Mud, mud, mud! In the bath, Tom, in the bath!\" \"Yes, Mom,\" said Tom. \"A bath is not bad. A shed with a moth is bad!\" Tom got in the bath. It was hot. It was fun. Tom did a hum in the bath. Hum, hum, hum. The moth hid in the shed.",
+   "long": true,
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Tom hide in the shed?",
+     "a": "He did not want a bath."
+    },
+    {
+     "q": "Why did Tom say yes to the bath at the end?",
+     "a": "He was covered in mud, and the shed with the moth and the thuds was worse than a bath."
+    },
+    {
+     "q": "What would you do if you did not want a bath?",
+     "a": "Any answer; a grown-up can talk about why baths help."
+    }
+   ]
+  },
+  {
+   "id": "ben-meg-and-the-fizz",
+   "step": "3C",
+   "title": "Ben, Meg, and the fizz",
+   "emoji": "🥤🐝",
+   "text": "Ben had a can of fizz. Meg sat with him. \"Do not rock it, Ben,\" said Meg. \"It will pop!\" \"I will not,\" said Ben. Buzz! A bug did a buzz at Ben. It sat on his neck. Ben did a kick. Ben did a yell. Ben did a rock, rock, rock with the can. Pop! Fizz shot off the can. Fizz hit the rug. Fizz hit the bed. Fizz hit the doll. Fizz hit Meg. \"Look at this mess!\" said Meg. Dad ran in. \"What did this?\" said Dad. \"A bug did a buzz at me,\" said Ben. \"It is not a fib! I did rock the can. I am so sad.\" \"Well,\" said Dad. \"I will not yell. We all miss a bit. The fizz is off the can, and on the rug. Get a mop, Ben. Get a mop, Meg. Mop, mop, mop!\" Ben did mop. Meg did mop. Dad did mop. The rug was not wet. The bug sat on the lid of the can. It had a sip of the fizz. Buzz, buzz, buzz! \"That bug is the one who had the fun!\" said Meg.",
+   "long": true,
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Ben rock the can?",
+     "a": "A bug buzzed at him and landed on his neck, and he kicked and shook around."
+    },
+    {
+     "q": "Why did Dad not yell at Ben?",
+     "a": "Ben told the truth and said he was sorry, and it was an accident."
+    },
+    {
+     "q": "What would you do if a bug landed on you while you held a can of fizz?",
+     "a": "Any answer, like put the can down first."
+    }
+   ]
+  },
+  {
+   "id": "the-honk-in-the-sink",
+   "step": "3D",
+   "title": "The honk in the sink",
+   "emoji": "🦆🚰",
+   "text": "Tim and Meg sat in the bunk. Bang! Honk! Honk! \"What is that thing?\" said Tim. \"It is in the sink,\" said Meg. \"It is a thing with a long fang!\" said Tim. \"Think, Tim,\" said Meg. \"Can a thing with a fang honk? No, it can not.\" \"Then what is it?\" \"Let us have a look,\" said Meg. \"No, no, no!\" said Tim. \"Hang on to me,\" said Meg. Tim hung on to Meg. Meg ran to the sink. Tim ran, and hung on to Meg. It was a pink duck! The pink duck sat in the sink. And on the pink duck sat the cat. Honk! The cat did a hop. Bang! The cat had hit the sink. The cat sat on the duck. Honk! \"It is a duck, and a cat on a duck!\" said Meg. Dad ran in. \"I got the pink duck. It is a bath duck,\" said Dad. \"Thank you, cat. That was a long honk!\" Tim and Meg sang a song. \"Honk, honk, honk, the duck sang a song!\"",
+   "long": true,
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why was Tim afraid?",
+     "a": "He heard a bang and a honk in the dark and thought it was a thing with a fang."
+    },
+    {
+     "q": "Why did the duck honk?",
+     "a": "The cat jumped into the sink and sat on the toy duck."
+    },
+    {
+     "q": "What would you do if you heard a honk in the night?",
+     "a": "Any answer, like look together with someone."
+    }
+   ]
+  },
+  {
+   "id": "pams-swing-plan",
+   "step": "4A",
+   "title": "The swing plan",
+   "emoji": "🛝🍑",
+   "text": "Pam ran to the swing. Tim was on the swing. Up and down, up and down. \"Can I swing?\" said Pam. \"Not now,\" said Tim. \"I want to swing and swing.\" Pam sat on a flat block. She had a plum. She had a snack. But she was sad. Tim did not stop. Pam had a plan. \"Tim,\" said Pam. \"Let us clap. I will clap and clap. At ten, you stop. Then it is my go. I will swing, and you can clap.\" \"That is not a bad plan,\" said Tim. Pam did clap. Clap, clap, clap, clap, clap, clap, clap, clap, clap, clap! Tim did stop. Pam got on the swing. Up and down, up and down. Tim did clap, clap, clap, clap, clap, clap, clap, clap, clap, clap! Pam did stop. \"Now it is your go again,\" said Pam. \"I will give you some plum.\" \"Thank you,\" said Tim. They were glad. Swing, clap, swing, clap, swing, clap.",
+   "long": true,
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why was Pam sad?",
+     "a": "Tim would not stop swinging and she wanted a turn."
+    },
+    {
+     "q": "Why did Pam's clapping plan work?",
+     "a": "It gave them both a fair turn, and Tim could see when he had to stop."
+    },
+    {
+     "q": "What would you do if you wanted a turn on the swing?",
+     "a": "Any answer, like ask nicely or make a plan to take turns."
+    }
+   ]
+  },
+  {
+   "id": "the-frog-trick",
+   "step": "4B",
+   "title": "The frog trick",
+   "emoji": "🐸🚚",
+   "text": "Kim and Tom had a trip. Dad had a big truck. \"Come on, Kim and Tom!\" said Dad. \"Get in the truck!\" Dad had a hat. He did not have it on. It sat in the truck. In the grass was a frog. Kim did grab the frog. She had a grin. \"Tom, I have a trick,\" said Kim. \"We can put the frog in the hat.\" Tom did drop the frog in the hat. The frog was wet. Drip, drip, drip. Dad got in the truck. Dad put on his hat. Drip! Drop! \"A frog!\" said Dad. \"A frog in my hat!\" The frog hit Dad on the chin. Hop! The frog hit the truck. Hop! The frog ran on the track and in the grass. Kim and Tom did grin and grin. \"It is a trick!\" said Kim. Dad had a grin. \"That is a big trick,\" said Dad. \"Now I have a trick!\" Dad did a hop. \"I am a big frog! I will grab you!\" Kim and Tom ran in the grass. Dad hop, hop, hop. Grin, grin, grin!",
+   "long": true,
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Kim put the frog in the hat?",
+     "a": "She wanted to play a trick on Dad."
+    },
+    {
+     "q": "Why did Dad grin when he found the frog?",
+     "a": "He thought the trick was funny and he wanted to play one back."
+    },
+    {
+     "q": "What trick would you play on a grown-up?",
+     "a": "Any kind, silly answer."
+    }
+   ]
+  },
+  {
+   "id": "the-best-gift-mom",
+   "step": "4C",
+   "title": "The best gift",
+   "emoji": "🎁👩",
+   "text": "Kim had a gift list to give Mom. A lamp. A vest. A soft belt. But Kim had just a bit of cash. \"Dad, I must get Mom a gift,\" said Kim. \"I have just a bit of cash. I can not get a lamp. I can not get a vest. I can not get a belt.\" \"Ask Mom what she must do,\" said Dad. \"The best gift is help.\" Mom had a job list on the desk. Dust the desk. Lift the box. Mop the mud. \"I can do it!\" said Kim. Kim did dust the desk. Dust got on the cat. The cat did sniff, sniff, sniff. Kim did lift the box. Kim did mop the mud. Kim did jump and run and mop fast, fast, fast. \"Mom, you must rest,\" said Kim. \"I did the last job.\" Mom had a rest on the soft rug. The cat sat on Mom. Kim sat on the rug. \"It is the best gift,\" said Mom. \"I am so glad.\"",
+   "long": true,
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why could Kim not get a lamp, a vest, or a belt?",
+     "a": "She only had a little bit of cash."
+    },
+    {
+     "q": "Why did Mom say help was the best gift?",
+     "a": "She had many jobs to do, and Kim did them so Mom could rest."
+    },
+    {
+     "q": "What could you do to help at home?",
+     "a": "Any answer, like set the table or tidy up."
+    }
+   ]
+  },
+  {
+   "id": "meg-and-the-whale-cake",
+   "step": "5A",
+   "title": "Meg and the whale cake",
+   "emoji": "🐋🎂",
+   "text": "Meg and Dad had a job. They had to make a cake. \"Dad, make me a whale cake!\" said Meg. \"A big, big whale!\" \"A whale cake?\" said Dad. \"That is a very big job. But I am brave. I will make it.\" Dad did mix and mix. Dad did bake and bake. Dad did shake the pan and take the cake out. It came out. It was a long shape. Dad did make a wave on the top. He did put a grape on it. \"Dad, it is a snake,\" said Meg. \"No!\" said Dad. \"It is a whale! Look at the grape. Look at the wave on the top.\" \"It is a snake,\" said Meg. \"It is a whale,\" said Dad. Meg gave the cake a wave. \"I love you, snake whale,\" said Meg. Every kid came in at the gate. \"A snake cake!\" said one kid. \"No, it is a whale,\" said Meg. \"His name is snake whale.\" Every kid did love snake whale. Every kid did have a plate of snake whale. Dad did a grin.",
+   "long": true,
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Dad say the cake was a whale?",
+     "a": "He tried to make a whale, and he did not want to say it came out looking like a snake."
+    },
+    {
+     "q": "Why did Meg wave to the cake?",
+     "a": "She decided she loved it anyway, snake or whale, so she gave it a funny name."
+    },
+    {
+     "q": "What shape of cake would you ask Dad to make?",
+     "a": "Any answer."
+    }
+   ]
+  },
+  {
+   "id": "kim-and-the-big-dive",
+   "step": "5B",
+   "title": "Kim and the big dive",
+   "emoji": "🏊🌲",
+   "text": "Kim and Dad did a long bike ride to the lake. The sun did shine. Kim was glad. On the side of the lake was a big flat rock. \"I like to swim,\" said Kim. \"But I do not like to dive.\" Kim and Dad sat on the rock. Time went by. Kim did not dive. \"I can not dive,\" said Kim. \"It is a big, big dive.\" \"Look,\" said Dad. \"I will dive.\" Dad got on the rock. Dad did a big dive. But Dad did not dive well. Dad hit the lake on his hip! Bam! A big wave came up. The wave hit Kim. \"I am fine!\" said Dad. \"I am just a bit wet.\" Kim did grin and grin. \"Dad, you hit the lake on your hip! That is not a dive. That is a slide! A hip slide!\" \"You can do it,\" said Dad. \"You can do a fine dive.\" Kim got on the rock. Kim did a dive. No wave. Not a hip slide. \"Five out of five!\" said Dad. Kim did dive and dive and dive. Dad did a hip slide, and a hip slide, and a hip slide.",
+   "long": true,
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Kim not want to dive?",
+     "a": "It looked big and scary to her."
+    },
+    {
+     "q": "Why did Dad dive first, and why did Kim grin?",
+     "a": "He wanted to show her it was fine; his dive was funny because he landed on his hip."
+    },
+    {
+     "q": "What is something that felt scary to you, and then was fun?",
+     "a": "Any answer."
+    }
+   ]
+  },
+  {
+   "id": "gus-and-the-note-hunt",
+   "step": "5C",
+   "title": "Gus and the note hunt",
+   "emoji": "📝🐕",
+   "text": "Gus woke up. On the stove was a note. \"Gus, I hope you woke up fine. I have a joke. Go to the pole. Dad\" Gus ran to the pole. On the pole was a rope. On the rope was a note. \"Look in the hole by the stone.\" Gus ran to the hole by the stone. A tube sat in the hole. In the tube was a note. \"Look in the robe.\" Gus ran home. The robe sat on the bed. In the robe was a cube. On the cube was a note. \"Last note. Look in the box by the stove.\" Gus ran to the stove. A big box sat by the stove. \"Is it a joke?\" said Gus. Gus did lift the lid. A cute pup! The pup had a bone. Dad came in. \"It was not a joke,\" said Dad. \"It is a gift, Gus.\" \"I love him!\" said Gus. \"He is a cute pup!\" The pup did a hop. Gus did a hop. Dad did a hop.",
+   "long": true,
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Dad hide notes all over instead of just giving Gus the pup?",
+     "a": "He wanted it to be a fun surprise and a game."
+    },
+    {
+     "q": "Why did Gus ask if the box was a joke?",
+     "a": "Dad had said he had a joke for him, so Gus was not sure what was in the box."
+    },
+    {
+     "q": "What would you name a pup, and why?",
+     "a": "Any answer."
+    }
+   ]
+  },
+  {
+   "id": "gus-and-the-peach-seed",
+   "step": "6A",
+   "title": "Gus and the peach seed",
+   "emoji": "🍑🌱",
+   "text": "Gus got a seed from a peach. \"I will make a peach tree,\" said Gus. \"I will eat a sweet peach from it!\" \"A seed must have water and sun,\" said his mother. \"A seed can sleep deep in the mud. Keep it wet.\" Gus put the seed in the mud. Gus gave the seed water. Gus gave the seed water, and water, and water. It was a week. No leaf. It was a week, and a week, and a week. No leaf. \"It is a bad seed,\" said Gus. \"It will not be a tree.\" \"A seed can sleep and sleep,\" said his mother. \"A seed can dream. Keep on, Gus. Keep it wet.\" \"A seed can not be a tree,\" said his brother. \"It is just a seed.\" Gus did not stop. Gus gave the seed water and water. Then, a green leaf! A green, green leaf! \"I see a leaf! I see it!\" said Gus. \"Mother! Brother! Look!\" \"Keep on, and it will be a tree,\" said his mother. \"And I will eat a sweet peach from it,\" said Gus. Gus did a hop with his feet.",
+   "long": true,
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Gus give the seed water every time?",
+     "a": "A seed needs water and sun to grow."
+    },
+    {
+     "q": "Why did Gus's mother say \"Keep on\"?",
+     "a": "Seeds take a long time to grow, even when you cannot see anything happening."
+    },
+    {
+     "q": "What would you like to grow from a seed?",
+     "a": "Any answer, like a flower or a tree."
+    }
+   ]
+  },
+  {
+   "id": "pam-and-the-paint-trail",
+   "step": "6B",
+   "title": "Pam and the paint trail",
+   "emoji": "🎨🐈",
+   "text": "The rain came and came. Pam could not play out. \"I can paint,\" said Pam. She got a tray. She got red paint and gray paint. \"Wait, cat,\" said Pam. \"Stay back.\" The gray cat did not wait. He sat by the tray. His tail hit the paint. Drip, drip, drip. \"Look at your tail, cat!\" said Pam. The cat ran. He ran on the mat. He ran on the bed. He ran on the mail. A red trail! A red trail on the mat! A red trail on the bed! A red trail on the mail! Mom came in. \"Pam! What is this?\" \"It is a red trail, Mom,\" said Pam. \"It is a tail trail. The cat did it. It was his tail.\" Mom did look and look. Then Mom did laugh. \"It is a fine trail,\" said Mom. \"But we must clean it.\" Pam and Mom did clean the trail. Mop, mop, mop! The gray cat got a bath. He did not like it. Now the gray cat had a pink tail. Pam did paint a gray cat with a red tail. It was the best paint she did.",
+   "long": true,
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did the cat run all over the house?",
+     "a": "His tail was in the paint, and he did not know it was leaving a trail."
+    },
+    {
+     "q": "Why did Mom laugh instead of getting mad?",
+     "a": "The trail was funny, and Pam had not meant to make a mess."
+    },
+    {
+     "q": "What would you paint on a rainy day?",
+     "a": "Any answer."
+    }
+   ]
+  },
+  {
+   "id": "meg-and-the-slow-boat",
+   "step": "6C",
+   "title": "Meg and the slow boat",
+   "emoji": "🚣🐸",
+   "text": "\"Row, Meg, row!\" said the coach. Meg was in a boat. Ben was in a boat. It was a boat show. \"Row, row, row,\" said the coach. \"Be fast! Be the best!\" Ben was fast. Meg was slow. Meg did row, row, row. On a log sat a toad. The log did float low in the way of Meg. \"Stop, boat!\" said Meg. \"A toad!\" Ben did not stop. Ben did row, row, row. Foam, foam, foam! The boat of Ben hit the log. The toad did a hop. Hop! The toad sat in the boat of Meg. \"A toad in my boat!\" said Meg. \"Toad, you can sit low. I will row slow.\" Meg did row slow, slow, slow. She did not hit the toad. Ben did win. Ben did a big wave. Meg was last. \"You are last, Meg,\" said the coach. \"But it was a fine thing to do. You did not hit the toad.\" The toad did a hop and sat on the coat of the coach. The coach did laugh. The coach had toast. The coach gave some toast to Meg, and some to the toad.",
+   "long": true,
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Meg row slow?",
+     "a": "There was a toad in the way and she did not want to hurt it."
+    },
+    {
+     "q": "Why did the coach say it was a fine thing to do?",
+     "a": "Meg cared about the toad more than about winning."
+    },
+    {
+     "q": "Would you stop to help an animal in a race? Why or why not?",
+     "a": "Any thoughtful answer."
+    }
+   ]
+  },
+  {
+   "id": "the-corn-trail",
+   "step": "6D",
+   "title": "The corn trail",
+   "emoji": "🐖🌽",
+   "text": "Dad and Kim were at the farm. A storm was far, far north, but it would start. \"Kim, the pig must go in the barn,\" said Dad. \"A storm is bad for a pig.\" Kim ran to the yard. The pig sat in the mud. \"Come, pig!\" said Kim. The pig did not come. Dad did tug the pig. The pig did not come. Kim did tug the pig. The pig did not come. It got dark, dark, dark. Kim had a smart plan. \"I have corn,\" said Kim. She got a jar of corn from the porch. Kim put some corn by the pig. The pig did eat it. Kim put corn on the mud. The pig did eat it. Kim put corn, and corn, and corn, in a trail from the pig to the barn. The pig did eat, eat, eat. Step, step, step, the pig went in the barn! \"Shut the barn!\" said Kim. Dad did shut the barn. Rain, rain, rain! The storm did start. Dad and Kim sat in the barn with the pig. \"That was a smart plan, Kim,\" said Dad. \"A very smart plan.\" The pig had a nap on the corn.",
+   "long": true,
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Dad want the pig in the barn?",
+     "a": "A storm was coming and the pig needed to be safe and dry."
+    },
+    {
+     "q": "Why did the corn trail work when pulling did not?",
+     "a": "The pig loves corn, so it followed the corn on its own instead of being pushed."
+    },
+    {
+     "q": "What other plan could Kim have tried?",
+     "a": "Any answer."
+    }
+   ]
+  },
+  {
+   "id": "meg-and-the-hurt-bird",
+   "step": "6E",
+   "title": "Meg and the hurt bird",
+   "emoji": "🐦📦",
+   "text": "Meg was in the yard. In the dirt sat a bird. The bird did not chirp. The bird did not hop. \"The bird is hurt,\" said Meg. Meg ran to Dad. \"Dad, a bird is hurt! Can I help it?\" \"First, get a box,\" said Dad. First, Meg got a box. Then she put a soft shirt in the box. Then she set the bird on the shirt. Last, she did make a perch from a twig. The bird sat on the perch. It did not chirp. \"It must rest,\" said Dad. \"A hurt bird must have rest and time.\" Meg gave the bird water and a treat. Meg did sit by the box, and sit, and sit. It was a long time. Then, chirp! The bird did chirp. Chirp, chirp, chirp! The bird did a hop on the perch. \"The bird is not hurt now!\" said Meg. Meg set the box in the yard. The bird did a hop. A turn. Up, up, up! The bird went up. Meg did a wave. \"Go on, bird,\" said Meg. Meg was sad, but she was glad.",
+   "long": true,
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Meg put a soft shirt in the box?",
+     "a": "To make a comfy, warm bed for the hurt bird."
+    },
+    {
+     "q": "Why did Meg let the bird go?",
+     "a": "The bird was better, and a wild bird belongs outside."
+    },
+    {
+     "q": "Why was Meg sad and glad at the same time?",
+     "a": "She would miss the bird, but she was happy it was well."
+    }
+   ]
+  },
+  {
+   "id": "the-peach-trees-and-the-birds",
+   "step": "7A",
+   "title": "The peach trees and the birds",
+   "emoji": "🍑🐦",
+   "text": "Mom had eight trees. They were pretty trees, and they had sweet peaches. But bugs came. Bugs sat on the peaches. Bugs did eat the peaches. \"Bad bugs!\" said Mom. \"We can not eat the peaches because of the bugs.\" Meg did make a wish. \"I wish for birds,\" said Meg. \"Birds do eat bugs.\" \"Wishes are fun, but wishes do not help the trees,\" said Mom. Meg had a plan. She did not just wish. She got boxes. She got dishes. She put sweet peach in the dishes. She put the dishes on the boxes. Meg sat and sat. A bird came. A pretty bird sat by the dishes. And then, three birds. And then, eight birds! Pretty birds, pretty birds! The birds did eat the sweet peach. The birds sat in the trees, and the birds did eat the bugs. No bugs in the trees! \"Great job, Meg!\" said Mom. \"It was a great wish, and a great plan.\" Because of the birds, Mom and Meg did eat peaches, sweet peaches.",
+   "long": true,
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Meg wish for birds?",
+     "a": "Birds eat bugs, and the bugs were eating the peaches."
+    },
+    {
+     "q": "Why did Meg put peach in the dishes?",
+     "a": "To bring the birds to the trees, where they would also eat the bugs."
+    },
+    {
+     "q": "What do you think Meg will do if the bugs come back?",
+     "a": "Any answer, like fill the dishes again."
+    }
+   ]
+  },
+  {
+   "id": "the-sock-in-the-pond",
+   "step": "7B",
+   "title": "The sock in the pond",
+   "emoji": "🧦🎣",
+   "text": "Gus and Dad fished at the pond. Gus had a line. Dad had a line. They waited and waited. No fish. Gus kicked the sand. \"I wished for a big fish,\" said Gus. \"But I have a sad line.\" \"Rest,\" said Dad. \"We are not done.\" They rested. They waited. They waited, and waited, and waited. Tug! Tug! Tug! \"Dad! Dad!\" yelled Gus. Gus lifted and lifted. \"It is a big fish!\" Up came a sock! A wet, green sock. \"A sock!\" said Gus. Dad did laugh. Gus did laugh. Dad did laugh, and laugh, and laugh. Then a fish jumped from the pond. It landed on top of Gus! \"I got a fish and a sock!\" said Gus. \"Not bad!\" \"The fish got you,\" said Dad. Gus did not eat the fish. He set it back in the pond. The fish did a flip and swam off. Gus did keep the sock.",
+   "long": true,
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Gus kick the sand?",
+     "a": "He was bored and sad because the fish were not biting."
+    },
+    {
+     "q": "Why did Dad and Gus laugh?",
+     "a": "Gus thought he had a big fish but pulled up a wet sock."
+    },
+    {
+     "q": "What do you think Gus will tell Mom about the day?",
+     "a": "Any answer."
+    }
+   ]
+  },
+  {
+   "id": "ben-and-the-trumpet-on-the-hilltop",
+   "step": "7C",
+   "title": "Ben and the trumpet on the hilltop",
+   "emoji": "🎺🐿️",
+   "text": "Ben had a trumpet. Honk, honk, honk! It was not a pretty tune. Mom said, \"Ben, go to the hilltop to play. It is sunset, and it is pretty up there.\" Ben got his trumpet, a basket of popcorn, and a backpack. At the hilltop, he sat. He did play. Honk, honk, honk! Ben was upset. \"No one can like a honk,\" said Ben. \"I am a bad trumpet kid.\" Then a chipmunk came. The chipmunk sat by the basket. It did sniff the popcorn. Ben did play. Honk! The chipmunk did a hop. Honk! The chipmunk did a zigzag. Honk, honk! Zigzag, zigzag, zigzag, hop! \"You like it!\" said Ben. Ben did play, and play, and play, until it was dark. The chipmunk did zigzag until the sunset ended. \"You can have all the popcorn,\" said Ben. \"You are my fan.\" The chipmunk did sit on the backpack and eat the popcorn. Honk, honk, honk!",
+   "long": true,
+   "src": "ba",
+   "why": [
+    {
+     "q": "Why did Mom tell Ben to go to the hilltop?",
+     "a": "The trumpet was loud and not very good yet, so he could practice where it would not bother people."
+    },
+    {
+     "q": "Why was Ben upset, and why did he feel better?",
+     "a": "He thought no one could like his playing, but the chipmunk danced to it."
+    },
+    {
+     "q": "What would you like to practice, and where?",
+     "a": "Any answer."
+    }
+   ]
   }
  ]
 }

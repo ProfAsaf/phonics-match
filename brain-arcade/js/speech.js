@@ -5,6 +5,7 @@
 // often offers web pages only the basic voices, whatever else is downloaded, hence the clips.
 // Either voice says a line as speakable() words it (voice-clips.js): "3/4" is "three fourths".
 import { clipKey, normalize, speakable } from './voice-clips.js';
+import { music } from './music.js'; // the background music dips while the voice speaks
 
 const synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
 const PREFERRED = ['Samantha (Enhanced)', 'Ava (Premium)', 'Ava (Enhanced)', 'Zoe (Premium)', 'Zoe (Enhanced)', 'Noelle (Enhanced)', 'Allison (Enhanced)', 'Susan (Enhanced)', 'Nicky (Enhanced)',
@@ -87,7 +88,8 @@ function playSrc(src, r, my, safety) {
   return new Promise((resolve) => {
     if (!player) { resolve(false); return; }
     let done = false;
-    const finish = (ok) => { if (done) return; done = true; player.onended = player.onerror = null; clearTimeout(t); if (cutPlaying === cut) cutPlaying = null; resolve(ok); };
+    const finish = (ok) => { if (done) return; done = true; player.onended = player.onerror = null; clearTimeout(t); if (cutPlaying === cut) cutPlaying = null; music.duck(false); resolve(ok); };
+    music.duck(true);
     const cut = () => finish(true);
     cutPlaying = cut;
     const t = setTimeout(() => finish(true), safety); // a safety net
@@ -166,7 +168,8 @@ function device(text, r, my, wasBusy) {
   stats.device++;
   return new Promise((resolve) => {
     let done = false;
-    const finish = () => { if (!done) { done = true; resolve(); } };
+    const finish = () => { if (!done) { done = true; music.duck(false); resolve(); } };
+    music.duck(true);
     const u = new SpeechSynthesisUtterance(speakable(text));
     if (!voice) voice = chooseVoice();
     if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-US';

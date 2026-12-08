@@ -5,15 +5,19 @@
 // it grows. After a wrong answer it tilts its head, curious: a mistake is never yucky. Stars
 // unlock hats (👒 button) and things for its room; grown monsters move into the Monster Castle (🏰)
 // and a new egg arrives. During a level check every answer feeds it (no right or wrong is shown).
+// The monster remembers its menu: the child picks once a day (or when learning opened a new menu),
+// and 🍽️ changes it. New hats and room things wait in the home screen's gift box, not here.
 import { sfx } from './sfx.js';
 import { speak } from './speech.js';
 import { burst, centerIn, fitLabels, optionInner, esc } from './ui.js';
 import { Skin, Waits } from './skin.js';
 import { store } from './store.js';
-import { MENUS, menuOf, menusFor, traitOf, favourites, NAMES, UNLOCKS, HATCH, STAGES, loadPet, isEgg, stageOf, isGrown, feed, moveOut, newUnlocks, markSeen, unlocked, unlockedFor, growthLine } from './monster-pet.js';
+import { MENUS, menuOf, menusFor, traitOf, favourites, NAMES, UNLOCKS, HATCH, STAGES, loadPet, isEgg, stageOf, isGrown, feed, moveOut, unlocked, unlockedFor, growthLine } from './monster-pet.js';
 import { TEAM } from './lines.js';
 import { monsterSVG, eggSVG, mouthAt } from './monster-art.js';
+import { roomArt, roomProp } from './art.js';
 import { MONSTER } from './lines.js';
+import { dayKey } from './engine.js';
 
 const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
@@ -34,7 +38,7 @@ export class MonsterGame extends Skin {
 
   async start() {
     this._pet = loadPet(this.player);
-    this.stage.innerHTML = `<div class="scene kitchen mroom"><div class="mdecos"></div><div class="layer"></div>
+    this.stage.innerHTML = `<div class="scene kitchen mroom">${roomArt()}<div class="mdecos"></div><div class="layer"></div>
       <div class="monster" aria-label="Your monster"></div>
       <div class="table"><div class="mtag"><b></b><i><s></s></i></div></div>
       <button class="mbtn mdress" aria-label="Dress up">👒</button><button class="mbtn mhouse" aria-label="Monster Castle">🏰</button>
@@ -49,6 +53,12 @@ export class MonsterGame extends Skin {
     this.monster.addEventListener('click', () => this.tickle());
     q('.mdress').addEventListener('click', () => this.dressUp());
     q('.mhouse').addEventListener('click', () => this.house());
+    const food = document.createElement('button'); // what it eats today (it remembers between rounds)
+    food.className = 'mbtn mfood';
+    food.setAttribute('aria-label', 'Food');
+    food.textContent = '🍽️';
+    food.addEventListener('click', async () => { if (this.phase !== 'play' || this.coverOpen || this.busy) return; sfx.tap(); await this.pickMenu(); if (!this.w.aborted) this.phase = 'play'; });
+    this.scene.appendChild(food);
     this.draw();
     this.drawRoom();
     if (window.__BA_TEST) { window.__BA_TEST.monster = { phase: () => this.phase, pet: () => JSON.parse(JSON.stringify(this._pet)) }; window.__BA_TEST.monsterLog ||= []; }
@@ -62,6 +72,7 @@ export class MonsterGame extends Skin {
     this.monster.innerHTML = isEgg(m) ? eggSVG(m) : monsterSVG(m);
     this.monster.classList.toggle('is-egg', isEgg(m));
     this.stage.querySelector('.mdress').classList.toggle('hidden', isEgg(m));
+    this.stage.querySelector('.mfood')?.classList.toggle('hidden', isEgg(m));
     this.updateTag();
   }
   updateTag() {
@@ -78,7 +89,7 @@ export class MonsterGame extends Skin {
   }
   drawRoom() {
     const have = unlockedFor(this.player).filter((u) => u.kind === 'room');
-    this.stage.querySelector('.mdecos').innerHTML = have.map((u) => `<span class="mdeco d-${u.id}">${u.emoji}</span>`).join('');
+    this.stage.querySelector('.mdecos').innerHTML = have.map(roomProp).join('');
   }
   banner(text, ms = 2200) {
     window.__BA_TEST?.monsterLog?.push(text);
@@ -106,10 +117,12 @@ export class MonsterGame extends Skin {
   // ------------------------------------------------------------ before the first question
   async roundStart() {
     if (isGrown(this.m)) await this.movedOut();
-    const fresh = newUnlocks(this.pet, this.player?.stars);
-    if (fresh.length && !this.w.aborted) await this.showUnlocks(fresh);
     if (this.w.aborted) return;
-    if (isEgg(this.m)) { if (!this.m.warm) await this.eggIntro(); } else await this.pickMenu();
+    if (isEgg(this.m)) { if (!this.m.warm) await this.eggIntro(); return; }
+    // the menu: picked once a day, or again when learning opened a new one (or the saved one is gone)
+    const open = menusFor(this.player), known = this.pet.menusKnown || [];
+    if (this.pet.menuDay !== dayKey() || open.some((x) => !known.includes(x.id)) || !open.some((x) => x.id === this.pet.menu)) await this.pickMenu();
+    else { const f = menuOf(this.pet.menu); this.banner(`${f.emoji} ${this.m.name || 'Your monster'} is eating ${f.said} today`, 1800); }
   }
   async eggIntro() {
     this.phase = 'egg';
@@ -124,12 +137,12 @@ export class MonsterGame extends Skin {
     const m = this.m, last = this.pet.menu;
     const c = this.cover(`<div class="cpanel mpanel"><div class="mp-pet">${monsterSVG(m, { cls: 'mini', big: true })}</div>
       <h2>What should ${esc(m.name)} eat ${first ? 'first' : 'today'}?</h2>
-      <div class="mmenus">${(() => { const open = menusFor(this.player?.stars), next = MENUS.find((x) => !open.includes(x)); return [...open, ...(next ? [next] : [])].map((x) => open.includes(x) ? `<button class="mmenu${x.id === last ? ' last' : ''}" data-id="${x.id}"><span>${x.foods.slice(0, 3).join('')}</span><b>${x.name}</b></button>` : `<button class="mmenu locked" disabled><span>🔒</span><b>${x.name}</b><small>⭐ ${x.stars}</small></button>`).join(''); })()}</div>
+      <div class="mmenus">${(() => { const open = menusFor(this.player), next = MENUS.find((x) => !open.includes(x)); return [...open, ...(next ? [next] : [])].map((x) => open.includes(x) ? `<button class="mmenu${x.id === last ? ' last' : ''}" data-id="${x.id}"><span>${x.foods.slice(0, 3).join('')}</span><b>${x.name}</b></button>` : `<button class="mmenu locked" disabled><span>🔒</span><b>${x.name}</b><small>🌱 keep learning</small></button>`).join(''); })()}</div>
       <p class="mp-note">What it eats most changes how it grows!</p></div>`);
     this.say(MONSTER.menu(m.name, first));
     const b = await this.tapIn(c, '.mmenu');
     this.closeCover(c);
-    if (b) { this.pet.menu = b.dataset.id; store.saveSoon(); }
+    if (b) { this.pet.menu = b.dataset.id; this.pet.menuDay = dayKey(); this.pet.menusKnown = menusFor(this.player).map((x) => x.id); store.saveSoon(); }
   }
   async movedOut() {
     this.phase = 'moved';
@@ -143,20 +156,6 @@ export class MonsterGame extends Skin {
     store.saveSoon();
     this.draw();
   }
-  async showUnlocks(items) {
-    this.phase = 'unlocks';
-    const who = isEgg(this.m) ? 'your monster' : esc(this.m.name || 'your monster');
-    const hat = items.some((u) => u.kind === 'hat');
-    const c = this.cover(`<div class="cpanel mpanel"><h2>New things for ${who}!</h2>
-      <div class="mnew${items.length > 4 ? ' many' : ''}">${items.slice(0, 8).map((u) => `<div><span>${u.emoji}</span><b>${esc(u.name)}</b><i>${u.kind === 'hat' ? 'to wear' : u.kind === 'menu' ? 'a new menu!' : 'for its room'}</i></div>`).join('')}${items.length > 8 ? `<div class="more"><b>+${items.length - 8} more</b></div>` : ''}</div>
-      <p class="mp-note">You earned ${items.length > 1 ? 'them' : 'it'} with ⭐ stars.${hat && !isEgg(this.m) ? ' Tap 👒 to try on hats.' : ''}</p><button class="btn primary big m-ok">Yay!</button></div>`);
-    sfx.star();
-    await this.tapIn(c, '.m-ok');
-    this.closeCover(c);
-    markSeen(this.pet, items);
-    store.saveSoon();
-  }
-
   // ------------------------------------------------------------ answers on plates
   show(item) {
     this.clear();
@@ -292,6 +291,14 @@ export class MonsterGame extends Skin {
     this.monster.classList.add('hmm');
     clearTimeout(this.hmmT);
     this.hmmT = setTimeout(() => this.monster.classList.remove('hmm'), 900);
+  }
+  // While the child types or picks a card below, the monster watches the answer go in: its eyes look
+  // down at the keys and it nods along with each one.
+  thinking(on) { this.monster.classList.toggle('watch', !!on); }
+  typing() {
+    this.monster.classList.remove('nod');
+    void this.monster.offsetWidth;
+    this.monster.classList.add('nod');
   }
   // right on the second try: a smile, no treat (treats are for a first try)
   get firstTry() { return this._pet && isEgg(this.m) ? 'warms your egg' : 'feeds your monster'; }

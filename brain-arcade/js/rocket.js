@@ -8,8 +8,10 @@ import { speak } from './speech.js';
 import { burst, centerIn, fitLabels, optionInner, esc } from './ui.js';
 import { Skin, Waits, COLORS } from './skin.js';
 import { store } from './store.js';
+import { isOpen } from './milestones.js';
 import { STOPS, PRETEND, DEEP, loadTrip, target, from, addFuel, pilotAfter, flightPlan, FLIGHT_SECS, PARTS, PART_KINDS, wallet, owns, usePart, canBuy } from './space.js';
 import { rocketSVG, planetSVG, alienSVG } from './space-art.js';
+import { spaceBackArt, spaceFrontArt } from './art.js';
 import { ROCKET } from './lines.js';
 
 const TAU = Math.PI * 2;
@@ -68,7 +70,8 @@ export class RocketGame extends Skin {
 
   async start() {
     this.trip = loadTrip(this.player);
-    this.stage.innerHTML = `<div class="scene space rtrip"><div class="stars s1"></div><div class="stars s2"></div>
+    this.trip.deepOpen = isOpen(this.player, 'space-deep'); // the deep-space map opens with learning (milestones.js)
+    this.stage.innerHTML = `<div class="scene space rtrip">${spaceBackArt()}<div class="stars s1"></div><div class="stars s2"></div>${spaceFrontArt()}
       <div class="rdest"></div>
       <div class="rbar"><span class="rb-from"></span><span class="rb-pips"></span><span class="rb-to"></span></div>
       <canvas class="rfly"></canvas>
@@ -116,7 +119,13 @@ export class RocketGame extends Skin {
     this.ship.classList.toggle('glide', glide);
     this.ship.style.transform = `translate(${Math.round(x - this.ship.offsetWidth / 2)}px, ${Math.round(y - this.ship.offsetHeight / 2)}px)`;
   }
-  park(glide = false) { this.shipAt(Math.max(this.ship.offsetWidth * 0.7, this.W * 0.11), this.H * 0.8, glide); } // waiting at the bottom left
+  // waiting at the bottom left; on a phone the trip bar reaches under it, so it waits just above the bar
+  park(glide = false) {
+    const w = this.ship.offsetWidth, x = Math.max(w * 0.7, this.W * 0.11), bar = this.scene.querySelector('.rbar');
+    let y = this.H * 0.8;
+    if (bar?.offsetWidth && x + w / 2 > bar.offsetLeft && x - w / 2 < bar.offsetLeft + bar.offsetWidth) y = Math.min(y, bar.offsetTop - this.ship.offsetHeight / 2 - 4);
+    this.shipAt(x, y, glide);
+  }
 
   // ------------------------------------------------------------ the trip so far
   drawTrip() {
@@ -167,7 +176,7 @@ export class RocketGame extends Skin {
     const slots = n <= 2 ? [[44, 34], [78, 56]] : n === 3 ? [[38, 26], [78, 30], [60, 64]] : [[38, 24], [78, 24], [40, 64], [80, 64]];
     item.options.forEach((o, i) => {
       const s = document.createElement('button');
-      s.className = 'orb';
+      s.className = o.emoji && o.label ? 'orb capt' : 'orb'; // capt: a picture with its words (long listening stories)
       s.style.setProperty('--c', COLORS[(i + this.round) % COLORS.length]);
       s.style.left = slots[i][0] + '%';
       s.style.top = slots[i][1] + '%';
@@ -204,6 +213,26 @@ export class RocketGame extends Skin {
   }
   markRight(i) { return this.fuelUp(this.els[i]); }
   neutral(i) { return this.fuelUp(this.els[i]); }
+  // While the child types or picks a card below, the rocket waits above the answers with its engine
+  // ticking over, and each key charges the next light on the fuel line a little (never all the way:
+  // only a right answer fills it).
+  thinking(on) {
+    this.ship.classList.toggle('idle', !!on);
+    if (!on) this.charge(0);
+  }
+  typing(n) {
+    this.charge(n);
+    this.ship.classList.remove('rev');
+    void this.ship.offsetWidth;
+    this.ship.classList.add('rev');
+  }
+  charge(n) {
+    const pip = this.stage.querySelectorAll('.rb-pips i')[this.trip?.fuel ?? 0];
+    this.stage.querySelectorAll('.rb-pips i.charging').forEach((x) => { if (x !== pip || !n) x.classList.remove('charging'); });
+    if (!pip || !n) return;
+    pip.style.setProperty('--fill', Math.min(0.8, 0.2 + n * 0.2).toFixed(2));
+    pip.classList.add('charging');
+  }
   async reward() {
     if (this.w.aborted) return;
     this.clear();
@@ -376,8 +405,9 @@ export class RocketGame extends Skin {
     const t = this.trip;
     const met = new Map(t.friends.map((f) => [`${f.stop}:${f.lap}`, f]));
     const last = new Map(t.friends.map((f) => [f.stop, f])); // the latest friend at each stop
-    const head = (i) => (i === 0 ? '<h3 class="rm-sec">Our solar system</h3>' : i === PRETEND ? '<h3 class="rm-sec">Pretend planets</h3>' : i === DEEP ? '<h3 class="rm-sec">Deep space</h3>' : '');
+    const head = (i) => (i === 0 ? '<h3 class="rm-sec">Our solar system</h3>' : i === PRETEND ? '<h3 class="rm-sec">Pretend planets</h3>' : i === DEEP ? `<h3 class="rm-sec">Deep space${t.deepOpen === false ? ' <small>🌱 keep learning to open it</small>' : ''}</h3>` : '');
     const tiles = STOPS.map((s, i) => {
+      if (i >= DEEP && t.deepOpen === false) return i === DEEP ? `${head(i)}<div class="rm-stop rm-locked"><div class="rm-pl"><span class="rm-q">🔒</span></div><b>???</b></div>` : '';
       const f = met.get(`${s.id}:${t.lap}`) || last.get(s.id) || null;
       const here = i === t.leg;
       const known = f || here || (i <= t.leg + 1 && (t.lap === 1 || i >= PRETEND)) || (t.lap > 1 && i < PRETEND);

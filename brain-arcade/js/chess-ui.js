@@ -5,14 +5,16 @@
 // game is saved on the player, so it carries on from round to round.
 // Unlocks (chess-rewards.js): beating an animal opens the next one; stars open new boards.
 import {
-  Chess, FreeBoard, chooseMove, playerFor, OPPONENTS, START_FEN, WHITE, BLACK, PAWN, KNIGHT, BISHOP, ROOK, QUEEN,
+  Chess, FreeBoard, chooseMove, playerFor, OPPONENTS, GUESTS, ALL_OPPONENTS, START_FEN, WHITE, BLACK, PAWN, KNIGHT, BISHOP, ROOK, QUEEN,
   F_CAP, F_EP, F_CASTLE_K, F_CASTLE_Q, F_PROMO, mFrom, mTo, mFlags, mPromo, sqName,
 } from './chess.js';
 import { BOARDS, BADGES, badgesFor, isUnlocked, boardsOpen, boardFor, DRAGON_START, dragonAfter } from './chess-rewards.js';
 import { PUZZLES } from './chess-puzzles.js';
+import { isOpen } from './milestones.js';
 
 const PUZZLE_OPP = { id: 'puzzles', name: 'Puzzles', emoji: '🧩', level: 0, blurb: 'Find checkmate in one move' };
 import { pieceSVG } from './chess-pieces.js';
+import { chessRoomArt } from './art.js';
 import { sfx } from './sfx.js';
 import { speak, speakParts } from './speech.js';
 import { CHESS, chessResult, TEAM } from './lines.js';
@@ -98,7 +100,7 @@ export class ChessGame {
       if (this.game.outcome()) this.game = new FreeBoard();
       this.last = s.free?.last || null;
     } else {
-      this.opp = OPPONENTS.find((o) => o.id === s.opp) || OPPONENTS[0];
+      this.opp = ALL_OPPONENTS.find((o) => o.id === s.opp) || OPPONENTS[0];
       this.puzzleMode = s.mode === 'puzzles';
       if (this.puzzleMode) { this.opp = PUZZLE_OPP; s.fen = this.puzzleFen(); }
       if (s.fen) { try { this.game = new Chess(s.fen); } catch { this.game = null; } }
@@ -118,7 +120,7 @@ export class ChessGame {
   // ------------------------------------------------------------ building the screen
   async start() {
     this.loadState();
-    this.stage.innerHTML = `<div class="scene chessroom"><div class="cwrap">
+    this.stage.innerHTML = `<div class="scene chessroom">${chessRoomArt()}<div class="cwrap">
       <div class="cbar opp"><span class="cav"></span><b class="cnm"></b><span class="clvl"></span><span class="ccap"></span><span class="cmsg"></span></div>
       <div class="cboard"><div class="csqs"></div><div class="cpcs"></div><div class="cflash hidden"></div></div>
       <div class="cbar me"><span class="cav"></span><b class="cnm"></b><span class="ccap"></span><span class="cadv"></span><span class="cmsg"></span><button class="cnew" aria-label="Start a new game">🏳️</button></div>
@@ -142,12 +144,16 @@ export class ChessGame {
     this.fit();
     this.ro = new ResizeObserver(() => { this.fit(); this.sizeTiles(); });
     this.ro.observe(this.stage);
+    // the question and its answers come and go (and change size): the board makes room for them
+    for (const x of [this.host.querySelector('.qpanel'), this.tiles, this.host.querySelector('.cards'), this.host.querySelector('.spell')]) if (x) this.ro.observe(x);
+    this.mo = new MutationObserver(() => this.fit());
+    this.mo.observe(this.playEl, { attributes: true, attributeFilter: ['class'] });
+    for (const x of [this.tiles, this.host.querySelector('.cards'), this.host.querySelector('.spell')]) if (x) this.mo.observe(x, { attributes: true, attributeFilter: ['class'] });
     if (window.__BA_TEST) window.__BA_TEST.chess = this.testHook();
     this.playEl.classList.add('c-move'); // show the board until the first question
     this.applyBoard();
     this.renderAll();
-    await this.newBoards();
-    if (this.aborted) return;
+    if (this.aborted) return; // (new boards are shown in the home screen's gift box)
     if (!this.game) await this.newGame();
     else if (this.game.turn === BLACK) await this.robotTurn(); // left before the animal moved
     if (!this.aborted) this.setStatus('answer');
@@ -165,13 +171,45 @@ export class ChessGame {
     this.sqEls = [];
     el.querySelectorAll('.csq').forEach((d, i) => { this.sqEls[(7 - (i >> 3)) * 16 + (i & 7)] = d; });
   }
+  // The board stays in view while a question is up (the educator's review: the game's world in view):
+  // it shrinks into the room the question and its answers leave, beside them on a wide screen and
+  // between them on a tall one, and grows back for the move. With too little room left (a long
+  // passage on a phone), the question covers it as before (c-cover).
   fit() {
     const r = this.stage.getBoundingClientRect();
     if (!r.width || !r.height) return;
     const bar = r.width < 500 ? 40 : 48;
-    const avail = Math.min(r.width - 44, r.height - 2 * bar - 44, 820); // room for the frame
-    this.wrap.style.setProperty('--bs', Math.max(200, Math.floor(avail / 8) * 8) + 'px');
-    this.wrap.style.setProperty('--bh', bar + 'px');
+    const room = (w, h) => Math.min(w - 44, h - 2 * bar - 52, 820); // room for the frame and the two bars
+    const pe = this.playEl;
+    const asking = !!pe && !pe.classList.contains('c-move') && !pe.classList.contains('cover-open');
+    let top = 0, bottom = 0, left = 0;
+    if (asking) {
+      // layout positions (offsetTop...), not getBoundingClientRect: the question slides in with a
+      // transform, and measuring mid-slide would find no room
+      // (summed up the offsetParent chain: the question's wrapper can be its offsetParent, the stage's isn't)
+      const q = this.host.querySelector('.qpanel'), st = this.stage;
+      const at = (e, k) => { let v = 0; for (; e; e = e.offsetParent) v += e[k]; return v; };
+      if (matchMedia('(min-aspect-ratio: 5/4) and (min-width: 700px)').matches) left = at(q, 'offsetLeft') + q.offsetWidth - at(st, 'offsetLeft') + 6; // question and answers on the left
+      else {
+        const a = [this.tiles, this.host.querySelector('.cards'), this.host.querySelector('.spell')].find((x) => x && !x.classList.contains('hidden'));
+        top = at(q, 'offsetTop') + q.offsetHeight - at(st, 'offsetTop');
+        // answer tiles have a set height (CSS .ctiles); cards and keys sit at the stage's foot
+        bottom = !a ? 0 : a === this.tiles ? Math.max(110, Math.min(240, innerHeight * 0.22)) : at(st, 'offsetTop') + st.offsetHeight - at(a, 'offsetTop');
+      }
+    }
+    let avail = room(r.width - left, r.height - top - bottom), slim = false;
+    if (asking && !left && avail < 200) { // a phone: the two name bars step aside during the question, for a bigger board
+      const s = Math.min(r.width - 44, r.height - top - bottom - 36, 820);
+      if (s > avail) { slim = true; avail = s; }
+    }
+    const cover = asking && avail < 130;
+    if (!asking || cover) { slim = false; top = bottom = left = 0; avail = room(r.width, r.height); }
+    pe?.classList.toggle('c-cover', cover);
+    this.scene.classList.toggle('c-slim', slim);
+    this.scene.style.padding = `${Math.max(0, top)}px 0 ${Math.max(0, bottom)}px ${Math.max(0, left)}px`;
+    this.scene.style.setProperty('--cl', Math.max(0, left) + 'px'); // the room's lamp follows the board (app.css)
+    this.wrap.style.setProperty('--bs', Math.max(asking && !cover ? 120 : 200, Math.floor(avail / 8) * 8) + 'px');
+    this.wrap.style.setProperty('--bh', (slim ? 0 : bar) + 'px');
   }
   applyBoard() {
     const b = boardFor(this.state.board, this.player.stars, this.state);
@@ -529,7 +567,7 @@ export class ChessGame {
       const nextWasOpen = isUnlocked(this.state.rec, i + 1);
       const rec = (this.state.rec[this.opp.id] ||= { w: 0, l: 0, d: 0 });
       rec[kind[0]]++;
-      if (kind === 'win' && OPPONENTS[i + 1] && !nextWasOpen && !this.allOpen && isUnlocked(this.state.rec, i + 1)) unlocked = OPPONENTS[i + 1];
+      if (kind === 'win' && i >= 0 && OPPONENTS[i + 1] && !nextWasOpen && !this.allOpen && isUnlocked(this.state.rec, i + 1)) unlocked = OPPONENTS[i + 1];
       if (this.opp.adaptive) { // Dragon keeps pace: up after a win, down after a loss
         const before = this.dragonRating();
         this.state.dragon = dragonAfter(this.state.dragon, kind === 'win' ? 1 : kind === 'loss' ? 0 : 0.5);
@@ -624,10 +662,14 @@ export class ChessGame {
       return `<button class="cp-board${open ? '' : ' locked'}${b.id === this.theme.id ? ' on' : ''}" data-b="${b.id}" style="${swatch(b)}" aria-label="${b.name} board">${open ? '' : `<i>${b.team ? '🤝' : `🔒${b.stars}⭐`}</i>`}</button>`;
     }).join('');
     const P = s.puzzle || { solved: 0 };
-    const puzzles = `<button class="cp-opp cp-puzzles" data-id="puzzles"><span class="cp-em">🧩</span><span class="cp-txt"><b>Puzzles</b><small>Find checkmate in one move${P.solved ? ` · ${P.solved} solved` : ''}</small></span></button>`;
+    const guests = GUESTS.filter((o) => this.allOpen || isOpen(this.player, o.ms)).map((o) => {
+      const w = rec[o.id]?.w || 0;
+      return `<button class="cp-opp cp-guest" data-id="${o.id}"><span class="cp-em">${o.emoji}</span><span class="cp-txt"><b>${o.name}</b><small>🌱 ${esc(o.blurb)}</small></span><span class="cp-side"><span class="cp-top">${rating(o)}${lv(o)}</span>${w ? `<span class="cp-w">🏆 ${w}</span>` : ''}</span></button>`;
+    }).join('');
+    const puzzles = !this.allOpen && !isOpen(this.player, 'chess-puzzles') ? '' : `<button class="cp-opp cp-puzzles" data-id="puzzles"><span class="cp-em">🧩</span><span class="cp-txt"><b>Puzzles</b><small>Find checkmate in one move${P.solved ? ` · ${P.solved} solved` : ''}</small></span></button>`;
     const have = s.badges || {};
     const shelf = `<div class="cp-badges"><button class="cp-bbtn">🏅 Badges <b>${Object.keys(have).length}</b> of ${BADGES.length} ▾</button><div class="cp-blist">${BADGES.map((b) => `<span class="${have[b.id] ? 'got' : ''}"><i>${b.icon}</i>${esc(b.name)}</span>`).join('')}</div></div>`;
-    const cover = this.cover(`<div class="cpanel cpick"><h2>Who do you want to play?</h2><div class="cp-list">${opps}${puzzles}</div><div class="cp-boards"><span>Board</span>${boards}</div>${shelf}<p class="cp-note">You play white and go first. Answer a question to make each move. Beat an animal to unlock the next one!</p></div>`);
+    const cover = this.cover(`<div class="cpanel cpick"><h2>Who do you want to play?</h2><div class="cp-list">${opps}${guests}${puzzles}</div><div class="cp-boards"><span>Board</span>${boards}</div>${shelf}<p class="cp-note">You play white and go first. Answer a question to make each move. Beat an animal to unlock the next one!</p></div>`);
     speak(CHESS.whoToPlay);
     return this.until((done) => cover.addEventListener('click', (e) => {
       if (e.target.closest('.cp-bbtn')) { sfx.tap(); cover.querySelector('.cp-badges').classList.toggle('open'); return; }
@@ -653,7 +695,7 @@ export class ChessGame {
         return;
       }
       sfx.tap();
-      done(ob.dataset.id === 'puzzles' ? PUZZLE_OPP : OPPONENTS.find((o) => o.id === ob.dataset.id));
+      done(ob.dataset.id === 'puzzles' ? PUZZLE_OPP : ALL_OPPONENTS.find((o) => o.id === ob.dataset.id));
     })).then((v) => { cover.remove(); return v; });
   }
   async askNewGame() {
@@ -765,8 +807,9 @@ export class ChessGame {
   destroy() {
     this.abort();
     this.ro?.disconnect();
+    this.mo?.disconnect();
     this.tiles?.remove();
-    this.playEl?.classList.remove('c-move');
+    this.playEl?.classList.remove('c-move', 'c-cover');
     this.stage.innerHTML = '';
     if (window.__BA_TEST?.chess) delete window.__BA_TEST.chess;
   }

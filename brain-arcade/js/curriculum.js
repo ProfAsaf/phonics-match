@@ -58,7 +58,8 @@ export const strandImportance = (strandId, grade) => IMPORTANCE[strandId]?.[Math
 // work, so from 1st grade decoding comes first (read a word, find its picture; real or made-up) and
 // from 3rd grade it isn't asked; a 1st grader's sound work is segmenting and blending, not rhyme,
 // syllables or first sounds; and their stories are read, not heard (listening stories are for Pre-K
-// and kindergarten).
+// and kindergarten). For Pre-K and kindergarten, letter sounds come often (the sound a letter makes
+// matters more for reading than its name), starting with the easiest sounds and three choices.
 const SKILL_WEIGHTS = {
   'count.objects': { core: [-1, 0] }, 'count.numeral': { core: [-1, 0] }, 'count.next': { core: [-1, 0] },
   'oa.add': { core: [0, 2] }, 'oa.sub': { core: [0, 2] }, 'oa.missing': { core: [1, 2] }, 'oa.word': { core: [1, 2] }, 'oa.groups': { core: [2, 2] },
@@ -67,7 +68,7 @@ const SKILL_WEIGHTS = {
   'nf.name': { core: [3, 3] }, 'nf.numberline': { core: [3, 3] }, 'nf.equiv': { core: [3, 4] }, 'nf.compare': { core: [3, 4] }, 'nf.add': { core: [4, 5] },
   'md.measure': { core: [1, 2] }, 'md.time': { core: [1, 3] }, 'md.money': { core: [2, 2] }, 'md.area': { core: [3, 3] },
   'geo.quads': { w: 0.5 }, 'geo.symmetry': { w: 0.7 }, 'geo.polygons': { w: 0.8 },
-  'letters.sound': { core: [-1, 0] }, 'letters.picture': { core: [-1, 0] },
+  'letters.sound': { core: [-1, 0], x: 4 }, 'letters.picture': { core: [-1, 0], x: 3 },
   'pa.rhyme': { late: 0 }, 'pa.syllables': { late: 0 }, 'pa.first': { late: 0 }, 'pa.blend': { core: [0, 1], x: 3 }, 'pa.segment': { core: [0, 2], x: 4 },
   'phonics.readpic': { core: [0, 2], x: 3 }, 'phonics.real': { core: [1, 2], x: 3 }, 'phonics.heard': { w: 0.5, from: [[1, 0.15], [3, 0]] },
   'sight.heard': { from: [[3, 0]] },

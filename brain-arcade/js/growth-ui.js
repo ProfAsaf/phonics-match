@@ -9,6 +9,7 @@ import { speak, stopSpeech } from './speech.js';
 import { GROWTH, SCORES } from './lines.js';
 import { $, $$, esc } from './ui.js';
 import { sfx } from './sfx.js';
+import { nextMilestone, loadMs, unlockOf } from './milestones.js';
 
 const SOLIDS = new Set(['cube', 'sphere', 'cylinder', 'cone', 'pyramid', 'prism']);
 const day = (t) => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
@@ -29,9 +30,11 @@ export function showGrowth(root, player, { onBack, open = null }) {
     <header class="home-top"><button class="back" aria-label="Back">‹</button><div class="me"><span class="av">${player.avatar}</span><b>${esc(player.name)} is growing!</b></div><span class="g-sprout">🌱</span></header>
     <div class="g-body">
       ${scoresShown(player) ? scoresHTML(player) : ''}
+      ${surprisesHTML(player)}
       ${skillsHTML(sum)}
       ${cols.map((c) => colHTML(c, player)).join('')}
       ${storiesHTML(sum)}
+      ${shelfHTML(player)}
       <section class="g-card g-totals"><div><b>${q.toLocaleString()}</b><small>questions answered</small></div><div><b>${ok.toLocaleString()}</b><small>right the first time</small></div><div><b>${played}</b><small>day${played === 1 ? '' : 's'} played</small></div></section>
     </div></div>`;
   $('.back', root).addEventListener('click', () => { stopSpeech(); onBack(); });
@@ -43,6 +46,22 @@ export function showGrowth(root, player, { onBack, open = null }) {
   }));
   $$('.sc-tile', root).forEach((el) => el.addEventListener('click', () => { sfx.tap(); speak(SCORES.page); openScores(root, player, el.dataset.s); }));
   if (open && scoresShown(player) && subjectScores(player, open).ready) { speak(SCORES.page); openScores(root, player, open); } else speak(GROWTH.open);
+}
+
+// 🌱 What learning opened (milestones.js): how many things learned, how far to the next surprise, and
+// the surprises so far.
+function surprisesHTML(player) {
+  const nm = nextMilestone(player), got = loadMs(player).got.map((g) => unlockOf(g.id)).filter(Boolean);
+  return `<section class="g-card g-surprise"><h3><span>🌱 ${nm.learned.toLocaleString()} things learned</span><small>${nm.left} more for your next surprise</small></h3>
+    ${got.length ? `<div class="gs-got">${got.map((u) => `<span title="${esc(u.title)}">${u.icon}</span>`).join('')}</div>` : '<p class="muted small">Every letter, fact, word, story and book you learn counts. Each surprise opens something new to play!</p>'}</section>`;
+}
+
+// 📚 My bookshelf: the real books read with a grown-up (📚 on the home screen).
+function shelfHTML(player) {
+  const books = player.books || [];
+  if (!books.length) return '';
+  return `<section class="g-card g-shelf"><h3><span>📚 My bookshelf</span><small>${books.length} book${books.length === 1 ? '' : 's'}</small></h3>
+    <div class="shelf">${books.slice().reverse().map((b) => `<span class="sh-book" title="${esc(b.title || 'A book')}"><i>${b.cover || '📕'}</i><small>${esc(b.title || new Date(b.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }))}</small></span>`).join('')}</div></section>`;
 }
 
 // 📊 My scores: a tile per subject. The number appears once the level check is done.

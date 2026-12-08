@@ -13,15 +13,17 @@ import * as E from './engine.js';
 import { GAMES } from './games.js';
 import { speak, speakParts, speakMix, stopSpeech } from './speech.js';
 import { soundURL } from './sounds.js';
-import { sayTextOf, sayPartsOf, PRAISE, SECOND_TRY, TRY_AGAIN, RETELL, TEACH as TEACH_LINES, TOGETHER as TOGETHER_LINES } from './lines.js';
+import { sayTextOf, sayPartsOf, PRAISE, SECOND_TRY, TRY_AGAIN, FAST, COUNT_TIP, RETELL, TEACH as TEACH_LINES, TOGETHER as TOGETHER_LINES, LOOK } from './lines.js';
 import { renderKeypad } from './keypad.js';
 import { teachDue, noteTaught } from './teach.js';
 import { sceneHTML } from './scenes.js';
 import { sfx } from './sfx.js';
+import { music } from './music.js';
 import { $, esc, wait, optionInner, centerIn } from './ui.js';
 import { store } from './store.js';
 import { STICKERS } from './stickers.js';
 import { familyAdd, dailyTreasure } from './family.js';
+import { checkMilestones } from './milestones.js';
 import { noteRound, noteTogether } from './team.js';
 import { PER_TURNS, partyPlayer } from './together.js';
 
@@ -40,8 +42,10 @@ export async function runRound(root, { player, players = null, subject, game, pl
   let seat = seats[0], sess = seat.sess;
   player = seat.player;
   const turns = []; // playing together: each answer in order, for the dots
-  let hearts = 0;
+  let hearts = 0, helper = null; // teamwork hearts, and who is helping with this question
+  const heartsBy = {}; // player id -> hearts (the helper and the one helped each get one)
   const lc = E.placementRounds(player, subject);
+  music.play(game); // each game has its own tune
   root.innerHTML = `
   <div class="play g-${game}${sess.placement ? ' placing' : ''}${team ? ' together' : ''} starting">
     <header class="hud">
@@ -74,10 +78,24 @@ export async function runRound(root, { player, players = null, subject, game, pl
     turn: $('.turn-chip', root), hearts: $('.hud-hearts', root),
   };
   if (!settings.showDontKnow) el.notsure.classList.add('hidden');
-  // While answer cards or keys cover the game, its corner buttons (Rocket Ride's map and garage, the
-  // monster's dress-up and castle) can't be reached, so they hide until the game shows again.
-  const covering = new MutationObserver(() => el.play.classList.toggle('covered', !el.cards.classList.contains('hidden') || !el.spell.classList.contains('hidden')));
+  // While answer cards or keys are up, the game's corner buttons (Rocket Ride's map and garage, the
+  // monster's dress-up and castle) hide until the game has the screen again.
+  // The answers dock at the foot of the game, and the game's world moves up above them, at full
+  // strength (it used to sit washed out under the cards and keys): --dock is the panel's height.
+  let dockH = -1;
+  function dock() {
+    const p = [el.cards, el.spell].find((x) => !x.classList.contains('hidden'));
+    const h = p && !el.play.classList.contains('g-chess') ? Math.round(p.getBoundingClientRect().height) : 0;
+    if (h === dockH) return;
+    dockH = h;
+    el.play.style.setProperty('--dock', h + 'px');
+    el.play.classList.toggle('docked', h > 0);
+    skin?.docked?.(h);
+  }
+  const covering = new MutationObserver(() => { el.play.classList.toggle('covered', !el.cards.classList.contains('hidden') || !el.spell.classList.contains('hidden')); dock(); });
   for (const x of [el.cards, el.spell]) covering.observe(x, { attributes: true, attributeFilter: ['class'] });
+  const docking = new ResizeObserver(dock);
+  for (const x of [el.cards, el.spell]) docking.observe(x);
 
   let resolvePick = null;
   const pick = (r) => { if (resolvePick) { const f = resolvePick; resolvePick = null; f(r); } };
@@ -109,8 +127,38 @@ export async function runRound(root, { player, players = null, subject, game, pl
     }
     if (p) lastPassage = p.id;
     if (item.playSounds) return speakMix([...sayPartsOf(item), { wait: 150 }, ...soundSteps(item)]); // Blend it: the question, then the sounds
-    if (manual || autoSay(item, player)) return speakParts(sayPartsOf(item));
+    if (manual || autoSay(item, player)) return speakParts([...sayPartsOf(item), ...countTip(item)]);
     return Promise.resolve();
+  }
+  // Pre-K and kindergarten: the first counting question of a round says the pictures can be tapped
+  let tipped = false;
+  function countTip(item) {
+    if (tipped || item.skill !== 'count.objects' || (player.grade ?? 0) > 0) return [];
+    tipped = true;
+    return [COUNT_TIP];
+  }
+  // Counting pictures: a tap marks each one with its number, said out loud (counting by touching
+  // each thing once), and a second tap takes the mark off.
+  let counted = [];
+  el.visual.addEventListener('click', (e) => {
+    const x = e.target.closest('.egroup .e');
+    if (!x || x.classList.contains('crossed')) return;
+    const k = counted.indexOf(x);
+    if (k >= 0) { counted.splice(k, 1); x.classList.remove('counted'); delete x.dataset.n; sfx.tap(); }
+    else { counted.push(x); x.classList.add('counted'); speak(String(counted.length)); }
+    counted.forEach((c, i) => { c.dataset.n = i + 1; });
+  });
+  // The shortest time the words on the screen could be read in (about 550 words a minute, far faster
+  // than a child reads) for reading questions the voice doesn't read out, with a story, or with many
+  // words to read: an answer before then is a guess, and isn't counted. A story counts the first time
+  // it shows.
+  const words = (s) => String(s ?? '').split(/\s+/).filter(Boolean).length;
+  function readMs(item) {
+    if (item.subject !== 'reading' || item.kind !== 'choice' || autoSay(item, player)) return 0;
+    const story = item.passage?.mode === 'read' && lastPassage !== item.passage.id ? words(item.passage.text) : 0;
+    const q = words(item.prompt) + words(item.context) + item.options.reduce((a, o) => a + words(o.label), 0);
+    if (!story && q < 14) return 0;
+    return (500 + 110 * (story + q)) * (window.__BA_TEST?.readScale ?? 1); // (tests read faster)
   }
 
   // A word's letter sounds, each lighting up its letters (or its box) as it plays.
@@ -128,6 +176,9 @@ export async function runRound(root, { player, players = null, subject, game, pl
 
   function render(item) {
     current = item;
+    counted = [];
+    el.play.classList.remove('listen-first');
+    el.play.classList.toggle('prek', (player.grade ?? 0) < 0); // bigger buttons (at least 56px)
     el.play.classList.remove('starting'); // the question card stays hidden while a game opens (its menus, a new egg...)
     skin.ask?.(item);
     // a missed question coming back (review.js) says so
@@ -154,18 +205,22 @@ export async function runRound(root, { player, players = null, subject, game, pl
     el.hint.classList.add('hidden');
     spellState?.destroy?.();
     spellState = null;
-    if (item.kind === 'spell' && item.input) return renderKeys(item);
-    if (item.kind === 'spell') return renderSpell(item);
+    // Answers the game doesn't draw itself (keys, letter tiles, cards) dock below it, and the game
+    // watches them come in (skin.thinking, skin.typing): the monster's eyes follow, the rocket's next
+    // fuel light charges, a balloon fills up.
+    if (item.kind === 'spell' && item.input) { renderKeys(item); skin.thinking?.(true, 'keys'); return; }
+    if (item.kind === 'spell') { renderSpell(item); skin.thinking?.(true, 'tiles'); return; }
     if (skin.handles(item)) return skin.show(item);
     el.cards.classList.remove('hidden');
     el.cards.innerHTML = item.options.map((o, i) => `<button class="card" data-i="${i}">${optionInner(o)}</button>`).join('');
     el.cards.querySelectorAll('.card').forEach((b) => b.addEventListener('click', () => { if (!b.disabled) pick({ type: 'choice', i: +b.dataset.i }); }));
+    skin.thinking?.(true, 'cards');
   }
 
   let spellState = null;
   // a typed answer: the number pad or the letter keys
   function renderKeys(item) {
-    spellState = renderKeypad(el.spell, item, { onSubmit: (text) => pick({ type: 'spell', text }) });
+    spellState = renderKeypad(el.spell, item, { onSubmit: (text) => pick({ type: 'spell', text }), onType: (n) => skin.typing?.(n) });
   }
   function renderSpell(item) {
     const ans = item.units || item.answerText.split('');
@@ -183,9 +238,10 @@ export async function runRound(root, { player, players = null, subject, game, pl
       t.disabled = true;
       spellState.typed.push({ ch: t.textContent, tile: t });
       draw();
+      skin.typing?.(spellState.typed.length);
       if (spellState.typed.length === slots.length) setTimeout(() => pick({ type: 'spell', text: spellState.typed.map((x) => x.ch).join(item.units ? '|' : '') }), url ? 600 : 250);
     }));
-    $('.undo', el.spell).addEventListener('click', () => { const x = spellState.typed.pop(); if (x) { x.tile.disabled = false; draw(); } });
+    $('.undo', el.spell).addEventListener('click', () => { const x = spellState.typed.pop(); if (x) { x.tile.disabled = false; draw(); skin.typing?.(spellState.typed.length); } });
     spellState.reset = (keepRight) => {
       const keep = keepRight ? spellState.typed.filter((x, k) => x.ch === ans[k] && spellState.typed.slice(0, k).every((y, j) => y.ch === ans[j])) : [];
       spellState.typed.slice(keep.length).forEach((x) => { x.tile.disabled = false; });
@@ -250,34 +306,57 @@ export async function runRound(root, { player, players = null, subject, game, pl
 
   async function playItem(item) {
     if (window.__BA_TEST) window.__BA_TEST.item = item;
+    helper = null;
     render(item);
     drawDots();
     const t0 = performance.now(), since = () => Math.round(performance.now() - t0);
-    speakItem(item);
+    const fastMs = readMs(item), story = item.passage?.mode === 'read' && lastPassage !== item.passage.id; // before speakItem notes the story as seen
+    const spoken = speakItem(item);
+    if (window.__BA_TEST) window.__BA_TEST.readyAt = t0 + fastMs; // tests wait this long before answering
+    // Pre-K: the answers wait until the question has been said (a tap before it is a guess); the
+    // 🔊 button pulses meanwhile. A listening story can take a minute or more.
+    let heard = (player.grade ?? 0) >= 0 || item.kind !== 'choice';
+    if (!heard) {
+      el.play.classList.add('listen-first');
+      Promise.race([spoken, wait(item.passage?.mode === 'listen' ? 90000 : 12000)]).then(() => { if (current === item) { heard = true; el.play.classList.remove('listen-first'); } });
+    }
     let scored = false, tries = 0;
     for (;;) {
       const r = await nextPick();
       if (r.type === 'exit') return 'exit';
       const ms = Math.round(performance.now() - t0);
+      if (r.type === 'choice' && !heard) { note('👂 Listen first!'); continue; }
+      if (r.type === 'choice' && !scored && ms < fastMs) { // too fast to have read it: not counted
+        note('👀 Read it all first!');
+        speak(story ? FAST.story : FAST.question);
+        el.cards.classList.add('shake'); setTimeout(() => el.cards.classList.remove('shake'), 500);
+        sess.tooFast = (sess.tooFast || 0) + 1;
+        continue;
+      }
       if (r.type === 'dontknow') {
         stopSpeech();
         if (!scored) { E.answer(sess, item, { dontKnow: true, ms }); scored = true; store.saveSoon(); if (team) { turns.push({ ok: false, color: player.color }); drawDots(); } }
-        if (sess.placement) { onQuestion(ms); sfx.soft(); skin.clear(); await moveAfterAnswer(); return 'next'; }
+        if (sess.placement) { onQuestion(ms); sfx.soft(); skin.clear(); skin.thinking?.(false, 'turn'); await moveAfterAnswer(); return 'next'; }
         if (item.kind === 'choice') { skin.handles(item) ? skin.reveal(item.answer) : optionEl(item.answer)?.classList.add('reveal'); }
         else spellState?.show('right');
+        skin.thinking?.(false, 'miss');
         await showWhy(item);
         onQuestion(since());
         skin.clear();
         return 'next';
       }
       const correct = r.type === 'spell' ? r.text === (item.answerKey ?? item.answerText) : r.i === item.answer;
-      if (!scored) { E.answer(sess, item, r.type === 'spell' ? { text: r.text, ms } : { choice: r.i, ms }); scored = true; store.saveSoon(); if (team) { turns.push({ ok: correct, color: player.color }); drawDots(); } }
+      if (!scored) {
+        const ans = E.answer(sess, item, r.type === 'spell' ? { text: r.text, ms } : { choice: r.i, ms });
+        skin.special = !!(correct && (ans?.learnedNow || item.again)); // a learning moment: a fact just turned solid, or an earlier miss answered right (Balloon Pop's golden bubble)
+        scored = true; store.saveSoon(); if (team) { turns.push({ ok: correct, color: player.color }); drawDots(); }
+      }
       stopSpeech();
       if (sess.placement) {
         onQuestion(ms);
         flyStar(r.type === 'choice' ? optionEl(r.i) : el.spell);
         if (r.type === 'choice' && skin.handles(item)) await skin.neutral(r.i);
-        else { sfx.soft(); await wait(300); await moveAfterAnswer(); }
+        else { sfx.soft(); await wait(300); skin.thinking?.(false, 'turn'); await moveAfterAnswer(); }
         return 'next';
       }
       if (correct) {
@@ -285,7 +364,13 @@ export async function runRound(root, { player, players = null, subject, game, pl
         if (tries === 0) flyStar(r.type === 'choice' ? optionEl(r.i) : el.spell);
         if (Math.random() < 0.35 || tries > 0) speak(tries ? SECOND_TRY : PRAISE[Math.floor(Math.random() * PRAISE.length)]);
         if (tries) { // the second try: the answer lights up, without the game's turn (once a round, a note says why)
-          if (team) { hearts++; el.hearts.classList.remove('hidden'); $('b', el.hearts).textContent = hearts; el.hearts.classList.add('bump'); setTimeout(() => el.hearts.classList.remove('bump'), 300); note(TOGETHER_LINES.heart); } // teamwork: right after the hint
+          skin.thinking?.(false, 'got');
+          if (team && helper) { // teamwork: right after a brother or sister helped, a heart for both
+            hearts++;
+            for (const id of new Set([helper, player.id])) heartsBy[id] = (heartsBy[id] || 0) + 1;
+            el.hearts.classList.remove('hidden'); $('b', el.hearts).textContent = hearts; el.hearts.classList.add('bump'); setTimeout(() => el.hearts.classList.remove('bump'), 300);
+            note(TOGETHER_LINES.heart);
+          }
           else if (!noted && skin.firstTry) { noted = true; note(`✓ That's it! A first-try answer ${skin.firstTry}.`); }
           if (r.type === 'spell') { spellState.show('right'); await wait(900); }
           else if (skin.handles(item)) await skin.gotIt(r.i);
@@ -294,9 +379,9 @@ export async function runRound(root, { player, players = null, subject, game, pl
           return 'next';
         }
         onQuestion(ms);
-        if (r.type === 'spell') { spellState.show('right'); await wait(500); el.spell.classList.add('hidden'); await skin.reward(); }
+        if (r.type === 'spell') { spellState.show('right'); await wait(500); skin.thinking?.(false, 'right'); el.spell.classList.add('hidden'); await skin.reward(); }
         else if (skin.handles(item)) await skin.markRight(r.i);
-        else { optionEl(r.i)?.classList.add('right'); await wait(400); el.cards.classList.add('hidden'); await skin.reward(); }
+        else { optionEl(r.i)?.classList.add('right'); await wait(400); skin.thinking?.(false, 'right'); el.cards.classList.add('hidden'); await skin.reward(); }
         return 'next';
       }
       tries++;
@@ -308,18 +393,62 @@ export async function runRound(root, { player, players = null, subject, game, pl
         if (item.kind === 'choice') { skin.handles(item) ? skin.reveal(item.answer) : optionEl(item.answer)?.classList.add('reveal'); }
         else spellState.show('right');
         await wait(350);
+        skin.thinking?.(false, 'miss');
         await showWhy(item);
         onQuestion(since());
         skin.clear();
         return 'next';
       }
       if (r.type === 'spell') { await wait(450); spellState.reset(true); }
-      if (item.hint) { // a way to work it out (not the answer), shown and said
-        el.hint.innerHTML = `<span>💡</span>${esc(item.hint)}`;
-        el.hint.classList.remove('hidden');
-        speakParts(item.hintAgain ? [item.hintSay || item.hint, ...sayPartsOf(item)] : [item.hintSay || item.hint]);
-      } else speak(TRY_AGAIN);
+      if (team) { askForHelp(item); continue; } // playing together: a brother or sister can help
+      showHint(item);
     }
+  }
+
+  // After a first miss: a way to work it out (not the answer), shown and said. Passage questions also
+  // light up the part of the text where the answer is (look), and the voice says to look there.
+  function showHint(item, { say = true } = {}) {
+    const lookEl = markLook(item);
+    if (!item.hint && !lookEl) { if (say) speak(TRY_AGAIN); return; }
+    el.hint.innerHTML = `<span>💡</span>${esc(lookEl ? LOOK.shown : item.hint)}`;
+    el.hint.classList.remove('hidden');
+    if (say) speakParts(lookEl ? [LOOK.say] : item.hintAgain ? [item.hintSay || item.hint, ...sayPartsOf(item)] : [item.hintSay || item.hint]);
+  }
+  function markLook(item) {
+    const p = item.passage;
+    if (!item.look || !p || p.mode !== 'read') return null;
+    for (const para of el.passage.querySelectorAll('p')) {
+      const at = para.textContent.indexOf(item.look);
+      if (at < 0) continue;
+      const t = para.textContent;
+      para.innerHTML = `${esc(t.slice(0, at))}<mark class="look">${esc(item.look)}</mark>${esc(t.slice(at + item.look.length))}`;
+      const m = $('mark.look', para);
+      m.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return m;
+    }
+    return null;
+  }
+
+  // Playing together, after a first miss: the others can help. Tapping your picture shows you the
+  // hint to explain in your own words (it's said aloud only for a child still learning to read), and
+  // a right answer after help earns a teamwork heart for both. "Just the hint" shows it as usual.
+  function askForHelp(item) {
+    const others = seats.filter((s) => s.player.id !== player.id);
+    el.hint.innerHTML = `<div class="helpbar"><b>🙋 ${esc(TOGETHER_LINES.helpShown)}</b><span class="hb-kids">${others.map((s) => `<button class="hb-kid" data-id="${s.player.id}" style="--c:${s.player.color}"><span class="av">${s.player.avatar}</span>${esc(s.player.name)}</button>`).join('')}</span><button class="hb-hint">💡 ${esc(TOGETHER_LINES.justHint)}</button></div>`;
+    el.hint.classList.remove('hidden');
+    speak(TOGETHER_LINES.help);
+    el.hint.querySelectorAll('.hb-kid').forEach((b) => b.addEventListener('click', () => {
+      const h = store.player(b.dataset.id);
+      if (!h) return;
+      sfx.tap();
+      stopSpeech();
+      helper = h.id;
+      const lookEl = markLook(item);
+      const text = lookEl ? LOOK.shown : item.hint || TOGETHER_LINES.noHint;
+      el.hint.innerHTML = `<span class="av">${h.avatar}</span><span><b>${esc(h.name)}, ${esc(TOGETHER_LINES.explain)}</b> ${esc(text)}</span>`;
+      if ((h.grade ?? 1) < 1) speak(lookEl ? LOOK.say : item.hintSay || item.hint || TRY_AGAIN);
+    }, { once: true }));
+    $('.hb-hint', el.hint).addEventListener('click', () => { sfx.tap(); stopSpeech(); showHint(item); }, { once: true });
   }
 
   // After the last question about a passage (2nd grade up, once a round): tell it in one sentence,
@@ -415,13 +544,14 @@ export async function runRound(root, { player, players = null, subject, game, pl
 
   // The next question: the same child's (alone, or a passage's next question), or the next child in
   // turn who has questions left.
-  let turn = -1;
+  let turn = -1, announce = false;
   function nextQuestion() {
     if (!team) return E.nextItem(sess);
     if (turn >= 0 && sess.queue.length) return E.nextItem(sess);
     for (let k = 1; k <= seats.length; k++) {
       const i = (turn + k) % seats.length, it = E.nextItem(seats[i].sess);
       if (!it) continue;
+      announce = i !== turn;
       turn = i;
       seat = seats[i]; sess = seat.sess; player = seat.player;
       el.turn.innerHTML = `<span class="av">${player.avatar}</span><b>${esc(player.name)}</b>`;
@@ -433,8 +563,32 @@ export async function runRound(root, { player, players = null, subject, game, pl
     return null;
   }
 
+  // Playing together: whose turn it is, shown big (their picture and name) and said ("Fox's turn!":
+  // by their picture, since names are never recorded). A tap goes on sooner.
+  async function announceTurn() {
+    stopSpeech();
+    const card = document.createElement('div');
+    card.className = 'turn-card';
+    card.style.setProperty('--c', player.color);
+    card.innerHTML = `<div class="tc-in"><span class="tc-av">${player.avatar}</span><b>${esc(player.name)}</b><small>${esc(TOGETHER_LINES.yourTurn)}</small></div>`;
+    el.play.appendChild(card);
+    sfx.soft();
+    speak(TOGETHER_LINES.turn(player.avatar));
+    const how = await new Promise((r) => {
+      const t = setTimeout(() => r('done'), 1800);
+      card.addEventListener('click', () => { clearTimeout(t); r('done'); }, { once: true });
+      const arm = (x) => { if (x.type === 'exit') { clearTimeout(t); r('exit'); } else resolvePick = arm; };
+      resolvePick = arm;
+    });
+    resolvePick = null;
+    card.classList.add('out');
+    setTimeout(() => card.remove(), 300);
+    return how;
+  }
+
   let item;
   while (!exiting && (item = nextQuestion())) {
+    if (announce) { announce = false; if ((await announceTurn()) === 'exit') break; }
     const pid = item.passage?.id;
     if (!sess.placement && !item.again && !(pid && pid === lastTaughtFor)) { // not a passage's later questions, nor a question coming back (it checks what stuck)
       const ex = teachDue(player, item, { placement: sess.placement, shown, level: E.strandInfo(player, item.strand).mean, hi: E.SKILL[item.skill]?.hi });
@@ -450,7 +604,8 @@ export async function runRound(root, { player, players = null, subject, game, pl
   stopSpeech();
   spellState?.destroy?.();
   covering.disconnect();
-  el.play.classList.remove('covered');
+  docking.disconnect();
+  el.play.classList.remove('covered', 'docked');
   if (exiting) {
     for (const st of seats) if (st.sess.results.length) { const r = E.finishRound(st.sess, STICKERS); familyAdd(store.family, r.stars); }
     store.save();
@@ -466,12 +621,13 @@ export async function runRound(root, { player, players = null, subject, game, pl
       const r = E.finishRound(st.sess, STICKERS);
       r.garden = familyAdd(store.family, r.stars);
       r.team = noteRound(store.data, st.player, { ...r, game });
+      checkMilestones(st.player); // anything learning opened waits in that child's gift box
       return { player: st.player, subject: st.subject, ...r };
     });
     const together = noteTogether(store.data, seats.map((x) => x.player));
     store.save();
     skin.destroy();
-    onDone?.({ together: true, seats: out, hearts, prize: together.prize, game });
+    onDone?.({ together: true, seats: out, hearts, heartsBy, prize: together.prize, game });
     return;
   }
   drawDots();
@@ -480,7 +636,8 @@ export async function runRound(root, { player, players = null, subject, game, pl
   await skin.finish();
   const result = E.finishRound(sess, STICKERS);
   result.garden = familyAdd(store.family, result.stars);
-  result.treasure = dailyTreasure(player, E.dayKey());
+  result.treasure = dailyTreasure(player, E.dayKey(), Math.random, { earned: !!result.growth?.skills?.length });
+  result.milestones = checkMilestones(player); // new play that learning opened (milestones.js)
   result.team = noteRound(store.data, player, { ...result, game });
   store.save();
   skin.destroy();

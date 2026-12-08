@@ -8,6 +8,7 @@ import { gradeLabel, levelNumber, expectedNow, status, GRADE_CHOICES, gradeName,
 import { englishVoices, configureSpeech, speak, currentVoiceName, stopSpeech, recordedVoice } from './speech.js';
 import { VOICE_TEST } from './lines.js';
 import { setSfx, sfx } from './sfx.js';
+import { music } from './music.js';
 import { $, $$, esc, toast, confirmBox, wait } from './ui.js';
 import { loadFluency, fluencyNorm, fluencyGE } from './fluency.js';
 import { soundsInfo, importSounds, clearImportedSounds } from './sounds.js';
@@ -18,6 +19,8 @@ import { reviewSummary } from './review.js';
 import { speedSummary } from './speed.js';
 import { GAMES } from './games.js';
 import { scoresShown } from './scores.js';
+import { nextMilestone, loadMs } from './milestones.js';
+import { BOOK_STARS } from './family.js';
 
 const AVATARS = ['🦊', '🐼', '🐯', '🦁', '🐸', '🐵', '🐨', '🐧', '🦄', '🐙', '🦖', '🐶', '🐱', '🐰', '🐻', '🐲'];
 const COLORS = ['#ff6b6b', '#ffa94d', '#f7c531', '#51cf66', '#4dabf7', '#9775fa', '#f783ac', '#20c997'];
@@ -28,6 +31,7 @@ export function openParent(r, opts = {}) {
   root = r;
   onClose = opts.onClose;
   stopSpeech();
+  music.stop(); // quiet in the grown-up area (and its reading checks)
   if (opts.startWith === 'add') return editPlayer(null);
   if (opts.startWith === 'setup') return setupCodeScreen(() => { store.save(); onClose?.(); });
   parentHome();
@@ -133,7 +137,7 @@ function report(player, tab = 'math') {
     ${learned.length ? `<div class="learned-sum"><h4>Skills learned since the level check (${nLearned})</h4><p class="muted small">${learned.map((m) => `${esc(m.n)} (${when(m.t)}${m.f ? ', practising again' : ''})`).join(' · ')}</p>
       <p class="muted small">A skill counts as learned when the level estimate passes it and ${esc(player.name)}'s own answers show it: three in four right at that level, on two different days. For skills with a facts grid (adding, taking away, times tables, dividing, letters, letter sounds, numbers), three quarters of the facts each right on two different days. "Practising again" means recent answers at that level were mostly wrong.</p></div>` : ''}
     <div class="p-actions"><button class="btn redo">Redo the ${subject} level check</button></div>
-    ${subject === 'reading' ? readAloudSummary(player) + retellSummary(player) + fluencySummary(player) : ''}`;
+    ${subject === 'reading' ? readAloudSummary(player) + booksSummary(player) + retellSummary(player) + fluencySummary(player) : ''}`;
   $$('.strand', tb).forEach((b) => b.addEventListener('click', () => strandSheet(player, b.dataset.id)));
   $('.redo', tb).addEventListener('click', async () => {
     if (await confirmBox(`Start a new ${subject} level check for ${player.name}? Their history stays; the next ${subject} game starts with the check.`, { ok: 'Start new check' })) {
@@ -293,9 +297,9 @@ function chessHTML(player) {
 // reads show the practice paying off.
 function readAloudSummary(player) {
   const ra = player.readAloud;
-  const rows = readSeries(ra), checks = ra?.checks || [];
+  const rows = readSeries(ra), checks = ra?.checks || [], lists = ra?.lists || [];
   const name = esc(player.name);
-  if (!rows.length && !checks.length) return `<div class="flu-sum ra-sum"><h4>📖 Read to me</h4><p class="muted">No stories read aloud yet. ${readAloudShown(player) ? `“📖 Read to me” is on ${name}'s home screen: they read a short story to you three times while you tap the words they miss.` : `Turn on “📖 Read to me” for ${name} in Edit player.`}</p></div>`;
+  if (!rows.length && !checks.length && !lists.length) return `<div class="flu-sum ra-sum"><h4>📖 Read to me</h4><p class="muted">No stories read aloud yet. ${readAloudShown(player) ? `“📖 Read to me” is on ${name}'s home screen: they read a short story to you three times while you tap the words they miss.` : `Turn on “📖 Read to me” for ${name} in Edit player.`}</p></div>`;
   const last = rows.slice(-12);
   let chart = '';
   if (last.length) {
@@ -313,9 +317,22 @@ function readAloudSummary(player) {
     ${ra?.step ? `<p class="muted small">Stories now come from step ${esc(ra.step)}, ${esc(STEP_NAMES[ra.step] || '')}. The step goes up after a first read that is 97% right or better, and down after one under 90%.</p>` : ''}
     ${chart}
     <ul>${rows.slice(-6).reverse().map((r) => `<li><b>${esc(r.title)}</b> <span class="muted">(${esc(r.step)})</span> · read ${r.n} of ${READS} · first ${r.cold.wcpm} wcpm, ${r.cold.acc}%${r.hot ? ` → last ${r.hot.wcpm} wcpm, ${r.hot.acc}%` : ''} · ${when(r.t)}</li>`).join('')}</ul>
+    ${lists.length ? `<h4>📝 Word lists (10 words, read aloud)</h4><table class="ra-table"><tr><th>Date</th><th>Step</th><th>Right</th><th>Missed</th></tr>${lists.slice(-8).reverse().map((x) => `<tr><td>${when(x.t)}</td><td>${esc(x.step)}</td><td>${x.right} of ${x.of}</td><td>${esc((x.missed || []).join(', '))}</td></tr>`).join('')}</table>` : ''}
     <h4>🔤 Made-up words check</h4>
     ${checks.length ? `<table class="ra-table"><tr><th>Date</th><th>Letter sounds right (a minute)</th><th>Whole words</th></tr>${checks.slice(-8).reverse().map((x) => `<tr><td>${when(x.t)}</td><td>${x.cls}</td><td>${x.whole}</td></tr>`).join('')}</table>` : ''}
     <p class="muted small">${checks.length ? `Next check: ${due.due ? 'due now' : when(due.next)}. ` : 'No checks yet. '}Every two weeks, Read to me offers a one-minute check like the DIBELS nonsense-word part: you mark the sounds read wrong. These are ${name}'s own numbers over time; the game's words are not the school's, so compare trends, not the numbers.</p></div>`;
+}
+
+// Real books read with a grown-up (📚 on the child's home screen, or the results card after the day's
+// planned rounds), and the learning milestones: the count that opens new play (milestones.js).
+function booksSummary(player) {
+  const books = player.books || [], when = (t) => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  const nm = nextMilestone(player), got = loadMs(player).got;
+  const week = books.filter((b) => b.t > Date.now() - 7 * 86400000).length;
+  return `<div class="flu-sum bk-sum"><h4>📚 Books read with a grown-up</h4>
+    ${books.length ? `<p>${books.length} book${books.length === 1 ? '' : 's'} so far, ${week} this week. Each one is ${BOOK_STARS} stars and goes on the bookshelf on the child's growth page.</p><ul>${books.slice(-6).reverse().map((b) => `<li>${b.cover || '📕'} ${b.title ? `<b>${esc(b.title)}</b>` : '<span class="muted">(no title)</span>'} · ${when(b.t)}</li>`).join('')}</ul>`
+    : '<p class="muted">None yet. After the day\'s planned rounds (2 by default, in Edit player), the results card suggests Read to me or a real book; the child can also tap 📚 on the home screen. You hold the button to say yes.</p>'}
+    <h4>🌱 Learning surprises</h4><p class="muted small">New play opens with learning, not stars or chance: ${nm.learned} things learned so far (facts that turned solid, stories read, books, skills mastered), ${got.length} surprise${got.length === 1 ? '' : 's'} opened, the next in ${nm.left} more.</p></div>`;
 }
 
 // After a passage (2nd grade up), the child tells it in one sentence, then compares with a model.
@@ -364,6 +381,12 @@ function editPlayer(player) {
       <label>📖 Ask for Read to me first <select name="readToMeAsk">
         <option value="on" ${p.settings.readToMeAsk !== 'off' ? 'selected' : ''}>On (about 4 days a week, before the first round)</option>
         <option value="off" ${p.settings.readToMeAsk === 'off' ? 'selected' : ''}>Off</option></select></label>
+      <label>📚 Time to read, after this many rounds a day <select name="sessionRounds">
+        <option value="auto" ${!['off', '1', '3', '4'].includes(String(p.settings.sessionRounds ?? 'auto')) ? 'selected' : ''}>2 rounds (then the results card suggests Read to me or a real book)</option>
+        <option value="1" ${String(p.settings.sessionRounds) === '1' ? 'selected' : ''}>1 round</option>
+        <option value="3" ${String(p.settings.sessionRounds) === '3' ? 'selected' : ''}>3 rounds</option>
+        <option value="4" ${String(p.settings.sessionRounds) === '4' ? 'selected' : ''}>4 rounds</option>
+        <option value="off" ${p.settings.sessionRounds === 'off' ? 'selected' : ''}>Off (no suggestion)</option></select></label>
       <label>⌨️ Typed answers <select name="typeAnswers">
         <option value="auto" ${!['on', 'off'].includes(p.settings.typeAnswers) ? 'selected' : ''}>Automatic (a number pad for math facts from Kindergarten, the letter keys for spelling from 1st grade)</option>
         <option value="on" ${p.settings.typeAnswers === 'on' ? 'selected' : ''}>On at any grade</option>
@@ -431,7 +454,7 @@ function editPlayer(player) {
       name, grade: +fd.get('grade'), avatar: $('.av-pick.on', f)?.dataset.a || p.avatar, color: $('.col-pick.on', f)?.dataset.c || p.color,
       school: { ...(anyIxl ? { ixl: ixlNew } : {}), ...(anyDib ? { dibels: dibNew } : {}) },
     };
-    const settings = { ...p.settings, subjectMode: fd.get('subjectMode'), readAloud: fd.get('readAloud'), readToMe: fd.get('readToMe') || 'auto', readToMeAsk: fd.get('readToMeAsk') || 'on', typeAnswers: fd.get('typeAnswers') || 'auto', teach: fd.get('teach') || 'on', speed: fd.get('speed') || 'auto', showScores: fd.get('showScores') || 'auto', chessMode: fd.get('chessMode') || 'auto', team: !!fd.get('team') };
+    const settings = { ...p.settings, subjectMode: fd.get('subjectMode'), readAloud: fd.get('readAloud'), readToMe: fd.get('readToMe') || 'auto', readToMeAsk: fd.get('readToMeAsk') || 'on', sessionRounds: fd.get('sessionRounds') || 'auto', typeAnswers: fd.get('typeAnswers') || 'auto', teach: fd.get('teach') || 'on', speed: fd.get('speed') || 'auto', showScores: fd.get('showScores') || 'auto', chessMode: fd.get('chessMode') || 'auto', team: !!fd.get('team') };
     if (!isNew) { settings.focus = {}; for (const id of Object.keys(STRANDS)) if (fd.get('focus_' + id)) settings.focus[id] = true; }
     let target;
     if (isNew) target = store.addPlayer({ ...fields, settings });
@@ -474,6 +497,7 @@ function settingsScreen() {
       <label>Speaking speed <input type="range" name="rate" min="0.7" max="1.2" step="0.05" value="${s.rate}"></label>
       <button type="button" class="btn test">🔊 Test the voice</button>
       <label class="chk"><input type="checkbox" name="sfx" ${s.sfx ? 'checked' : ''}> Sound effects</label>
+      <label class="chk"><input type="checkbox" name="music" ${s.music !== false ? 'checked' : ''}> Background music (soft, and quieter while the voice speaks; never during Read to me)</label>
       <label class="chk"><input type="checkbox" name="showDontKnow" ${s.showDontKnow ? 'checked' : ''}> Show the “🤔 Not sure” button</label>
       <label>Questions per game <select name="roundLength">${[0, 6, 8, 10, 12, 15].map((n) => `<option value="${n}" ${+s.roundLength === n ? 'selected' : ''}>${n ? n : 'Automatic (8 for Pre-K/K, 10 for older)'}</option>`).join('')}</select></label>
       <div class="p-actions"><button class="btn primary" type="submit">Save</button></div>
@@ -505,9 +529,11 @@ function settingsScreen() {
   f.addEventListener('submit', (e) => {
     e.preventDefault();
     const fd = new FormData(f);
-    Object.assign(s, { natural: !!fd.get('natural'), voice: fd.get('voice'), rate: +fd.get('rate'), sfx: !!fd.get('sfx'), showDontKnow: !!fd.get('showDontKnow'), roundLength: +fd.get('roundLength') });
+    Object.assign(s, { natural: !!fd.get('natural'), voice: fd.get('voice'), rate: +fd.get('rate'), sfx: !!fd.get('sfx'), music: !!fd.get('music'), showDontKnow: !!fd.get('showDontKnow'), roundLength: +fd.get('roundLength') });
     configureSpeech(s);
     setSfx(s.sfx);
+    music.setOn(s.music);
+    music.stop(); // (the grown-up area stays quiet; the music comes back on the next screen)
     store.save();
     toast('Saved');
     parentHome();

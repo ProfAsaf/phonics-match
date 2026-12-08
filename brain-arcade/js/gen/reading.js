@@ -134,9 +134,10 @@ const letters = [
     },
   },
   {
-    id: 'letters.sound', strand: 'letters', name: 'Letter sounds (first letter of a word)', lo: -0.4, hi: 0.9,
+    id: 'letters.sound', strand: 'letters', name: 'Letter sounds (first letter of a word)', lo: -0.9, hi: 0.9,
     gen(b, rng, ctx) {
-      const t = lerpT(b, -0.4, 0.9);
+      // the easiest: a sound you can hold (m, s, f), from three letters that sound nothing alike
+      const t = lerpT(b, -0.9, 0.9);
       const idx = Math.min(SOUND_ORDER.length - 1, Math.floor(t * 20 + rng() * 6));
       const L = SOUND_ORDER[idx];
       const kws = C.letters[L] || [];
@@ -146,7 +147,7 @@ const letters = [
       const pool = SOUND_ORDER.filter((x) => soundOf(x) !== soundOf(L));
       const near = { b: 'pd', p: 'bt', d: 'tb', t: 'dp', f: 'v', v: 'f', s: 'z', z: 's', m: 'n', n: 'm', g: 'kj', k: 'g', a: 'eiou', e: 'ia', i: 'e', o: 'u', u: 'o' }[L] || '';
       const cand = t > 0.5 ? [...near.split(''), ...shuffle(rng, pool)] : shuffle(rng, pool);
-      const opts = [L, ...[...new Set(cand)].filter((x) => x && x !== L && soundOf(x) !== soundOf(L)).slice(0, 3)];
+      const opts = [L, ...[...new Set(cand)].filter((x) => x && x !== L && soundOf(x) !== soundOf(L)).slice(0, t < 0.25 ? 2 : 3)];
       return {
         prompt: `What letter does it ${end ? 'end' : 'start'} with?`, say: `What letter does ${kw.word} ${end ? 'end' : 'start'} with?`, listen: true,
         visual: { html: emo(kw.emoji) }, options: opts.map((l) => ({ label: l, read: true })),
@@ -155,9 +156,9 @@ const letters = [
     },
   },
   {
-    id: 'letters.picture', strand: 'letters', name: 'Pictures that start with a letter', lo: -0.2, hi: 0.8,
+    id: 'letters.picture', strand: 'letters', name: 'Pictures that start with a letter', lo: -0.6, hi: 0.8,
     gen(b, rng) {
-      const t = lerpT(b, -0.2, 0.8);
+      const t = lerpT(b, -0.6, 0.8);
       const L = SOUND_ORDER.slice(0, 23)[Math.min(22, Math.floor(t * 17 + rng() * 6))];
       const kws = (C.letters[L] || []).filter((k) => !k.position);
       if (!kws.length) return null;
@@ -477,16 +478,25 @@ const vocab = [
 // ================================================================== COMPREHENSION
 const comp = [
   {
-    id: 'comp.listen', strand: 'comp', name: 'Listening comprehension', lo: -1.0, hi: 0.8,
+    // Two kinds of story: short ones (about 18 words, picture answers) for the youngest, and long ones
+    // (70 to 150 words, g 0.3 to 1, "why" questions, the answers' words under their pictures) from early
+    // kindergarten to the start of 1st grade, as the educator asked for the 1st grader (2026-12-08). The engine aims b
+    // well below the child's level (for 60 to 93% right), so a child whose comprehension is 0.3 or
+    // more gets the long ones too, at b 0.3 or more; hi is 1, the hardest long story.
+    id: 'comp.listen', strand: 'comp', name: 'Listening comprehension', lo: -1.0, hi: 1.0,
     gen(b, rng, ctx) {
-      const st = nearest(C.listening?.stories || [], b, rng, ctx?.recent, (x) => `ls${x.id}`, { spread: 0.3 });
+      const all = C.listening?.stories || [];
+      const long = b >= 0.3 || (ctx?.level ?? -9) >= 0.3;
+      const kind = all.filter((x) => !!x.long === long);
+      const st = nearest(kind.length ? kind : all, long ? Math.max(b, 0.3) : b, rng, ctx?.recent, (x) => `ls${x.id}`, { spread: 0.3 });
       if (!st) return null;
       // its picture (never showing an answer: tools/check-scenes.mjs); the emoji for the growth page is
       // the picture's main character (it used to be the first answer's picture, a giveaway)
       const scene = C.scenes[st.id] || null;
       const passage = { id: st.id, title: st.title, text: st.text, emoji: scene?.props?.[0]?.e || '📖', mode: 'listen', scene };
       const items = st.questions.map((q, i) => {
-        const opts = q.options.map((o) => ({ label: '', emoji: o.emoji, say: o.label }));
+        // a long story's answers are phrases ("to keep the birds away"): their words under the pictures
+        const opts = q.options.map((o) => ({ label: st.long ? o.label : '', emoji: o.emoji, say: o.label }));
         return { passage, prompt: q.q, say: q.q, listen: true, sayOptions: true, options: [opts[q.answer], ...opts.filter((_, j) => j !== q.answer)], why: q.why, key: `ls${st.id}`, b: st.g + i * 0.15, ...hint(HINTS.listen) };
       });
       return { ...items[0], followUps: items.slice(1) };
@@ -557,6 +567,7 @@ const comp = [
         passage, prompt: q.q, say: q.q, readingTest: true,
         options: [{ label: q.options[q.answer] }, ...q.options.filter((_, i) => i !== q.answer).map((l) => ({ label: l }))],
         why: q.why, key: `ps${p.id}`, b: p.g + (QTYPE_BUMP[q.type] ?? 0.1), qtype: q.type, ...(HINTS.passage[q.type] ? hint(HINTS.passage[q.type]) : {}),
+        look: q.look || null, // where in the text the answer is: lit up after a first miss (play.js)
       }));
       return { ...items[0], followUps: items.slice(1) };
     },

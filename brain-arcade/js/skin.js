@@ -33,6 +33,12 @@ export class Skin {
     this.clear();
   }
   async neutral(i) { this.els[i]?.classList.add('picked'); sfx.soft(); await wait(380); this.clear(); }
+  // While the answers are keys, letter tiles or cards docked below the game (play.js), the game
+  // watches: thinking(true, 'keys' | 'tiles' | 'cards') when they come up, typing(n) after each key
+  // or tile (n typed so far), thinking(false, how) once answered: how is 'right' or 'turn' (reward()
+  // comes next), 'got' (right on the second try) or 'miss'.
+  thinking() {}
+  typing() {}
   lock() { this.els.forEach((e) => { e.disabled = true; }); }
   clear() { this.els.forEach((e) => e.remove()); this.els = []; }
   progress() {}

@@ -6,7 +6,8 @@
 //   nobody is compared.
 // No DOM here (unit-tested).
 
-// rare ones (r: 1) turn up about one time in six
+// rare ones (r: 1) come on a day the child masters a skill, not by chance (the educator's review,
+// 2026-12-07: no random rare drops), or once the common ones are all found
 export const TREASURES = [
   { e: '💎', name: 'a sparkly gem', r: 1 }, { e: '👑', name: 'a tiny crown', r: 1 }, { e: '🔮', name: 'a crystal ball', r: 1 }, { e: '🏆', name: 'a gold cup', r: 1 },
   { e: '🪄', name: 'a magic wand', r: 1 }, { e: '🦄', name: 'a toy unicorn', r: 1 }, { e: '🌠', name: 'a shooting star', r: 1 }, { e: '🐉', name: 'a dragon statue', r: 1 },
@@ -20,15 +21,19 @@ export const TREASURES = [
   { e: '🎻', name: 'a tiny violin', r: 0 }, { e: '🪕', name: 'a banjo', r: 0 }, { e: '🥁', name: 'a drum', r: 0 }, { e: '🔔', name: 'a bell', r: 0 },
 ];
 
+// Stars for a real book read with a grown-up (📚 on the home screen; the grown-up confirms).
+export const BOOK_STARS = 10;
+
 // The first finished round of a new day: pick a treasure the child doesn't have yet (or any, once
-// all are found). Records it and returns it, or null if today's treasure was already found.
-export function dailyTreasure(player, day, rng = Math.random) {
+// all are found); a rare one when the round mastered a skill (earned). Records it and returns it, or
+// null if today's treasure was already found.
+export function dailyTreasure(player, day, rng = Math.random, { earned = false } = {}) {
   if (player.treasureDay === day) return null;
   const have = new Set((player.treasures || []).map((x) => x.e));
   let pool = TREASURES.filter((x) => !have.has(x.e));
   if (!pool.length) pool = TREASURES;
   const rare = pool.filter((x) => x.r), common = pool.filter((x) => !x.r);
-  const from = rare.length && (!common.length || rng() < 1 / 6) ? rare : common;
+  const from = rare.length && (!common.length || earned) ? rare : common;
   const t = from[Math.floor(rng() * from.length)];
   player.treasureDay = day;
   (player.treasures ||= []).push({ e: t.e, day });

@@ -162,8 +162,69 @@ export function monsterSVG(m, { look = lookOf(m), cls = '', big = false } = {}) 
     ${feet}
     <ellipse cx="${100 - cheeks}" cy="${S.mouthY - 10}" rx="9" ry="6" fill="#ff8fab" opacity=".55"/><ellipse cx="${100 + cheeks}" cy="${S.mouthY - 10}" rx="9" ry="6" fill="#ff8fab" opacity=".55"/>
     ${eyes(L, S, baby)}${mouth(L, S, baby)}
-    ${hat ? `<text class="m-hat" x="100" y="${S.top + 12}" font-size="60" text-anchor="middle">${hat.emoji}</text>` : ''}
+    ${hat ? hatSVG(hat, L.shape, S) : ''}
   </g></g></svg>`;
+}
+
+// ---- hats, drawn like the monster (the emoji stays in a <desc>, for anything that reads it).
+// Each is drawn sitting on (0, 0), about 64 wide at its base, then set on the head of each body
+// shape: where the top of its head is, and how big a hat it takes.
+const HAT_FIT = [{ y: 53, k: 1 }, { y: 59, k: 1 }, { y: 41, k: 0.85 }, { y: 88, k: 1.12 }];
+const EARS = [[64, 49], [74, 55], [52, 38], [104, 68]]; // headphones: [height, half the head's width there]
+const ink = (w) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"`;
+const starPts = (x, y, R, k = 0.45) => Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? R * k : R; return `${(x + rr * Math.cos(a)).toFixed(1)},${(y + rr * Math.sin(a)).toFixed(1)}`; }).join(' ');
+const HATS = {
+  bow: () => `<g transform="translate(14 -8) rotate(-14)"><path d="M -3 5 L -12 28 L -4 25 L 0 31 L 4 6 Z" fill="#f06595" ${ink(3)}/>
+    <path d="M 0 0 C -8 -22 -38 -22 -34 0 C -38 22 -8 22 0 0 Z" fill="#ff6b9b" ${ink(4)}/><path d="M 0 0 C 8 -22 38 -22 34 0 C 38 22 8 22 0 0 Z" fill="#ff6b9b" ${ink(4)}/>
+    <path d="M -5 0 C -12 -8 -22 -8 -26 -2 M 5 0 C 12 -8 22 -8 26 -2" stroke="#d6336c" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <ellipse cx="0" cy="0" rx="7.5" ry="9" fill="#f06595" ${ink(3.5)}/><ellipse cx="-22" cy="-7" rx="4" ry="6" fill="#fff" opacity=".45" transform="rotate(-30 -22 -7)"/></g>`,
+  tophat: () => `<ellipse cx="0" cy="-3" rx="37" ry="9" fill="#343a40" ${ink(4)}/><path d="M -23 -5 L -25 -52 Q 0 -58 25 -52 L 23 -5 Q 0 1 -23 -5 Z" fill="#343a40" ${ink(4)}/>
+    <path d="M -23.6 -15 Q 0 -9 23.6 -15 L 24 -25 Q 0 -19 -24 -25 Z" fill="#e03131" ${ink(2.5)}/><ellipse cx="0" cy="-53" rx="25" ry="5.5" fill="#495057" ${ink(3)}/>
+    <path d="M -15 -46 L -16 -31" stroke="#868e96" stroke-width="3.5" stroke-linecap="round"/>`,
+  crown: () => `<path d="M -29 0 L -33 -36 L -16 -20 L 0 -44 L 16 -20 L 33 -36 L 29 0 Q 0 6 -29 0 Z" fill="#ffd43b" ${ink(4)}/><path d="M 13 -17 L 25 -28 L 24 -5 Z" fill="#fab005" opacity=".75"/>
+    <path d="M -30 -9 Q 0 -3 30 -9" stroke="#f08c00" stroke-width="4" fill="none"/><path d="M -22 -26 L -20 -14" stroke="#fff" stroke-width="3" opacity=".6" stroke-linecap="round"/>
+    <circle cx="0" cy="-15" r="5" fill="#ff6b6b" ${ink(2.2)}/><circle cx="-17" cy="-12" r="3.6" fill="#4dabf7" ${ink(2)}/><circle cx="17" cy="-12" r="3.6" fill="#51cf66" ${ink(2)}/>
+    <circle cx="-33" cy="-38" r="4" fill="#ffd43b" ${ink(2.5)}/><circle cx="0" cy="-46" r="4.5" fill="#ffd43b" ${ink(2.5)}/><circle cx="33" cy="-38" r="4" fill="#ffd43b" ${ink(2.5)}/>`,
+  cap: () => `<path d="M 8 -3 C 30 -10 54 -6 62 3 C 46 8 24 6 8 2 Z" fill="#1c7ed6" ${ink(4)}/><path d="M -31 1 C -31 -36 31 -36 31 1 Q 0 6 -31 1 Z" fill="#4dabf7" ${ink(4)}/>
+    <path d="M 0 -27 V 2 M -17 -21 Q -11 -10 -13 2 M 17 -21 Q 11 -10 13 2" stroke="#1c7ed6" stroke-width="2.5" fill="none"/>
+    <path d="M -24 -14 Q -20 -24 -10 -28" stroke="#fff" stroke-width="3.5" opacity=".55" fill="none" stroke-linecap="round"/><circle cx="0" cy="-28" r="4" fill="#ff6b6b" ${ink(2)}/>`,
+  grad: () => `<path d="M -22 -1 L -22 -18 Q 0 -12 22 -18 L 22 -1 Q 0 5 -22 -1 Z" fill="#343a40" ${ink(4)}/><path d="M 0 -36 L 42 -22 L 0 -9 L -42 -22 Z" fill="#495057" ${ink(4)}/>
+    <path d="M -4 -32 L -30 -23" stroke="#868e96" stroke-width="3" stroke-linecap="round"/><path d="M 0 -23 Q 24 -21 31 -15 L 31 4" stroke="#ffd43b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <path d="M 27 3 H 35 L 37 15 H 25 Z" fill="#ffd43b" ${ink(2.5)}/><circle cx="0" cy="-23" r="4" fill="#ffd43b" ${ink(2)}/>`,
+  flower: () => `<g transform="translate(-16 -10)"><path d="M 6 6 Q 22 4 27 -7 Q 14 -9 6 6 Z" fill="#51cf66" ${ink(2.5)}/>
+    ${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-12" rx="9" ry="12" fill="#ffa8c5" ${ink(3.5)} transform="rotate(${a})"/>`).join('')}
+    ${[36, 108, 180, 252, 324].map((a) => `<path d="M 0 -7 L 0 -14" stroke="#f06595" stroke-width="2.5" stroke-linecap="round" transform="rotate(${a})"/>`).join('')}<circle r="7.5" fill="#ffd43b" ${ink(3)}/></g>`,
+  sunhat: () => `<ellipse cx="0" cy="-5" rx="48" ry="11" fill="#ffe8a3" ${ink(4)}/><path d="M -38 -3 Q -22 2 -8 0 M 10 1 Q 24 2 38 -3" stroke="#e0b84a" stroke-width="2.5" fill="none"/>
+    <path d="M -24 -7 C -24 -38 24 -38 24 -7 Q 0 -1 -24 -7 Z" fill="#ffe08a" ${ink(4)}/><path d="M -24.4 -11 Q 0 -5 24.4 -11 L 23.6 -19 Q 0 -13 -23.6 -19 Z" fill="#ff6b9b" ${ink(2.5)}/>
+    <g transform="translate(17 -16)">${[0, 72, 144, 216, 288].map((a) => `<circle cx="0" cy="-5" r="4.2" fill="#fff" ${ink(1.8)} transform="rotate(${a})"/>`).join('')}<circle r="3.4" fill="#ffd43b" ${ink(1.6)}/></g>`,
+  mushroom: () => `<path d="M -40 -1 C -42 -42 42 -42 40 -1 Q 0 7 -40 -1 Z" fill="#ff6b6b" ${ink(4)}/><path d="M 22 -30 C 34 -22 38 -12 38 -3 Q 30 0 24 1 C 28 -10 28 -20 22 -30 Z" fill="#e03131" opacity=".6"/>
+    <ellipse cx="-17" cy="-22" rx="8" ry="6" fill="#fff" ${ink(2)}/><ellipse cx="11" cy="-29" rx="7" ry="5" fill="#fff" ${ink(2)}/><ellipse cx="25" cy="-12" rx="5" ry="4" fill="#fff" ${ink(2)}/>
+    <ellipse cx="-30" cy="-8" rx="4" ry="3" fill="#fff" ${ink(1.8)}/><ellipse cx="-2" cy="-9" rx="4" ry="3" fill="#fff" ${ink(1.8)}/>`,
+  starhat: () => `<path d="M -26 -2 Q 0 4 26 -2 L 26 -9 Q 0 -3 -26 -9 Z" fill="#b197fc" ${ink(3)}/><path d="M 0 -6 Q -5 -14 2 -22" stroke="${INK}" stroke-width="3" fill="none"/>
+    <g transform="translate(3 -40) rotate(-8)"><polygon points="${starPts(0, 0, 25, 0.46)}" fill="#ffd43b" ${ink(4)}/><polygon points="${starPts(-2, -1, 12, 0.46)}" fill="#fff3bf" opacity=".75"/></g>
+    <path d="M 31 -54 l 2 -5 l 2 5 l 5 2 l -5 2 l -2 5 l -2 -5 l -5 -2 Z" fill="#fff59d" ${ink(1.2)}/><path d="M -30 -38 l 1.5 -4 l 1.5 4 l 4 1.5 l -4 1.5 l -1.5 4 l -1.5 -4 l -4 -1.5 Z" fill="#fff59d" ${ink(1.2)}/>`,
+  headphones: (shape, S) => {
+    const [y, w] = EARS[shape], top = S.top - 20, band = `M ${100 - w + 2} ${y} C ${100 - w} ${top} ${100 + w} ${top} ${100 + w - 2} ${y}`;
+    return `<path d="${band}" stroke="${INK}" stroke-width="13" fill="none" stroke-linecap="round"/><path d="${band}" stroke="#4dabf7" stroke-width="6" fill="none" stroke-linecap="round"/>
+      ${[-1, 1].map((s) => `<rect x="${100 + s * w - 10}" y="${y - 15}" width="20" height="30" rx="9" fill="#ff6b6b" ${ink(4)}/><rect x="${100 + s * w - 4}" y="${y - 9}" width="8" height="18" rx="4" fill="#ffa8a8"/>`).join('')}`;
+  },
+  cherries: () => `<path d="M 4 -38 Q -8 -28 -11 -14 M 4 -38 Q 12 -24 13 -12" stroke="#2f9e44" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M 4 -38 Q 18 -48 30 -38 Q 18 -32 4 -38 Z" fill="#51cf66" ${ink(2.5)}/>
+    <circle cx="-11" cy="-5" r="11" fill="#e03131" ${ink(3.5)}/><circle cx="14" cy="-3" r="11" fill="#e03131" ${ink(3.5)}/><circle cx="-14" cy="-9" r="3" fill="#fff" opacity=".7"/><circle cx="11" cy="-7" r="3" fill="#fff" opacity=".7"/>`,
+  balloonhat: () => `<path d="M 0 -2 Q -10 -18 9 -33" stroke="${INK}" stroke-width="2.5" fill="none"/><path d="M 4 -32 L 9 -38 L 14 -32 Z" fill="#ff6b6b" ${ink(2.5)}/>
+    <ellipse cx="9" cy="-60" rx="18" ry="22" fill="#ff6b6b" ${ink(3.5)}/><ellipse cx="2" cy="-69" rx="4.5" ry="7.5" fill="#fff" opacity=".55" transform="rotate(20 2 -69)"/><circle cx="0" cy="-2" r="4" fill="#ff6b6b" ${ink(2)}/>`,
+  feather: () => `<path d="M -27 -1 Q 0 5 27 -1 L 27 -9 Q 0 -3 -27 -9 Z" fill="#ffd43b" ${ink(3)}/>
+    <g transform="translate(8 -6) rotate(16)"><path d="M 0 0 C -16 -20 -14 -52 4 -70 C 16 -50 16 -20 0 0 Z" fill="#b197fc" ${ink(3.5)}/><path d="M 0 -2 Q 3 -36 4 -66" stroke="#7048e8" stroke-width="2.5" fill="none"/>
+    <path d="M -8 -30 L 1 -26 M -9 -44 L 2 -40 M 9 -36 L 3 -32 M 9 -50 L 4 -46" stroke="#7048e8" stroke-width="2" stroke-linecap="round"/></g>`,
+  heartbow: () => `<path d="M 0 0 C -32 -18 -32 -46 -13 -48 C -4 -48 0 -42 0 -37 C 0 -42 4 -48 13 -48 C 32 -46 32 -18 0 0 Z" fill="#ff6b9b" ${ink(4)}/>
+    <path d="M 0 -37 V -3 M -24 -27 Q 0 -21 24 -27" stroke="#ffd43b" stroke-width="6" fill="none"/><path d="M -18 -38 Q -21 -30 -16 -22" stroke="#fff" stroke-width="3" opacity=".5" fill="none" stroke-linecap="round"/>
+    <path d="M 0 -40 C -6 -54 -20 -52 -16 -42 C -14 -38 -6 -38 0 -40 Z M 0 -40 C 6 -54 20 -52 16 -42 C 14 -38 6 -38 0 -40 Z" fill="#ffd43b" ${ink(2.5)}/>`,
+};
+function hatSVG(hat, shape, S) {
+  const art = HATS[hat.id];
+  if (!art) return `<text class="m-hat" x="100" y="${S.top + 12}" font-size="60" text-anchor="middle">${hat.emoji}</text>`;
+  if (hat.id === 'headphones') return `<g class="m-hat h-headphones"><desc>${hat.emoji}</desc>${art(shape, S)}</g>`;
+  const f = HAT_FIT[shape] || HAT_FIT[0];
+  return `<g class="m-hat h-${hat.id}" transform="translate(100 ${f.y}) scale(${f.k})"><desc>${hat.emoji}</desc>${art()}</g>`;
 }
 
 // ---- rare traits

@@ -179,3 +179,32 @@ export function scoreCheck(words, marks, last, secs = CHECK_SECONDS) {
   const scale = secs > 0 && secs < CHECK_SECONDS ? CHECK_SECONDS / secs : 1;
   return { cls: Math.round(cls * scale), whole: Math.round(whole * scale), words: Math.min(last, words.length - 1) + 1, sounds, secs: Math.round(secs) };
 }
+
+// ---- Word lists (the educator's review, 2026-12-07: grown-up-scored 10-word lists read aloud). Ten
+// real words for the child's step: six with the step's own letter pattern, two from the two steps
+// before, and two sight words taught by then, in a seeded shuffle so each list differs. The child reads
+// them out loud and the grown-up taps the ones read wrong. Early steps with few words of their own take
+// more from the steps before.
+export const LIST_WORDS = 10;
+export function wordList(bank, sightWords, step, seed = Date.now()) {
+  const at = Math.max(0, idx(step));
+  let s = (Math.floor(seed) % 2147483647) || 7;
+  const rnd = () => (s = (s * 48271) % 2147483647) / 2147483647;
+  const shuffle = (a) => { const o = [...a]; for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; };
+  const real = bank.filter((w) => w.real && !w.name && /^[a-z]+$/.test(w.word));
+  const here = shuffle(real.filter((w) => idx(w.step) === at)).map((w) => w.word);
+  const before = shuffle(real.filter((w) => idx(w.step) < at && idx(w.step) >= at - 2)).map((w) => w.word);
+  const sight = shuffle(sightWords.filter((w) => idx(w.step) <= at && /^[a-z]{2,}$/.test(w.word))).map((w) => w.word);
+  const out = [];
+  const take = (list, n) => { for (const w of list) { if (n <= 0 || out.length >= LIST_WORDS) break; if (!out.includes(w)) { out.push(w); n--; } } };
+  take(here, 6);
+  take(before, LIST_WORDS - 2 - out.length);
+  take(sight, 2);
+  take([...here, ...before, ...sight], LIST_WORDS - out.length); // a short step: fill from the rest
+  return shuffle(out);
+}
+// A list read: the words read right, out of how many, and the ones missed (for the report and practice).
+export function scoreList(words, missed) {
+  const miss = [...new Set(missed)].filter((i) => i >= 0 && i < words.length).sort((a, b) => a - b);
+  return { right: words.length - miss.length, of: words.length, missed: miss.map((i) => words[i]) };
+}

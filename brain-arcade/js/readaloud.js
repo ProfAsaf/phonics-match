@@ -7,18 +7,20 @@ import { store } from './store.js';
 import * as E from './engine.js';
 import { speak, stopSpeech } from './speech.js';
 import { sfx } from './sfx.js';
+import { music } from './music.js';
 import { $, $$, esc, burst } from './ui.js';
 import { READ_ALOUD } from './lines.js';
 import { familyAdd } from './family.js';
 import { sceneHTML } from './scenes.js';
-import { READS, STEPS, STEP_NAMES, CHECK_SECONDS, raState, currentStory, storyWords, wordAlone, scoreRead, addRead, checkDue, checkWords, scoreCheck } from './readaloud-core.js';
+import { READS, STEPS, STEP_NAMES, CHECK_SECONDS, raState, currentStory, storyWords, wordAlone, scoreRead, addRead, checkDue, checkWords, scoreCheck, wordList, scoreList } from './readaloud-core.js';
+import { learn } from './growth.js';
 
-const STARS_PER_READ = 3, STARS_STORY = 5, STARS_CHECK = 3;
+const STARS_PER_READ = 3, STARS_STORY = 5, STARS_CHECK = 3, STARS_LIST = 2;
 let content = null;
 export async function loadReadAloud() {
   if (!content) {
-    const [ra, non, sc] = await Promise.all(['content/readaloud.json', 'content/nonsense1.json', 'content/scenes.json'].map(async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); }));
-    content = { stories: ra.stories, nonsense: non.words, scenes: sc.scenes || {} };
+    const [ra, non, sc, ph] = await Promise.all(['content/readaloud.json', 'content/nonsense1.json', 'content/scenes.json', 'content/phonics1.json'].map(async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); }));
+    content = { stories: ra.stories, sightWords: ra.sightWords || [], nonsense: non.words, scenes: sc.scenes || {}, bank: ph.words || [] };
   }
   return content;
 }
@@ -34,6 +36,7 @@ const dayKey = () => E.dayKey();
 
 export async function openReadAloud(root, player, { onHome }) {
   stopSpeech();
+  music.stop(); // the child reads out loud: no music (the home screen starts it again)
   let c;
   try { c = await loadReadAloud(); } catch (e) { root.innerHTML = `<div class="screen loading"><p>Could not load the stories. ${esc(e.message)}</p><button class="btn primary">Back</button></div>`; $('button', root).addEventListener('click', onHome); return; }
   const ra = raState(player, E.strandInfo(player, 'phonics').mean);
@@ -71,12 +74,14 @@ export async function openReadAloud(root, player, { onHome }) {
           <p class="ra-say">Read this story out loud to a grown-up. 👂</p>
           <button class="btn primary big go">👂 A grown-up is listening</button>
         </div>
+        <div class="ra-wl"><span class="ra-wl-icon">📝</span><span><b>Word list</b><small>Read 10 words out loud to a grown-up.</small></span><button class="btn wl-go">Read the words</button></div>
         ${started && due.due ? `<div class="ra-due"><b>⏰ Time for the made-up words check</b><span>For a grown-up: one minute, every two weeks.</span><button class="btn check">Start the check</button></div>` : ''}
         <div class="ra-links"><button class="link pick">Grown-up: choose another story</button>${started && !due.due ? `<button class="link check">Made-up words check (next one ${when(due.next)})</button>` : ''}</div>
       </div>`);
     $('.back', el).addEventListener('click', () => { stopSpeech(); onHome(); });
     $('.go', el).addEventListener('click', () => { sfx.tap(); readStory(story); });
     $('.pick', el).addEventListener('click', () => { sfx.tap(); picker(story); });
+    $('.wl-go', el).addEventListener('click', () => { sfx.tap(); listRead(); });
     $$('.check', el).forEach((b) => b.addEventListener('click', () => { sfx.tap(); check(); }));
     speak(n ? READ_ALOUD.again : READ_ALOUD.intro);
   }
@@ -166,6 +171,7 @@ export async function openReadAloud(root, player, { onHome }) {
           ${better ? `<p class="ra-better">🚀 ${rec.wcpm - first.wcpm} more words a minute than the first read!</p>` : ''}
           <p class="ra-stars">+${stars} ⭐</p>
           ${rec.missed.length ? `<div class="ra-missed"><small>Words to practise: tap one to hear it, then say it.</small><div>${rec.missed.map((w) => `<button class="mw read">${esc(w)}</button>`).join('')}</div></div>` : ''}
+          ${finished && story.why?.length ? `<div class="ra-talk"><b>💬 Talk about the story</b><small>Grown-up, ask (tap a question for an answer that fits):</small>${story.why.map((w) => `<details><summary>${esc(w.q)}</summary><span>${esc(w.a)}</span></details>`).join('')}</div>` : ''}
           <p class="ra-grown muted small">For grown-ups: ${rec.wcpm} words correct per minute, ${rec.acc}% of words right (${rec.right} of ${rec.read} in ${rec.secs} s).${finished && reads.length >= 2 ? ` First read ${first.wcpm}, last read ${rec.wcpm}.` : ''}</p>
           <div class="row">${finished ? '<button class="btn primary big home">🏠 Home</button>' : '<button class="btn primary big again">Read it again ▶</button><button class="btn ghost big home">Stop for today</button>'}</div>
         </div>
@@ -177,7 +183,54 @@ export async function openReadAloud(root, player, { onHome }) {
     $('.again', el)?.addEventListener('click', () => { sfx.tap(); readStory(story); });
     $('.home', el).addEventListener('click', () => { stopSpeech(); onHome(); });
     $$('.mw', el).forEach((b) => b.addEventListener('click', () => { sfx.tap(); speak(b.textContent.trim()); }));
-    speak(line);
+    speak(finished && story.why?.length ? READ_ALOUD.talk : line);
+  }
+
+  // ---- a word list: ten words read out loud; the grown-up taps the ones read wrong. Each word also
+  // counts on the growth page (words you read, sight words), like an answer in the games.
+  function listRead() {
+    const words = wordList(c.bank, c.sightWords, ra.step, Date.now());
+    const sight = new Set(c.sightWords.map((w) => w.word));
+    const missed = new Set();
+    const el = screen('wlist', `${top('📝 Word list')}
+      <p class="ra-tip check-tip">Grown-up: they read each word out loud, in any order. Tap a word they read wrong (tap again to undo), then tap <b>Done</b>.</p>
+      <div class="wl-grid">${words.map((w, i) => `<button class="wl-w read" data-i="${i}">${esc(w)}</button>`).join('')}</div>
+      <footer class="ra-bar"><span class="ra-tip">Tap the words they miss.</span><button class="btn primary done">✓ Done</button></footer>`);
+    $('.back', el).addEventListener('click', () => { stopSpeech(); intro(); });
+    $$('.wl-w', el).forEach((b) => b.addEventListener('click', () => {
+      const i = +b.dataset.i;
+      if (missed.has(i)) missed.delete(i); else missed.add(i);
+      b.classList.toggle('miss', missed.has(i));
+    }));
+    $('.ra-bar .done', el).addEventListener('click', () => {
+      const score = scoreList(words, [...missed]);
+      (ra.lists ||= []).push({ t: Date.now(), step: ra.step, ...score });
+      const now = Date.now();
+      words.forEach((w, i) => learn(player, { skill: sight.has(w) ? 'sight.heard' : 'phonics.readpic', key: `wl${w}` }, !missed.has(i), {}, now));
+      give(STARS_LIST);
+      store.save();
+      listResult(score);
+    });
+    speak(READ_ALOUD.list);
+  }
+
+  function listResult(score) {
+    const past = (ra.lists || []).slice(-6).reverse();
+    const el = screen('wl-res', `${top('📝 Word list')}
+      <div class="ra-body"><div class="ra-res">
+        <h2>⭐ ${score.right} of ${score.of} words read right!</h2>
+        ${score.missed.length ? `<div class="ra-missed"><small>Words to practise: tap one to hear it, then say it.</small><div>${score.missed.map((w) => `<button class="mw read">${esc(w)}</button>`).join('')}</div></div>` : '<p class="ra-better">🎉 Every word right!</p>'}
+        <p class="ra-stars">+${STARS_LIST} ⭐</p>
+        ${past.length > 1 ? `<p class="ra-grown muted small">For grown-ups: the latest lists (step, words right).</p><table class="ra-table"><tr><th>Date</th><th>Step</th><th>Right</th></tr>${past.map((x) => `<tr><td>${when(x.t)}</td><td>${x.step}</td><td>${x.right} of ${x.of}</td></tr>`).join('')}</table>` : ''}
+        <div class="row"><button class="btn primary big again">Another list</button><button class="btn ghost big ok">Back to the story</button></div>
+      </div></div><div class="fx"></div>`);
+    sfx.win();
+    burst($('.fx', el), innerWidth / 2, innerHeight * 0.3, { n: score.missed.length ? 14 : 26, spread: 180 });
+    $('.back', el).addEventListener('click', intro);
+    $('.ok', el).addEventListener('click', () => { stopSpeech(); intro(); });
+    $('.again', el).addEventListener('click', () => { sfx.tap(); listRead(); });
+    $$('.mw', el).forEach((b) => b.addEventListener('click', () => { sfx.tap(); speak(b.textContent.trim()); }));
+    speak(score.missed.length ? READ_ALOUD.done : READ_ALOUD.listAll);
   }
 
   // ---- the grown-up picks another story (by step)

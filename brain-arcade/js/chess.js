@@ -704,6 +704,14 @@ export const OPPONENTS = [
   { id: 'owl', name: 'Owl', emoji: '🦉', blurb: 'Thinks a few moves ahead', level: 4, rating: 1000 },
   { id: 'dragon', name: 'Dragon', emoji: '🐉', blurb: 'Matches your level and keeps up as you improve', level: 5, adaptive: true, rating: 1200 },
 ];
+// Animals that learning brings (milestones.js), outside the beat-one-to-open-the-next path above:
+// each plays at its own rating, between the animals there.
+export const GUESTS = [
+  { id: 'monkey', name: 'Monkey', emoji: '🐵', blurb: 'Plays a bit better than Turtle', level: 2, rating: 550, ms: 'chess-monkey' },
+  { id: 'lion', name: 'Lion', emoji: '🦁', blurb: 'Plays better than Fox', level: 3, rating: 850, ms: 'chess-lion' },
+  { id: 'bear', name: 'Bear', emoji: '🐻', blurb: 'Plays better than Owl', level: 4, rating: 1100, ms: 'chess-bear' },
+];
+export const ALL_OPPONENTS = [...OPPONENTS, ...GUESTS];
 // How an opponent plays: Chick at random, everyone else at a rating.
 export function playerFor(opp, rating = opp.rating) {
   return opp.random ? { random: true, grab: opp.grab } : strengthFor(rating);

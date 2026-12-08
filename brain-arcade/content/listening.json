@@ -5598,6 +5598,2076 @@
      "why": "It was pouring rain."
     }
    ]
+  },
+  {
+   "id": "l107",
+   "g": 0.3,
+   "title": "Omar at the Pond",
+   "text": "Omar and his grandma went to the pond to feed the ducks. Omar threw bits of bread into the water. Quack, quack! Then it was time to go home. On the way, Omar's hands got cold. He looked in his pockets. He had only one red mitten! \"Let's go back and look for the other one,\" said Grandma. They walked back to the pond. A duck was sitting under the bench, right next to the other red mitten. Omar smiled. \"Thank you for keeping it safe, duck!\" he said.",
+   "long": true,
+   "questions": [
+    {
+     "q": "What did Omar throw into the water?",
+     "type": "detail",
+     "options": [
+      {
+       "label": "bread",
+       "emoji": "🍞"
+      },
+      {
+       "label": "popcorn",
+       "emoji": "🍿"
+      },
+      {
+       "label": "a ball",
+       "emoji": "⚽"
+      }
+     ],
+     "answer": 0,
+     "why": "Omar threw bits of bread into the water for the ducks."
+    },
+    {
+     "q": "Why did Omar and Grandma go back to the pond?",
+     "type": "why",
+     "options": [
+      {
+       "label": "to feed the ducks again",
+       "emoji": "🦆"
+      },
+      {
+       "label": "to sit on the bench",
+       "emoji": "🪑"
+      },
+      {
+       "label": "to find his mitten",
+       "emoji": "🧤"
+      }
+     ],
+     "answer": 2,
+     "why": "Omar had only one mitten, so they went back to look for the other one."
+    },
+    {
+     "q": "How did Omar feel when he saw his mitten?",
+     "type": "feeling",
+     "options": [
+      {
+       "label": "happy",
+       "emoji": "😊"
+      },
+      {
+       "label": "sad",
+       "emoji": "😢"
+      },
+      {
+       "label": "sleepy",
+       "emoji": "😴"
+      }
+     ],
+     "answer": 0,
+     "why": "Omar smiled and said thank you to the duck. He was happy."
+    }
+   ]
+  },
+  {
+   "id": "l108",
+   "g": 0.32,
+   "title": "Ruby's Tall Tower",
+   "text": "Ruby built a tall tower with her blocks. She put a yellow block on the very top. Her baby brother crawled over to see it. Bump! He bumped the tower, and it fell down with a crash. Ruby felt mad. Then her brother started to laugh. He liked the big crash! Ruby laughed too. \"Let's build it again,\" she said. \"We can do it together.\" So they did. Her brother put the last block on top, and they both clapped.",
+   "long": true,
+   "questions": [
+    {
+     "q": "What color was the block on the very top?",
+     "type": "detail",
+     "options": [
+      {
+       "label": "blue",
+       "emoji": "🔵"
+      },
+      {
+       "label": "yellow",
+       "emoji": "🟡"
+      },
+      {
+       "label": "purple",
+       "emoji": "🟣"
+      }
+     ],
+     "answer": 1,
+     "why": "Ruby put a yellow block on the very top."
+    },
+    {
+     "q": "Why did the tower fall down?",
+     "type": "why",
+     "options": [
+      {
+       "label": "her brother bumped it",
+       "emoji": "👶"
+      },
+      {
+       "label": "the big dog jumped on it",
+       "emoji": "🐶"
+      },
+      {
+       "label": "the cat pushed it",
+       "emoji": "🐱"
+      }
+     ],
+     "answer": 0,
+     "why": "Her baby brother crawled over and bumped it."
+    },
+    {
+     "q": "How did Ruby feel when the tower fell?",
+     "type": "feeling",
+     "options": [
+      {
+       "label": "sleepy",
+       "emoji": "😴"
+      },
+      {
+       "label": "happy",
+       "emoji": "😄"
+      },
+      {
+       "label": "mad",
+       "emoji": "😠"
+      }
+     ],
+     "answer": 2,
+     "why": "The story says Ruby felt mad when her tower fell. She laughed later, when her brother laughed."
+    }
+   ]
+  },
+  {
+   "id": "l109",
+   "g": 0.35,
+   "title": "Finn's Snowman",
+   "text": "It snowed all night. In the morning, Finn and his mom built a snowman in the yard. They gave it two stones for eyes and a long carrot for a nose. Then they went inside for hot cocoa. When Finn looked out the window, the carrot was gone! He saw little tracks in the snow. A bunny was hopping away, munching on the carrot. Finn giggled. \"That bunny was hungry,\" said Mom. So Finn gave the snowman a new nose. This time, it was a red button.",
+   "long": true,
+   "questions": [
+    {
+     "q": "What did Finn and Mom do after they built the snowman?",
+     "type": "order",
+     "options": [
+      {
+       "label": "went sledding",
+       "emoji": "🛷"
+      },
+      {
+       "label": "had hot cocoa",
+       "emoji": "☕"
+      },
+      {
+       "label": "fed the birds",
+       "emoji": "🐦"
+      }
+     ],
+     "answer": 1,
+     "why": "After they built the snowman, they went inside for hot cocoa."
+    },
+    {
+     "q": "Why was the carrot gone?",
+     "type": "why",
+     "options": [
+      {
+       "label": "it fell in the snow",
+       "emoji": "❄️"
+      },
+      {
+       "label": "Mom took it inside",
+       "emoji": "👩"
+      },
+      {
+       "label": "a bunny ate it",
+       "emoji": "🐰"
+      }
+     ],
+     "answer": 2,
+     "why": "Finn saw a bunny hopping away, munching on the carrot."
+    },
+    {
+     "q": "What did Finn use for the new nose?",
+     "type": "detail",
+     "options": [
+      {
+       "label": "a red button",
+       "emoji": "🔴"
+      },
+      {
+       "label": "a banana",
+       "emoji": "🍌"
+      },
+      {
+       "label": "a big orange crayon",
+       "emoji": "🖍️"
+      }
+     ],
+     "answer": 0,
+     "why": "This time, the snowman got a red button for a nose."
+    }
+   ]
+  },
+  {
+   "id": "l110",
+   "g": 0.37,
+   "title": "Grandpa's Story Time",
+   "text": "Every night, Grandpa reads Aisha a story. Tonight, Aisha picked a book about a silly pig. But Grandpa said, \"Oh dear! I can't find my glasses. I can't read without them.\" Aisha looked on the table. She looked under the chair. She looked by the lamp. No glasses! Then Aisha looked up at Grandpa and started to laugh. His glasses were on top of his head! Grandpa laughed too. He put them on, and he read the silly pig story two times.",
+   "long": true,
+   "questions": [
+    {
+     "q": "What was the book about?",
+     "type": "detail",
+     "options": [
+      {
+       "label": "a big bear",
+       "emoji": "🐻"
+      },
+      {
+       "label": "a fast red car",
+       "emoji": "🏎️"
+      },
+      {
+       "label": "a silly pig",
+       "emoji": "🐷"
+      }
+     ],
+     "answer": 2,
+     "why": "Aisha picked a book about a silly pig."
+    },
+    {
+     "q": "Why couldn't Grandpa read the story at first?",
+     "type": "why",
+     "options": [
+      {
+       "label": "he was very sleepy",
+       "emoji": "😴"
+      },
+      {
+       "label": "his glasses were missing",
+       "emoji": "👓"
+      },
+      {
+       "label": "the book was too long",
+       "emoji": "📚"
+      }
+     ],
+     "answer": 1,
+     "why": "Grandpa could not find his glasses, and he can't read without them."
+    },
+    {
+     "q": "What did Grandpa do after he put on his glasses?",
+     "type": "order",
+     "options": [
+      {
+       "label": "he read it two times",
+       "emoji": "📖"
+      },
+      {
+       "label": "he went to sleep",
+       "emoji": "😴"
+      },
+      {
+       "label": "he made a snack",
+       "emoji": "🥪"
+      }
+     ],
+     "answer": 0,
+     "why": "He put on his glasses, and he read the silly pig story two times."
+    }
+   ]
+  },
+  {
+   "id": "l111",
+   "g": 0.39,
+   "title": "Lunch on the Grass",
+   "text": "Jada and her dad went to the park for a picnic. They spread a big blanket on the grass. Dad took out sandwiches, grapes, and two juice boxes. Jada took a big bite of her sandwich. Then she saw a long line of tiny ants. They were marching right to the grapes! \"The ants want lunch too,\" said Dad. So they picked up the blanket and moved it under a tree. Jada left one grape on the grass, just for the ants. Then she and Dad ate the rest of their picnic.",
+   "long": true,
+   "questions": [
+    {
+     "q": "What did Dad bring to drink?",
+     "type": "detail",
+     "options": [
+      {
+       "label": "chocolate milk",
+       "emoji": "🥛"
+      },
+      {
+       "label": "juice boxes",
+       "emoji": "🧃"
+      },
+      {
+       "label": "lemonade",
+       "emoji": "🍋"
+      }
+     ],
+     "answer": 1,
+     "why": "Dad took out two juice boxes."
+    },
+    {
+     "q": "Why did Jada and Dad move the blanket?",
+     "type": "why",
+     "options": [
+      {
+       "label": "it started to rain",
+       "emoji": "🌧️"
+      },
+      {
+       "label": "the sun was too hot",
+       "emoji": "☀️"
+      },
+      {
+       "label": "ants came for their food",
+       "emoji": "🐜"
+      }
+     ],
+     "answer": 2,
+     "why": "A line of ants was marching to their grapes, so they moved away from the ants."
+    },
+    {
+     "q": "What did Jada do after they moved the blanket?",
+     "type": "order",
+     "options": [
+      {
+       "label": "gave the ants a grape",
+       "emoji": "🍇"
+      },
+      {
+       "label": "flew a kite",
+       "emoji": "🪁"
+      },
+      {
+       "label": "went home",
+       "emoji": "🏠"
+      }
+     ],
+     "answer": 0,
+     "why": "After they moved, Jada left one grape on the grass for the ants."
+    }
+   ]
+  },
+  {
+   "id": "l112",
+   "g": 0.42,
+   "title": "Jamal's Scooter Ride",
+   "text": "Jamal was riding his scooter on the sidewalk. The lady next door was walking home from the store. She had a big paper bag full of oranges. Rip! The bag tore open, and the oranges rolled everywhere. One rolled right past Jamal's scooter. Jamal stopped. He picked up the oranges one by one and put them in his backpack. Then he carried them to her door. \"What a good helper you are,\" said the lady. She gave Jamal the biggest orange. When he got home, Jamal shared it with his little sister.",
+   "long": true,
+   "questions": [
+    {
+     "q": "What was in the lady's bag?",
+     "type": "detail",
+     "options": [
+      {
+       "label": "red apples",
+       "emoji": "🍎"
+      },
+      {
+       "label": "oranges",
+       "emoji": "🍊"
+      },
+      {
+       "label": "potatoes",
+       "emoji": "🥔"
+      }
+     ],
+     "answer": 1,
+     "why": "Her paper bag was full of oranges."
+    },
+    {
+     "q": "Why did Jamal stop his scooter?",
+     "type": "why",
+     "options": [
+      {
+       "label": "to help the lady",
+       "emoji": "🤝"
+      },
+      {
+       "label": "to eat a snack",
+       "emoji": "🍪"
+      },
+      {
+       "label": "his scooter broke",
+       "emoji": "🛴"
+      }
+     ],
+     "answer": 0,
+     "why": "The lady's oranges rolled everywhere, so Jamal stopped to pick them up for her."
+    },
+    {
+     "q": "What did Jamal do when he got home?",
+     "type": "order",
+     "options": [
+      {
+       "label": "gave it to his best friend",
+       "emoji": "👦"
+      },
+      {
+       "label": "shared it with his sister",
+       "emoji": "👧"
+      },
+      {
+       "label": "threw it like a ball",
+       "emoji": "⚾"
+      }
+     ],
+     "answer": 1,
+     "why": "When he got home, Jamal shared the orange with his little sister."
+    }
+   ]
+  },
+  {
+   "id": "l113",
+   "g": 0.44,
+   "title": "June's Garden Helper",
+   "text": "June planted sunflower seeds in a row in her garden. She watered them every day. But one morning, she saw birds pecking at the dirt. They were eating her seeds! June had an idea. She stuffed an old shirt with straw and put a floppy hat on top. It was a scarecrow! The next morning, the birds saw the scarecrow and flew away. Soon, tall sunflowers grew in June's garden. At the end of the summer, June shared some sunflower seeds with the birds after all.",
+   "long": true,
+   "questions": [
+    {
+     "q": "What did June plant?",
+     "type": "detail",
+     "options": [
+      {
+       "label": "pumpkin seeds",
+       "emoji": "🎃"
+      },
+      {
+       "label": "sunflower seeds",
+       "emoji": "🌻"
+      },
+      {
+       "label": "watermelon seeds",
+       "emoji": "🍉"
+      }
+     ],
+     "answer": 1,
+     "why": "June planted sunflower seeds in her garden."
+    },
+    {
+     "q": "Why did June make a scarecrow?",
+     "type": "why",
+     "options": [
+      {
+       "label": "to keep the birds away",
+       "emoji": "🐦"
+      },
+      {
+       "label": "to play a game",
+       "emoji": "🎲"
+      },
+      {
+       "label": "to show her friends",
+       "emoji": "👫"
+      }
+     ],
+     "answer": 0,
+     "why": "Birds were eating her seeds, so she made a scarecrow to keep them away."
+    },
+    {
+     "q": "What did June do first?",
+     "type": "order",
+     "options": [
+      {
+       "label": "made a scarecrow",
+       "emoji": "👕"
+      },
+      {
+       "label": "planted seeds",
+       "emoji": "🌱"
+      },
+      {
+       "label": "fed the birds",
+       "emoji": "🐤"
+      }
+     ],
+     "answer": 1,
+     "why": "First, June planted the seeds. She made the scarecrow later."
+    }
+   ]
+  },
+  {
+   "id": "l114",
+   "g": 0.47,
+   "title": "Peanut Gets Out",
+   "text": "Peanut was the hamster in Malik's class. One morning, his cage was empty! Someone had left the little door open. \"Let's look for Peanut,\" said the teacher. \"Walk softly, so we don't frighten him.\" The children tiptoed around the room. They looked under the desks and behind the books. Then Malik heard a tiny crunch. It came from his own backpack! Inside, Peanut was nibbling Malik's carrot sticks. Everyone laughed. The teacher put Peanut back in his cage. This time, Malik shut the little door tight.",
+   "long": true,
+   "questions": [
+    {
+     "q": "Why was Peanut's cage empty?",
+     "type": "why",
+     "options": [
+      {
+       "label": "the door was left open",
+       "emoji": "🚪"
+      },
+      {
+       "label": "a cat took him",
+       "emoji": "🐈"
+      },
+      {
+       "label": "the teacher took him home",
+       "emoji": "🏠"
+      }
+     ],
+     "answer": 0,
+     "why": "Someone left the little door open, so Peanut got out."
+    },
+    {
+     "q": "What was Peanut eating?",
+     "type": "detail",
+     "options": [
+      {
+       "label": "a piece of cheese",
+       "emoji": "🧀"
+      },
+      {
+       "label": "carrot sticks",
+       "emoji": "🥕"
+      },
+      {
+       "label": "a banana",
+       "emoji": "🍌"
+      }
+     ],
+     "answer": 1,
+     "why": "Peanut was nibbling Malik's carrot sticks."
+    },
+    {
+     "q": "What did Malik do at the end?",
+     "type": "order",
+     "options": [
+      {
+       "label": "took Peanut home",
+       "emoji": "🏡"
+      },
+      {
+       "label": "gave Peanut a bath",
+       "emoji": "🛁"
+      },
+      {
+       "label": "shut the cage door tight",
+       "emoji": "🔒"
+      }
+     ],
+     "answer": 2,
+     "why": "At the end, Malik shut the little door tight."
+    }
+   ]
+  },
+  {
+   "id": "l115",
+   "g": 0.49,
+   "title": "Chalk Pictures",
+   "text": "Lina and her brother Ali drew pictures on the sidewalk with chalk. Lina drew a big purple whale. Ali drew a rocket going to the moon. Then big gray clouds rolled in. Drip, drop! It started to rain. The rain washed their chalk pictures away. Lina's lip wobbled. \"Don't be sad,\" said Ali. \"Chalk always washes away. Tomorrow we can draw new ones.\" The next day, the sidewalk was dry. Lina drew another whale, and Ali drew another rocket. Then they drew a rainbow together, right in the middle.",
+   "long": true,
+   "questions": [
+    {
+     "q": "What did Lina draw?",
+     "type": "detail",
+     "options": [
+      {
+       "label": "a rocket",
+       "emoji": "🚀"
+      },
+      {
+       "label": "a whale",
+       "emoji": "🐳"
+      },
+      {
+       "label": "a dog",
+       "emoji": "🐶"
+      }
+     ],
+     "answer": 1,
+     "why": "Lina drew a big purple whale. Ali drew the rocket."
+    },
+    {
+     "q": "Why were the chalk pictures gone?",
+     "type": "why",
+     "options": [
+      {
+       "label": "the wind blew them",
+       "emoji": "💨"
+      },
+      {
+       "label": "Mom cleaned them up",
+       "emoji": "🧽"
+      },
+      {
+       "label": "the rain washed them away",
+       "emoji": "🌧️"
+      }
+     ],
+     "answer": 2,
+     "why": "It started to rain, and the rain washed the chalk away."
+    },
+    {
+     "q": "How did Lina feel when the pictures were gone?",
+     "type": "feeling",
+     "options": [
+      {
+       "label": "sad",
+       "emoji": "😢"
+      },
+      {
+       "label": "excited",
+       "emoji": "🤩"
+      },
+      {
+       "label": "silly",
+       "emoji": "🤪"
+      }
+     ],
+     "answer": 0,
+     "why": "Her lip wobbled, and Ali told her not to be sad. She felt sad."
+    }
+   ]
+  },
+  {
+   "id": "l116",
+   "g": 0.51,
+   "title": "Biscuit Comes Home",
+   "text": "Gabe's family got a new puppy named Biscuit. Biscuit was small and fluffy and brown. On his very first night, Biscuit chewed up Dad's shoe! \"Why does he chew everything?\" asked Gabe. \"His new teeth are growing,\" said Dad. \"Chewing helps them feel better.\" The next day, Gabe and Dad went to the pet store. They got Biscuit a rubber bone that squeaked. Biscuit loved it. He chewed the bone all day long, and he never chewed a shoe again. Gabe was glad, and so was Dad.",
+   "long": true,
+   "questions": [
+    {
+     "q": "What did Biscuit chew up?",
+     "type": "detail",
+     "options": [
+      {
+       "label": "a book",
+       "emoji": "📕"
+      },
+      {
+       "label": "Gabe's sock",
+       "emoji": "🧦"
+      },
+      {
+       "label": "Dad's shoe",
+       "emoji": "👞"
+      }
+     ],
+     "answer": 2,
+     "why": "On his first night, Biscuit chewed up Dad's shoe."
+    },
+    {
+     "q": "Why did Biscuit chew everything?",
+     "type": "why",
+     "options": [
+      {
+       "label": "his teeth were growing",
+       "emoji": "🦷"
+      },
+      {
+       "label": "he was very hungry",
+       "emoji": "🍖"
+      },
+      {
+       "label": "he wanted to play",
+       "emoji": "🎾"
+      }
+     ],
+     "answer": 0,
+     "why": "Dad said Biscuit's new teeth were growing, and chewing helped them feel better."
+    },
+    {
+     "q": "What did Gabe and Dad do the next day?",
+     "type": "order",
+     "options": [
+      {
+       "label": "took Biscuit to the park",
+       "emoji": "🌳"
+      },
+      {
+       "label": "went to the pet store",
+       "emoji": "🏪"
+      },
+      {
+       "label": "gave Biscuit a bath",
+       "emoji": "🛁"
+      }
+     ],
+     "answer": 1,
+     "why": "The next day, they went to the pet store and got Biscuit a rubber bone."
+    }
+   ]
+  },
+  {
+   "id": "l117",
+   "g": 0.54,
+   "title": "Oscar Jumps In",
+   "text": "Oscar and his mom went to the beach. The waves splashed up on the sand. Oscar wanted to go in the water, but the waves looked so big. His tummy felt tight and wiggly. He felt a little nervous. \"Let's go in together,\" said Mom. \"You can hold my hand.\" Oscar held Mom's hand tight. They walked into the water up to his knees. A little wave came. Oscar jumped, and the wave rolled right under him! \"I did it!\" he shouted. Oscar jumped over ten more waves before lunch.",
+   "long": true,
+   "questions": [
+    {
+     "q": "Who went to the beach with Oscar?",
+     "type": "detail",
+     "options": [
+      {
+       "label": "his big brother",
+       "emoji": "👦"
+      },
+      {
+       "label": "his grandpa",
+       "emoji": "👴"
+      },
+      {
+       "label": "his mom",
+       "emoji": "👩"
+      }
+     ],
+     "answer": 2,
+     "why": "Oscar went to the beach with his mom."
+    },
+    {
+     "q": "How did Oscar feel when he saw the big waves?",
+     "type": "feeling",
+     "options": [
+      {
+       "label": "nervous",
+       "emoji": "😬"
+      },
+      {
+       "label": "sleepy",
+       "emoji": "😴"
+      },
+      {
+       "label": "excited",
+       "emoji": "🤩"
+      }
+     ],
+     "answer": 0,
+     "why": "His tummy felt tight and wiggly. The story says he felt a little nervous."
+    },
+    {
+     "q": "Why did Oscar hold Mom's hand?",
+     "type": "why",
+     "options": [
+      {
+       "label": "he wanted to go home",
+       "emoji": "🏠"
+      },
+      {
+       "label": "the waves looked big",
+       "emoji": "🌊"
+      },
+      {
+       "label": "the sun was too hot",
+       "emoji": "☀️"
+      }
+     ],
+     "answer": 1,
+     "why": "The waves looked big to Oscar, so Mom said he could hold her hand."
+    }
+   ]
+  },
+  {
+   "id": "l118",
+   "g": 0.56,
+   "title": "Muffin Morning",
+   "text": "Felix and his grandpa made banana muffins. They mashed two bananas in a big bowl. They mixed in flour, milk, and eggs. Then they baked the muffins in the oven. The kitchen smelled so good! But when Felix took a bite, his face scrunched up. \"They don't taste sweet at all!\" he said. Grandpa looked at the bowl. Then he looked at the sugar jar. It was still full. \"Oh my! We forgot the sugar!\" Felix had an idea. He put a little honey on top of each muffin. Now they were yummy. Grandpa gave Felix a high five.",
+   "long": true,
+   "questions": [
+    {
+     "q": "What fruit did they put in the muffins?",
+     "type": "detail",
+     "options": [
+      {
+       "label": "bananas",
+       "emoji": "🍌"
+      },
+      {
+       "label": "apples",
+       "emoji": "🍎"
+      },
+      {
+       "label": "strawberries",
+       "emoji": "🍓"
+      }
+     ],
+     "answer": 0,
+     "why": "They mashed two bananas to make banana muffins."
+    },
+    {
+     "q": "Why didn't the muffins taste sweet?",
+     "type": "why",
+     "options": [
+      {
+       "label": "the oven was much too hot",
+       "emoji": "🔥"
+      },
+      {
+       "label": "they forgot the sugar",
+       "emoji": "🍬"
+      },
+      {
+       "label": "Grandpa added salt",
+       "emoji": "🧂"
+      }
+     ],
+     "answer": 1,
+     "why": "The sugar jar was still full. They forgot to put the sugar in."
+    },
+    {
+     "q": "What happened right after Felix took a bite?",
+     "type": "order",
+     "options": [
+      {
+       "label": "he laughed",
+       "emoji": "😂"
+      },
+      {
+       "label": "he went to sleep",
+       "emoji": "😴"
+      },
+      {
+       "label": "his face scrunched up",
+       "emoji": "😖"
+      }
+     ],
+     "answer": 2,
+     "why": "When Felix took a bite, his face scrunched up, because the muffins were not sweet."
+    }
+   ]
+  },
+  {
+   "id": "l119",
+   "g": 0.59,
+   "title": "Jonah at the Library",
+   "text": "Jonah loved dinosaurs. At the library, he spotted a dinosaur book on the very top shelf. He stood on his tiptoes and stretched his arm up high. He still could not reach it. Jonah did not give up. He walked to the desk and asked the librarian for help. She rolled over a little step stool. Jonah climbed up two steps and took the book down. It had a long neck dinosaur on the cover. \"Thank you!\" said Jonah. Then he sat on a big beanbag and looked at every page, from the first one to the last.",
+   "long": true,
+   "questions": [
+    {
+     "q": "What was on the cover of the book?",
+     "type": "detail",
+     "options": [
+      {
+       "label": "a dinosaur with big teeth",
+       "emoji": "🦖"
+      },
+      {
+       "label": "a long neck dinosaur",
+       "emoji": "🦕"
+      },
+      {
+       "label": "a big whale in the sea",
+       "emoji": "🐋"
+      }
+     ],
+     "answer": 1,
+     "why": "The cover had a dinosaur with a long neck."
+    },
+    {
+     "q": "Why did Jonah ask the librarian for help?",
+     "type": "why",
+     "options": [
+      {
+       "label": "the book was too high",
+       "emoji": "🪜"
+      },
+      {
+       "label": "he wanted a snack",
+       "emoji": "🍪"
+      },
+      {
+       "label": "he could not find the door",
+       "emoji": "🚪"
+      }
+     ],
+     "answer": 0,
+     "why": "The book was on the very top shelf, and Jonah could not reach it."
+    },
+    {
+     "q": "What did Jonah do at the end?",
+     "type": "order",
+     "options": [
+      {
+       "label": "went home to sleep",
+       "emoji": "🛏️"
+      },
+      {
+       "label": "drew a dinosaur",
+       "emoji": "✏️"
+      },
+      {
+       "label": "looked at every page",
+       "emoji": "📖"
+      }
+     ],
+     "answer": 2,
+     "why": "At the end, Jonah sat on a beanbag and looked at every page."
+    }
+   ]
+  },
+  {
+   "id": "l120",
+   "g": 0.61,
+   "title": "Carlos Visits His Uncle",
+   "text": "Carlos visited his uncle's farm. His uncle gave him a bucket of carrots for the goats. \"Hold the carrot out flat on your hand,\" said his uncle. A little white goat came running over. It gobbled up the carrot. Then it reached up and grabbed Carlos's green cap! The goat chewed and chewed. \"Hey, that's my cap!\" said Carlos, laughing. His uncle got the cap back, but it was full of holes. \"Goats will try to eat almost anything,\" said his uncle. He gave Carlos his own big straw hat to wear. It was much too big, but Carlos loved it.",
+   "long": true,
+   "questions": [
+    {
+     "q": "What did Carlos feed the goats?",
+     "type": "detail",
+     "options": [
+      {
+       "label": "apples",
+       "emoji": "🍎"
+      },
+      {
+       "label": "pumpkins",
+       "emoji": "🎃"
+      },
+      {
+       "label": "carrots",
+       "emoji": "🥕"
+      }
+     ],
+     "answer": 2,
+     "why": "His uncle gave him a bucket of carrots for the goats."
+    },
+    {
+     "q": "Why did Carlos need a new hat?",
+     "type": "why",
+     "options": [
+      {
+       "label": "the goat chewed his cap",
+       "emoji": "🧢"
+      },
+      {
+       "label": "the wind blew it away",
+       "emoji": "💨"
+      },
+      {
+       "label": "he left it at home",
+       "emoji": "🏠"
+      }
+     ],
+     "answer": 0,
+     "why": "The goat grabbed his cap and chewed holes in it."
+    },
+    {
+     "q": "How did Carlos feel about the big straw hat?",
+     "type": "feeling",
+     "options": [
+      {
+       "label": "it made him sad",
+       "emoji": "😢"
+      },
+      {
+       "label": "he loved it",
+       "emoji": "😍"
+      },
+      {
+       "label": "it made him sleepy",
+       "emoji": "😴"
+      }
+     ],
+     "answer": 1,
+     "why": "The hat was much too big, but the story says Carlos loved it."
+    }
+   ]
+  },
+  {
+   "id": "l121",
+   "g": 0.63,
+   "title": "Waiting for the Moon",
+   "text": "Amara got a telescope for her birthday. Tonight the moon would be big and round, and she could not wait to look at it. She set up the telescope in the backyard with her mom. But the sky was full of gray clouds. Amara could not see the moon at all. \"Let's wait a little while,\" said Mom. They sat on a blanket and drank warm milk. Mom told a story about when she was little. Soon, the wind pushed the clouds away. There was the moon! Amara looked through the telescope. She saw big round holes on the moon. \"Those are called craters,\" said Mom.",
+   "long": true,
+   "questions": [
+    {
+     "q": "What did Amara get for her birthday?",
+     "type": "detail",
+     "options": [
+      {
+       "label": "a telescope",
+       "emoji": "🔭"
+      },
+      {
+       "label": "a new bicycle",
+       "emoji": "🚲"
+      },
+      {
+       "label": "a little puppy",
+       "emoji": "🐶"
+      }
+     ],
+     "answer": 0,
+     "why": "Amara got a telescope for her birthday."
+    },
+    {
+     "q": "Why couldn't Amara see the moon at first?",
+     "type": "why",
+     "options": [
+      {
+       "label": "the telescope was broken",
+       "emoji": "🔧"
+      },
+      {
+       "label": "she was too sleepy",
+       "emoji": "😴"
+      },
+      {
+       "label": "clouds were in the way",
+       "emoji": "☁️"
+      }
+     ],
+     "answer": 2,
+     "why": "The sky was full of gray clouds, and they hid the moon."
+    },
+    {
+     "q": "What did Amara and Mom do while they waited?",
+     "type": "order",
+     "options": [
+      {
+       "label": "went to bed",
+       "emoji": "🛏️"
+      },
+      {
+       "label": "drank warm milk",
+       "emoji": "🥛"
+      },
+      {
+       "label": "ate ice cream",
+       "emoji": "🍦"
+      }
+     ],
+     "answer": 1,
+     "why": "While they waited, they sat on a blanket and drank warm milk."
+    }
+   ]
+  },
+  {
+   "id": "l122",
+   "g": 0.66,
+   "title": "A Picture for Mom",
+   "text": "It was almost Mom's birthday. Sofia wanted to make her something special. She got paper and paints, and she painted a big yellow sun. Then her cat, Pepper, jumped up on the table. Splash! The cup of green paint tipped over. Green paint spilled across the bottom of the paper. Sofia felt upset. Her picture was ruined! Then she looked again. The green spill looked a little like a hill. So Sofia painted red flowers on the hill and a bunny on top. When Mom opened her present, she gave Sofia a big hug. \"This is the best picture I ever got,\" she said.",
+   "long": true,
+   "questions": [
+    {
+     "q": "What color was the paint that spilled?",
+     "type": "detail",
+     "options": [
+      {
+       "label": "orange",
+       "emoji": "🟠"
+      },
+      {
+       "label": "green",
+       "emoji": "🟢"
+      },
+      {
+       "label": "yellow",
+       "emoji": "🟡"
+      }
+     ],
+     "answer": 1,
+     "why": "The cup of green paint tipped over."
+    },
+    {
+     "q": "Why did the paint spill?",
+     "type": "why",
+     "options": [
+      {
+       "label": "the cat jumped up",
+       "emoji": "🐱"
+      },
+      {
+       "label": "Mom bumped the table",
+       "emoji": "👩"
+      },
+      {
+       "label": "Sofia dropped her brush",
+       "emoji": "🖌️"
+      }
+     ],
+     "answer": 0,
+     "why": "Pepper the cat jumped up on the table, and the paint tipped over."
+    },
+    {
+     "q": "How did Sofia feel when the paint spilled?",
+     "type": "feeling",
+     "options": [
+      {
+       "label": "excited",
+       "emoji": "🤩"
+      },
+      {
+       "label": "sleepy",
+       "emoji": "😴"
+      },
+      {
+       "label": "upset",
+       "emoji": "😣"
+      }
+     ],
+     "answer": 2,
+     "why": "The story says Sofia felt upset, because she thought her picture was ruined."
+    }
+   ]
+  },
+  {
+   "id": "l123",
+   "g": 0.68,
+   "title": "Henry Keeps Trying",
+   "text": "Henry wanted to score a goal in soccer. At practice, he kicked the ball hard, but it flew the wrong way. He tried again. This time, the ball rolled right past his foot. Henry sat down on the grass. \"I can't do it,\" he said. His friend Maya sat down next to him. \"Kick with the side of your foot,\" she said. \"Like this.\" She showed him. Henry tried it. The ball rolled nice and straight. Henry and Maya practiced together every day after school. On Saturday, Henry kicked the ball with the side of his foot, and it went right into the net. Goal!",
+   "long": true,
+   "questions": [
+    {
+     "q": "Why did Henry sit down on the grass?",
+     "type": "why",
+     "options": [
+      {
+       "label": "it was time for lunch",
+       "emoji": "🥪"
+      },
+      {
+       "label": "his kicks kept missing",
+       "emoji": "🥅"
+      },
+      {
+       "label": "he wanted a nap",
+       "emoji": "😴"
+      }
+     ],
+     "answer": 1,
+     "why": "His kicks kept going the wrong way, so he sat down and said he couldn't do it."
+    },
+    {
+     "q": "Who helped Henry?",
+     "type": "detail",
+     "options": [
+      {
+       "label": "his friend Maya",
+       "emoji": "👧"
+      },
+      {
+       "label": "his soccer coach",
+       "emoji": "👨"
+      },
+      {
+       "label": "his teacher",
+       "emoji": "👩"
+      }
+     ],
+     "answer": 0,
+     "why": "His friend Maya showed him how to kick with the side of his foot."
+    },
+    {
+     "q": "What happened on Saturday?",
+     "type": "order",
+     "options": [
+      {
+       "label": "it rained all day",
+       "emoji": "🌧️"
+      },
+      {
+       "label": "they went to the beach",
+       "emoji": "🏖️"
+      },
+      {
+       "label": "he scored a goal",
+       "emoji": "🥳"
+      }
+     ],
+     "answer": 2,
+     "why": "On Saturday, Henry kicked the ball right into the net. Goal!"
+    }
+   ]
+  },
+  {
+   "id": "l124",
+   "g": 0.7,
+   "title": "Lights in the Garden",
+   "text": "On a warm summer evening, Elena and her dad sat in the garden. As the sun went down, tiny lights began to blink in the grass. \"Fireflies!\" said Elena. She caught three fireflies in a jar with holes in the lid. Their lights blinked on and off. Elena watched them for a long time. After a while, they did not blink as much. \"I think they want to be free,\" said Dad. \"Their families are out there.\" So Elena took off the lid. One by one, the fireflies floated up high, blinking in the night. Elena waved goodbye. \"Come back tomorrow,\" she whispered.",
+   "long": true,
+   "questions": [
+    {
+     "q": "Who sat in the garden with Elena?",
+     "type": "detail",
+     "options": [
+      {
+       "label": "her grandma",
+       "emoji": "👵"
+      },
+      {
+       "label": "her dad",
+       "emoji": "👨"
+      },
+      {
+       "label": "her big cat",
+       "emoji": "🐱"
+      }
+     ],
+     "answer": 1,
+     "why": "Elena and her dad sat in the garden."
+    },
+    {
+     "q": "Why did Elena let the fireflies go?",
+     "type": "why",
+     "options": [
+      {
+       "label": "so they could go home",
+       "emoji": "🏡"
+      },
+      {
+       "label": "they were too bright",
+       "emoji": "💡"
+      },
+      {
+       "label": "it was time for dinner",
+       "emoji": "🍽️"
+      }
+     ],
+     "answer": 0,
+     "why": "Dad said they wanted to be free, and their families were out there. So Elena let them go home."
+    },
+    {
+     "q": "What did the fireflies do when Elena took off the lid?",
+     "type": "order",
+     "options": [
+      {
+       "label": "hid in the grass",
+       "emoji": "🌱"
+      },
+      {
+       "label": "went to sleep in the jar",
+       "emoji": "😴"
+      },
+      {
+       "label": "flew up high",
+       "emoji": "✨"
+      }
+     ],
+     "answer": 2,
+     "why": "When the lid came off, the fireflies floated up high, blinking."
+    }
+   ]
+  },
+  {
+   "id": "l125",
+   "g": 0.73,
+   "title": "Mira's Bike Ride",
+   "text": "Mira was riding her bike to the park with Grandpa. All of a sudden, her pedals spun around and around, but the bike did not go. Mira stopped and looked down. The chain had fallen off! \"I can fix that,\" said Grandpa. He turned the bike upside down. He hooked the chain back onto the bumpy wheel. Then he turned the pedal slowly, and the chain clicked into place. Grandpa's fingers were black and greasy. So were Mira's, because she helped. \"We need a good wash,\" said Grandpa, laughing. They washed their hands at the park, and then Mira rode two big loops around the pond.",
+   "long": true,
+   "questions": [
+    {
+     "q": "Why did the bike stop going?",
+     "type": "why",
+     "options": [
+      {
+       "label": "Mira was too tired",
+       "emoji": "😴"
+      },
+      {
+       "label": "the chain fell off",
+       "emoji": "⛓️"
+      },
+      {
+       "label": "a dog was in the way",
+       "emoji": "🐕"
+      }
+     ],
+     "answer": 1,
+     "why": "The chain fell off, so the pedals spun, but the bike did not go."
+    },
+    {
+     "q": "What color were Grandpa's fingers?",
+     "type": "detail",
+     "options": [
+      {
+       "label": "blue",
+       "emoji": "🔵"
+      },
+      {
+       "label": "purple",
+       "emoji": "🟣"
+      },
+      {
+       "label": "black",
+       "emoji": "⚫"
+      }
+     ],
+     "answer": 2,
+     "why": "Grandpa's fingers were black and greasy from the chain."
+    },
+    {
+     "q": "What did Mira and Grandpa do after they fixed the bike?",
+     "type": "order",
+     "options": [
+      {
+       "label": "washed their hands",
+       "emoji": "🧼"
+      },
+      {
+       "label": "went home",
+       "emoji": "🏠"
+      },
+      {
+       "label": "ate a snack",
+       "emoji": "🍎"
+      }
+     ],
+     "answer": 0,
+     "why": "After they fixed the bike, they washed their hands at the park."
+    }
+   ]
+  },
+  {
+   "id": "l126",
+   "g": 0.75,
+   "title": "Holes in the Leaves",
+   "text": "Wes and his mom grew lettuce in their garden. One morning, Wes saw big holes in the lettuce leaves. Some leaves were gone! \"Who is eating our lettuce?\" he asked. That evening, they watched the garden from the window. A little brown rabbit hopped in. It nibbled one leaf, then another. \"We need to keep the rabbit out,\" said Mom. The next day, Wes and Mom put a short fence all around the lettuce. But Wes did not want the rabbit to be hungry. So he planted some clover outside the fence, just for the rabbit. Now the rabbit eats clover, and Wes eats lettuce.",
+   "long": true,
+   "questions": [
+    {
+     "q": "What was eating the lettuce?",
+     "type": "detail",
+     "options": [
+      {
+       "label": "a big goat",
+       "emoji": "🐐"
+      },
+      {
+       "label": "a squirrel",
+       "emoji": "🐿️"
+      },
+      {
+       "label": "a rabbit",
+       "emoji": "🐰"
+      }
+     ],
+     "answer": 2,
+     "why": "They saw a little brown rabbit nibbling the leaves."
+    },
+    {
+     "q": "Why did Wes and Mom put up a fence?",
+     "type": "why",
+     "options": [
+      {
+       "label": "to keep the rabbit out",
+       "emoji": "🚧"
+      },
+      {
+       "label": "to keep the dog in",
+       "emoji": "🐕"
+      },
+      {
+       "label": "to make the garden pretty",
+       "emoji": "🌷"
+      }
+     ],
+     "answer": 0,
+     "why": "The rabbit was eating their lettuce, so they put up a fence to keep it out."
+    },
+    {
+     "q": "What did Wes do last?",
+     "type": "order",
+     "options": [
+      {
+       "label": "picked all the lettuce",
+       "emoji": "🥬"
+      },
+      {
+       "label": "planted clover",
+       "emoji": "🍀"
+      },
+      {
+       "label": "gave the rabbit a bath",
+       "emoji": "🛁"
+      }
+     ],
+     "answer": 1,
+     "why": "Last, Wes planted clover outside the fence, just for the rabbit."
+    }
+   ]
+  },
+  {
+   "id": "l127",
+   "g": 0.78,
+   "title": "Ivy and the Rake",
+   "text": "It was fall, and the yard was covered with red and orange leaves. Ivy and her dad raked them into one giant pile. It was even taller than Ivy! She took a running start and jumped right in. Crunch! Leaves flew everywhere. Then a strong gust of wind came. Whoosh! It blew the leaves all over the yard again. Dad put his hands on his hips. Ivy giggled. \"Let's rake it again,\" she said. \"This time, we can put the leaves in bags before the wind comes back.\" So they raked a new pile and filled five big bags. Then Ivy jumped into the very last little pile, just for fun.",
+   "long": true,
+   "questions": [
+    {
+     "q": "What did Ivy and Dad put the leaves in?",
+     "type": "detail",
+     "options": [
+      {
+       "label": "a big box",
+       "emoji": "📦"
+      },
+      {
+       "label": "a cart",
+       "emoji": "🛒"
+      },
+      {
+       "label": "big bags",
+       "emoji": "🛍️"
+      }
+     ],
+     "answer": 2,
+     "why": "They filled five big bags with leaves."
+    },
+    {
+     "q": "Why were the leaves all over the yard again?",
+     "type": "why",
+     "options": [
+      {
+       "label": "the wind blew them",
+       "emoji": "💨"
+      },
+      {
+       "label": "a dog ran through them",
+       "emoji": "🐕"
+      },
+      {
+       "label": "it started to snow",
+       "emoji": "❄️"
+      }
+     ],
+     "answer": 0,
+     "why": "A strong gust of wind blew the leaves all over the yard."
+    },
+    {
+     "q": "What did Ivy do at the very end?",
+     "type": "order",
+     "options": [
+      {
+       "label": "went inside for lunch",
+       "emoji": "🥪"
+      },
+      {
+       "label": "jumped in the last pile",
+       "emoji": "🍂"
+      },
+      {
+       "label": "swept the street",
+       "emoji": "🧹"
+      }
+     ],
+     "answer": 1,
+     "why": "At the end, Ivy jumped into the last little pile, just for fun."
+    }
+   ]
+  },
+  {
+   "id": "l128",
+   "g": 0.8,
+   "title": "Ada's Winter Break",
+   "text": "Over the long winter break, Ada got to take the class plant home. Its name was Fern. Ada put Fern on the kitchen table. Then she got busy. She went sledding, baked cookies, and visited her cousins. One morning, Ada looked at Fern. Its leaves were droopy, and the tips were brown. \"Oh no, I forgot to water you!\" said Ada. She felt sorry. She gave Fern a big drink of water and moved it next to the sunny window. The next day, Fern's leaves stood up tall again. Ada made a chart so she would remember. Every two days, she watered Fern and put a sticker on the chart. When school started, Fern was greener than ever.",
+   "long": true,
+   "questions": [
+    {
+     "q": "Why were Fern's leaves droopy?",
+     "type": "why",
+     "options": [
+      {
+       "label": "it was too cold outside",
+       "emoji": "🥶"
+      },
+      {
+       "label": "the cat chewed them",
+       "emoji": "🐈"
+      },
+      {
+       "label": "she forgot to water it",
+       "emoji": "💧"
+      }
+     ],
+     "answer": 2,
+     "why": "Ada forgot to water Fern, so the leaves got droopy."
+    },
+    {
+     "q": "What did Ada put on the chart?",
+     "type": "detail",
+     "options": [
+      {
+       "label": "a drawing of Fern",
+       "emoji": "🖍️"
+      },
+      {
+       "label": "a sticker",
+       "emoji": "⭐"
+      },
+      {
+       "label": "a leaf",
+       "emoji": "🍃"
+      }
+     ],
+     "answer": 1,
+     "why": "Every two days, she watered Fern and put a sticker on the chart."
+    },
+    {
+     "q": "How did Ada feel when she saw the droopy leaves?",
+     "type": "feeling",
+     "options": [
+      {
+       "label": "sorry",
+       "emoji": "😔"
+      },
+      {
+       "label": "excited",
+       "emoji": "🤩"
+      },
+      {
+       "label": "silly",
+       "emoji": "🤪"
+      }
+     ],
+     "answer": 0,
+     "why": "Ada saw that she forgot to water Fern, and the story says she felt sorry."
+    }
+   ]
+  },
+  {
+   "id": "l129",
+   "g": 0.82,
+   "title": "Eli Visits Grandma",
+   "text": "Eli and his dad rode the train to visit Grandma. The ride was long, and Eli's tummy began to rumble. \"Dad, can I have my snack?\" he asked. Dad looked in his bag. \"Oh no! I left our snack bag at home.\" A girl in the next seat heard them. She held out a bag of pretzels. \"Do you want to share?\" she asked. Eli smiled and took two pretzels. He wanted to share something too, so he took out his crayons. Together, they drew a long, long train on a piece of paper. When the train stopped, Eli gave the girl the drawing. \"Thank you for the pretzels,\" he said. She waved goodbye from the window.",
+   "long": true,
+   "questions": [
+    {
+     "q": "Why didn't Eli and Dad have a snack?",
+     "type": "why",
+     "options": [
+      {
+       "label": "Dad left it at home",
+       "emoji": "🏠"
+      },
+      {
+       "label": "Eli ate it already",
+       "emoji": "😋"
+      },
+      {
+       "label": "a dog took it",
+       "emoji": "🐕"
+      }
+     ],
+     "answer": 0,
+     "why": "Dad left their snack bag at home."
+    },
+    {
+     "q": "What did the girl share?",
+     "type": "detail",
+     "options": [
+      {
+       "label": "two cookies",
+       "emoji": "🍪"
+      },
+      {
+       "label": "cheese sticks",
+       "emoji": "🧀"
+      },
+      {
+       "label": "pretzels",
+       "emoji": "🥨"
+      }
+     ],
+     "answer": 2,
+     "why": "She held out a bag of pretzels and shared them with Eli."
+    },
+    {
+     "q": "What did Eli and the girl do after they shared the snack?",
+     "type": "order",
+     "options": [
+      {
+       "label": "took a nap",
+       "emoji": "😴"
+      },
+      {
+       "label": "drew a long train",
+       "emoji": "🖍️"
+      },
+      {
+       "label": "played a card game",
+       "emoji": "🃏"
+      }
+     ],
+     "answer": 1,
+     "why": "After the snack, they drew a long, long train together."
+    }
+   ]
+  },
+  {
+   "id": "l130",
+   "g": 0.85,
+   "title": "Nina and Mango",
+   "text": "Nina and her mom wrote a shopping list: milk, eggs, apples, and cat food. Nina made up a silly song about the list. Then she held the list as they walked to the store. But a gust of wind pulled it right out of her hand! The list flew over a car and was gone. \"Oh no,\" said Mom. \"What did we need?\" Nina thought hard. At first, she could not remember. Then she sang her silly song. \"Milk and eggs and apples too, and a snack for kitty, too!\" Mom laughed. They found everything from the song. At home, their cat, Mango, rubbed against Nina's legs. He was glad to have his dinner.",
+   "long": true,
+   "questions": [
+    {
+     "q": "Why didn't Nina and Mom have the list in the store?",
+     "type": "why",
+     "options": [
+      {
+       "label": "the cat ate it",
+       "emoji": "🐈"
+      },
+      {
+       "label": "Mom left it at home",
+       "emoji": "🏠"
+      },
+      {
+       "label": "the wind blew it away",
+       "emoji": "💨"
+      }
+     ],
+     "answer": 2,
+     "why": "A gust of wind pulled the list right out of Nina's hand."
+    },
+    {
+     "q": "What fruit was on the list?",
+     "type": "detail",
+     "options": [
+      {
+       "label": "apples",
+       "emoji": "🍎"
+      },
+      {
+       "label": "bananas",
+       "emoji": "🍌"
+      },
+      {
+       "label": "green grapes",
+       "emoji": "🍇"
+      }
+     ],
+     "answer": 0,
+     "why": "The list said milk, eggs, apples, and cat food."
+    },
+    {
+     "q": "What did Nina do after the list blew away?",
+     "type": "order",
+     "options": [
+      {
+       "label": "went back home",
+       "emoji": "🏡"
+      },
+      {
+       "label": "sang her song",
+       "emoji": "🎶"
+      },
+      {
+       "label": "bought a new pen",
+       "emoji": "🖊️"
+      }
+     ],
+     "answer": 1,
+     "why": "Nina thought hard, and then she sang her song about the list."
+    }
+   ]
+  },
+  {
+   "id": "l131",
+   "g": 0.87,
+   "title": "Night Sounds",
+   "text": "Owen and his big sister, Grace, went camping with their mom and dad. After dinner by the campfire, the two of them crawled into the tent. Then Owen heard a sound. Hoo, hoo! Owen sat up. He was surprised. \"What was that?\" he whispered. Grace turned on her flashlight. \"Let's find out,\" she said. They peeked out of the tent and shined the light up into a tree. Two big yellow eyes looked back at them. It was an owl! \"Hoo, hoo,\" it said again. Owen giggled. \"I think it's saying good night,\" he said. He lay back down and listened to the owl until he fell asleep.",
+   "long": true,
+   "questions": [
+    {
+     "q": "What made the hoo, hoo sound?",
+     "type": "detail",
+     "options": [
+      {
+       "label": "a dog",
+       "emoji": "🐶"
+      },
+      {
+       "label": "an owl",
+       "emoji": "🦉"
+      },
+      {
+       "label": "a frog",
+       "emoji": "🐸"
+      }
+     ],
+     "answer": 1,
+     "why": "They shined the light up into a tree, and it was an owl."
+    },
+    {
+     "q": "How did Owen feel when he first heard the sound?",
+     "type": "feeling",
+     "options": [
+      {
+       "label": "surprised",
+       "emoji": "😮"
+      },
+      {
+       "label": "sleepy",
+       "emoji": "😴"
+      },
+      {
+       "label": "angry",
+       "emoji": "😠"
+      }
+     ],
+     "answer": 0,
+     "why": "Owen sat up, and the story says he was surprised."
+    },
+    {
+     "q": "Why did Grace turn on her flashlight?",
+     "type": "why",
+     "options": [
+      {
+       "label": "to read a book",
+       "emoji": "📖"
+      },
+      {
+       "label": "to find her shoes",
+       "emoji": "👟"
+      },
+      {
+       "label": "to see what was there",
+       "emoji": "🔦"
+      }
+     ],
+     "answer": 2,
+     "why": "Grace wanted to find out what made the sound, so she needed light to see."
+    }
+   ]
+  },
+  {
+   "id": "l132",
+   "g": 0.9,
+   "title": "Ahmed's Turn",
+   "text": "On Friday, it was Ahmed's turn for show and tell. He wanted to bring the big pink shell he found at the beach. But when he got to school, there was no shell in his backpack. He had left it on his bed! Ahmed's cheeks got hot. His teacher said, \"That's okay. You can still tell us about it.\" So Ahmed stood up. He told the class how he found the shell under a pile of seaweed. He showed with his arms how big the waves were. He even showed how a crab walks sideways across the sand. The class laughed and clapped. On Monday, Ahmed brought the shell, and everyone wanted to hold it.",
+   "long": true,
+   "questions": [
+    {
+     "q": "What did Ahmed show with his arms?",
+     "type": "detail",
+     "options": [
+      {
+       "label": "how big the waves were",
+       "emoji": "🌊"
+      },
+      {
+       "label": "how a bird flies",
+       "emoji": "🐦"
+      },
+      {
+       "label": "how tall his dad is",
+       "emoji": "👨"
+      }
+     ],
+     "answer": 0,
+     "why": "He showed with his arms how big the waves were."
+    },
+    {
+     "q": "Why didn't Ahmed have the shell at school?",
+     "type": "why",
+     "options": [
+      {
+       "label": "his big brother took it",
+       "emoji": "👦"
+      },
+      {
+       "label": "he left it on his bed",
+       "emoji": "🛏️"
+      },
+      {
+       "label": "it broke on the bus",
+       "emoji": "🚌"
+      }
+     ],
+     "answer": 1,
+     "why": "Ahmed left the shell on his bed at home."
+    },
+    {
+     "q": "What did Ahmed do after his teacher spoke?",
+     "type": "order",
+     "options": [
+      {
+       "label": "went home to get the shell",
+       "emoji": "🏃"
+      },
+      {
+       "label": "drew a picture of it",
+       "emoji": "🖍️"
+      },
+      {
+       "label": "stood up and told about it",
+       "emoji": "🗣️"
+      }
+     ],
+     "answer": 2,
+     "why": "After the teacher spoke, Ahmed stood up and told the class about the shell."
+    }
+   ]
+  },
+  {
+   "id": "l133",
+   "g": 0.92,
+   "title": "Lucy's Feeder",
+   "text": "Lucy and her grandpa made a bird feeder. They spread peanut butter on a big pinecone and rolled it in birdseed. Then they hung it on a low branch of the tree by the kitchen window. The next morning, Lucy ran to look. There were no birds on the feeder. A big gray squirrel was eating all the seeds! \"That squirrel is a sneaky snacker,\" said Grandpa. Lucy had an idea. \"Squirrels are heavy, and birds are light. Let's hang it at the end of a thin branch.\" So they made a new feeder and tied it to a thin, bendy branch. When the squirrel tried to climb out, the branch bent down low, and he had to go back. Soon, two red birds landed on the feeder.",
+   "long": true,
+   "questions": [
+    {
+     "q": "What did Lucy and Grandpa spread on the pinecone?",
+     "type": "detail",
+     "options": [
+      {
+       "label": "strawberry jam",
+       "emoji": "🍓"
+      },
+      {
+       "label": "sweet sticky honey",
+       "emoji": "🍯"
+      },
+      {
+       "label": "peanut butter",
+       "emoji": "🥜"
+      }
+     ],
+     "answer": 2,
+     "why": "They spread peanut butter on the pinecone, then rolled it in birdseed."
+    },
+    {
+     "q": "Why did they hang the new feeder on a thin branch?",
+     "type": "why",
+     "options": [
+      {
+       "label": "so Lucy could reach it",
+       "emoji": "👧"
+      },
+      {
+       "label": "to keep the squirrel off",
+       "emoji": "🐿️"
+      },
+      {
+       "label": "so it would get more sun",
+       "emoji": "☀️"
+      }
+     ],
+     "answer": 1,
+     "why": "Squirrels are heavy, so a thin branch bends, and the squirrel cannot get to the seeds."
+    },
+    {
+     "q": "What happened at the end?",
+     "type": "order",
+     "options": [
+      {
+       "label": "two red birds came",
+       "emoji": "🐦"
+      },
+      {
+       "label": "it started to snow",
+       "emoji": "❄️"
+      },
+      {
+       "label": "the squirrel took the feeder",
+       "emoji": "🌰"
+      }
+     ],
+     "answer": 0,
+     "why": "At the end, two red birds landed on the new feeder."
+    }
+   ]
+  },
+  {
+   "id": "l134",
+   "g": 0.94,
+   "title": "Pickles Looks Everywhere",
+   "text": "Pickles was Ellie's little brown dog. His favorite toy was a yellow rubber duck that squeaked. One day, Pickles could not find his duck. He sniffed all around the kitchen. He looked in his basket. Then he lay down by the sofa and whined. \"What's wrong, Pickles?\" asked Ellie. She got down on her belly and peeked under the sofa. There was the duck, way in the back! Ellie reached in, but her arm was too short. So she got a broom and gently pushed the duck out. Out came the duck, a red crayon, and one of Ellie's socks! Pickles grabbed his duck and squeaked it again and again. Ellie laughed. \"Now we both found something,\" she said.",
+   "long": true,
+   "questions": [
+    {
+     "q": "What was the dog's favorite toy?",
+     "type": "detail",
+     "options": [
+      {
+       "label": "a tennis ball",
+       "emoji": "🎾"
+      },
+      {
+       "label": "a rubber duck",
+       "emoji": "🦆"
+      },
+      {
+       "label": "a bone",
+       "emoji": "🦴"
+      }
+     ],
+     "answer": 1,
+     "why": "His favorite toy was a yellow rubber duck that squeaked."
+    },
+    {
+     "q": "Why did Ellie get a broom?",
+     "type": "why",
+     "options": [
+      {
+       "label": "her arm was too short",
+       "emoji": "💪"
+      },
+      {
+       "label": "to sweep the floor",
+       "emoji": "🧹"
+      },
+      {
+       "label": "to play a game",
+       "emoji": "🎲"
+      }
+     ],
+     "answer": 0,
+     "why": "Ellie's arm was too short to reach the duck, so she pushed it out with a broom."
+    },
+    {
+     "q": "How did Pickles feel before Ellie found the duck?",
+     "type": "feeling",
+     "options": [
+      {
+       "label": "silly",
+       "emoji": "🤪"
+      },
+      {
+       "label": "angry",
+       "emoji": "😠"
+      },
+      {
+       "label": "sad",
+       "emoji": "😢"
+      }
+     ],
+     "answer": 2,
+     "why": "Pickles could not find his duck, so he lay down and whined. He felt sad."
+    }
+   ]
+  },
+  {
+   "id": "l135",
+   "g": 0.97,
+   "title": "Marco Can See",
+   "text": "For weeks, Marco had to squint to see the board at school. The letters looked fuzzy, like they were in a fog. His teacher noticed and told his mom. Mom took Marco to an eye doctor, who asked him to read letters on a chart. \"You need glasses,\" the doctor said. Marco picked out a pair with blue frames. The next morning, he did not want to go to school. \"What if the kids laugh at me?\" he asked. Mom gave him a big hug. At school, his friend Tess said, \"Your glasses are so cool!\" Marco smiled and looked at the board. Every letter was clear and sharp. On the way home, he looked up at the trees. They had tiny leaves, not just green blobs!",
+   "long": true,
+   "questions": [
+    {
+     "q": "Why did Marco squint at the board?",
+     "type": "why",
+     "options": [
+      {
+       "label": "the sun was in his eyes",
+       "emoji": "☀️"
+      },
+      {
+       "label": "he was very sleepy",
+       "emoji": "😴"
+      },
+      {
+       "label": "the letters were fuzzy",
+       "emoji": "🌫️"
+      }
+     ],
+     "answer": 2,
+     "why": "The letters looked fuzzy to Marco, so he had to squint. He needed glasses."
+    },
+    {
+     "q": "What color were the frames Marco picked?",
+     "type": "detail",
+     "options": [
+      {
+       "label": "blue",
+       "emoji": "🔵"
+      },
+      {
+       "label": "bright red",
+       "emoji": "🔴"
+      },
+      {
+       "label": "green",
+       "emoji": "🟢"
+      }
+     ],
+     "answer": 0,
+     "why": "Marco picked out a pair with blue frames."
+    },
+    {
+     "q": "How did Marco feel before school the next morning?",
+     "type": "feeling",
+     "options": [
+      {
+       "label": "excited",
+       "emoji": "🤩"
+      },
+      {
+       "label": "worried",
+       "emoji": "😟"
+      },
+      {
+       "label": "sleepy",
+       "emoji": "😴"
+      }
+     ],
+     "answer": 1,
+     "why": "He did not want to go to school, because he thought the kids might laugh at him. He was worried."
+    }
+   ]
+  },
+  {
+   "id": "l136",
+   "g": 1,
+   "title": "Miss Dina's Bus",
+   "text": "Every morning, Layla rode the yellow school bus. The bus driver, Miss Dina, always said, \"Good morning, sunshine!\" But on Tuesday, Miss Dina did not say it. She looked tired, and she did not smile. At school, Layla asked her teacher, \"Is Miss Dina okay?\" Her teacher said, \"Today is her birthday, but she has to work all day.\" Layla had a plan. At recess, she and her friends made a giant card. They drew a bus with balloons on it, and everyone wrote their name. On the ride home, Layla gave Miss Dina the card, and the whole bus sang \"Happy Birthday.\" Miss Dina laughed and laughed. \"You made my whole day,\" she said. The next morning, she said, \"Good morning, sunshine!\" louder than ever.",
+   "long": true,
+   "questions": [
+    {
+     "q": "What did Miss Dina always say?",
+     "type": "detail",
+     "options": [
+      {
+       "label": "Hello, my little friends",
+       "emoji": "👋"
+      },
+      {
+       "label": "Time for school",
+       "emoji": "🏫"
+      },
+      {
+       "label": "Good morning, sunshine",
+       "emoji": "🌞"
+      }
+     ],
+     "answer": 2,
+     "why": "Every morning, Miss Dina said, \"Good morning, sunshine!\""
+    },
+    {
+     "q": "Why didn't Miss Dina smile on Tuesday?",
+     "type": "why",
+     "options": [
+      {
+       "label": "she worked on her birthday",
+       "emoji": "🎂"
+      },
+      {
+       "label": "the bus was broken",
+       "emoji": "🔧"
+      },
+      {
+       "label": "it was raining",
+       "emoji": "☔"
+      }
+     ],
+     "answer": 0,
+     "why": "It was her birthday, but she had to work all day, and she was tired."
+    },
+    {
+     "q": "What did the kids do on the ride home?",
+     "type": "order",
+     "options": [
+      {
+       "label": "ate cake",
+       "emoji": "🍰"
+      },
+      {
+       "label": "sang Happy Birthday",
+       "emoji": "🎵"
+      },
+      {
+       "label": "took a nap",
+       "emoji": "😴"
+      }
+     ],
+     "answer": 1,
+     "why": "On the ride home, Layla gave her the card, and the whole bus sang Happy Birthday."
+    }
+   ]
   }
  ]
 }

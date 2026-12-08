@@ -2,9 +2,10 @@
 // hatches after a few right answers, then every right answer is a treat. Before each round the
 // child picks what it eats today, and what it eats most shapes how it grows: its colour, then
 // horns, a pattern, and at last a tail. Grown up (GROWN treats), it moves into the Monster Castle
-// and a new egg arrives. Stars unlock hats, things for its room, and two more menus. Now and then an
-// egg is a rare one (sparkly, winged, golden...), and the monster that hatches keeps that trait.
-// No DOM here (unit-tested).
+// and a new egg arrives. Stars unlock hats and things for its room. Learning milestones (milestones.js)
+// open two more menus and lay special eggs (winged, starry, sparkly, rainbow, golden): the monster
+// that hatches keeps that trait. Nothing is random but the monster's own looks. No DOM here (unit-tested).
+import { isOpen } from './milestones.js';
 
 export const MENUS = [
   { id: 'berry', name: 'Berries', emoji: '🍓', foods: ['🍓', '🫐', '🍒', '🍇'], hue: 330, horns: 'bobbles', pattern: 'spots', said: 'berries' },
@@ -12,26 +13,21 @@ export const MENUS = [
   { id: 'sweet', name: 'Sweets', emoji: '🧁', foods: ['🧁', '🍩', '🍪', '🍭'], hue: 272, horns: 'swirls', pattern: 'sprinkles', said: 'sweets' },
   { id: 'pizza', name: 'Pizza', emoji: '🍕', foods: ['🍕', '🧀', '🍔', '🌭'], hue: 28, horns: 'spikes', pattern: 'freckles', said: 'pizza' },
   { id: 'fish', name: 'Fish', emoji: '🐟', foods: ['🐟', '🦐', '🍣', '🦑'], hue: 192, horns: 'fins', pattern: 'scales', said: 'fish' },
-  { id: 'honey', name: 'Honey', emoji: '🍯', foods: ['🍯', '🥞', '🧇', '🍞'], hue: 40, horns: 'drips', pattern: 'hexes', said: 'honey', mass: true, stars: 300 },
-  { id: 'icecream', name: 'Ice cream', emoji: '🍦', foods: ['🍦', '🍨', '🍧', '🍫'], hue: 172, horns: 'cones', pattern: 'drizzle', said: 'ice cream', mass: true, stars: 600 },
+  { id: 'honey', name: 'Honey', emoji: '🍯', foods: ['🍯', '🥞', '🧇', '🍞'], hue: 40, horns: 'drips', pattern: 'hexes', said: 'honey', mass: true, ms: 'menu-honey' },
+  { id: 'icecream', name: 'Ice cream', emoji: '🍦', foods: ['🍦', '🍨', '🍧', '🍫'], hue: 172, horns: 'cones', pattern: 'drizzle', said: 'ice cream', mass: true, ms: 'menu-icecream' },
 ];
-export const menusFor = (stars) => MENUS.filter((x) => (stars || 0) >= (x.stars || 0));
+// the menus a child can pick: the first five, and the ones learning opened
+export const menusFor = (player) => MENUS.filter((x) => !x.ms || (player && isOpen(player, x.ms)));
 
-// Rare eggs: the trait shows on the egg, and the monster keeps it.
+// Special eggs, laid by learning milestones: the trait shows on the egg, and the monster keeps it.
 export const TRAITS = [
-  { id: 'wings', name: 'little wings', egg: 'A winged egg!', chance: 0.1 },
-  { id: 'antennae', name: 'starry antennae', egg: 'A starry egg!', chance: 0.1 },
-  { id: 'sparkle', name: 'sparkles', egg: 'A sparkly egg!', chance: 0.1 },
-  { id: 'rainbow', name: 'a rainbow tummy', egg: 'A rainbow egg!', chance: 0.07 },
-  { id: 'gold', name: 'a golden body', egg: 'A golden egg!', chance: 0.03 },
+  { id: 'wings', name: 'little wings', egg: 'A winged egg!' },
+  { id: 'antennae', name: 'starry antennae', egg: 'A starry egg!' },
+  { id: 'sparkle', name: 'sparkles', egg: 'A sparkly egg!' },
+  { id: 'rainbow', name: 'a rainbow tummy', egg: 'A rainbow egg!' },
+  { id: 'gold', name: 'a golden body', egg: 'A golden egg!' },
 ];
 export const traitOf = (id) => TRAITS.find((t) => t.id === id) || null;
-function rollTrait(seed) {
-  const x = rng((seed ^ 0x5bd1e995) >>> 0)();
-  let acc = 0;
-  for (const t of TRAITS) { acc += t.chance; if (x < acc) return t.id; }
-  return null;
-}
 export const menuOf = (id) => MENUS.find((m) => m.id === id) || MENUS[0];
 
 export const HATCH = 3; // right answers to hatch the egg
@@ -89,15 +85,16 @@ export function rng(seed) {
   return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
 }
 
-export function newEgg(now = Date.now(), seed = Math.floor(Math.random() * 2 ** 31)) {
-  return { id: 'm' + now.toString(36) + (seed % 1296).toString(36), seed, name: null, warm: 0, fed: 0, diet: {}, started: now, born: null, hat: null, trait: rollTrait(seed) };
+export function newEgg(now = Date.now(), seed = Math.floor(Math.random() * 2 ** 31), trait = null) {
+  return { id: 'm' + now.toString(36) + (seed % 1296).toString(36), seed, name: null, warm: 0, fed: 0, diet: {}, started: now, born: null, hat: null, trait };
 }
 export function loadPet(player) {
   const p = (player.pet ||= {});
   p.family ||= [];
   p.seen ||= [];
   p.teamItems ||= [];
-  if (!p.cur) p.cur = newEgg();
+  p.eggs ||= []; // special eggs waiting (milestones.js)
+  if (!p.cur) p.cur = newEgg(Date.now(), undefined, p.eggs.shift() || null);
   return p;
 }
 
@@ -135,14 +132,14 @@ export function feed(m, menuId, now = Date.now()) {
 export function moveOut(pet, now = Date.now()) {
   const m = pet.cur;
   pet.family.push({ ...m, grownAt: now });
-  pet.cur = newEgg(now);
+  pet.cur = newEgg(now, undefined, pet.eggs?.shift() || null);
   return m;
 }
 
-// Hats, room things and menus unlocked since the child last saw the list (to show off once).
+// Hats and room things that stars unlocked since the child last saw them (shown once, in the gift box;
+// the menus come from learning milestones, shown there too).
 export function newUnlocks(pet, stars) {
-  const menus = menusFor(stars).filter((x) => x.stars).map((x) => ({ id: `menu-${x.id}`, kind: 'menu', emoji: x.emoji, name: x.name.toLowerCase(), stars: x.stars }));
-  return [...unlocked(stars), ...menus].filter((u) => !pet.seen.includes(u.id));
+  return unlocked(stars).filter((u) => !pet.seen.includes(u.id));
 }
 export function markSeen(pet, items) { for (const u of items) if (!pet.seen.includes(u.id)) pet.seen.push(u.id); }
 

@@ -2,7 +2,7 @@
 // - each animal opens up once the child has beaten the one before it (Chick is always open);
 // - new board colours come with the stars earned from right answers;
 // - Dragon's rating follows the child's results, so it keeps pace as they improve.
-import { OPPONENTS, RATING_MIN, RATING_MAX } from './chess.js';
+import { OPPONENTS, ALL_OPPONENTS, RATING_MIN, RATING_MAX } from './chess.js';
 
 // Dragon starts at 1200. A win moves it up and a loss down; a streak makes the steps bigger
 // (60, 90, 135, up to 160) so it catches up quickly with a strong player, and after the first
@@ -25,7 +25,7 @@ export function dragonAfter(prev, score) {
 // For the grown-up report: games, wins by animal, and Dragon's rating.
 export function chessSummary(state) {
   const rec = state?.rec || {};
-  const all = OPPONENTS.map((o) => ({ o, ...{ w: 0, l: 0, d: 0, ...rec[o.id] } }));
+  const all = ALL_OPPONENTS.filter((o) => OPPONENTS.includes(o) || rec[o.id]).map((o) => ({ o, ...{ w: 0, l: 0, d: 0, ...rec[o.id] } }));
   const tot = all.reduce((a, x) => ({ w: a.w + x.w, l: a.l + x.l, d: a.d + x.d }), { w: 0, l: 0, d: 0 });
   return { ...tot, games: tot.w + tot.l + tot.d, animals: all, dragon: state?.dragon || null, freeGames: state?.freeGames || 0 };
 }
@@ -49,7 +49,7 @@ export const BOARDS = [
 // Badges for things done in chess (kept in player.chess.badges as id → when).
 export const BADGES = [
   { id: 'win1', icon: '🏆', name: 'First checkmate' },
-  ...OPPONENTS.map((o) => ({ id: `beat-${o.id}`, icon: o.emoji, name: `Beat ${o.name}` })),
+  ...ALL_OPPONENTS.map((o) => ({ id: `beat-${o.id}`, icon: o.emoji, name: `Beat ${o.name}` })),
   { id: 'castle', icon: '🏰', name: 'Castled your king' },
   { id: 'promote', icon: '👑', name: 'Turned a pawn into a new piece' },
   { id: 'enpassant', icon: '✨', name: 'Took a pawn en passant' },
