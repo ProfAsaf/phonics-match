@@ -1,6 +1,7 @@
 // Drawing the pet monster (and its egg) as SVG, from lookOf() in monster-pet.js. The class names
 // (m-body, eyes, happy-eyes, mouth-open, mouth-shut, tongue) are what the CSS animates when it
-// chomps, smiles or tilts its head.
+// chomps, smiles or tilts its head. Its surprises (EXTRAS) are drawn bold enough to read on the
+// small buddy in a game's top bar.
 import { rng, lookOf, UNLOCKS } from './monster-pet.js';
 
 const INK = '#2b2d42';
@@ -27,14 +28,17 @@ const SHAPES = [
   },
 ];
 
-function eyes(L, S, baby) {
+function eyePts(L, S, baby) {
   const k = baby ? 1.2 : 1;
-  const pts = L.eyes === 1 ? [[100, S.eyeY, 22 * k]]
+  return L.eyes === 1 ? [[100, S.eyeY, 22 * k]]
     : L.eyes === 2 ? [[100 - S.spread, S.eyeY, 17 * k], [100 + S.spread, S.eyeY, 17 * k]]
       : [[100 - S.spread * 1.38, S.eyeY + 5, 13 * k], [100, S.eyeY - 9, 15 * k], [100 + S.spread * 1.38, S.eyeY + 5, 13 * k]];
+}
+function eyes(L, S, baby) {
+  const pts = eyePts(L, S, baby);
   const open = pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="4"/><circle class="pupil" cx="${x + r * 0.12}" cy="${y + r * 0.18}" r="${r * 0.46}" fill="${INK}"/><circle cx="${x + r * 0.3}" cy="${y - r * 0.04}" r="${r * 0.15}" fill="#fff"/>`).join('');
   const happy = pts.map(([x, y, r]) => `M ${x - r * 0.8} ${y + 3} Q ${x} ${y - r * 0.95} ${x + r * 0.8} ${y + 3}`).join(' ');
-  return `<g class="eyes">${open}</g><path class="happy-eyes" d="${happy}" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`;
+  return `<g class="eyes">${open}${lashes(L, pts)}</g><path class="happy-eyes" d="${happy}" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>${brows(L, pts)}`;
 }
 
 function mouth(L, S, baby) {
@@ -42,7 +46,10 @@ function mouth(L, S, baby) {
   const teeth = L.fangs
     ? `<path d="M ${100 - w * 0.62} ${y + 1} l 5 ${w * 0.6} l 5 ${-w * 0.6} Z M ${100 + w * 0.62 - 10} ${y + 1} l 5 ${w * 0.6} l 5 ${-w * 0.6} Z" fill="#fff"/>`
     : `<path d="M ${100 - w * 0.55} ${y + 1} l 5 8 l 5 -7 Z M ${100 + w * 0.55 - 10} ${y + 1} l 5 7 l 5 -8 Z" fill="#fff"/>`;
-  return `<g class="mouth-open" style="transform-origin: 100px ${y}px"><path d="M ${100 - w} ${y} Q 100 ${y + w * 1.5} ${100 + w} ${y} Z" fill="#7a1f3d" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>${teeth}<ellipse cx="100" cy="${y + w * 0.92}" rx="${w * 0.5}" ry="${w * 0.2}" fill="#ff8fab"/></g>
+  const t = L.ex.teeth, tk = t ? 1.3 + 0.3 * (t.lv - 1) : 1;
+  const tusks = t?.v === 'tusks' ? [-1, 1].map((s) => { const x = 100 + s * (w + 1); return `<path d="M ${x - 6 * tk} ${y + 6} Q ${x - s * 2} ${y - 14 * tk} ${x + s * 3 * tk} ${y - 17 * tk} Q ${x + s * 5} ${y - 4} ${x + 6 * tk} ${y + 6} Z" fill="#fffbe6" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>`; }).join('') : '';
+  const buck = t?.v === 'buck' ? `<rect x="${100 - 7 * tk}" y="${y - 1}" width="${14 * tk}" height="${11 * tk}" rx="3" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M 100 ${y + 1} V ${y + 9 * tk}" stroke="#ced4da" stroke-width="2"/>` : '';
+  return `<g class="mouth-open" style="transform-origin: 100px ${y}px"><path d="M ${100 - w} ${y} Q 100 ${y + w * 1.5} ${100 + w} ${y} Z" fill="#7a1f3d" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>${teeth}<ellipse cx="100" cy="${y + w * 0.92}" rx="${w * 0.5}" ry="${w * 0.2}" fill="#ff8fab"/>${buck}</g>${tusks}
   <path class="mouth-shut" d="M ${100 - w} ${y + 6} Q 100 ${y + 22} ${100 + w} ${y + 6}" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
   <g class="tongue"><path d="M ${100 - w} ${y + 6} Q 100 ${y + 16} ${100 + w} ${y + 6}" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M 92 ${y + 11} Q 100 ${y + 32} 110 ${y + 11}" fill="#ff8fab" stroke="${INK}" stroke-width="4"/></g>`;
 }
@@ -130,6 +137,163 @@ function tail(L, S, body, dark) {
   return `<path d="${path}" fill="none" stroke="${INK}" stroke-width="17" stroke-linecap="round"/><path d="${path}" fill="none" stroke="${body}" stroke-width="9" stroke-linecap="round"/>${tips[L.tail] || ''}`;
 }
 
+// ---- surprises (EXTRAS in monster-pet.js). lv 1-3 makes each bigger, or more of it.
+const kOf = (x) => 1 + 0.22 * ((x?.lv || 1) - 1);
+const darkOf = (L, d = 20) => hsl(L.hue, Math.min(95, L.sat + 8), Math.max(18, L.light - d));
+// where each body shape's left ear sits, on its outline (the right one mirrors it)
+const EAR_AT = [[46, 78], [40, 86], [62, 56], [36, 102]];
+// an upper body outline per shape, as an ellipse (centre x, centre y, rx, ry), for spikes along it
+const BACK = [[100, 124, 64, 80], [100, 124, 78, 72], [100, 118, 46, 88], [100, 146, 86, 62]];
+function exEars(L, S, body) {
+  const x = L.ex.ears;
+  if (!x) return '';
+  const [ax, ay] = EAR_AT[L.shape], k = kOf(x), pink = '#ff9fbd';
+  const art = {
+    pointy: [-26, `<path d="M -18 8 L -5 -40 L 18 8 Z" fill="${body}" ${ink(4)}/><path d="M -9 4 L -5 -24 L 8 4 Z" fill="${pink}" opacity=".75"/>`],
+    round: [-22, `<circle cx="0" cy="-14" r="18" fill="${body}" ${ink(4)}/><circle cx="0" cy="-14" r="9" fill="${pink}" opacity=".75"/>`],
+    floppy: [8, `<path d="M -12 -6 C -40 -8 -42 32 -24 40 C -12 44 -4 22 8 4 Z" fill="${darkOf(L, 12)}" ${ink(4)}/>`],
+    bat: [-32, `<path d="M -18 10 L -24 -30 L -12 -22 L -7 -50 L 4 -28 L 14 -36 L 18 10 Z" fill="${body}" ${ink(4)}/><path d="M -10 4 L -12 -18 L -5 -14 L -3 -32 L 4 -16 L 9 4 Z" fill="${pink}" opacity=".6"/>`],
+  }[x.v] || null;
+  if (!art) return '';
+  return [-1, 1].map((sd) => `<g transform="translate(${sd < 0 ? ax : 200 - ax} ${ay}) scale(${sd < 0 ? 1 : -1} 1) rotate(${art[0]}) scale(${k})">${art[1]}</g>`).join('');
+}
+function exTuft(L, S) {
+  const x = L.ex.tuft;
+  if (!x) return '';
+  const k = kOf(x), hair = darkOf(L, 24), y = S.top + 8;
+  const art = {
+    curly: [-14, 0, 14].map((dx, i) => `<path d="M ${dx * 0.6} 4 C ${dx} -16 ${dx * 1.8 + (i - 1) * 6} -26 ${dx * 1.4 + (i - 1) * 10} -32 C ${dx * 1.4 + (i - 1) * 16} -38 ${dx * 1.4 + (i - 1) * 2} -44 ${dx * 1.2 + (i - 1) * 4} -36" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M ${dx * 0.6} 4 C ${dx} -16 ${dx * 1.8 + (i - 1) * 6} -26 ${dx * 1.4 + (i - 1) * 10} -32 C ${dx * 1.4 + (i - 1) * 16} -38 ${dx * 1.4 + (i - 1) * 2} -44 ${dx * 1.2 + (i - 1) * 4} -36" fill="none" stroke="${hair}" stroke-width="5" stroke-linecap="round"/>`).join(''),
+    spiky: [-2, -1, 0, 1, 2].map((i) => `<path d="M ${i * 9 - 6} 6 L ${i * 15} ${-30 + Math.abs(i) * 7} L ${i * 9 + 6} 6 Z" fill="${hair}" ${ink(3.5)}/>`).join(''),
+    leafy: [-1, 1].map((sd) => `<path d="M 0 6 Q ${sd * 30} -6 ${sd * 22} -36 Q ${sd * 2} -22 0 6 Z" fill="${hsl(110, 58, 46)}" ${ink(3.5)}/><path d="M 0 2 Q ${sd * 14} -12 ${sd * 19} -30" fill="none" stroke="${hsl(110, 60, 30)}" stroke-width="2.5"/>`).join('') + `<path d="M 0 6 L 0 -22" stroke="${hsl(110, 50, 34)}" stroke-width="5" stroke-linecap="round"/>`,
+  }[x.v] || '';
+  return `<g transform="translate(100 ${y}) scale(${x.v === 'curly' ? 1.2 * k : k})">${art}</g>`;
+}
+function brows(L, pts) {
+  const x = L.ex.brows;
+  if (!x) return '';
+  const w = 5.5 + 2 * (x.lv - 1);
+  return pts.map(([ex, ey, r], i) => {
+    const tilt = pts.length === 1 ? 0 : (ex < 100 ? -1 : ex > 100 ? 1 : 0); // outer ends lifted
+    if (x.v === 'bushy') return `<path d="M ${ex - r * 1.0} ${ey - r - 7 + tilt * -3} Q ${ex} ${ey - r - 16} ${ex + r * 1.0} ${ey - r - 7 + tilt * 3}" fill="none" stroke="${INK}" stroke-width="${w + 3}" stroke-linecap="round"/>`;
+    return `<path d="M ${ex - r * 0.9} ${ey - r - 5 - (tilt < 0 ? 6 : 0)} Q ${ex - r * 0.1} ${ey - r - 15} ${ex + r * 0.9} ${ey - r - 5 - (tilt > 0 ? 6 : 0)}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round"/>`;
+  }).join('');
+}
+function lashes(L, pts) {
+  const x = L.ex.lashes;
+  if (!x) return '';
+  const len = 7 + 3 * (x.lv - 1);
+  return pts.map(([ex, ey, r]) => [-38, -12, 14].map((deg) => {
+    const a = ((deg - 90) * Math.PI) / 180, x0 = ex + r * Math.cos(a), y0 = ey + r * Math.sin(a);
+    return `<path d="M ${x0.toFixed(1)} ${y0.toFixed(1)} L ${(x0 + len * Math.cos(a)).toFixed(1)} ${(y0 + len * Math.sin(a)).toFixed(1)}" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>`;
+  }).join('')).join('');
+}
+function cheekArt(L, S, cheeks) {
+  const x = L.ex.cheeks, y = S.mouthY - 10;
+  if (!x) return `<ellipse cx="${100 - cheeks}" cy="${y}" rx="9" ry="6" fill="#ff8fab" opacity=".55"/><ellipse cx="${100 + cheeks}" cy="${y}" rx="9" ry="6" fill="#ff8fab" opacity=".55"/>`;
+  const R = 8 + 2 * (x.lv - 1);
+  return [100 - cheeks, 100 + cheeks].map((cx) => (x.v === 'star'
+    ? `<polygon points="${starPts(cx, y, R, 0.5)}" fill="#ff8fab" opacity=".85"/>`
+    : `<path d="M ${cx} ${y + R * 0.8} C ${cx - R * 1.5} ${y - R * 0.2} ${cx - R * 0.6} ${y - R * 1.2} ${cx} ${y - R * 0.35} C ${cx + R * 0.6} ${y - R * 1.2} ${cx + R * 1.5} ${y - R * 0.2} ${cx} ${y + R * 0.8} Z" fill="#ff6b9b" opacity=".8"/>`)).join('');
+}
+function exWhiskers(L, S, cheeks) {
+  const x = L.ex.whiskers;
+  if (!x) return '';
+  const len = 26 + 6 * (x.lv - 1), n = x.lv >= 3 ? [-16, -5, 6, 17] : [-12, 0, 12], y = S.mouthY - 4;
+  return [-1, 1].map((sd) => n.map((deg) => {
+    const a = (deg * Math.PI) / 180, x0 = 100 + sd * (cheeks - 4);
+    return `<path d="M ${x0} ${y + deg * 0.2} Q ${x0 + sd * len * 0.6} ${y + deg * 0.2 + len * Math.sin(a) * 0.3} ${x0 + sd * len * Math.cos(a)} ${y + len * Math.sin(a)}" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`;
+  }).join('')).join('');
+}
+function exBelly(L, S) {
+  const x = L.ex.belly;
+  if (!x) return '';
+  const [bx, by, , bry] = S.belly, R = 9 + 2.5 * (x.lv - 1), y = by - bry * 0.15;
+  if (x.v === 'heart') return `<path d="M ${bx} ${y + R * 0.9} C ${bx - R * 1.6} ${y - R * 0.2} ${bx - R * 0.6} ${y - R * 1.3} ${bx} ${y - R * 0.4} C ${bx + R * 0.6} ${y - R * 1.3} ${bx + R * 1.6} ${y - R * 0.2} ${bx} ${y + R * 0.9} Z" fill="#ff6b9b" ${ink(3)}/>`;
+  if (x.v === 'star') return `<polygon points="${starPts(bx, y, R * 1.1, 0.48)}" fill="#ffd43b" ${ink(3)}/>`;
+  return `<path d="M ${bx - R * 0.6} ${y - R * 0.1} Q ${bx} ${y + R * 0.8} ${bx + R * 0.6} ${y - R * 0.1}" fill="none" stroke="${darkOf(L, 34)}" stroke-width="${5 + x.lv}" stroke-linecap="round"/>`;
+}
+function exClaws(L, S) {
+  const x = L.ex.claws;
+  if (!x) return '';
+  const h = 10 + 3 * (x.lv - 1);
+  return S.feet.map((fx) => [-12, 0, 12].map((dx) => `<path d="M ${fx + dx - 4.5} 201 L ${fx + dx} ${202 + h} L ${fx + dx + 4.5} 201 Z" fill="#fff" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>`).join('')).join('');
+}
+function exStalk(L, S) {
+  const x = L.ex.stalk;
+  if (!x) return '';
+  const h = 34 + 10 * (x.lv - 1), bx = 100 + S.spread * 0.55, tx = bx + 14, ty = S.top - h;
+  return `<path d="M ${bx} ${S.top + 10} Q ${bx + 4} ${S.top - h * 0.5} ${tx} ${ty}" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M ${bx} ${S.top + 10} Q ${bx + 4} ${S.top - h * 0.5} ${tx} ${ty}" fill="none" stroke="${hsl(L.hue, L.sat, L.light)}" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="${tx}" cy="${ty}" r="12" fill="#fff" stroke="${INK}" stroke-width="4"/><circle class="pupil" cx="${tx + 1.5}" cy="${ty + 2}" r="5.5" fill="${INK}"/><circle cx="${tx + 3.6}" cy="${ty - 0.5}" r="1.8" fill="#fff"/>`;
+}
+function exCrest(L, S) {
+  const x = L.ex.crest;
+  if (!x) return '';
+  const k = kOf(x), [cx, cy, rx, ry] = BACK[L.shape], col = darkOf(L, 18);
+  if (x.v === 'frill') {
+    const y = S.top + 6;
+    return `<g transform="translate(100 ${y}) scale(${k})">${[-2, -1, 0, 1, 2].map((i) => `<circle cx="${i * 13}" cy="${-14 + Math.abs(i) * 5}" r="11" fill="${col}" ${ink(3.5)}/>`).join('')}</g>`;
+  }
+  // spikes along the right side of its back, pointing out
+  return [24, 48, 72].map((deg) => {
+    const a = ((deg - 90) * Math.PI) / 180, px = cx + rx * Math.cos(a), py = cy + ry * Math.sin(a);
+    const nx = Math.cos(a) / rx, ny = Math.sin(a) / ry, nl = Math.hypot(nx, ny), ux = nx / nl, uy = ny / nl; // the outline's outward normal
+    const h = 21 * k, b = 10;
+    return `<path d="M ${(px - uy * b - ux * 4).toFixed(1)} ${(py + ux * b - uy * 4).toFixed(1)} L ${(px + ux * h).toFixed(1)} ${(py + uy * h).toFixed(1)} L ${(px + uy * b - ux * 4).toFixed(1)} ${(py - ux * b - uy * 4).toFixed(1)} Z" fill="${col}" ${ink(3.5)}/>`;
+  }).join('');
+}
+function exTail(L, S, body) {
+  const x = L.ex.tail2;
+  if (!x) return '';
+  const k = kOf(x), sx = 200 - S.tail[0], sy = S.tail[1]; // on the left: the tail from its food goes right
+  if (x.v === 'puff') return `<g transform="translate(${sx - 14} ${sy - 8}) scale(${1.15 * k})">${[[-9, -7], [7, -9], [-11, 7], [7, 7], [0, -1]].map(([dx, dy]) => `<circle cx="${dx}" cy="${dy}" r="11" fill="${hsl((L.hue + 40) % 360, Math.max(40, L.sat), Math.min(88, L.light + 12))}" ${ink(3.5)}/>`).join('')}</g>`;
+  if (x.v === 'curly') {
+    const d = `M ${sx + 10} ${sy + 4} C ${sx - 20} ${sy + 6} ${sx - 30} ${sy - 20} ${sx - 16} ${sy - 26} C ${sx - 4} ${sy - 30} ${sx - 2} ${sy - 14} ${sx - 12} ${sy - 14}`;
+    return `<g transform="translate(${sx} ${sy}) scale(${1.2 * k}) translate(${-sx} ${-sy})"><path d="${d}" fill="none" stroke="${INK}" stroke-width="16" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${body}" stroke-width="8.5" stroke-linecap="round"/></g>`;
+  }
+  const ex = sx - 36 * k, ey = sy - 34 * k, d = `M ${sx + 10} ${sy + 6} Q ${sx - 30 * k} ${sy + 8} ${ex} ${ey}`;
+  return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${body}" stroke-width="5.5" stroke-linecap="round"/>${[[-7, -4], [0, -9], [7, -3]].map(([dx, dy]) => `<path d="M ${ex} ${ey} l ${dx} ${dy}" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M ${ex} ${ey} l ${dx} ${dy}" stroke="${darkOf(L, 22)}" stroke-width="3" stroke-linecap="round"/>`).join('')}`;
+}
+function exWings(L, S) {
+  const x = L.ex.wings;
+  if (!x || L.trait === 'wings') return '';
+  const k = 0.72 * kOf(x), y = S.arm[0][1] - 40;
+  return [-1, 1].map((sd) => `<g transform="translate(${100 + sd * 46} ${y}) scale(${sd * k} ${k})"><path d="M 0 0 C 46 -46 74 -6 60 22 C 46 14 36 28 0 20 Z" fill="#f1f8ff" ${ink(5)}/><path d="M 12 6 Q 34 -14 52 6" fill="none" stroke="#a5d8ff" stroke-width="4"/></g>`).join('');
+}
+function exNose(L, S) {
+  const x = L.ex.nose;
+  if (!x) return '';
+  const k = kOf(x), y = Math.round((S.eyeY + S.mouthY) / 2 + 2);
+  if (x.v === 'round') return `<circle cx="100" cy="${y}" r="${8 * k}" fill="${darkOf(L, 18)}" ${ink(3.5)}/><circle cx="${100 - 2.5 * k}" cy="${y - 3 * k}" r="${2.4 * k}" fill="#fff" opacity=".75"/>`;
+  return `<ellipse cx="100" cy="${y}" rx="${13 * k}" ry="${9 * k}" fill="#ffa8c5" ${ink(3.5)}/><ellipse cx="${100 - 4.5 * k}" cy="${y}" rx="${2.4 * k}" ry="${3.4 * k}" fill="${INK}"/><ellipse cx="${100 + 4.5 * k}" cy="${y}" rx="${2.4 * k}" ry="${3.4 * k}" fill="${INK}"/>`;
+}
+function exStache(L, S) {
+  const x = L.ex.stache;
+  if (!x) return '';
+  const k = kOf(x), y = S.mouthY - 5;
+  return `<g transform="translate(100 ${y}) scale(${k})">${[-1, 1].map((sd) => `<path d="M 0 -2 C ${sd * 10} -10 ${sd * 24} -8 ${sd * 26} 0 C ${sd * 27} 7 ${sd * 19} 9 ${sd * 18} 3 C ${sd * 17} -1 ${sd * 10} 2 0 2 Z" fill="${darkOf(L, 34)}" ${ink(3)}/>`).join('')}</g>`;
+}
+function exGlow(L, S) {
+  const x = L.ex.glow;
+  if (!x) return '';
+  const r = rng(L.seed * 17 + 9), n = 4 + 2 * x.lv;
+  return Array.from({ length: n }, () => { const cx = 32 + r() * 136, cy = S.top + 24 + r() * (168 - S.top), R = 3.5 + r() * 3; return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(R + 4).toFixed(1)}" fill="#fff9c4" opacity=".35"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${R.toFixed(1)}" fill="#fffde7"/>`; }).join('');
+}
+// fuzzy fur: tufts all round the outline (dashes of a thick line, drawn before the body)
+function exFuzz(L, S, body) {
+  const x = L.ex.fuzz;
+  if (!x) return '';
+  const w = 13 + 4 * (x.lv - 1);
+  return `<path d="${S.d}" fill="none" stroke="${INK}" stroke-width="${w + 5}" stroke-dasharray="1 7" stroke-linecap="round"/><path d="${S.d}" fill="none" stroke="${body}" stroke-width="${w}" stroke-dasharray="1 7" stroke-linecap="round"/>`;
+}
+function feetArt(L, S, dark) {
+  const x = L.ex.feet, big = x?.v === 'big' ? 1.35 + 0.2 * (x.lv - 1) : 1, stripy = x?.v === 'stripy';
+  return S.feet.map((fx, i) => {
+    const id = `ft${++uid}`, rx = 19 * big, ry = 9 * Math.min(1.4, big);
+    const stripes = stripy ? `<defs><clipPath id="${id}"><ellipse cx="${fx}" cy="196" rx="${rx}" ry="${ry}"/></clipPath></defs><g clip-path="url(#${id})">${[-12, -4, 4, 12].map((dx) => `<path d="M ${fx + dx} 184 L ${fx + dx + 4} 208" stroke="${hsl((L.hue + 180) % 360, 70, 64)}" stroke-width="${3 + x.lv}"/>`).join('')}</g>` : '';
+    return `<ellipse cx="${fx}" cy="196" rx="${rx}" ry="${ry}" fill="${dark}" stroke="${INK}" stroke-width="4"/>${stripes}<ellipse cx="${fx}" cy="196" rx="${rx}" ry="${ry}" fill="none" stroke="${INK}" stroke-width="4"/>`;
+  }).join('');
+}
+
 // Every drawing sits in this box (room above for horns and hats, to the right for a tail).
 const VB = { x: -14, y: -40, w: 238, h: 250 };
 const VIEW = `${VB.x} ${VB.y} ${VB.w} ${VB.h}`;
@@ -144,24 +308,24 @@ export function mouthAt(m, look = lookOf(m)) {
 // The monster. cls adds classes (e.g. 'mini' for the small pictures on covers); big draws a
 // young one nearly full size (on buttons and panels, where there is nothing to compare it with).
 export function monsterSVG(m, { look = lookOf(m), cls = '', big = false } = {}) {
-  const L = big ? { ...look, scale: Math.max(0.9, look.scale) } : look, S = SHAPES[L.shape], baby = L.stage === 'baby';
+  const L = { ex: {}, ...look, ...(big ? { scale: Math.max(0.9, look.scale) } : {}) }, S = SHAPES[L.shape], baby = L.stage === 'baby';
   const body = hsl(L.hue, L.sat, L.light), dark = hsl(L.hue, L.sat + 4, L.light - 16), belly = hsl(L.hue, Math.max(20, L.sat - 16), Math.min(92, L.light + 16));
   const clip = `mclip${++uid}`;
   const [bx, by, brx, bry] = S.belly;
   const cheeks = (L.eyes === 1 ? S.spread + 30 : S.spread + 26);
   const hat = L.hat ? UNLOCKS.find((u) => u.id === L.hat) : null;
   const arms = S.arm.map(([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="12" ry="18" fill="${body}" stroke="${INK}" stroke-width="4" transform="rotate(${i ? -28 : 28} ${x} ${y})"/>`).join('');
-  const feet = S.feet.map((x) => `<ellipse cx="${x}" cy="196" rx="19" ry="9" fill="${dark}" stroke="${INK}" stroke-width="4"/>`).join('');
+  const glow = exGlow(L, S), bellyMark = exBelly(L, S);
   return `<svg viewBox="${VIEW}" class="monster-svg ${cls}${L.trait ? ' t-' + L.trait : ''}" aria-hidden="true"><defs><clipPath id="${clip}"><path d="${S.d}"/></clipPath></defs>
   <g transform="translate(100 200) scale(${L.scale}) translate(-100 -200)"><g class="m-body">
-    ${L.trait === 'wings' ? wings(S) : ''}${tail(L, S, body, dark)}${horns(L, S, body)}${L.trait === 'antennae' ? antennae(S) : ''}${arms}
-    <path d="${S.d}" fill="${body}"/>
+    ${L.trait === 'wings' ? wings(S) : ''}${exWings(L, S)}${tail(L, S, body, dark)}${exTail(L, S, body)}${horns(L, S, body)}${exCrest(L, S)}${exEars(L, S, body)}${exTuft(L, S)}${exStalk(L, S)}${L.trait === 'antennae' ? antennae(S) : ''}${arms}
+    ${exFuzz(L, S, body)}<path d="${S.d}" fill="${body}"/>
     <ellipse cx="${bx}" cy="${by}" rx="${brx}" ry="${bry}" fill="${belly}" clip-path="url(#${clip})"/>
-    ${pattern(L, S, clip)}${traitOverlay(L, S, clip)}
+    ${pattern(L, S, clip)}${traitOverlay(L, S, clip)}${glow || bellyMark ? `<g clip-path="url(#${clip})">${glow}${bellyMark}</g>` : ''}
     <path d="${S.d}" fill="none" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
-    ${feet}
-    <ellipse cx="${100 - cheeks}" cy="${S.mouthY - 10}" rx="9" ry="6" fill="#ff8fab" opacity=".55"/><ellipse cx="${100 + cheeks}" cy="${S.mouthY - 10}" rx="9" ry="6" fill="#ff8fab" opacity=".55"/>
-    ${eyes(L, S, baby)}${mouth(L, S, baby)}
+    ${feetArt(L, S, dark)}${exClaws(L, S)}
+    ${cheekArt(L, S, cheeks)}
+    ${eyes(L, S, baby)}${exNose(L, S)}${exWhiskers(L, S, cheeks)}${exStache(L, S)}${mouth(L, S, baby)}
     ${hat ? hatSVG(hat, L.shape, S) : ''}
   </g></g></svg>`;
 }

@@ -6,7 +6,7 @@ import { setContent, setSoundCheck } from './gen/reading.js';
 import * as E from './engine.js';
 import { GAMES } from './games.js';
 import { monsterSVG, eggSVG } from './monster-art.js';
-import { isEgg, newEgg } from './monster-pet.js';
+import { isEgg, newEgg, loadPet, isGrown, moveOut, castleGrow, NAMES, traitOf } from './monster-pet.js';
 import { runRound } from './play.js';
 import { speak, stopSpeech, configureSpeech, unlockSpeech, loadClips, recordedVoice } from './speech.js';
 import { loadSounds, hasSound } from './sounds.js';
@@ -18,7 +18,7 @@ import { speedShown } from './speed.js';
 import { sfx, setSfx, unlockAudio } from './sfx.js';
 import { music } from './music.js';
 import { $, $$, esc, wait, holdToOpen, burst } from './ui.js';
-import { hiPickGame, HI_PICK_GAME, MATH_OR_READING, levelIntro, roundDone, NEW_STICKER, GROWTH, TREASURE, TEAM, TOGETHER, READ_ALOUD, SCORES, GIFTS, SESSION } from './lines.js';
+import { hiPickGame, HI_PICK_GAME, MATH_OR_READING, levelIntro, roundDone, NEW_STICKER, GROWTH, TREASURE, TEAM, TOGETHER, READ_ALOUD, SCORES, GIFTS, SESSION, MONSTER, BUDDY } from './lines.js';
 import { showGrowth } from './growth-ui.js';
 import { growthMoment } from './growth.js';
 import { takeScoreNews } from './scores.js';
@@ -45,12 +45,19 @@ function unlock() {
 }
 document.addEventListener('pointerdown', unlock, { capture: true });
 
-// The picture on each game's button. Monster Munch shows the child's own monster (or its egg).
+// The picture on each game's button. Monster Munch shows the child's own monster (or its egg), with
+// the castle's monsters beside it (those with a new surprise first, then the newest: two on a phone,
+// four on a bigger screen), and ✨🏰 when one of them has a new surprise to see.
 const SAMPLE_EGG = newEgg(0, 424242);
 const GAME_ART = {
   balloons: (p) => gameArt('balloons', p),
   chess: () => `<span class="gt-piece">${pieceSVG(WHITE | KNIGHT)}</span>`,
-  monster: (p) => { const m = p.pet?.cur || SAMPLE_EGG; return `<span class="gt-pet">${isEgg(m) ? eggSVG(m) : monsterSVG(m, { big: true })}</span>`; },
+  monster: (p) => {
+    const m = p.pet?.cur || SAMPLE_EGG;
+    const [a, b, c, d] = [...(p.pet?.family || [])].reverse().sort((x, y) => (y.newEx ? 1 : 0) - (x.newEx ? 1 : 0)).slice(0, 4);
+    const fig = (f, far = false) => (f ? `<i class="gt-fam${far ? ' far' : ''}${f.newEx ? ' new' : ''}">${monsterSVG(f, { big: true })}</i>` : '');
+    return `<span class="gt-pets">${fig(c, true)}${fig(a)}<span class="gt-pet">${isEgg(m) ? eggSVG(m) : monsterSVG(m, { big: true })}</span>${fig(b)}${fig(d, true)}</span>${p.pet?.family?.some((f) => f.newEx) ? '<i class="gt-new" aria-label="Something new in the Monster Castle">✨🏰</i>' : ''}`;
+  },
   rocket: (p) => gameArt('rocket', p),
 };
 
@@ -69,12 +76,17 @@ export function showPicker() {
   stopSpeech();
   music.play('home');
   const players = store.players;
+  if (players.some((p) => p.pet)) { // (monsters from before surprises get theirs)
+    const was = JSON.stringify(players.map((p) => p.pet || null));
+    for (const p of players) if (p.pet) loadPet(p);
+    if (JSON.stringify(players.map((p) => p.pet || null)) !== was) store.saveSoon();
+  }
   root.innerHTML = `
   <div class="screen picker">
     <button class="gear" aria-label="Grown-ups (hold)">⚙️</button>
     <h1 class="logo">Brain <span>Arcade</span></h1>
     ${players.length ? `<p class="sub">Who's playing?</p>
-    <div class="who">${players.map((p) => `<button class="who-btn" data-id="${p.id}" style="--c:${p.color}"><span class="av">${p.avatar}</span><b>${esc(p.name)}</b></button>`).join('')}</div>
+    <div class="who">${players.map((p) => `<button class="who-btn" data-id="${p.id}" style="--c:${p.color}"><span class="av">${p.avatar}</span><b>${esc(p.name)}</b>${petPeek(p)}</button>`).join('')}</div>
     ${players.length >= 2 ? '<button class="btn together-btn">🤝 Play together</button>' : ''}`
     : `<div class="welcome"><p>Welcome! A grown-up sets up a player for each child.</p><button class="btn primary big setup">Set up players</button><button class="btn ghost big setupcode">📋 Paste a setup code</button>${sync.configured() ? '<button class="btn ghost big joinfam">☁️ Join your family (family sync)</button>' : ''}</div>`}
     ${players.length ? teamHTML() : ''}
@@ -89,6 +101,13 @@ export function showPicker() {
   $('.joinfam', root)?.addEventListener('click', () => openParent(root, { onClose: showPicker, startWith: 'sync' }));
   $$('.who-btn', root).forEach((b) => b.addEventListener('click', () => { sfx.tap(); const p = store.player(b.dataset.id); signIn(root, p, { onIn: () => showHome(p), onBack: showPicker }); }));
   $('.together-btn', root)?.addEventListener('click', () => { sfx.tap(); openTogether(root, { onBack: showPicker, onStart: startTogether }); });
+}
+
+// Each child's monster (or egg), peeking out from the corner of their button on "Who's playing?"
+function petPeek(p) {
+  const m = p.pet?.cur;
+  if (!m) return '';
+  return `<span class="who-pet" aria-hidden="true">${isEgg(m) ? eggSVG(m) : monsterSVG(m, { big: true })}</span>`;
 }
 
 // Playing together: one round of Balloon Pop or Rocket Ride, turn by turn (play.js seats), then the
@@ -163,9 +182,68 @@ export function showHome(player) {
   $('.ra-tile', root)?.addEventListener('click', () => { sfx.tap(); openReadAloud(root, player, { onHome: () => showHome(player) }); });
   $('.sp-tile', root)?.addEventListener('click', () => { sfx.tap(); openSpeed(root, player, { onHome: () => showHome(player) }); });
   $('.bk-tile', root).addEventListener('click', () => { sfx.tap(); bookSheet(player, { onDone: () => showHome(player) }); });
+  // The monster (it eats in every game): a name for one that hatched in a game, a grown one moving
+  // into the castle, and surprises for the monsters living there (said if nothing else is).
+  let castleNews = false;
+  if (player.pet) {
+    const pet = loadPet(player), m = pet.cur;
+    if (!isEgg(m) && !m.name) { nameSheet(player); return; }
+    if (isGrown(m)) { movedOutSheet(player); return; }
+    const grew = castleGrow(pet);
+    if (grew.length) {
+      for (const g of grew) g.m.newEx = g.extra;
+      store.saveSoon();
+      const tile = $('.gt-monster', root);
+      if (tile) tile.innerHTML = `${GAME_ART.monster(player)}<b>${GAMES.monster.name}</b>`;
+      castleNews = true;
+    }
+  }
   if (window.__BA_TEST?.readAsk !== false && readAloudAsk(player, readAloudShown(player))) { askReadToMe(player); return; } // the UI test turns it off but in its own check
   if (gifts && Date.now() - (player.giftSaid || 0) > 600e3) { player.giftSaid = Date.now(); speak(GIFTS.box); return; } // presents waiting: said, not popped up
+  if (castleNews) { speak(BUDDY.castle); return; }
   if (!player.greeted || Date.now() - player.greeted > 3600e3) { player.greeted = Date.now(); speak(recordedVoice().on && recordedVoice().clips ? HI_PICK_GAME : hiPickGame(player.name)); }
+}
+
+// A monster that hatched in another game gets its name at home (or in Monster Munch, whichever
+// comes first): three names to pick from, and more.
+const shuffled = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+function nameSheet(player) {
+  stopSpeech();
+  const m = loadPet(player).cur, t = traitOf(m.trait);
+  let pool = shuffled(NAMES);
+  const el = document.createElement('div');
+  el.className = 'sheet-wrap pet-sheet';
+  el.innerHTML = `<div class="sheet"><div class="ps-pet">${monsterSVG(m, { big: true })}</div><h2>Your egg hatched! What's its name?</h2>${t ? `<p>✨ A rare monster, with ${esc(t.name)}!</p>` : ''}
+    <div class="ps-names"></div><button class="btn ghost ps-more">🔀 Other names</button></div>`;
+  root.appendChild(el);
+  const fill = () => { if (pool.length < 3) pool = shuffled(NAMES); $('.ps-names', el).innerHTML = pool.splice(0, 3).map((n) => `<button class="btn big ps-name" data-n="${esc(n)}">${esc(n)}</button>`).join(''); };
+  fill();
+  speak(MONSTER.hatched);
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('.ps-name, .ps-more');
+    if (!b) return;
+    sfx.tap();
+    if (b.classList.contains('ps-more')) { fill(); return; }
+    m.name = b.dataset.n;
+    store.save();
+    el.remove();
+    const tile = $('.gt-monster', root);
+    if (tile) tile.innerHTML = `${GAME_ART.monster(player)}<b>${GAMES.monster.name}</b>`;
+    speak(MONSTER.hiIm(m.name));
+  });
+}
+// A grown-up monster moves into the Monster Castle, and a new egg arrives.
+function movedOutSheet(player) {
+  stopSpeech();
+  const pet = loadPet(player), m = pet.cur, name = esc(m.name || 'Your monster');
+  const el = document.createElement('div');
+  el.className = 'sheet-wrap pet-sheet';
+  el.innerHTML = `<div class="sheet"><div class="ps-pet">${monsterSVG(m, { big: true })}</div><h2>${name} is all grown up!</h2>
+    <p>${name} moved into the Monster Castle 🏰. Visit any time in Monster Munch!</p><p><b>And look: a new egg!</b></p>
+    <button class="btn primary big ps-ok">Hello, egg! 🥚</button></div>`;
+  root.appendChild(el);
+  if (m.name) speak(MONSTER.movedOut(m.name));
+  $('.ps-ok', el).addEventListener('click', () => { sfx.tap(); moveOut(pet); store.save(); el.remove(); showHome(player); }, { once: true });
 }
 
 // The gift box: everything the results cards didn't show, one present at a time (gifts.js). Close it

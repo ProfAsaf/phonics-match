@@ -7,12 +7,16 @@
 // and a new egg arrives. During a level check every answer feeds it (no right or wrong is shown).
 // The monster remembers its menu: the child picks once a day (or when learning opened a new menu),
 // and 🍽️ changes it. New hats and room things wait in the home screen's gift box, not here.
+// The same monster eats in every game (play.js shows it in the top bar), so it can hatch somewhere
+// else: then it gets its name here (or at home) before anything else. Its surprises (ears, a tuft,
+// whiskers...: monster-pet.js) come as it grows, and the castle's monsters keep getting them; a ✨
+// marks one with something new, and a tap says what.
 import { sfx } from './sfx.js';
-import { speak } from './speech.js';
+import { speak, speakParts } from './speech.js';
 import { burst, centerIn, fitLabels, optionInner, esc } from './ui.js';
 import { Skin, Waits } from './skin.js';
 import { store } from './store.js';
-import { MENUS, menuOf, menusFor, traitOf, favourites, NAMES, UNLOCKS, HATCH, STAGES, loadPet, isEgg, stageOf, isGrown, feed, moveOut, unlocked, unlockedFor, growthLine } from './monster-pet.js';
+import { MENUS, menuOf, menusFor, traitOf, favourites, NAMES, UNLOCKS, HATCH, STAGES, loadPet, isEgg, stageOf, isGrown, treat, moveOut, unlocked, unlockedFor, growthLine, extraLine } from './monster-pet.js';
 import { TEAM } from './lines.js';
 import { monsterSVG, eggSVG, mouthAt } from './monster-art.js';
 import { roomArt, roomProp } from './art.js';
@@ -119,6 +123,11 @@ export class MonsterGame extends Skin {
     if (isGrown(this.m)) await this.movedOut();
     if (this.w.aborted) return;
     if (isEgg(this.m)) { if (!this.m.warm) await this.eggIntro(); return; }
+    if (!this.m.name) { // it hatched in another game
+      await this.nameIt();
+      if (!this.w.aborted) await this.pickMenu(true);
+      return;
+    }
     // the menu: picked once a day, or again when learning opened a new one (or the saved one is gone)
     const open = menusFor(this.player), known = this.pet.menusKnown || [];
     if (this.pet.menuDay !== dayKey() || open.some((x) => !known.includes(x.id)) || !open.some((x) => x.id === this.pet.menu)) await this.pickMenu();
@@ -203,17 +212,18 @@ export class MonsterGame extends Skin {
     this.monster.classList.add('chomp', 'happy');
     const c = centerIn(this.monster, this.fx);
     burst(this.fx, c.x, c.y - 30, { n: 8, chars: ['💖', '✨', '💛'], spread: 90 });
-    const r = feed(this.m, this.pet.menu || 'berry');
+    const r = treat(this.player);
     store.saveSoon();
     this.updateTag();
     await this.w.sleep(650);
     this.monster.classList.remove('chomp');
-    if (r.grew) await this.grow(r.grew);
+    if (r.grew) await this.grow(r.grew, r.extra);
+    else if (r.extra) await this.surprise(r.extra);
   }
   async warm(el) {
     await this.fly(el);
     sfx.star();
-    const r = feed(this.m);
+    const r = treat(this.player);
     store.saveSoon();
     const c = centerIn(this.monster, this.fx);
     burst(this.fx, c.x, c.y, { n: 8, chars: ['✨', '💛', '⭐'], spread: 80 });
@@ -264,7 +274,7 @@ export class MonsterGame extends Skin {
     this.closeCover(c);
     if (this.m.name) { this.updateTag(); speak(MONSTER.hiIm(this.m.name)); }
   }
-  async grow(stage) {
+  async grow(stage, extra = null) {
     this.phase = 'grow';
     sfx.win();
     const c = centerIn(this.monster, this.fx);
@@ -274,10 +284,27 @@ export class MonsterGame extends Skin {
     this.draw();
     await this.w.sleep(520);
     this.monster.classList.remove('growing');
-    const line = growthLine(this.m, stage);
-    this.banner(line, stage.id === 'grown' ? 3200 : 2600);
+    const lines = [growthLine(this.m, stage), extraLine(extra)].filter(Boolean);
+    this.banner(lines.join(' '), (stage.id === 'grown' ? 3200 : 2600) + (lines.length - 1) * 1800);
+    speakParts(lines);
+    await this.w.sleep((stage.id === 'grown' ? 2600 : 1900) + (lines.length - 1) * 1600);
+    this.phase = 'play';
+  }
+  // a grown monster's surprise (one every EXTRA_EVERY treats)
+  async surprise(extra) {
+    this.phase = 'grow';
+    sfx.win();
+    const c = centerIn(this.monster, this.fx);
+    burst(this.fx, c.x, c.y, { n: 12, chars: ['✨', '💫', '💖'], spread: 130 });
+    this.monster.classList.add('growing');
+    await this.w.sleep(380);
+    this.draw();
+    await this.w.sleep(520);
+    this.monster.classList.remove('growing');
+    const line = extraLine(extra);
+    this.banner(line, 2600);
     speak(line);
-    await this.w.sleep(stage.id === 'grown' ? 2600 : 1900);
+    await this.w.sleep(1900);
     this.phase = 'play';
   }
 
@@ -367,14 +394,15 @@ export class MonsterGame extends Skin {
     const fam = this.pet.family;
     const who = isEgg(this.m) ? 'your monster' : esc(this.m.name || 'your monster');
     // the grown-ups wander about the castle hall; tap one and it jumps and says hello
-    const shown = fam.slice(-12);
+    const fresh = fam.filter((f) => f.newEx);
+    const shown = [...fresh.slice(-12), ...fam.filter((f) => !f.newEx).slice(-(12 - Math.min(12, fresh.length)))].slice(0, 12);
     const walkers = shown.map((f, i) => {
       const fav = favourites(f)[0];
-      return `<button class="mwalker" data-i="${i}" style="--x:${8 + ((i * 37) % 76)}%;--y:${i % 2 ? 6 : 26}%;--dur:${9 + ((i * 7) % 8)}s;--del:-${(i * 1.7) % 6}s"><span class="mw-say">${esc(f.name || '')} ${fav ? fav.emoji : ''}</span>${monsterSVG(f, { cls: 'mini', big: true })}</button>`;
+      return `<button class="mwalker${f.newEx ? ' fresh' : ''}" data-i="${i}" style="--x:${8 + ((i * 37) % 76)}%;--y:${i % 2 ? 6 : 26}%;--dur:${9 + ((i * 7) % 8)}s;--del:-${(i * 1.7) % 6}s"><span class="mw-say">${esc(f.name || '')} ${fav ? fav.emoji : ''}</span>${monsterSVG(f, { cls: 'mini', big: true })}</button>`;
     }).join('');
     const rare = fam.filter((f) => f.trait).length;
     const c = this.cover(`<div class="cpanel mpanel mhouse-panel"><h2>🏰 Monster Castle${fam.length ? ` <small>${fam.length} monster${fam.length === 1 ? '' : 's'}${rare ? ` · ${rare} rare ✨` : ''}</small>` : ''}</h2>
-      ${fam.length ? `<div class="mhall"><div class="mh-wall">🏰</div>${walkers}</div>${fam.length > shown.length ? `<p class="mp-note">and ${fam.length - shown.length} more in the towers</p>` : ''}`
+      ${fam.length ? `<div class="mhall"><div class="mh-wall">🏰</div>${walkers}</div>${fam.length > shown.length ? `<p class="mp-note">and ${fam.length - shown.length} more in the towers</p>` : ''}<p class="mh-news" aria-live="polite">${fresh.length ? '✨ Tap a sparkly monster to see what’s new!' : ''}</p>`
         : `<p>When ${who} grows up, it will move in here.</p>`}
       <button class="btn primary big m-ok">Back</button></div>`);
     sfx.tap();
@@ -385,6 +413,15 @@ export class MonsterGame extends Skin {
       b.classList.remove('jump');
       void b.offsetWidth;
       b.classList.add('jump');
+      const f = shown[+b.dataset.i];
+      if (f?.newEx) { // what it got, said once
+        const line = extraLine(f.newEx);
+        delete f.newEx;
+        store.saveSoon();
+        b.classList.remove('fresh');
+        c.querySelector('.mh-news').textContent = `✨ ${f.name ? line.replace(/^Your monster/, f.name) : line}`;
+        speak(line);
+      }
     }
     this.closeCover(c);
     this.phase = back;

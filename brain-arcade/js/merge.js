@@ -9,7 +9,10 @@
 //     raised them by the same amount, except levels and bests, which take the higher;
 //   times (ms since 1970): the later;
 //   anything else, and a few values taken whole (a child's secret code, their settings, school
-//   scores): the side changed last.
+//   scores): the side changed last;
+//   the monster being raised (cur) when it's another monster on each side (one device moved it into
+//   the castle, say): the side changed last, whole, never half of each (monster-pet.js loadPet()
+//   sorts out the castle).
 // No DOM here.
 const WHOLE = new Set(['code', 'settings', 'school']);
 const HIGHEST = new Set(['leg', 'lap', 'stage', 'level', 'lvl', 'box', 'grade', 'size', 'unlocked', 'best', 'scoreBest', 'record', 'streak', 'max', 'hi', 'rev', 'version', 'shown']);
@@ -26,6 +29,7 @@ export function merge3(base, mine, theirs, mineNewer = true, name = '') {
   if (base !== undefined && same(theirs, base)) return mine;
   const newer = mineNewer ? mine : theirs;
   if (WHOLE.has(name)) return newer;
+  if (name === 'cur' && isObj(mine) && isObj(theirs) && mine.id !== theirs.id) return newer;
   if (isObj(mine) && isObj(theirs)) {
     const b = isObj(base) ? base : {};
     const out = {};

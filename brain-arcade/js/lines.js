@@ -228,6 +228,12 @@ export const MONSTER = {
   hiIm: (name) => `Hi! I'm ${name}!`,
   earn: (stars, what) => `Earn ${stars} stars to unlock ${what}!`,
 };
+// The monster buddy: the monster a child is raising, in the corner of every game (play.js) and at
+// home (app.js). Its surprises are said by extraLine (monster-pet.js).
+export const BUDDY = {
+  hatched: 'Your egg hatched! Give it a name at home.',
+  castle: 'The monsters in your castle grew some surprises! Go and see them in Monster Munch.',
+};
 
 // ---- Rocket Ride
 export const ROCKET = {

@@ -9,23 +9,28 @@
 // Playing together (together.js): two or three children take turns ("seats"), each with their own
 // questions, level and subject; the game is shared. While it is a child's turn, player and sess are
 // theirs. A right second try (after the hint, with help from the others) earns a teamwork heart.
+// The monster each child is raising (monster-pet.js) comes along to every game, in the top bar (its
+// "buddy"): a first-try right answer is a treat for it, and it hatches, grows and gets its surprises
+// right there. The big moments show after the answer, before the next question (buddyMoment).
 import * as E from './engine.js';
 import { GAMES } from './games.js';
 import { speak, speakParts, speakMix, stopSpeech } from './speech.js';
 import { soundURL } from './sounds.js';
-import { sayTextOf, sayPartsOf, PRAISE, SECOND_TRY, TRY_AGAIN, FAST, COUNT_TIP, RETELL, TEACH as TEACH_LINES, TOGETHER as TOGETHER_LINES, LOOK } from './lines.js';
+import { sayTextOf, sayPartsOf, PRAISE, SECOND_TRY, TRY_AGAIN, FAST, COUNT_TIP, RETELL, TEACH as TEACH_LINES, TOGETHER as TOGETHER_LINES, LOOK, BUDDY } from './lines.js';
 import { renderKeypad } from './keypad.js';
 import { teachDue, noteTaught } from './teach.js';
 import { sceneHTML } from './scenes.js';
 import { sfx } from './sfx.js';
 import { music } from './music.js';
-import { $, esc, wait, optionInner, centerIn } from './ui.js';
+import { $, esc, wait, optionInner, centerIn, burst } from './ui.js';
 import { store } from './store.js';
 import { STICKERS } from './stickers.js';
 import { familyAdd, dailyTreasure } from './family.js';
 import { checkMilestones } from './milestones.js';
 import { noteRound, noteTogether } from './team.js';
 import { PER_TURNS, partyPlayer } from './together.js';
+import { treat, loadPet, isEgg, stageOf, STAGES, HATCH, menuOf, growthLine, extraLine, lookOf } from './monster-pet.js';
+import { monsterSVG, eggSVG } from './monster-art.js';
 
 export { sayTextOf };
 
@@ -52,6 +57,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
       <button class="hud-btn home" aria-label="Home">🏠</button>
       <div class="dots"></div>
       ${team ? '<div class="turn-chip"></div><div class="hud-hearts hidden" aria-label="Teamwork hearts">❤️ <b>0</b></div>' : ''}
+      ${game !== 'monster' ? '<button class="hud-buddy" aria-label="Your monster"></button>' : ''}
       <div class="hud-stars"><span>⭐</span><b>${team ? 0 : player.stars || 0}</b></div>
     </header>
     <div class="qwrap">
@@ -75,7 +81,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
     play: $('.play', root), dots: $('.dots', root), stars: $('.hud-stars b', root), prompt: $('.prompt', root), passage: $('.passage', root),
     context: $('.context', root), visual: $('.visual', root), stage: $('.stage', root), cards: $('.cards', root), spell: $('.spell', root),
     why: $('.why', root), notsure: $('.notsure', root), speakBtn: $('.speak', root), qwrap: $('.qwrap', root), note: $('.pnote', root), hint: $('.qhint', root),
-    turn: $('.turn-chip', root), hearts: $('.hud-hearts', root),
+    turn: $('.turn-chip', root), hearts: $('.hud-hearts', root), buddy: $('.hud-buddy', root),
   };
   if (!settings.showDontKnow) el.notsure.classList.add('hidden');
   // While answer cards or keys are up, the game's corner buttons (Rocket Ride's map and garage, the
@@ -102,6 +108,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
   const nextPick = () => new Promise((r) => { resolvePick = r; });
   const skin = GAMES[game].make(el.stage, { onPick: (i) => pick({ type: 'choice', i }), player: team ? partyPlayer(seats.map((x) => x.player)) : player, playEl: el.play, answerHost: el.qwrap });
 
+  drawBuddy();
   let exiting = false;
   $('.home', root).addEventListener('click', () => { exiting = true; stopSpeech(); skin.abort?.(); pick({ type: 'exit' }); });
   await skin.start(seats.reduce((a, x) => a + x.sess.length, 0));
@@ -264,6 +271,92 @@ export async function runRound(root, { player, players = null, subject, game, pl
     setTimeout(() => { s.remove(); el.stars.textContent = team ? seats.reduce((a, x) => a + x.sess.stars, 0) : player.stars || 0; el.stars.parentElement.classList.add('bump'); setTimeout(() => el.stars.parentElement.classList.remove('bump'), 300); }, 650); // together: the stars of this round, all of them
   }
 
+  // ---- the monster buddy
+  // Bigger as it grows (a baby at 80% of a grown-up's size, so it isn't lost up there), or its egg.
+  function drawBuddy() {
+    if (!el.buddy) return;
+    const m = loadPet(player).cur;
+    const look = isEgg(m) ? null : lookOf(m);
+    el.buddy.innerHTML = isEgg(m) ? eggSVG(m) : monsterSVG(m, { look: { ...look, scale: 0.8 + ((look.scale - 0.62) * 0.2) / 0.38 } });
+    el.buddy.classList.toggle('egg', isEgg(m));
+    el.buddy.setAttribute('aria-label', isEgg(m) ? 'Your monster egg' : m.name || 'Your monster');
+  }
+  const buddyT = {};
+  function buddyDo(classes, ms = 900) {
+    if (!el.buddy) return;
+    for (const c of classes) { el.buddy.classList.remove(c); clearTimeout(buddyT[c]); }
+    void el.buddy.offsetWidth;
+    for (const c of classes) { el.buddy.classList.add(c); buddyT[c] = setTimeout(() => el.buddy?.classList.remove(c), ms); }
+  }
+  // A treat: a bite of what it eats flies over from the answer (a sparkle onto an egg). Hatching,
+  // a new size or a surprise waits in buddyNews for the moment after the answer.
+  let buddyNews = null;
+  function buddyTreat(fromEl) {
+    if (!el.buddy) return;
+    const r = treat(player);
+    store.saveSoon();
+    const m = loadPet(player).cur;
+    if (r.hatched) buddyNews = { m, lines: [BUDDY.hatched], who: player };
+    else if (r.grew) buddyNews = { m, lines: [growthLine(m, r.grew), extraLine(r.extra)].filter(Boolean), who: player };
+    else if (r.extra) buddyNews = { m, lines: [extraLine(r.extra)], who: player };
+    const foods = r.ate ? menuOf(r.ate).foods : null;
+    const bit = foods ? foods[Math.floor(Math.random() * foods.length)] : '✨';
+    const land = () => {
+      if (r.hatched || r.grew || r.extra) drawBuddy();
+      if (r.hatched) { sfx.crack(); buddyDo(['popin', 'happy'], 1200); }
+      else if (r.warmed) buddyDo(['wobble'], 700);
+      else { sfx.chomp(); buddyDo(r.grew ? ['growing', 'happy'] : ['chomp', 'happy'], r.grew ? 1000 : 800); }
+    };
+    if (!fromEl) { land(); return; }
+    const a = fromEl.getBoundingClientRect(), b = el.buddy.getBoundingClientRect();
+    const s = document.createElement('div');
+    s.className = 'flystar flybite';
+    s.textContent = bit;
+    s.style.left = a.left + a.width / 2 + 'px';
+    s.style.top = a.top + a.height / 2 + 'px';
+    document.body.appendChild(s);
+    requestAnimationFrame(() => { s.style.transform = `translate(${b.left + b.width / 2 - (a.left + a.width / 2)}px, ${b.top + b.height * 0.55 - (a.top + a.height / 2)}px) scale(.45)`; s.style.opacity = '0.4'; });
+    setTimeout(() => { s.remove(); land(); }, 650);
+  }
+  // A tap on the buddy: it giggles, and a note says how long until it grows.
+  el.buddy?.addEventListener('click', () => {
+    const m = loadPet(player).cur, st = stageOf(m), k = STAGES.findIndex((x) => x.id === st.id), next = STAGES[k + 1];
+    sfx.giggle();
+    buddyDo(isEgg(m) ? ['wobble'] : ['tickle', 'happy'], 800);
+    if (isEgg(m)) note(`🥚 ${HATCH - (m.warm || 0)} more right answer${HATCH - (m.warm || 0) === 1 ? '' : 's'} to hatch!`);
+    else if (next) note(`${m.name || 'Your monster'}: ${next.from - m.fed} more treat${next.from - m.fed === 1 ? '' : 's'} to grow!`);
+    else note(`${m.name || 'Your monster'} is all grown up! 🏰`);
+  });
+  // The big moment, after the answer: the monster up close, what happened said and shown. A tap goes
+  // on sooner; Home still works.
+  async function buddyMoment() {
+    const news = buddyNews;
+    buddyNews = null;
+    if (!news || exiting || !news.lines.length) return 'done';
+    if (window.__BA_TEST) (window.__BA_TEST.buddyLog ||= []).push(news.lines.join(' '));
+    stopSpeech();
+    const card = document.createElement('div');
+    card.className = 'buddy-moment';
+    card.innerHTML = `<div class="bm-in"><div class="bm-pet">${monsterSVG(news.m, { big: true })}</div>${news.lines.map((t) => `<p>${esc(t)}</p>`).join('')}</div>`;
+    el.play.appendChild(card);
+    sfx.win();
+    const c = centerIn($('.bm-pet', card), card);
+    burst(card, c.x, c.y, { n: 16, chars: ['✨', '⭐', '💖'], spread: 150 });
+    const said = speakParts(news.lines);
+    const how = await new Promise((r) => {
+      Promise.all([said.catch(() => {}), wait(2200)]).then(() => setTimeout(() => r('done'), 700));
+      setTimeout(() => r('done'), 12000); // in case the voice never finishes
+      card.addEventListener('click', () => r('done'), { once: true });
+      const arm = (x) => { if (x.type === 'exit') r('exit'); else resolvePick = arm; };
+      resolvePick = arm;
+    });
+    resolvePick = null;
+    stopSpeech();
+    card.classList.add('out');
+    setTimeout(() => card.remove(), 300);
+    return how;
+  }
+
   async function showWhy(item) {
     const right = item.units ? `<span class="why-units">${item.units.map((u) => `<span class="snd">${esc(u)}</span>`).join('')}</span>`
       : item.input === 'digits' ? `<span class="o-label m">${esc(Number(item.answerText).toLocaleString('en-US'))}</span>`
@@ -355,13 +448,15 @@ export async function runRound(root, { player, players = null, subject, game, pl
       if (sess.placement) {
         onQuestion(ms);
         flyStar(r.type === 'choice' ? optionEl(r.i) : el.spell);
+        buddyTreat(r.type === 'choice' ? optionEl(r.i) : el.spell);
         if (r.type === 'choice' && skin.handles(item)) await skin.neutral(r.i);
         else { sfx.soft(); await wait(300); skin.thinking?.(false, 'turn'); await moveAfterAnswer(); }
         return 'next';
       }
       if (correct) {
         sfx.good();
-        if (tries === 0) flyStar(r.type === 'choice' ? optionEl(r.i) : el.spell);
+        if (tries === 0) { flyStar(r.type === 'choice' ? optionEl(r.i) : el.spell); buddyTreat(r.type === 'choice' ? optionEl(r.i) : el.spell); }
+        else buddyDo(['happy'], 1200);
         if (Math.random() < 0.35 || tries > 0) speak(tries ? SECOND_TRY : PRAISE[Math.floor(Math.random() * PRAISE.length)]);
         if (tries) { // the second try: the answer lights up, without the game's turn (once a round, a note says why)
           skin.thinking?.(false, 'got');
@@ -386,6 +481,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
       }
       tries++;
       sfx.bad();
+      buddyDo(['hmm'], 900);
       const left = item.kind === 'choice' ? item.options.length - tries : 2; // a built answer (typed, tiles) gets a second try too
       if (r.type === 'choice') { if (skin.handles(item)) skin.markWrong(r.i); else { const c = optionEl(r.i); c?.classList.add('wrong'); if (c) c.disabled = true; } }
       else { el.spell.classList.add('shake'); setTimeout(() => el.spell.classList.remove('shake'), 500); spellState?.wrongShown?.(r.text); }
@@ -554,6 +650,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
       announce = i !== turn;
       turn = i;
       seat = seats[i]; sess = seat.sess; player = seat.player;
+      drawBuddy();
       el.turn.innerHTML = `<span class="av">${player.avatar}</span><b>${esc(player.name)}</b>`;
       el.turn.style.setProperty('--c', player.color);
       el.turn.classList.remove('pop'); void el.turn.offsetWidth; el.turn.classList.add('pop');
@@ -597,6 +694,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
     }
     const res = await playItem(item);
     if (res === 'exit') break;
+    if (buddyNews && (await buddyMoment()) === 'exit') { exiting = true; break; }
     const p = item.passage;
     if (p?.mode === 'read' && p.summary && !sess.retold && !sess.placement && player.grade >= 2 && sess.queue[0]?.passage?.id !== p.id) { sess.retold = true; await retell(p); }
     store.saveSoon();
