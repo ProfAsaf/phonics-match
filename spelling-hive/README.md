@@ -8,6 +8,7 @@ Spelling bee practice for 3rd and 4th graders, made to run as a home-screen app 
 - **Fix every miss on the spot.** The wrong letters light up, with a short reason, a funny memory trick and the spelling rule. Then she hides the word and spells it again from memory.
 - **Spaced review.** Each word moves up through boxes as she gets it right on different days. A miss sends it back, and tricky words come back more often.
 - **Learn the words first.** Before any test, she goes through every word at her own pace, as many at a sitting as she likes (with a break suggested every 10), picking up where she left off. She can skip a word: it moves to the end of the line and comes back after the others. For each word the voice says the word, spells it while each letter lights up, says it again and reads its funny memory trick (a silly picture or story that holds on to the hard letters: "An ARROW flies down a narrow hallway: N + ARROW"), then asks her to try. The plain spelling pattern ("How it works") stays on the card with its own button. She spells it with the word covered; a slip shows what went wrong and she tries again, and after two slips she copies it while looking. The home screen leads with this until all the words are learned, and with a bee date it shows each day's share, so everything is learned by the day before the bee. (Parent can switch this off.)
+- **Her own trick.** On a word's Learn card ("Make my trick"), its fix screen and its page in the word list, she can record, in her own voice, how she'll remember it (up to 30 seconds), hear it back and record it again. Then a "My trick" button plays it as a hint whenever the word is covered: while she spells it in Learn and in rounds. In a round it counts like the Hint button: right with it means the word comes back again soon. Not in the Bee challenge. The recordings stay on that device (in its IndexedDB, not in the backup or the sync), and resetting progress keeps them. Recording needs the microphone: the iPad asks the first time, and if it was refused, Settings → Safari → Microphone allows it. On a phone, the fix screen's "My trick" takes the place of "Hear it" ("Spell it to me" says the word too), so the screen still fits.
 - **Bee plan.** When the bee is a week away or less, rounds test the words she has learned, with no help, and any she misses come back in the next round. (With Learn first switched off, every word instead gets a quick check: she spells it cold and fixes it on the spot if needed, and words she knew come back once, for a final check before the bee.)
 - **Bee challenge**: a pretend spelling bee with three hearts. Use *Say* mode to match the real thing.
 
@@ -41,8 +42,8 @@ Kokoro garbles a short line said on its own ("lead" came out "eh-lee-duh", "D" a
 | `index.html` | the page and its styles |
 | `words.js` | the word list (`MY_LIST`: groups, order, bee date), a study line for each word: `word\|syllables\|part of speech\|meaning\|sentence\|trick\|tricky parts\|rule tags\|origin\|say`, and `TIP_SAY`, the tricks as the voice says them, and `FUN`, a funny trick for each of her words |
 | `rules.js` | spelling rules, strategies, homophones, syllable splitting |
-| `engine.js` | schedule, bee plan, error analysis, speech, saving |
-| `ui.js` | home screen, Learn the words, practice rounds, keyboard |
+| `engine.js` | schedule, bee plan, error analysis, speech, saving, her own recorded tricks |
+| `ui.js` | home screen, Learn the words, practice rounds, keyboard, recording her own trick |
 | `views.js` | bee challenge, progress, rules, parent settings |
 | `sw.js` | offline copy (bump `CACHE` when the file list changes) |
 | `audio/` | the recorded voice: `<key>.mp3` for each line, listed in `clips.json` |

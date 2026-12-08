@@ -9,6 +9,9 @@ const I = U.I = {
   book: svg('<path d="M4 5a2 2 0 0 1 2-2h6v17H6a2 2 0 0 0-2 2z"/><path d="M20 5a2 2 0 0 0-2-2h-6v17h6a2 2 0 0 1 2 2z"/>'),
   bulb: svg('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'),
   smile: svg('<circle cx="12" cy="12" r="9"/><path d="M8.3 14.2a4.6 4.6 0 0 0 7.4 0M9 9.6h.01M15 9.6h.01"/>'),
+  mic: svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>'),
+  play: svg('<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>'),
+  stop: svg('<rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/>'),
   close: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
   gear: svg('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>'),
   star: svg('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', true),
@@ -58,8 +61,72 @@ U.ruleChips = info => (info.tags || []).filter(t => RULES[t]).map(t => '<button 
 A.rule = b => { const r = RULES[b.dataset.r]; U.sheet("<h3>" + esc(r.name) + '</h3><p style="font-size:19px">' + esc(r.hook) + "</p>" + (r.more ? '<p class="muted">' + esc(r.more) + "</p>" : "") + '<div class="row mt"><button class="btn pri" data-act="closeSheet">Got it</button></div>'); };
 
 /* bottom sheet / dialog */
-U.sheet = function(html){ U.closeSheet(); const d = document.createElement("div"); d.className = "sheet"; d.innerHTML = '<div class="card pop" role="dialog" aria-modal="true">' + html + "</div>"; d.addEventListener("click", e => { if (e.target === d) U.closeSheet(); }); document.body.appendChild(d); U.sheetEl = d; d.addEventListener("click", onClick); };
-U.closeSheet = () => { if (U.sheetEl) { U.sheetEl.remove(); U.sheetEl = null; } };
+/* a tap outside closes it, unless it has the class hold (while she records). onClose: runs once when it closes. */
+U.sheet = function(html, onClose){ U.closeSheet(); const d = document.createElement("div"); d.className = "sheet"; d.innerHTML = '<div class="card pop" role="dialog" aria-modal="true">' + html + "</div>"; d.addEventListener("click", e => { if (e.target === d && !d.classList.contains("hold")) U.closeSheet(); }); document.body.appendChild(d); U.sheetEl = d; U.sheetClose = onClose || null; d.addEventListener("click", onClick); };
+U.closeSheet = () => { if (U.sheetEl) { U.sheetEl.remove(); U.sheetEl = null; const f = U.sheetClose; U.sheetClose = null; if (f) f(); } };
+
+/* HER OWN TRICK: she says how she'll remember a word, and plays it back any time as a hint (E.playMine).
+   U.mineTool is the button for it where the word is showing: it opens U.mineSheet, to record, hear it or record again. */
+U.mineTool = (w, act, more, short) => E.hasMine(w) || E.canRecord() ? '<button class="tool mine" id="mineT" data-act="' + act + '"' + (short ? ' data-short="1"' : "") + (more || "") + ">" + U.mineLabel(w, short) + "</button>" : "";
+U.mineLabel = (w, short) => E.hasMine(w) ? I.play + "My trick" : I.mic + (short ? "My trick" : "Make my trick");
+U.mineSheet = function(w, back){
+  const info = E.info(w);
+  let open = true, tick = null;
+  const close = () => { if (back) back(); else U.closeSheet(); };
+  const put = html => {
+    if (open && U.sheetEl && U.sheetEl.dataset.mine) U.sheetEl.firstChild.innerHTML = html;
+    else { U.sheet(html, () => { open = false; clearInterval(tick); E.recCancel(); E.hush(); }); U.sheetEl.dataset.mine = "1"; }
+  };
+  const draw = (state, msg) => {
+    if (!open) return;
+    clearInterval(tick);
+    const has = E.hasMine(w), can = E.canRecord();
+    const say = state === "rec" ? "Say how you'll remember it, then tap Stop."
+      : state === "wait" ? "Getting the microphone ready…"
+      : state === "del" ? "Delete your trick for this word?"
+      : has ? "Play it any time you need a hint." : "How will <b>you</b> remember it? Say it in your own words, like a silly story or the letters that trick you. Then play it any time you need a hint.";
+    const b = (act, cls, html) => '<button class="btn ' + cls + '" data-act="' + act + '">' + html + "</button>";
+    const row = s => '<div class="row mt" style="justify-content:center">' + s + "</div>";
+    put('<h3>My trick for <span class="word">' + esc(info.w) + "</span></h3>" +
+      (msg ? '<p class="minemsg">' + esc(msg) + "</p>" : "") + '<p class="muted">' + say + "</p>" +
+      (state === "rec" ? '<div class="recnow" aria-live="polite"><i></i><b id="recT">0:00</b></div>' + row(b("mStop", "dark turn", I.stop + "Stop"))
+        : state === "wait" ? row(b("mDone", "", "Cancel"))
+        : state === "del" ? row(b("mDelYes", "dark", "Delete it") + b("mDelNo", "", "Keep it"))
+        : row((has ? b("mPlay", "pri turn", I.play + "Play my trick") : "") + (can ? b("mRec", has ? "" : "dark turn", I.mic + (has ? "Record again" : "Record")) : "")) +
+          row((has ? b("mDel", "", "Delete") : "") + b("mDone", "", "Done"))));
+    U.sheetEl.classList.toggle("hold", state === "rec" || state === "wait");
+    const t = document.getElementById("mineT"); if (t) t.innerHTML = U.mineLabel(w, t.dataset.short);   // the button on the card behind
+    if (state === "rec") { const t0 = Date.now(); tick = setInterval(() => { const el = document.getElementById("recT"), s = Math.floor((Date.now() - t0) / 1000); if (el) el.textContent = "0:" + String(Math.min(s, 30)).padStart(2, "0"); }, 250); }
+  };
+  A.mPlay = () => E.playMine(w, ok => { if (!ok) draw("idle", "It didn't play. Try again."); });
+  A.mRec = async () => {
+    draw("wait");
+    try {
+      const on = await E.recStart({max: 30000, live: () => open, onstop: async (blob, ms) => {
+        if (!open) return;
+        if (!blob || ms < 800) { draw("idle", "That was very short. Tap Record, then say your trick."); return; }
+        try { await E.saveMine(w, blob, ms); } catch (e) { draw("idle", "It couldn't be saved on this device."); return; }
+        draw("idle", "Saved! Here it is."); E.playMine(w);
+      }});
+      if (on) draw("rec");
+    } catch (e) {
+      const n = e && e.name, framed = (() => { try { return window.top !== window.self; } catch (x) { return true; } })();
+      draw("idle", framed ? "Recording only works when the app is opened on its own, not inside another page."
+        : n === "NotAllowedError" ? "The microphone is turned off for this app. A grown-up can allow it in Settings (Safari, then Microphone), then try again."
+        : n === "NotFoundError" ? "No microphone was found." : "Recording doesn't work here.");
+    }
+  };
+  A.mStop = () => E.recStop();
+  A.mDel = () => { E.hush(); draw("del"); };
+  A.mDelYes = async () => { try { await E.delMine(w); draw("idle", "Deleted."); } catch (e) { draw("idle", "It couldn't be deleted."); } };
+  A.mDelNo = () => draw("idle");
+  A.mDone = close;
+  // clear the Learn card's lit letter and trick, since opening this stops the voice part-way
+  document.querySelectorAll("#tw .L.now").forEach(el => el.classList.remove("now"));
+  document.querySelectorAll(".trick.reading").forEach(el => el.classList.remove("reading"));
+  draw("idle");
+  if (E.hasMine(w)) E.playMine(w); else E.hush();
+};
 A.closeSheet = () => U.closeSheet();
 U.confirm = function(text, yes, onYes){ U.sheet('<p style="font-size:19px">' + esc(text) + '</p><div class="row mt"><button class="btn dark" data-act="cYes">' + esc(yes) + '</button><button class="btn" data-act="closeSheet">Cancel</button></div>'); A.cYes = () => { U.closeSheet(); onYes(); }; };
 
@@ -84,7 +151,7 @@ U.views.home = function(){
   const shaky = S.list.filter(w => { const p = E.p(w); return p && p.n && p.b <= 1; }).length;
   const plan = !cram ? "" : '<div class="plan"><b>' + (d === 0 ? "Bee day! Practice the shaky words, then relax." : "Bee plan: " + d + " day" + (d === 1 ? "" : "s") + " to go") + "</b><ol>" +
     (teach
-      ? "<li" + (tl ? "" : ' class="done"') + ">Learn every word: she hears it spelled and hears a funny trick for it, then spells it herself. She does as many as she likes, can skip a word for later, and can stop any time." +
+      ? "<li" + (tl ? "" : ' class="done"') + ">Learn every word: she hears it spelled and hears a funny trick for it, then spells it herself." + (E.canRecord() ? " She can record her own trick too, and play it later as a hint." : "") + " She does as many as she likes, can skip a word for later, and can stop any time." +
         (tl && pace ? " <b>Today: " + (pace.left ? pace.left + " words</b> (a short break every " + E.SET + " or so helps)." : "done!</b> More is fine if she's keen.") : "") + "</li>" +
         "<li>Then rounds: she spells each word with no help, " + E.round() + " at a time. Do rounds until it says all caught up. Missed words come back in the next round.</li>"
       : "<li" + (pc.unchecked ? "" : ' class="done"') + ">Check every word, " + E.round() + " at a time (about " + Math.ceil(S.list.length / E.round()) + " rounds). A word she spells right is done until one final check.</li>" +
@@ -246,13 +313,13 @@ function teachCard(w, typed){
     (info.homos.length ? '<p class="center small mt">Sounds like: <b>' + esc(info.homos.join(", ")) + "</b>. The meaning tells you which one.</p>" : "") +
     '<div class="tools mt"><button class="tool" data-act="kAll">' + I.speaker + 'Hear it all</button><button class="tool" data-act="kSpell">' + I.abc + "Spell it</button>" +
     (info.fun ? '<button class="tool" data-act="kFun">' + I.smile + "Funny trick</button>" : "") +
-    (info.tip ? '<button class="tool" data-act="kTip">' + I.bulb + (info.fun ? "How it works" : "Trick") + "</button>" : "") + "</div>" +
+    (info.tip ? '<button class="tool" data-act="kTip">' + I.bulb + (info.fun ? "How it works" : "Trick") + "</button>" : "") + U.mineTool(w, "kMake") + "</div>" +
     '<div class="row mt" style="justify-content:center"><button class="btn dark turn" id="kGo" data-act="kGo">' + (miss ? "Try again" : "My turn!") + "</button>" +
     (X.kind === "teach" ? '<button class="btn" data-act="kSkip">Skip</button>' : "") + "</div></div>");
   const ready = () => { const b = document.getElementById("kGo"); if (b) b.classList.add("ready"); };
   A.kAll = () => teachTalk(info, "spell fun turn", ready); A.kSpell = () => teachTalk(info, "spell");
   A.kFun = () => teachTalk(info, "fun"); A.kTip = () => teachTalk(info, "tip");
-  A.kGo = () => { E.hush(); teachTry(w); }; A.kSkip = () => skipWord(w);
+  A.kGo = () => { E.hush(); teachTry(w); }; A.kSkip = () => skipWord(w); A.kMake = () => U.mineSheet(w);
   U.enterAct = A.kGo;
   // a first slip hears the funny trick again, since it holds the hard part; a second just hears the spelling
   if (S.settings.autoSay) teachTalk(info, !miss ? "spell fun turn" : it.tries > 1 ? "spell" : "spell fun", ready); else ready();
@@ -261,8 +328,9 @@ function teachTry(w){
   const info = E.info(w), it = X.q[X.i], mode = S.settings.answer, copy = it.tries >= 2;
   const top = copy ? '<p class="center muted">Copy it while you look at it.</p><div class="big-word word">' + U.wordHTML(info.w, info.hard) + "</div>"
     : '<div class="cover">' + (mode === "type" ? "Covered! Spell it from memory." : mode === "paper" ? "Covered! Write it on paper." : "Covered! Spell it out loud.") + "</div>";
-  const hear = '<div class="tools mt"><button class="tool" data-act="kSay">' + I.speaker + "Hear it</button>" + (X.kind === "teach" ? '<button class="tool" data-act="kSkip">Skip</button>' : "") + "</div>";
-  A.kSay = () => E.sayWord(info.w); A.kSkip = () => skipWord(w);
+  const hear = '<div class="tools mt"><button class="tool" data-act="kSay">' + I.speaker + "Hear it</button>" + (E.hasMine(w) ? '<button class="tool mine" data-act="kMine">' + I.play + "My trick</button>" : "") +
+    (X.kind === "teach" ? '<button class="tool" data-act="kSkip">Skip</button>' : "") + "</div>";
+  A.kSay = () => E.sayWord(info.w); A.kSkip = () => skipWord(w); A.kMine = () => E.playMine(w);
   if (mode === "type") {
     frame('<div class="card center">' + top + hear + "</div>" + U.ansHTML(), true);
     U.startTyping(v => { if (v.toLowerCase() === info.w.toLowerCase()) teachDone(w); else { E.beep("bad"); it.tries++; teachCard(w, v); } });
@@ -308,11 +376,12 @@ function skipWord(w){
 function testCard(w){
   const info = E.info(w), mode = S.settings.answer, it = X.q[X.i];
   const first = !X.seen.has(E.key(w)); X.seen.add(E.key(w));
-  let hint = 0;
+  let hint = 0, mine = 0;   // mine: she played her own trick
   const say = () => E.say([E.lines.word(info), info.sent]);
   const body = '<div class="card"><p class="center muted small">' + (it.check ? "Quick check · " : "") + (it.re ? "This one came back. You can do it!" : mode === "type" ? "Listen, then spell the word" : mode === "paper" ? "Listen, then write the word on paper" : "Listen, then spell the word out loud") + "</p>" +
     '<div class="tools"><button class="tool big" data-act="tSay">' + I.speaker + "Hear the word</button></div>" +
-    '<div class="tools mt"><button class="tool" data-act="tSent">' + I.bubble + 'Sentence</button><button class="tool" data-act="tDef">' + I.book + 'Meaning</button><button class="tool" data-act="tHint">' + I.bulb + 'Hint</button></div><div id="clue"></div></div>' +
+    '<div class="tools mt"><button class="tool" data-act="tSent">' + I.bubble + 'Sentence</button><button class="tool" data-act="tDef">' + I.book + 'Meaning</button><button class="tool" data-act="tHint">' + I.bulb + 'Hint</button>' +
+    (E.hasMine(w) ? '<button class="tool mine" data-act="tMine">' + I.play + "My trick</button>" : "") + '</div><div id="clue"></div></div>' +
     (mode === "type" ? U.ansHTML() : '<div class="row mt" style="justify-content:center"><button class="btn dark" data-act="tReveal" style="min-height:64px;font-size:21px;padding:10px 28px">' + (mode === "paper" ? "I wrote it. Check!" : "I said it. Check!") + "</button></div>");
   frame(body, mode === "type");
   const clue = html => { document.getElementById("clue").innerHTML = html; };
@@ -320,14 +389,16 @@ function testCard(w){
   A.tSent = () => { E.saySentence(info); const b = U.blankSentence(info); clue(b ? '<p class="clue">' + b + "</p>" : '<p class="clue muted">Listen to the sentence.</p>'); };
   A.tDef = () => { const t = info.def ? (info.pos ? info.pos + ": " : "") + info.def : "No meaning saved for this word yet."; E.say(info.def ? E.lines.meaning(info) : E.lines.word(info)); clue('<p class="clue">' + esc(t) + "</p>"); };
   A.tHint = () => { hint++; const n = info.w.length; clue('<p class="clue">' + (hint === 1 ? "It has <b>" + n + " letters</b>" + (info.syl.includes("·") ? " and <b>" + info.syl.split("·").length + " syllables</b>" : "") + "." : 'It starts with <b class="word">' + esc(info.w.slice(0, hint === 2 ? 1 : 2)) + "</b>…") + "</p>"); };
+  A.tMine = () => { mine = 1; clue('<p class="clue muted">Listen to your own trick.</p>'); E.playMine(w, ok => { if (!ok) clue('<p class="clue muted">Your trick did not play. Tap it again.</p>'); }); };
   const done = (ok, typed) => {
-    const p0 = E.p(w), wasB = p0 ? p0.b : 0;
-    if (hint && ok) { E.record(w, true, typed, false, mode); if (first) { const p = E.ensure(w); if (!p.b) p.b = 1; p.due = E.cram() ? E.today() : E.addDays(E.today(), 1); E.save(); } }
+    if (mine) E.hush();   // she has answered: her trick needn't keep playing
+    const p0 = E.p(w), wasB = p0 ? p0.b : 0, helped = hint || mine;
+    if (helped && ok) { E.record(w, true, typed, false, mode); if (first) { const p = E.ensure(w); if (!p.b) p.b = 1; p.due = E.cram() ? E.today() : E.addDays(E.today(), 1); E.save(); } }
     else E.record(w, ok, typed, first, mode);
-    if (first) { X.first++; if (ok && !hint) X.firstOk++; }
+    if (first) { X.first++; if (ok && !helped) X.firstOk++; }
     if (!ok) { X.missed.add(info.w); const c = X.extra[w] = (X.extra[w] || 0) + 1; if (c <= 2) X.q.splice(Math.min(X.q.length, X.i + 4), 0, {w, k: "test", re: true}); }
     const p = E.p(w); if (ok && p.b >= 5 && wasB < 5) X.mastered.push(info.w);
-    const knew = !!(ok && !hint && first && it.check && p.ck); if (knew) X.knew = (X.knew || 0) + 1;
+    const knew = !!(ok && !helped && first && it.check && p.ck); if (knew) X.knew = (X.knew || 0) + 1;
     feedback(w, ok, typed, ok && p.b >= 5 && wasB < 5, knew);
   };
   if (mode === "type") U.startTyping(v => done(v.toLowerCase() === info.w.toLowerCase(), v));
@@ -357,16 +428,17 @@ function feedback(w, ok, typed, mastered, knew){
 }
 function showFix(w, typed, tries){
   const info = E.info(w), d = typed ? E.diff(info.w, typed) : {bad: []};
+  const mineT = U.mineTool(w, "fMine", "", true);   // on a phone it takes the place of Hear it (wideonly), so the tools stay on one row
   frame('<div class="card"><p class="verdict bad">' + (tries ? "Still a little off. Look again." : "Almost! Let's fix it.") + "</p>" +
     (typed ? '<p class="wrote">You wrote <s>' + esc(typed) + "</s></p>" : "") +
     '<div class="big-word word" id="tw">' + U.wordHTML(info.w, info.hard, d.bad, true) + '</div>' + U.syl(info) + "" +
     (typed ? '<p class="why">' + esc(E.explain(info.w, typed)) + "</p>" : "") +
     U.tricks(info, true, true) +
     '<div class="rulechips">' + U.ruleChips(info) + "</div>" +
-    '<div class="tools mt"><button class="tool" data-act="fSay">' + I.speaker + 'Hear it</button><button class="tool" data-act="fSpell">' + I.abc + "Spell it to me</button></div>" +
+    '<div class="tools mt"><button class="tool' + (mineT ? " wideonly" : "") + '" data-act="fSay">' + I.speaker + 'Hear it</button><button class="tool" data-act="fSpell">' + I.abc + "Spell it to me</button>" + mineT + "</div>" +
     '<p class="center small muted mt">Say the colored letters out loud. Then hide the word and spell it from memory.</p>' +
     '<div class="row" style="justify-content:center"><button class="btn dark" data-act="fHide" style="min-height:56px">Hide it and try again</button></div></div>');
-  A.fSay = () => E.sayWord(info.w); A.fSpell = () => teachTalk(info, "spell");
+  A.fSay = () => E.sayWord(info.w); A.fSpell = () => teachTalk(info, "spell"); A.fMine = () => U.mineSheet(w);
   A.fHide = () => fixWrite(w, tries);
   U.enterAct = A.fHide;
   teachTalk(info, tries ? "spell" : "spell fun");   // the first miss hears the funny trick too

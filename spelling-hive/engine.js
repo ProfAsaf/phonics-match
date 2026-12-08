@@ -282,18 +282,22 @@ E.unlockAudio = () => {
     else if (!synth.pending) try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; u.onstart = u.onend = () => { E.speechOk = true; }; synth.speak(u); } catch (e) {}
   }
 };
-function playClip(text, my){
+/* play one sound file on the shared player; resolves false if it can't play. max (ms) is a safety net. */
+function playSrc(src, my, rate, max){
   return new Promise(resolve => {
     let done = false;
     const finish = ok => { if (done) return; done = true; player.onended = player.onerror = null; clearTimeout(t); if (cutPlaying === cut) cutPlaying = null; resolve(ok); };
     const cut = () => finish(true); cutPlaying = cut;
-    const t = setTimeout(() => finish(true), 4000 + E.normalize(text).length * 140);   // a safety net
+    const t = setTimeout(() => finish(true), max);
     player.onended = () => finish(true); player.onerror = () => finish(false);
-    player.src = "audio/" + E.clipKey(text) + ".mp3";
-    player.playbackRate = Math.max(0.7, Math.min(1.3, (S.settings.rate || 0.85) / 0.85));
+    player.src = src;
+    player.playbackRate = rate;
     const p = player.play(); if (p) p.then(() => { E.audioOk = true; }, () => finish(false));
     if (my !== seq) finish(true);
   });
+}
+function playClip(text, my){
+  return playSrc("audio/" + E.clipKey(text) + ".mp3", my, Math.max(0.7, Math.min(1.3, (S.settings.rate || 0.85) / 0.85)), 4000 + E.normalize(text).length * 140);
 }
 function device(text, rate, my, wasBusy, onend){
   if (!E.hasSpeech || !text) { onend(); return; }
@@ -352,6 +356,90 @@ E.sayWord = w => E.say(E.lines.word(E.info(w)));
 E.saySentence = info => E.say(E.lines.sentence(info));
 E.spellOut = (w, rate) => E.say(E.lines.letters(w), {rate: rate || Math.max(0.6, S.settings.rate - 0.15), gap: 150, sep: ", ", device: window.letterNames(w).split(", ")});
 E.sayChunks = info => E.say(E.lines.chunks(info), {rate: Math.max(0.6, S.settings.rate - 0.2)});
+
+/* ---------- HER OWN TRICKS: she records, in her own voice, how she'll remember a word ----------
+   They stay on this device (IndexedDB "spelling-hive-mine"), apart from her progress: not synced, not in a backup,
+   and "Erase progress" leaves them alone. Each is {buf: ArrayBuffer, type, ms, t}, under the word's key
+   (an ArrayBuffer, not a Blob: older Safari couldn't keep Blobs in IndexedDB). */
+const MINE_DB = "spelling-hive-mine", MINE = "tricks";
+let mineDb = null, mine = new Set();
+function mineOpen(){
+  if (!mineDb) {
+    mineDb = new Promise((res, rej) => {
+      const r = indexedDB.open(MINE_DB, 1);
+      r.onupgradeneeded = () => r.result.createObjectStore(MINE);
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error("blocked"));
+    });
+    mineDb.catch(() => { mineDb = null; });
+  }
+  return mineDb;
+}
+function mineDo(mode, f){
+  return mineOpen().then(db => new Promise((res, rej) => {
+    const tx = db.transaction(MINE, mode), req = f(tx.objectStore(MINE));
+    tx.oncomplete = () => res(req && req.result); tx.onerror = tx.onabort = () => rej(tx.error || new Error("failed"));
+  }));
+}
+E.loadMine = async () => { try { mine = new Set(await mineDo("readonly", st => st.getAllKeys())); } catch (e) { mine = new Set(); } return mine.size; };
+E.hasMine = w => mine.has(E.key(w));
+E.mineCount = () => mine.size;
+E.saveMine = async (w, blob, ms) => {
+  const buf = await (blob.arrayBuffer ? blob.arrayBuffer() : new Response(blob).arrayBuffer());
+  await mineDo("readwrite", st => st.put({buf, type: blob.type || "", ms, t: Date.now()}, E.key(w)));
+  mine.add(E.key(w));
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}   // ask the browser to keep them
+};
+E.delMine = async w => { await mineDo("readwrite", st => st.delete(E.key(w))); mine.delete(E.key(w)); };
+/* play her trick for w; onend(ok) once it's done (not if something else starts talking first) */
+E.playMine = async (w, onend) => {
+  E.hush();
+  const my = seq;
+  let r = null; try { r = await mineDo("readonly", st => st.get(E.key(w))); } catch (e) {}
+  if (my !== seq) return;
+  if (!r || !r.buf || !player) { if (onend) onend(false); return; }
+  const url = URL.createObjectURL(new Blob([r.buf], {type: r.type}));
+  const ok = await playSrc(url, my, 1, (r.ms || 30000) + 5000);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  if (my === seq && onend) onend(ok);
+};
+/* recording: E.recStart({max, live, onstop(blob, ms)}) asks for the microphone (and throws if it can't have it); it
+   gives up quietly if live() turns false while the device asks. E.recStop() ends it and keeps it (onstop gets it);
+   E.recCancel() ends it and drops it. The microphone is let go of as soon as it ends, so sound plays normally again. */
+E.canRecord = () => {
+  try {
+    const fp = document.featurePolicy;   // Chrome says when a page (like one shown inside another site) may not use the microphone
+    return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder && window.indexedDB) && !(fp && fp.allowsFeature && !fp.allowsFeature("microphone"));
+  } catch (e) { return false; }
+};
+let rec = null;
+E.recording = () => !!rec;
+function recEnd(me){
+  clearTimeout(me.timer);
+  me.stream.getTracks().forEach(t => t.stop());
+  try { if (navigator.audioSession) navigator.audioSession.type = "auto"; } catch (e) {}   // iOS: back to normal playback
+  if (rec === me) rec = null;
+}
+E.recStart = async o => {
+  E.hush(); E.recCancel();
+  const stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true}});
+  if (o.live && !o.live()) { stream.getTracks().forEach(t => t.stop()); return false; }
+  const type = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t));
+  let mr;
+  try { mr = new MediaRecorder(stream, type ? {mimeType: type} : undefined); } catch (e) { stream.getTracks().forEach(t => t.stop()); throw e; }
+  const chunks = [], me = {mr, stream, t0: Date.now(), drop: false};
+  mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  mr.onstop = () => {
+    recEnd(me);
+    if (!me.drop && o.onstop) o.onstop(chunks.length ? new Blob(chunks, {type: mr.mimeType || type || chunks[0].type || ""}) : null, Date.now() - me.t0);
+  };
+  mr.onerror = () => E.recStop();
+  rec = me;
+  me.timer = setTimeout(E.recStop, o.max || 30000);
+  mr.start();
+  return true;
+};
+E.recStop = () => { const me = rec; if (!me) return; try { if (me.mr.state !== "inactive") me.mr.stop(); else recEnd(me); } catch (e) { recEnd(me); } };
+E.recCancel = () => { if (rec) { rec.drop = true; E.recStop(); } };
 
 /* ---------- sound effects ---------- */
 let ac = null;

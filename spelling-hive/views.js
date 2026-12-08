@@ -128,7 +128,7 @@ function wordSheet(k){
   U.sheet('<div class="row between"><span class="muted small">' + esc(E.LEVELS[p.b] || "New") + (E.tricky(w) ? " · tricky" : "") + '</span><button class="iconbtn" data-act="closeSheet" aria-label="Close">' + I.close + "</button></div>" +
     '<div class="big-word word" style="font-size:clamp(40px,8vw,64px)">' + U.wordHTML(info.w, info.hard, hot) + '</div>' + U.syl(info) + "" +
     '<div class="tools mt"><button class="tool" data-act="sSay" data-w="' + esc(k) + '">' + I.speaker + 'Hear it</button><button class="tool" data-act="sSpell" data-w="' + esc(k) + '">' + I.abc + "Spell it</button>" +
-      (info.fun ? '<button class="tool" data-act="sFun" data-w="' + esc(k) + '">' + I.smile + "Funny trick</button>" : "") + "</div>" +
+      (info.fun ? '<button class="tool" data-act="sFun" data-w="' + esc(k) + '">' + I.smile + "Funny trick</button>" : "") + U.mineTool(w, "sMine", ' data-w="' + esc(k) + '"') + "</div>" +
     (info.def ? '<p class="clue"><b>' + esc(info.pos || "") + "</b> " + esc(info.def) + "</p>" : "") + (info.sent ? '<p class="center muted">' + esc(info.sent) + "</p>" : "") +
     U.tricks(info) + '<div class="rulechips">' + U.ruleChips(info) + "</div>" +
     (hot.length ? '<p class="small center mt">Red letters are where she has slipped before.</p>' : "") +
@@ -139,6 +139,7 @@ function wordSheet(k){
 A.sSay = b => E.sayWord(E.info(b.dataset.w).w);
 A.sSpell = b => E.spellOut(E.info(b.dataset.w).w);
 A.sFun = b => E.say(E.lines.fun(E.info(b.dataset.w)));
+A.sMine = b => { const k = b.dataset.w; U.mineSheet(S.list.find(x => E.key(x) === k) || k, () => wordSheet(k)); };
 A.sPractice = b => { const w = S.list.find(x => E.key(x) === b.dataset.w) || b.dataset.w; U.closeSheet(); U.startSession("custom", [w], "One word"); };
 A.resetWord = b => { const k = b.dataset.w; U.confirm("Reset the progress for \"" + k + "\"? It will start over as a new word.", "Reset word", () => { delete S.prog[k]; E.save(); U.go(U.view, U.arg); }); };
 A.editWord = b => {
@@ -200,7 +201,7 @@ U.views.parent = function(){
     "<li><b>Exact feedback, no wrong spellings to stare at.</b> She sees the correct word with the slipped letters marked. The app never shows lists of misspellings to choose from, since seeing wrong spellings can make spelling worse (Brown, 1988).</li>" +
     "<li><b>Spelling voice, syllables, patterns and memory tricks.</b> Saying words as spelled (Wed-nes-day) helps children remember silent and unclear letters (Drake &amp; Ehri, 1984); explicit patterns and word parts also help.</li>" +
     "<li><b>Mastered</b> means spelled right on the first try on about five separate days with growing gaps. <b>Tricky</b> means missed after being learned, under 70% right, or starred.</li></ul></div>" +
-    '<div class="panel"><h3>Backup</h3><p class="small">' + esc(E.sync.note) + (E.sync.state === "cloud" ? ". Progress syncs between devices signed in to your Claude account." : ". Progress stays on this device.") + ' You can also keep a copy.</p><div class="row"><button class="btn" data-act="copyBk">Copy backup</button><button class="btn" data-act="restoreBk">Restore from a backup</button><button class="btn" data-act="resetAll" style="color:var(--bad)">Reset all progress</button></div></div></main>';
+    '<div class="panel"><h3>Backup</h3><p class="small">' + esc(E.sync.note) + (E.sync.state === "cloud" ? ". Progress syncs between devices signed in to your Claude account." : ". Progress stays on this device.") + ' You can also keep a copy.' + (E.mineCount() === 1 ? " Her recorded trick stays on this device only. It isn't in the backup, and resetting progress keeps it." : E.mineCount() ? " Her " + E.mineCount() + " recorded tricks stay on this device only. They aren't in the backup, and resetting progress keeps them." : "") + '</p><div class="row"><button class="btn" data-act="copyBk">Copy backup</button><button class="btn" data-act="restoreBk">Restore from a backup</button><button class="btn" data-act="resetAll" style="color:var(--bad)">Reset all progress</button></div></div></main>';
   const save = () => {
     st.name = document.getElementById("pName").value.trim().slice(0, 24); st.beeDate = document.getElementById("pBee").value;
     st.newPerDay = +document.getElementById("pNew").value; st.sessionSize = +document.getElementById("pSize").value; st.kb = document.getElementById("pKb").value;
@@ -232,6 +233,7 @@ E.loadLocal();
 E.seedKnown();
 U.go("home");
 E.loadClips().then(() => { if (U.view === "parent") U.go("parent"); });
+E.loadMine();   // which words have her own recorded trick
 E.onSync = () => { document.querySelectorAll(".sync").forEach(el => { el.className = "sync " + E.sync.state; el.lastChild.textContent = E.sync.note; }); };
 E.connect(() => { if (["home", "progress", "rules"].includes(U.view)) U.go(U.view, U.arg); });
 if (window.claude && window.claude.use) window.claude.use("sample").then(s => { U.hasSample = !!s; if (U.view === "parent") U.go("parent"); }).catch(() => {});
