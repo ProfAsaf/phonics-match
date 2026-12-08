@@ -1,0 +1,56 @@
+// Three-way merge of two edited copies of one saved record (a child's games on two devices that
+// hadn't synced, say an iPad played offline in the car), given the copy both started from. Family
+// sync (sync.js) uses it when both sides changed the same record. What only one side changed is
+// taken as it is. Where both changed:
+//   objects: key by key (a key one side removed, unchanged on the other, stays removed);
+//   lists: put together, each item once (items one side removed stay removed; items with a time t
+//     in time order), so both devices' answers, stickers and prizes are kept;
+//   whole numbers both sides raised: both raises count (stars, questions answered), even when both
+//     raised them by the same amount, except levels and bests, which take the higher;
+//   times (ms since 1970): the later;
+//   anything else, and a few values taken whole (a child's secret code, their settings, school
+//   scores): the side changed last.
+// No DOM here.
+const WHOLE = new Set(['code', 'settings', 'school']);
+const HIGHEST = new Set(['leg', 'lap', 'stage', 'level', 'lvl', 'box', 'grade', 'size', 'unlocked', 'best', 'scoreBest', 'record', 'streak', 'max', 'hi', 'rev', 'version', 'shown']);
+const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const key = (v) => JSON.stringify(v);
+const same = (a, b) => a === b || key(a) === key(b);
+
+export function merge3(base, mine, theirs, mineNewer = true, name = '') {
+  // the same on both sides: that's it, unless it's a count both raised from the same start (10 stars
+  // on each device is 20), or holds one (looked at key by key). Something both added that wasn't
+  // there before (the same defaults, say) counts once.
+  if (same(mine, theirs) && !(isObj(mine) && isObj(base)) && !(typeof mine === 'number' && typeof base === 'number')) return mine;
+  if (base !== undefined && same(mine, base)) return theirs;
+  if (base !== undefined && same(theirs, base)) return mine;
+  const newer = mineNewer ? mine : theirs;
+  if (WHOLE.has(name)) return newer;
+  if (isObj(mine) && isObj(theirs)) {
+    const b = isObj(base) ? base : {};
+    const out = {};
+    for (const k of new Set([...Object.keys(mine), ...Object.keys(theirs)])) {
+      const inM = k in mine, inT = k in theirs;
+      if (inM && inT) out[k] = merge3(b[k], mine[k], theirs[k], mineNewer, k);
+      else if (inM) { if (!(k in b) || !same(b[k], mine[k])) out[k] = mine[k]; }
+      else if (!(k in b) || !same(b[k], theirs[k])) out[k] = theirs[k];
+    }
+    return out;
+  }
+  if (Array.isArray(mine) && Array.isArray(theirs)) {
+    const b = new Set((Array.isArray(base) ? base : []).map(key));
+    const m = new Set(mine.map(key)), t = new Set(theirs.map(key));
+    const out = mine.filter((x) => { const k = key(x); return !(b.has(k) && !t.has(k)); }); // theirs removed it
+    for (const x of theirs) { const k = key(x); if (!m.has(k) && !b.has(k)) out.push(x); } // theirs added it
+    if (out.length && out.every((x) => isObj(x) && typeof x.t === 'number')) out.sort((x, y) => x.t - y.t);
+    return out;
+  }
+  if (typeof mine === 'number' && typeof theirs === 'number') {
+    if (mine > 1e11 || theirs > 1e11) return Math.max(mine, theirs); // a time
+    if (HIGHEST.has(name)) return Math.max(mine, theirs);
+    const b = typeof base === 'number' ? base : 0;
+    if (Number.isInteger(mine) && Number.isInteger(theirs) && Number.isInteger(b) && mine >= b && theirs >= b) return mine + theirs - b; // a count
+    return newer;
+  }
+  return newer;
+}

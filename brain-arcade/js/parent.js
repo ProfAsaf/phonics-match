@@ -21,6 +21,8 @@ import { GAMES } from './games.js';
 import { scoresShown } from './scores.js';
 import { nextMilestone, loadMs } from './milestones.js';
 import { BOOK_STARS } from './family.js';
+import { hasCode, codeText } from './signin.js';
+import { sync } from './family-sync.js';
 
 const AVATARS = ['🦊', '🐼', '🐯', '🦁', '🐸', '🐵', '🐨', '🐧', '🦄', '🐙', '🦖', '🐶', '🐱', '🐰', '🐻', '🐲'];
 const COLORS = ['#ff6b6b', '#ffa94d', '#f7c531', '#51cf66', '#4dabf7', '#9775fa', '#f783ac', '#20c997'];
@@ -34,6 +36,7 @@ export function openParent(r, opts = {}) {
   music.stop(); // quiet in the grown-up area (and its reading checks)
   if (opts.startWith === 'add') return editPlayer(null);
   if (opts.startWith === 'setup') return setupCodeScreen(() => { store.save(); onClose?.(); });
+  if (opts.startWith === 'sync') return syncScreen(() => { store.save(); onClose?.(); });
   parentHome();
 }
 
@@ -64,6 +67,7 @@ function parentHome() {
       <button class="btn fluency">📖 Read-aloud check</button>
       <button class="btn settings">⚙️ Settings</button>
       <button class="btn backup">💾 Backup</button>
+      ${sync.configured() ? '<button class="btn famsync">☁️ Family sync</button>' : ''}
     </div>
     <p class="fine">Levels use a grade scale like IXL's diagnostic: 270 means "ready for late-2nd-grade skills". They are estimates from the questions answered here, not a standardized test; the band on each bar shows how sure the estimate is. From kindergarten up, each child also sees their own numbers on their 🌱 My growth page (Edit player can turn that off).</p>`, { back: () => { store.save(); onClose?.(); } });
   $$('.p-kid', body).forEach((b) => b.addEventListener('click', () => report(store.player(b.dataset.id))));
@@ -72,6 +76,7 @@ function parentHome() {
   $('.fluency', body).addEventListener('click', () => fluencyStart());
   $('.settings', body).addEventListener('click', settingsScreen);
   $('.backup', body).addEventListener('click', backupScreen);
+  $('.famsync', body)?.addEventListener('click', () => syncScreen(parentHome));
 }
 
 // ---------------------------------------------------------------- report
@@ -374,6 +379,11 @@ function editPlayer(player) {
         <option value="auto" ${p.settings.readAloud === 'auto' ? 'selected' : ''}>Automatic (until they read well)</option>
         <option value="always" ${p.settings.readAloud === 'always' ? 'selected' : ''}>Always</option>
         <option value="tap" ${p.settings.readAloud === 'tap' ? 'selected' : ''}>Only when they tap 🔊</option></select></label>
+      <label>🔒 Secret picture code <select name="code">
+        <option value="auto" ${!['on', 'off'].includes(p.settings.code) ? 'selected' : ''}>Automatic (from Kindergarten: they make up 3 pictures the first time, then tap them to play)</option>
+        <option value="on" ${p.settings.code === 'on' ? 'selected' : ''}>On at any grade</option>
+        <option value="off" ${p.settings.code === 'off' ? 'selected' : ''}>Off: one tap on their picture</option></select></label>
+      ${isNew ? '' : hasCode(p) ? `<p class="code-have">Their code: <b>${codeText(p)}</b> <button type="button" class="btn small code-new">Make a new one</button></p>` : '<p class="muted small code-have">No code yet: they make one up the next time they tap their picture.</p>'}
       <label>📖 Read to me on the home screen <select name="readToMe">
         <option value="auto" ${!['on', 'off'].includes(p.settings.readToMe) ? 'selected' : ''}>Automatic (Kindergarten to 2nd grade)</option>
         <option value="on" ${p.settings.readToMe === 'on' ? 'selected' : ''}>On</option>
@@ -426,6 +436,12 @@ function editPlayer(player) {
   $$('.av-pick', f).forEach((b) => b.addEventListener('click', () => { $$('.av-pick', f).forEach((x) => x.classList.remove('on')); b.classList.add('on'); }));
   $$('.col-pick', f).forEach((b) => b.addEventListener('click', () => { $$('.col-pick', f).forEach((x) => x.classList.remove('on')); b.classList.add('on'); }));
   $$('.st-chip', f).forEach((b) => b.addEventListener('click', () => { const on = b.classList.contains('on'); $$(`.st-chip[data-m="${b.dataset.m}"]`, f).forEach((x) => x.classList.remove('on')); if (!on) b.classList.add('on'); }));
+  $('.code-new', f)?.addEventListener('click', () => {
+    player.code = null;
+    player.codeLater = null;
+    store.save();
+    $('.code-have', f).outerHTML = '<p class="muted small code-have">They will make up a new code the next time they tap their picture.</p>';
+  });
   $('.restart', f)?.addEventListener('click', async () => {
     if (!(await confirmBox(`Start ${p.name} over? This erases their answers, levels, history, stars, stickers and chess games. School scores and settings stay.`, { ok: 'Start over', danger: true }))) return;
     for (const k of ['subjects', 'skills', 'history', 'log', 'days', 'seen', 'fluency', 'readAloud', 'lastSubject', 'greeted', 'chess', 'taught', 'review', 'reviewDone', 'speed', 'fast', 'scoreBest']) delete player[k];
@@ -454,7 +470,7 @@ function editPlayer(player) {
       name, grade: +fd.get('grade'), avatar: $('.av-pick.on', f)?.dataset.a || p.avatar, color: $('.col-pick.on', f)?.dataset.c || p.color,
       school: { ...(anyIxl ? { ixl: ixlNew } : {}), ...(anyDib ? { dibels: dibNew } : {}) },
     };
-    const settings = { ...p.settings, subjectMode: fd.get('subjectMode'), readAloud: fd.get('readAloud'), readToMe: fd.get('readToMe') || 'auto', readToMeAsk: fd.get('readToMeAsk') || 'on', sessionRounds: fd.get('sessionRounds') || 'auto', typeAnswers: fd.get('typeAnswers') || 'auto', teach: fd.get('teach') || 'on', speed: fd.get('speed') || 'auto', showScores: fd.get('showScores') || 'auto', chessMode: fd.get('chessMode') || 'auto', team: !!fd.get('team') };
+    const settings = { ...p.settings, subjectMode: fd.get('subjectMode'), readAloud: fd.get('readAloud'), code: fd.get('code') || 'auto', readToMe: fd.get('readToMe') || 'auto', readToMeAsk: fd.get('readToMeAsk') || 'on', sessionRounds: fd.get('sessionRounds') || 'auto', typeAnswers: fd.get('typeAnswers') || 'auto', teach: fd.get('teach') || 'on', speed: fd.get('speed') || 'auto', showScores: fd.get('showScores') || 'auto', chessMode: fd.get('chessMode') || 'auto', team: !!fd.get('team') };
     if (!isNew) { settings.focus = {}; for (const id of Object.keys(STRANDS)) if (fd.get('focus_' + id)) settings.focus[id] = true; }
     let target;
     if (isNew) target = store.addPlayer({ ...fields, settings });
@@ -567,7 +583,61 @@ function backupScreen() {
     } catch (err) { toast(err.message || 'That file could not be read'); }
   });
   $('.reset', body).addEventListener('click', async () => {
-    if (await confirmBox('Erase all players and progress on this device?', { ok: 'Erase', danger: true })) { store.resetAll(); toast('Erased'); parentHome(); }
+    const synced = sync.on(); // with family sync on, erasing here also stops syncing here (or the family's games would come straight back)
+    if (await confirmBox(synced ? 'Erase all players and progress on this device, and stop family sync here? The family\'s other devices keep their games.' : 'Erase all players and progress on this device?', { ok: 'Erase', danger: true })) { if (synced) sync.leave(); store.resetAll(); toast('Erased'); parentHome(); }
+  });
+}
+
+// ---------------------------------------------------------------- family sync (family-sync.js, sync.js)
+function syncAgo(t) {
+  if (!t) return 'not yet';
+  const m = Math.round((Date.now() - t) / 60000);
+  if (m < 1) return 'just now';
+  if (m < 60) return `${m} minute${m === 1 ? '' : 's'} ago`;
+  return new Date(t).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+}
+function syncScreen(back = parentHome) {
+  const st = sync.status();
+  const again = () => syncScreen(back);
+  const body = frame('☁️ Family sync', !sync.configured() ? '<p>Family sync is not set up in this version of the game yet.</p>'
+    : st.on ? `
+      <p class="sync-ok">✓ On. Each child's games and the family garden are the same on every device that has joined.</p>
+      <p>Last synced: <b class="sync-last">${syncAgo(st.last)}</b>${st.error ? `<br><span class="sync-err">Couldn't reach the family's games: ${esc(st.error)}. It tries again by itself.</span>` : ''}</p>
+      <div class="sync-code"><small>Family code</small><b>${esc(st.code)}</b></div>
+      <p class="muted small">On each other iPad, phone or computer: open the game, hold ⚙️, then ☁️ Family sync, and type this code under "Join". Keep it with the grown-ups: anyone who has it can see and change the kids' games.</p>
+      <div class="p-actions"><button class="btn primary sync-now">🔄 Sync now</button><button class="btn danger sync-leave">Stop syncing on this device</button></div>`
+    : `
+      <p>Keep the kids' games the same on every device: each child's progress, stickers, pets and trips, and the family garden. Settings like the voice and the music stay with each device.</p>
+      <p><b>Start</b> on the device the kids have played on most. It makes a family code. Then <b>join</b> with that code on each other device.</p>
+      <div class="p-actions"><button class="btn primary sync-start">Start family sync on this device</button></div>
+      <h4>Join with a family code</h4>
+      <form class="sync-join"><input name="code" placeholder="four words and a number" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><button class="btn primary" type="submit">Join</button></form>
+      <p class="muted small">Joining replaces the games on this device with the family's.</p>`, { back });
+  const busy = (b, text) => { b.disabled = true; b.textContent = text; };
+  $('.sync-start', body)?.addEventListener('click', async (e) => {
+    busy(e.currentTarget, 'Starting…');
+    try { await sync.start(); toast('Family sync is on'); } catch (err) { toast(err.message, 4200); }
+    again();
+  });
+  $('.sync-join', body)?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const code = String(new FormData(e.currentTarget).get('code') || '').trim();
+    if (!code) return;
+    const n = store.players.length;
+    if (n && !(await confirmBox(`Replace the ${n} player${n === 1 ? '' : 's'} on this device with your family's games? (If this device has progress you want to keep, save a backup first.)`, { ok: 'Join', danger: true }))) return;
+    busy($('.sync-join button', body), 'Joining…');
+    try { const r = await sync.join(code); toast(`Joined: ${r.players} player${r.players === 1 ? '' : 's'}`); again(); } catch (err) { toast(err.message, 4200); again(); }
+  });
+  $('.sync-now', body)?.addEventListener('click', async (e) => {
+    busy(e.currentTarget, 'Syncing…');
+    const r = await sync.cycle({ force: true });
+    toast(r.error ? `Couldn't sync: ${r.error}` : r.changed?.length ? 'Synced: new changes arrived' : 'Up to date', 3000);
+    again();
+  });
+  $('.sync-leave', body)?.addEventListener('click', async () => {
+    if (!(await confirmBox("Stop syncing on this device? Its games stay here, but changes won't go to or come from the family any more.", { ok: 'Stop syncing', danger: true }))) return;
+    sync.leave();
+    again();
   });
 }
 

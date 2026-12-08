@@ -2,7 +2,7 @@
 
 A math-and-reading game for kids from Pre-K through about 4th grade. Kids pick a game (Balloon Pop, Chess, Monster Munch, Rocket Ride) and Math or Reading; the questions inside adapt to each child's level, skill area by skill area. Beginning readers also get **📖 Read to me**: they read a short decodable story out loud to a grown-up, three times. A grown-up area shows grade-level estimates by category, like IXL's diagnostic strands and DIBELS' measures, plus progress over time.
 
-Plain HTML, CSS and JavaScript: no build step, no server, no accounts. Everything is saved on the device.
+Plain HTML, CSS and JavaScript: no build step, no server, no accounts. Everything is saved on the device; optional **family sync** keeps it the same on all the family's devices (through a free Firebase database).
 
 ## Play it
 
@@ -23,6 +23,16 @@ To keep it on the iPad for good, publish the folder (GitHub Pages, like the othe
 3. Hand over the device. The first time a child picks Math or Reading, the game runs a **level check** for that subject: 30 questions from 1st grade up (three rounds of ten), 20 in kindergarten and 14 in Pre-K (two rounds), with no right/wrong feedback and a "🤔 Not sure" button. The ribbon shows "round 1 of 3" and so on, and it can be spread over several sittings. In practice it always runs to the full length: each of the 6 math and 7 reading strands needs a few answers.
 
 Later, hold the ⚙️ on the "Who's playing?" screen for two seconds to open the grown-up area.
+
+## Secret picture codes and family sync
+
+**Secret picture codes.** From kindergarten up, the first time a child taps their name they make a code: three pictures (a dog, a star, a rocket...), tapped twice to be sure. After that they tap their pictures to start. A miss just asks again, and after three it says a grown-up can help; signing in shows ⭐s, not the pictures. "Not now" skips making one for the day. In the grown-up area, **Edit player** shows the child's code, can make a new one, and turns codes on or off for that child (Pre-K is off unless turned on). It keeps siblings out of each other's games; it isn't a password.
+
+**Family sync.** Keeps each child's games the same on every device: progress, stickers, pets, trips, codes and the family garden. The voice, the music and other device settings stay with each device. In the grown-up area, open **☁️ Family sync** and **Start** on the device the kids have played on most: it shows a family code, four words and a number. On each other device, **Join** with that code (on a new device, "Join your family" is on the welcome screen). Joining replaces that device's games with the family's.
+
+Devices sync a few seconds after a round, when the game opens or comes back online, and every two minutes while it's open, but never in the middle of a round. If a child played on two devices before they synced (say, one offline), both count: stars and counts add up, histories join, and a level reached on either device stays. Keep the family code with the grown-ups: anyone who has it can see and change the kids' games. **Stop syncing on this device** keeps its games but stops sharing them; **Erase everything** (💾 Backup) also stops syncing.
+
+Setting it up, once: a free Firebase project with **Authentication → Anonymous** turned on and a **Firestore Database**; its web config (`apiKey`, `projectId`) goes in `js/sync-config.js` (not secret: the rules decide what anyone can do), and `tools/firestore.rules` gets pasted into **Firestore → Rules**. A family's games are stored under a hash of its code, so only devices that know the code can find them; nothing can be listed or deleted.
 
 ## How it adapts
 
@@ -255,6 +265,7 @@ The report shows each strand's level (the same numbers the child sees on their �
 - `js/chess.js`: chess rules, free play and the computer opponents. `js/chess-ui.js`: the Chess game screen. `js/chess-rewards.js`: unlocks. `js/chess-pieces.js`: the piece drawings.
 - `js/art.js`, `css/art.css`: the drawn scenes, home tiles, garden and sticker slots. `js/sfx.js`, `js/music.js`: sound effects and background music.
 - `js/readaloud.js`: Read to me and the made-up words check (screens). `js/readaloud-core.js`: its rules (decodable stories, choosing the story, scoring a read, moving the step, scoring the check). `js/sounds.js`: the letter sounds on the device.
+- `js/signin.js`: secret picture codes. `js/sync.js`: family sync (the family code, signing in to Firebase, a round of syncing). `js/merge.js`: putting together a child's games changed on two devices. `js/family-sync.js`: family sync wired to the app (when to sync, when changes may arrive). `js/sync-config.js`: the Firebase project.
 - `js/growth.js`, `js/growth-ui.js`: the kids' growth page. `js/scores.js`: the child's own scores on it. `js/family.js`: daily treasure and family garden. `js/bubble-album.js`: Balloon Pop's friends and themes. `js/chess-puzzles.js`: the puzzles.
 - `content/`: word lists, phonemic-awareness picture words, vocabulary (329), Maze items (149), sentences, true-or-silly sentences (232), passages (209; from 2nd grade up each has 5 questions, plus an evidence question from 2.5, a summary, and a re-read asks the next 3; 12 are longer texts in four topic sets), listening stories (136: 106 short ones with picture answers, and 30 longer ones of 80 to 128 words, v24), fluency passages. `phonics1.json` and `nonsense1.json` come from Phonics Match.
 - Adding content: writers follow `drafts/BRIEF.md`; `node tools/check-content.mjs <draft>` checks a draft (format, length by grade, banned words, duplicates, answer patterns) and `node tools/merge-content.mjs <drafts>` adds checked drafts to `content/`.
@@ -280,6 +291,8 @@ node tools/ui-test.mjs teach     # worked examples (watched, moving on by themse
 node tools/ui-test.mjs speed     # speed rounds (math, reading), a missed question coming back, the report
 node tools/ui-test.mjs together  # two children taking turns in Balloon Pop, teamwork hearts, the results, the team prize
 node tools/ui-test.mjs scenes    # listening stories with their pictures (no answer emoji), at iPad and iPhone sizes
+node tools/ui-test.mjs signin    # secret picture codes: making one (after a mismatch), a miss, Pre-K, Not now, the grown-up settings
+node tools/ui-test.mjs sync      # family sync on an iPad and a phone at once, against a stand-in for Firebase (test/fake-firestore.mjs)
 ```
 Add `iphone` or `ipadL` to run a scenario at another size. To keep it short, the full run's bubbles have two sizes instead of three and its flights are faster; the `balloons` and `rocket` scenarios play them for real.
 

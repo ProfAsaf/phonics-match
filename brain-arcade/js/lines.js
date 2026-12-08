@@ -131,6 +131,22 @@ export const TOGETHER = {
   prize: 'Everyone gets a team prize for playing together!',
 };
 
+// ---- signing in with a secret picture code (signin.js)
+export const CODE = {
+  enter: 'Tap your secret pictures.',
+  wrong: 'Not quite. Try again!',
+  make: 'Make your secret code! Pick three pictures.',
+  again: 'Now tap the same three pictures again.',
+  nomatch: "Those didn't match. Let's start over.",
+  made: 'Great! Remember your secret pictures.',
+};
+export const CODE_SHOWN = {
+  makeNote: 'Only you will know them. You will tap them each time you play.',
+  later: 'Not now',
+  forgot: 'Forgot your pictures? A grown-up can help.',
+  ok: 'Got it!',
+};
+
 // ---- the speed round (speed-ui.js)
 export const SPEED = {
   pick: 'Math or reading?',

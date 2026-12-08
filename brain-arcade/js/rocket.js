@@ -112,7 +112,7 @@ export class RocketGame extends Skin {
     this.dpr = Math.min(2, window.devicePixelRatio || 1);
     this.canvas.width = Math.max(1, Math.round(r.width * this.dpr));
     this.canvas.height = Math.max(1, Math.round(r.height * this.dpr));
-    if (!this.flying && this.phase !== 'arrive') this.park();
+    if (!this.flying && this.phase !== 'arrive') { this.park(); this.placeOrbs(); }
   }
   // The rocket is placed by script (its centre at x, y in the scene); glide animates the move.
   shipAt(x, y, glide = false) {
@@ -171,15 +171,10 @@ export class RocketGame extends Skin {
   show(item) {
     this.clear();
     this.bannerEl.classList.add('hidden');
-    const n = item.options.length, sz = this.size(n) * 0.92;
-    this.layer.style.setProperty('--ow', sz + 'px');
-    const slots = n <= 2 ? [[44, 34], [78, 56]] : n === 3 ? [[38, 26], [78, 30], [60, 64]] : [[38, 24], [78, 24], [40, 64], [80, 64]];
     item.options.forEach((o, i) => {
       const s = document.createElement('button');
       s.className = o.emoji && o.label ? 'orb capt' : 'orb'; // capt: a picture with its words (long listening stories)
       s.style.setProperty('--c', COLORS[(i + this.round) % COLORS.length]);
-      s.style.left = slots[i][0] + '%';
-      s.style.top = slots[i][1] + '%';
       s.style.setProperty('--d', i * 0.1 + 's');
       s.innerHTML = `<span class="orb-in">${optionInner(o)}</span>`;
       this.bind(s, i);
@@ -187,7 +182,31 @@ export class RocketGame extends Skin {
       this.els.push(s);
     });
     this.round++;
-    fitLabels(this.stage);
+    this.placeOrbs();
+  }
+  // The orbs sit in two rows (two answers: one high, one low) between the star counter at the top and
+  // the trip bar with its 🔧 and 🗺️ buttons at the bottom; the planet ahead only peeks in behind them.
+  // On a short phone screen (a story above) they shrink a little rather than reach the bar or a
+  // button. Placed again when the screen changes size.
+  placeOrbs() {
+    const els = this.els.filter((e) => !e.classList.contains('deco') && !e.classList.contains('collected'));
+    const n = els.length;
+    if (!n || !this.H) return;
+    const sc = this.scene.getBoundingClientRect();
+    const edge = (sel, side) => { const r = this.scene.querySelector(sel)?.getBoundingClientRect(); return r?.height ? r[side] - sc.top : null; };
+    const lows = ['.rbar', '.rmap', '.rgarage'].map((s) => edge(s, 'top')).filter((v) => v != null);
+    const top = (edge('.rdust', 'bottom') ?? 0) + 16, bottom = Math.min(this.H, ...lows) - 8; // + 16: a gap, and the orbs bob up 10 px
+    const room = Math.max(0, bottom - top), two = n > 2, gap = 8;
+    const sz = Math.max(60, Math.min(this.size(n) * 0.92, two ? (room - gap) / 2 : room));
+    const spare = Math.max(0, room - (two ? 2 * sz + gap : sz));
+    const hi = top + sz / 2, lo = bottom - sz / 2;
+    const slots = !two ? [[44, hi + spare * 0.3], [78, hi + spare * 0.7]] // [x as a share of the width, y]
+      : n === 3 ? [[38, hi + spare * 0.22], [78, hi + spare * 0.32], [60, lo - spare * 0.3]]
+        : [[38, hi + spare * 0.22], [78, hi + spare * 0.22], [40, lo - spare * 0.3], [80, lo - spare * 0.3]];
+    const ow = Math.round(sz) + 'px', grew = this.layer.style.getPropertyValue('--ow') !== ow;
+    this.layer.style.setProperty('--ow', ow);
+    els.forEach((s, i) => { const [x, y] = slots[Math.min(i, slots.length - 1)]; s.style.left = x + '%'; s.style.top = Math.round(y) + 'px'; });
+    if (grew) fitLabels(this.stage);
   }
   async fuelUp(el, secs = FLIGHT_SECS) {
     if (this.w.aborted || !el) return;

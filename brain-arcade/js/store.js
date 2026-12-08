@@ -21,6 +21,7 @@ export const store = {
   save() {
     clearTimeout(this._t);
     try { localStorage.setItem(KEY, JSON.stringify(this.data)); } catch (e) { console.warn('save failed', e); }
+    this.onSave?.(); // family sync (family-sync.js): send it soon
   },
   saveSoon() { clearTimeout(this._t); this._t = setTimeout(() => this.save(), 400); },
   get settings() { return this.data.settings; },
@@ -33,7 +34,7 @@ export const store = {
     this.save();
     return p;
   },
-  removePlayer(id) { this.data.players = this.data.players.filter((p) => p.id !== id); this.save(); },
+  removePlayer(id) { this.data.players = this.data.players.filter((p) => p.id !== id); this.onRemove?.(id); this.save(); },
   exportText() { return JSON.stringify({ app: 'brain-arcade', exported: new Date().toISOString(), ...this.data }); },
   importText(text) {
     const d = JSON.parse(text);

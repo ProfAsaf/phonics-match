@@ -46,6 +46,26 @@ input, select, textarea { font-family: inherit; font-size: 16px; -webkit-user-se
 .who-btn .av { font-size: 76px; line-height: 1.1; }
 .who-btn b { font-size: 26px; }
 .who.small .who-btn { width: 130px; } .who.small .av { font-size: 54px; } .who.small b { font-size: 20px; }
+/* signing in: a child's secret picture code (signin.js) */
+.code-screen { display: flex; flex-direction: column; gap: 12px; min-height: 100dvh; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 18%, #fff) 0%, var(--bg) 60%); }
+.code-card { margin: auto; width: min(100%, 430px); background: #fff; border-radius: 28px; padding: 16px 18px 20px; box-shadow: 0 6px 0 color-mix(in srgb, var(--c) 45%, #fff), 0 0 0 4px var(--c) inset; display: grid; justify-items: center; gap: 12px; }
+.code-title { margin: 4px 0 0; font-size: 23px; line-height: 1.2; text-align: center; }
+.code-slots { display: flex; gap: 12px; }
+.code-slots i { width: 62px; height: 62px; border-radius: 18px; border: 3px dashed #ced4da; display: grid; place-items: center; font-size: 36px; font-style: normal; }
+.code-slots i.on { border: 3px solid var(--c); background: color-mix(in srgb, var(--c) 12%, #fff); }
+.code-slots.shake { animation: shake .45s; }
+.code-pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; }
+.code-pic { aspect-ratio: 1.15; border: 0; border-radius: 22px; background: #f3f5f8; font-size: 50px; box-shadow: 0 4px 0 #dee2e6; }
+.code-pic:active { transform: translateY(3px); box-shadow: 0 1px 0 #dee2e6; }
+.code-note { margin: 0; min-height: 1.2em; color: var(--muted); font-size: 16px; text-align: center; }
+.code-have b { font-size: 24px; letter-spacing: 4px; }
+/* family sync, in the grown-up area */
+.sync-ok { color: #2b8a3e; font-weight: 700; }
+.sync-err { color: #c92a2a; }
+.sync-code { display: grid; gap: 2px; margin: 10px 0; }
+.sync-code b { font-size: 26px; padding: 8px 14px; background: #f1f3f5; border-radius: 14px; -webkit-user-select: text; user-select: text; }
+.sync-join { display: flex; gap: 8px; }
+.sync-join input { flex: 1; min-width: 0; font: inherit; font-size: 18px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid #ced4da; }
 .welcome { text-align: center; max-width: 460px; font-size: 20px; margin-top: 40px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .have-code { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; font-size: 16px; }
 .setup-text { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; padding: 10px; border-radius: 12px; border: 1.5px solid #ced4da; -webkit-user-select: text; user-select: text; }
@@ -704,6 +724,7 @@ button.sc-tile:active { transform: scale(.98); }
 .rdest { position: absolute; left: 50%; top: 0; width: calc(110px + var(--near, 0) * 170px); aspect-ratio: 1; transform: translate(-50%, calc(-58% + var(--near, 0) * 36%)); transition: width .9s ease, transform .9s ease; z-index: 1; pointer-events: none; }
 .rdest svg { width: 100%; height: 100%; display: block; }
 .arriving .rdest { width: min(80%, 400px); transform: translate(-50%, 2%); }
+.rtrip .layer { z-index: 2; } /* the answers in front of the planet ahead (it grows as the rocket gets close) */
 /* the trip bar sits centred in the room left of the map and garage buttons (138 px with a gap) */
 .rbar { position: absolute; left: 12px; right: 138px; width: fit-content; margin: 0 auto; bottom: calc(10px + var(--safe-b) * .5); z-index: 4; display: flex; align-items: center; gap: 5px; background: rgba(12, 18, 54, .72); border: 2px solid rgba(255, 255, 255, .28); border-radius: 26px; padding: 2px 12px 2px 4px; pointer-events: none; }
 .rbar .planet-svg.mini { width: 50px; height: 50px; display: block; margin: -4px -6px; }

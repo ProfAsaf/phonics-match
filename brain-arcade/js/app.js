@@ -30,6 +30,8 @@ import { FRIENDS } from './bubble-album.js';
 import { teamOn, todayStatus, questStatus, canCheer, sendCheer, teamPlayers, TEAM_STICKERS } from './team.js';
 import { STICKER_PAGES } from './stickers.js';
 import { openParent } from './parent.js';
+import { signIn } from './signin.js';
+import { startSync, sync } from './family-sync.js';
 import { pieceSVG } from './chess-pieces.js';
 import { WHITE, KNIGHT } from './chess.js';
 
@@ -74,7 +76,7 @@ export function showPicker() {
     ${players.length ? `<p class="sub">Who's playing?</p>
     <div class="who">${players.map((p) => `<button class="who-btn" data-id="${p.id}" style="--c:${p.color}"><span class="av">${p.avatar}</span><b>${esc(p.name)}</b></button>`).join('')}</div>
     ${players.length >= 2 ? '<button class="btn together-btn">🤝 Play together</button>' : ''}`
-    : `<div class="welcome"><p>Welcome! A grown-up sets up a player for each child.</p><button class="btn primary big setup">Set up players</button><button class="btn ghost big setupcode">📋 Paste a setup code</button></div>`}
+    : `<div class="welcome"><p>Welcome! A grown-up sets up a player for each child.</p><button class="btn primary big setup">Set up players</button><button class="btn ghost big setupcode">📋 Paste a setup code</button>${sync.configured() ? '<button class="btn ghost big joinfam">☁️ Join your family (family sync)</button>' : ''}</div>`}
     ${players.length ? teamHTML() : ''}
     ${players.length ? gardenHTML(store.family) : ''}
     ${players.length && !store.settings.gearUsed ? '<p class="hint">Grown-ups: hold ⚙️ for 2 seconds</p>' : ''}
@@ -84,7 +86,8 @@ export function showPicker() {
   holdToOpen($('.gear', root), 1800, () => { if (!store.settings.gearUsed) { store.settings.gearUsed = true; store.saveSoon(); } openParent(root, { onClose: showPicker }); }); // once a grown-up has used it, the hint goes
   $('.setup', root)?.addEventListener('click', () => openParent(root, { onClose: showPicker, startWith: 'add' }));
   $('.setupcode', root)?.addEventListener('click', () => openParent(root, { onClose: showPicker, startWith: 'setup' }));
-  $$('.who-btn', root).forEach((b) => b.addEventListener('click', () => { sfx.tap(); showHome(store.player(b.dataset.id)); }));
+  $('.joinfam', root)?.addEventListener('click', () => openParent(root, { onClose: showPicker, startWith: 'sync' }));
+  $$('.who-btn', root).forEach((b) => b.addEventListener('click', () => { sfx.tap(); const p = store.player(b.dataset.id); signIn(root, p, { onIn: () => showHome(p), onBack: showPicker }); }));
   $('.together-btn', root)?.addEventListener('click', () => { sfx.tap(); openTogether(root, { onBack: showPicker, onStart: startTogether }); });
 }
 
@@ -141,7 +144,7 @@ export function showHome(player) {
   if (checkMilestones(player).length) store.saveSoon(); // learning outside a round (Read to me, books) counts too
   const gifts = giftsFor(player).length;
   root.innerHTML = `
-  <div class="screen home" style="--c:${player.color}">
+  <div class="screen home" data-id="${player.id}" style="--c:${player.color}">
     <header class="home-top">
       <button class="back" aria-label="Switch player">‹</button>
       <div class="me"><span class="av">${player.avatar}</span><b>${esc(player.name)}</b></div>
@@ -478,7 +481,18 @@ async function boot() {
   maybeSetup();
   window.addEventListener('hashchange', maybeSetup);
   if ('serviceWorker' in navigator && !/^(localhost|127\.)/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
+  startSync();
 }
+// Changes from the family's other devices arrived (family-sync.js): redraw "Who's playing?", or the
+// home screen of a child whose games changed (sync waits while anything is open on top of it).
+window.addEventListener('ba-synced', (e) => {
+  const ids = e.detail || [];
+  if (document.querySelector('.screen.picker')) { showPicker(); return; }
+  const home = document.querySelector('.screen.home');
+  if (!home || !(ids.includes('*') || ids.includes(home.dataset.id) || ids.includes('#family'))) return;
+  const p = store.player(home.dataset.id);
+  if (p) showHome(p); else showPicker();
+});
 window.addEventListener('pagehide', () => store.save());
 document.addEventListener('visibilitychange', () => { if (document.hidden) store.save(); if (document.hidden) music.pause(); else music.resume(); });
 boot();
