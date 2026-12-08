@@ -32,7 +32,7 @@ Later, hold the ⚙️ on the "Who's playing?" screen for two seconds to open th
 
 Devices sync a few seconds after a round, when the game opens or comes back online, and every two minutes while it's open, but never in the middle of a round. If a child played on two devices before they synced (say, one offline), both count: stars and counts add up, histories join, and a level reached on either device stays. Keep the family code with the grown-ups: anyone who has it can see and change the kids' games. **Stop syncing on this device** keeps its games but stops sharing them; **Erase everything** (💾 Backup) also stops syncing.
 
-Setting it up, once: a free Firebase project with **Authentication → Anonymous** turned on and a **Firestore Database**; its web config (`apiKey`, `projectId`) goes in `js/sync-config.js` (not secret: the rules decide what anyone can do), and `tools/firestore.rules` gets pasted into **Firestore → Rules**. A family's games are stored under a hash of its code, so only devices that know the code can find them; nothing can be listed or deleted.
+Setting it up, once: a free Firebase project with **Authentication → Anonymous** turned on and a **Firestore Database**; its web config (`apiKey`, `projectId`) goes in `js/sync-config.js` (not secret: the rules decide what anyone can do), and `tools/firestore.rules` gets pasted into **Firestore → Rules**. A family's games are stored under a hash of its code, so only devices that know the code can find them; nothing can be listed or deleted, and nothing can be written outside a family that was made. The family's project is set up (v27).
 
 ## How it adapts
 
@@ -296,6 +296,8 @@ node tools/ui-test.mjs together  # two children taking turns in Balloon Pop, tea
 node tools/ui-test.mjs scenes    # listening stories with their pictures (no answer emoji), at iPad and iPhone sizes
 node tools/ui-test.mjs signin    # secret picture codes: making one (after a mismatch), a miss, Pre-K, Not now, the grown-up settings
 node tools/ui-test.mjs sync      # family sync on an iPad and a phone at once, against a stand-in for Firebase (test/fake-firestore.mjs)
+node tools/ui-test.mjs livesync  # family sync against the family's real Firebase project: start, join, a change crossing over (leaves a test family there)
+node tools/firebase-check.mjs     # the Firebase project and its rules, from this computer (leaves a test family; add a test family's id to check only the rules)
 node tools/ui-test.mjs buddy     # the monster buddy: hatching in Balloon Pop, a name at home, growing in Rocket Ride, moving out, castle surprises, the castle family by the home button
 ```
 Add `iphone` or `ipadL` to run a scenario at another size. To keep it short, the full run's bubbles have two sizes instead of three and its flights are faster; the `balloons` and `rocket` scenarios play them for real.
