@@ -462,7 +462,7 @@ button.sc-tile:active { transform: scale(.98); }
 .b-string { width: 2px; height: calc(var(--bw, 120px) * .5); background: rgba(255, 255, 255, .85); }
 @keyframes rise { from { transform: translate(-50%, 110vh); } }
 @keyframes bob { from { transform: translate(-50%, 0) rotate(-2deg); } to { transform: translate(-50%, -10px) rotate(2deg); } }
-.balloon.popped { animation: none; transform: translateX(-50%); }
+.balloon.popped { animation: none; transform: translateX(-50%); visibility: hidden; transition: visibility 0s .35s; } /* gone once the pop is over, whatever else is on it */
 .balloon.popped .b-body { animation: popB .3s forwards; }
 .balloon.popped .b-knot, .balloon.popped .b-string { opacity: 0; transition: opacity .1s; }
 @keyframes popB { to { transform: scale(1.45); opacity: 0; } }
@@ -470,13 +470,15 @@ button.sc-tile:active { transform: scale(.98); }
 @keyframes flyaway { to { transform: translate(-50%, -120vh); } }
 .balloon.wrong { opacity: .4; filter: grayscale(.7); }
 .balloon.wrong .b-body { animation: shake .45s; }
-.balloon.reveal .b-body { box-shadow: 0 0 0 6px #fff, 0 0 30px 12px #ffe066; animation: pulse 1s infinite; }
+.balloon.reveal:not(.popped) .b-body { box-shadow: 0 0 0 6px #fff, 0 0 30px 12px #ffe066; animation: pulse 1s infinite; }
 .balloon.got .b-body { box-shadow: 0 0 0 6px #fff, 0 0 30px 12px #8ce99a; }
 .balloon.picked .b-body { transform: scale(1.1); }
 .balloon.deco.rise { top: auto; bottom: -40%; width: 70px; animation: riseUp 2s var(--d) ease-in forwards; }
 @keyframes riseUp { to { transform: translate(-50%, -160vh); } }
 .balloon.surprise { --bw: min(150px, 34vw); }
-.balloon.surprise .b-body { animation: pulse 1.1s infinite; }
+/* (not once popped: this rule came later than .popped's with the same weight, so its pulse won and a
+   popped surprise balloon stayed up, string gone, until the last bubble was popped; seen 2026-12-08) */
+.balloon.surprise:not(.popped) .b-body { animation: pulse 1.1s infinite; }
 /* the bubbles a popped balloon lets out (drawn on a canvas; it only takes taps while bubbles are out) */
 .bubbles { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; touch-action: none; }
 .bubbles.live { pointer-events: auto; }
@@ -707,16 +709,28 @@ button.sc-tile:active { transform: scale(.98); }
 .mmenu.last { border-color: #ffa94d; }
 .mmenu.locked { opacity: .6; filter: grayscale(.6); } .mmenu.locked small { font-size: 13px; color: #8a6a4a; }
 /* the living castle: grown monsters wander the hall and jump when tapped */
-.mhall { position: relative; height: clamp(230px, 42dvh, 380px); margin: 6px 0 12px; border-radius: 22px; overflow: hidden; background: linear-gradient(180deg, #d0bfff 0%, #e5dbff 52%, #c9a27a 52%, #b08968 100%); box-shadow: inset 0 -6px 0 rgba(0, 0, 0, .08); }
+.mhall { position: relative; isolation: isolate; /* the walkers' z-indexes (castleLife) stay inside the hall, under any sheet opened over it */ height: clamp(230px, 42dvh, 380px); margin: 6px 0 12px; border-radius: 22px; overflow: hidden; background: linear-gradient(180deg, #d0bfff 0%, #e5dbff 52%, #c9a27a 52%, #b08968 100%); box-shadow: inset 0 -6px 0 rgba(0, 0, 0, .08); }
 .mh-wall { position: absolute; left: 50%; top: 4%; transform: translateX(-50%); font-size: clamp(60px, 12vmin, 96px); opacity: .35; }
 .mwalker { position: absolute; left: var(--x); bottom: var(--y); width: clamp(70px, 15vmin, 110px); border: 0; background: none; padding: 0; animation: mwalk var(--dur) ease-in-out var(--del) infinite alternate; }
 .mwalker svg { width: 100%; height: auto; display: block; animation: mbob .9s ease-in-out infinite alternate; }
 .mwalker .mw-say { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%) scale(0); background: #fff; border-radius: 12px; padding: 2px 8px; font-size: 14px; font-weight: 700; white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 0, 0, .15); transition: transform .2s; }
-.mwalker.jump .mw-say { transform: translateX(-50%) scale(1); }
+.mwalker.says .mw-say { transform: translateX(-50%) scale(1); }
 .mwalker.fresh::after { content: '✨'; position: absolute; top: -4px; right: -2px; font-size: 22px; animation: pulse 1.2s infinite; pointer-events: none; }
 .mh-news { min-height: 1.4em; margin: 8px 0 0 !important; font-weight: 700; color: #9c5d00; }
 .mwalker.jump svg { animation: mjump .6s ease-out; }
 @keyframes mwalk { from { transform: translateX(-30%); } to { transform: translateX(30%); } }
+/* castle.js castleLife: the monsters walk where it sends them, can be picked up and set down, and greet */
+.mhall.live .mwalker { left: 0; bottom: 0; animation: none; touch-action: none; -webkit-user-select: none; user-select: none; transform-origin: 50% 100%; }
+.mhall.live .mwalker.held { filter: drop-shadow(0 12px 8px rgba(0, 0, 0, .22)); cursor: grabbing; }
+.mwalker.held svg { animation: mdangle .45s ease-in-out infinite alternate; transform-origin: 50% 20%; }
+@keyframes mdangle { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+.mwalker.land svg { animation: mland .45s ease-out; transform-origin: 50% 100%; }
+@keyframes mland { 35% { transform: scale(1.12, .84); } 70% { transform: scale(.96, 1.06); } }
+.mwalker.greet svg { animation: mgreet .55s ease-in-out 2; transform-origin: 50% 100%; }
+@keyframes mgreet { 40% { transform: translateY(-14%) rotate(-6deg); } 70% { transform: translateY(0) rotate(5deg); } }
+.mh-greet { position: absolute; z-index: 150; transform: translateX(-50%); font-size: clamp(26px, 6vmin, 40px); pointer-events: none; animation: mhGreet 1.7s ease-out forwards; }
+@keyframes mhGreet { from { opacity: 0; transform: translate(-50%, 10px) scale(.4); } 20% { opacity: 1; transform: translate(-50%, 0) scale(1.15); } 70% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -34px) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .mwalker.held svg, .mwalker.land svg, .mwalker.greet svg, .mh-greet { animation: none; } }
 @keyframes mbob { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-5px) rotate(3deg); } }
 @keyframes mjump { 30% { transform: translateY(-38px) scale(1.06, .95); } 60% { transform: translateY(0) scale(1.08, .9); } }
 .mhouse-panel h2 small { font-size: 15px; color: #8a6a4a; font-weight: 600; }

@@ -20,7 +20,7 @@ import { MENUS, menuOf, menusFor, traitOf, NAMES, UNLOCKS, HATCH, STAGES, loadPe
 import { TEAM } from './lines.js';
 import { monsterSVG, eggSVG, mouthAt } from './monster-art.js';
 import { roomArt, roomProp } from './art.js';
-import { castleHall, castleTap } from './castle.js';
+import { castleHall, castleTap, castleLife } from './castle.js';
 import { MONSTER } from './lines.js';
 import { dayKey } from './engine.js';
 
@@ -400,6 +400,7 @@ export class MonsterGame extends Skin {
       ${fam.length ? hall.html : `<p>When ${who} grows up, it will move in here.</p>`}
       <button class="btn primary big m-ok">Back</button></div>`);
     sfx.tap();
+    castleLife(c.querySelector('.mhall')); // they stroll, greet, and can be picked up
     for (;;) {
       const b = await this.tapIn(c, '.m-ok, .mwalker');
       if (!b || b.classList.contains('m-ok')) break;

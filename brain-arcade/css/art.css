@@ -236,6 +236,27 @@
 .gt-rkt .gt-ship { position: absolute; right: 16%; top: -4%; height: 104%; aspect-ratio: 60 / 112; transform: rotate(26deg); transform-origin: 50% 60%; }
 .gt-rkt .gt-ship svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .25)); }
 .xt-art { display: block; width: 56px; height: auto; }
+/* a little life on the home tiles, all of it slow (the user liked the rocket's flickering flame and
+   asked for "a little subtle motion" on other things, 2026-12-08): the balloons sway on their bow, the
+   knight hops now and then, the monsters blink and the big one breathes, the rocket hovers, the story
+   tile's sound waves pulse out, the speed tile's hand ticks round */
+.gt-bal svg { transform-origin: 50% 90%; animation: gtSway 3.8s ease-in-out infinite alternate; }
+@keyframes gtSway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+.gt-piece .pc { transform-origin: 50% 100%; animation: gtHop 7s ease-in-out 2s infinite; }
+@keyframes gtHop { 0%, 86%, 100% { transform: none; } 89% { transform: translateY(-16%) rotate(-10deg); } 92% { transform: translateY(0) scale(1.04, .96); } 94% { transform: translateY(-4%); } 96% { transform: none; } }
+.gt-pet svg { transform-origin: 50% 92%; animation: gtBreathe 2.6s ease-in-out infinite alternate; }
+@keyframes gtBreathe { to { transform: scale(1.025, 1.04); } }
+:is(.gt-pet, .gt-fam) .eyes { transform-box: fill-box; transform-origin: 50% 50%; animation: gtBlink 5.2s 1s infinite; }
+.gt-fam:nth-child(1) .eyes { animation-delay: 2.7s; } .gt-fam:nth-child(4) .eyes { animation-delay: 3.9s; } .gt-fam:nth-child(5) .eyes { animation-delay: .4s; }
+@keyframes gtBlink { 0%, 95%, 100% { transform: none; } 97% { transform: scaleY(.12); } }
+.gt-rkt .gt-ship svg { animation: gtHover 2.4s ease-in-out infinite alternate; }
+@keyframes gtHover { to { transform: translateY(-6%); } }
+.xt-wave { animation: xtWave 2.4s ease-out infinite; }
+.xt-wave:nth-child(2) { animation-delay: .25s; } .xt-wave:nth-child(3) { animation-delay: .5s; }
+@keyframes xtWave { 0%, 100% { opacity: .25; } 30% { opacity: 1; } }
+.xt-hand { transform-box: view-box; transform-origin: 40px 44px; animation: xtTick 12s steps(12) infinite; }
+@keyframes xtTick { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .gt-bal svg, .gt-piece .pc, .gt-pet svg, :is(.gt-pet, .gt-fam) .eyes, .gt-rkt .gt-ship svg, .xt-wave, .xt-hand { animation: none; } }
 
 /* ============================================================================ the family garden */
 .gd-scene { background: linear-gradient(#a6d8ff 0%, #d7efff 48%, #e9f7ff 62%); box-shadow: 0 4px 0 #cfe9c4; }
@@ -307,10 +328,23 @@
 .scene.sky .hf.arrive::after { content: '✨'; position: absolute; left: 70%; top: -40%; font-size: .55em; animation: gwSparkle 1.6s .7s ease-out both; }
 .scene.sky .hf.hop { animation: hfHop .6s ease-out, hfBob 2.4s ease-in-out .6s infinite alternate; }
 @keyframes hfHop { 40% { transform: translateX(-50%) translateY(-.8em) scale(1.18); } }
+/* the child's own monsters walk the far hills (each along its own @keyframes path, made in hills.js
+   lifeArt), waddling; their rocket flies over now and then, flame and all */
+.scene.sky .hw { position: absolute; display: block; aspect-ratio: 238 / 250; transform: translateX(-50%); pointer-events: none; animation-timing-function: linear; animation-iteration-count: infinite; animation-direction: alternate; }
+.scene.sky .hw svg { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 96%; animation: hwStep .5s ease-in-out infinite alternate; }
+.scene.sky .hw:nth-of-type(2) svg { animation-duration: .56s; animation-delay: -.2s; }
+.scene.sky .hw:nth-of-type(3) svg { animation-duration: .46s; animation-delay: -.35s; }
+@keyframes hwStep { from { transform: rotate(-6deg); } to { transform: translateY(-5%) rotate(6deg); } }
+.scene.sky .life-sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.scene.sky.th-ocean .life-sky { display: none; } /* no rockets under the sea */
+.scene.sky .hl-rocket { position: absolute; left: -14%; top: 36%; height: clamp(34px, 8vmin, 70px); aspect-ratio: 60 / 112; transform: rotate(68deg); animation: hlFly 32s linear 7s infinite; }
+.scene.sky .hl-rocket i { display: block; width: 100%; height: 100%; }
+.scene.sky .hl-rocket svg { display: block; width: 100%; height: 100%; overflow: visible; }
+@keyframes hlFly { 0% { left: -14%; top: 36%; transform: rotate(68deg); } 11% { left: 50%; top: 17%; transform: rotate(76deg); } 22%, 100% { left: 114%; top: 11%; transform: rotate(86deg); } }
 
 @media (prefers-reduced-motion: reduce) {
   .scene.sky .cloud { animation: none; transform: translateX(var(--rest, 10%)); }
-  .scene.sky .gw, .scene.sky .gw *, .scene.sky .gw::after, .scene.sky .hf, .scene.sky .hf::after, .scene.sky .sky-arc svg { animation: none !important; }
+  .scene.sky .gw, .scene.sky .gw *, .scene.sky .gw::after, .scene.sky .hf, .scene.sky .hf::after, .scene.sky .sky-arc svg, .scene.sky .hw, .scene.sky .hw svg, .scene.sky .hl-rocket { animation: none !important; }
   .scene.sky .gw-smoke circle { opacity: .6; }
   .scene.sky .sun-rays, .sp-tw, .rtrip .stars, .rtrip.flying::after, .r-flame { animation: none; }
   .sp-ground, .sp-planet { transition: none; }

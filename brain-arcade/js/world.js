@@ -14,7 +14,7 @@ import { growthSummary } from './growth.js';
 import { scoresShown, subjectScores } from './scores.js';
 import { loadPet, isEgg, stageOf } from './monster-pet.js';
 import { monsterSVG, eggSVG } from './monster-art.js';
-import { castleHall, castleTap } from './castle.js';
+import { castleHall, castleTap, castleLife } from './castle.js';
 import { loadTrip, target } from './space.js';
 import { rocketSVG, planetSVG, alienSVG } from './space-art.js';
 import { OPPONENTS, GUESTS } from './chess.js';
@@ -72,6 +72,7 @@ export function showWorld(root, player, { onBack, onGrowth, onStickers, onGifts,
   $$('.stars-btn, .w-stars', root).forEach((b) => b.addEventListener('click', tapThen(onStickers)));
   const news = $('.w-monsters .mh-news', root);
   $$('.w-monsters .mwalker', root).forEach((b) => b.addEventListener('click', () => castleTap(b, hall.shown[+b.dataset.i], news)));
+  castleLife($('.w-monsters .mhall', root)); // they stroll, greet, and can be picked up
   speak(WORLD.open);
 }
 

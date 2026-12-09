@@ -16,11 +16,11 @@ import { wait, burst, centerIn, fitLabels, optionInner, esc } from './ui.js';
 import { Skin, Waits, COLORS } from './skin.js';
 import { BubbleField } from './bubbles.js';
 import { store } from './store.js';
-import { FRIENDS, THEMES, pickFriend, themeOf, themesFor, loadRecord, rarityOf } from './bubble-album.js';
+import { FRIENDS, THEMES, pickFriend, themeOf, themesFor, loadRecord, rarityOf, BUBBLE_FX, bubbleFxFor } from './bubble-album.js';
 import { speak } from './speech.js';
 import { BALLOON } from './lines.js';
 import { skyArt } from './art.js';
-import { growArt, friendHTML, friendsHTML, SPOTS, GROW } from './hills.js';
+import { growArt, friendHTML, friendsHTML, SPOTS, GROW, lifeArt } from './hills.js';
 import { levelOf } from './milestones.js';
 
 const GOLD_MAX = 2; // golden bubbles a round
@@ -41,7 +41,11 @@ export class Balloons extends Skin {
     this.newFriends = [];
     this.goldens = 0;
     const theme = themeOf(this.rec.theme);
-    const grow = growArt(p.hillsLevel ?? (this.player ? levelOf(this.player).level : 1), this.rec.sceneSeen); // a team: its furthest along
+    const level = p.hillsLevel ?? (this.player ? levelOf(this.player).level : 1); // a team: its furthest along
+    const grow = growArt(level, this.rec.sceneSeen);
+    const look = bubbleFxFor(level); // prettier bubbles with each few levels, shown off the first time
+    this.freshLook = look.filter((id) => !this.rec.sceneSeen.includes(`fx-${id}`));
+    this.level = level;
     this.stage.innerHTML = `<div class="scene sky th-${theme.id}${grow.rainbow ? ' grow-rainbow' : ''}">${skyArt()}<div class="layer"></div>
       <div class="bub-count hidden" aria-label="Bubbles popped"><i class="bub-ico"></i><b>0</b></div>
       ${themesFor(p.stars, this.rec).length > 1 ? '<button class="bub-theme-btn" aria-label="Pick your bubbles">🎨</button>' : ''}<div class="bub-toast hidden"></div><div class="fx"></div></div>`;
@@ -50,15 +54,17 @@ export class Balloons extends Skin {
     this.fx = this.stage.querySelector('.fx');
     this.countEl = this.stage.querySelector('.bub-count');
     this.hills = this.stage.querySelector('.hills');
-    this.hills.insertAdjacentHTML('beforebegin', `<div class="grow-sky">${grow.sky}</div>`);
+    const life = lifeArt(p.kids || (this.player ? [this.player] : [])); // their monsters on the far hills, their rocket overhead
+    this.hills.insertAdjacentHTML('beforebegin', `<div class="grow-sky">${grow.sky}</div><div class="life-sky">${life.sky}</div>`);
+    this.hills.querySelector('.land').insertAdjacentHTML('afterend', life.ground);
     this.hills.insertAdjacentHTML('beforeend', grow.ground + friendsHTML(this.rec.friends));
     if (grow.fresh.length) this.grew(grow.fresh);
     this.field = new BubbleField(this.scene, {
-      big: (p.grade ?? 1) < 0, theme, onPop: (n) => this.counted(n),
+      big: (p.grade ?? 1) < 0, theme, look, onPop: (n) => this.counted(n),
       pickFriend: (gold) => pickFriend(this.rec.friends, { gold }), onFriend: (e) => this.freed(e),
     });
     this.stage.querySelector('.bub-theme-btn')?.addEventListener('click', () => this.pickTheme());
-    if (window.__BA_TEST) window.__BA_TEST.bubbles = { spots: () => this.field.spots(), count: () => this.field.count(), sizes: () => this.field.sizes.slice(), popped: () => this.field.total, busy: () => this.busy, friends: () => ({ ...this.rec.friends }), goldens: () => this.goldens };
+    if (window.__BA_TEST) window.__BA_TEST.bubbles = { spots: () => this.field.spots(), count: () => this.field.count(), sizes: () => this.field.sizes.slice(), popped: () => this.field.total, busy: () => this.busy, friends: () => ({ ...this.rec.friends }), goldens: () => this.goldens, look: () => this.field.looks() };
   }
   show(item) {
     this.clear();
@@ -165,9 +171,20 @@ export class Balloons extends Skin {
     await this.bubbles(c);
     this.clear();
   }
+  // The first bubbles since the level brought something prettier: the toast says what, once.
+  newLook() {
+    const ids = this.freshLook;
+    this.freshLook = [];
+    const seen = (this.rec.sceneSeen ||= []);
+    for (const id of ids) if (!seen.includes(`fx-${id}`)) seen.push(`fx-${id}`);
+    store.saveSoon();
+    const one = ids.length === 1 ? BUBBLE_FX.find((f) => f.id === ids[0]) : null;
+    setTimeout(() => { if (!this.w.aborted) this.toast(`✨ ${one ? one.say : `Fancy new bubbles for level ${this.level}!`}`, 2800); }, 350);
+  }
   async bubbles(c) {
     if (this.w.aborted) return;
     this.busy = true;
+    if (this.freshLook?.length) this.newLook();
     burst(this.fx, c.x, c.y, { n: 10, spread: 70 });
     const gold = !!this.special && this.goldens < GOLD_MAX;
     this.special = false;

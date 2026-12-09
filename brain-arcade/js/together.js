@@ -89,5 +89,6 @@ export function partyPlayer(players) {
     stars: Math.max(...players.map((p) => p.stars || 0)),
     settings: {}, balloons: (fam.party ||= {}), trip: (fam.partyTrip ||= {}),
     hillsLevel: Math.max(...players.map((p) => levelOf(p).level)), // Balloon Pop's hills (hills.js): the furthest along
+    kids: players, // whose monsters walk the hills and whose rocket flies over (hills.js lifeArt)
   };
 }

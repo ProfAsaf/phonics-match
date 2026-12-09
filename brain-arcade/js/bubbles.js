@@ -6,6 +6,9 @@
 // friend inside (the game keeps an album of them).
 // Now and then a burst has a golden bubble: it and its pieces are gold, hold rarer friends, and
 // every golden pop sets off the bubbles around it. The tints come from the child's bubble theme.
+// As the child levels up the bubbles get prettier (bubble-album.js BUBBLE_FX, the field's look): the
+// rainbow on the film turns (shimmer), twinkles ride on them and a pop leaves some (sparkle), a pop
+// throws coloured stars (stars), and they glow in their own colour (glow).
 // Fingerpaint's Bubbles game
 // (fingerpainting/modes/bubbles.html) is the same idea, as free play. All drawn on one canvas:
 // dozens of DOM nodes moving every frame would stutter on an older iPad.
@@ -20,7 +23,17 @@ const SPLIT = 0.58; // a child bubble's size, as a part of its parent's
 const rand = (a, b) => a + Math.random() * (b - a);
 
 const GOLD = [255, 196, 40];
-function bubbleSprite(tint, { thick = false, gold = false } = {}) {
+const SHEEN = [['rgba(255,110,200,.5)', 2.3, 3.3], ['rgba(90,210,255,.55)', 5.5, 6.7], ['rgba(255,225,80,.5)', 0.35, 1.2], ['rgba(120,250,160,.4)', 3.7, 4.3]];
+function sheenArcs(g, r) {
+  g.lineWidth = r * 0.075;
+  g.lineCap = 'round';
+  for (const [col, a0, a1] of SHEEN) {
+    g.strokeStyle = col;
+    g.beginPath(); g.arc(0, 0, r * 0.88, a0, a1); g.stroke();
+  }
+}
+// sheen: the rainbow patches drawn in (without them, the field turns them separately: shimmer)
+function bubbleSprite(tint, { thick = false, gold = false, sheen = true } = {}) {
   const c = document.createElement('canvas');
   c.width = c.height = SPRITE;
   const g = c.getContext('2d'), r = SPRITE / 2;
@@ -36,12 +49,7 @@ function bubbleSprite(tint, { thick = false, gold = false } = {}) {
   g.fillStyle = body;
   g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill();
   // the rainbow sheen soap films have, in patches round the rim
-  g.lineWidth = r * 0.075;
-  g.lineCap = 'round';
-  for (const [col, a0, a1] of [['rgba(255,110,200,.5)', 2.3, 3.3], ['rgba(90,210,255,.55)', 5.5, 6.7], ['rgba(255,225,80,.5)', 0.35, 1.2], ['rgba(120,250,160,.4)', 3.7, 4.3]]) {
-    g.strokeStyle = col;
-    g.beginPath(); g.arc(0, 0, r * 0.88, a0, a1); g.stroke();
-  }
+  if (sheen) sheenArcs(g, r);
   g.fillStyle = 'rgba(255,255,255,.92)';
   g.save(); g.rotate(-Math.PI / 4); g.beginPath(); g.ellipse(0, -r * 0.6, r * 0.3, r * 0.11, 0, 0, TAU); g.fill(); g.restore();
   g.fillStyle = 'rgba(255,255,255,.6)';
@@ -60,13 +68,67 @@ function emojiSprite(ch) {
   return c;
 }
 
-// shared by every field: the bubbles of each theme (made when first used), the golden bubble, and friends
-const themeSprites = new Map(), friendSprites = new Map();
-let goldSprite = null;
-function spritesFor(theme) {
-  const id = theme?.id || 'soap';
-  if (!themeSprites.has(id)) themeSprites.set(id, (theme?.tints || TINTS).map((t) => bubbleSprite(t, { thick: !!theme?.thick })));
+// the rainbow patches alone, turned on each bubble (shimmer)
+function sheenSprite() {
+  const c = document.createElement('canvas');
+  c.width = c.height = SPRITE;
+  const g = c.getContext('2d');
+  g.translate(SPRITE / 2, SPRITE / 2);
+  sheenArcs(g, SPRITE / 2);
+  return c;
+}
+// a soft ring of the bubble's own colour just outside its rim (glow); drawn 1.55 times the bubble's size
+const GLOW_K = 1.55;
+function glowSprite([R, G, B]) {
+  const c = document.createElement('canvas');
+  c.width = c.height = SPRITE;
+  const g = c.getContext('2d'), r = SPRITE / 2, rim = 1 / GLOW_K;
+  const halo = g.createRadialGradient(r, r, 0, r, r, r);
+  halo.addColorStop(0, `rgba(${R},${G},${B},0)`);
+  halo.addColorStop(rim * 0.8, `rgba(${R},${G},${B},0.12)`);
+  halo.addColorStop(rim, `rgba(${R},${G},${B},0.5)`);
+  halo.addColorStop(1, `rgba(${R},${G},${B},0)`);
+  g.fillStyle = halo;
+  g.fillRect(0, 0, SPRITE, SPRITE);
+  return c;
+}
+// a four-point twinkle, and a five-point star (a pop's stars), centred on (x, y)
+function twinkle(g, x, y, s) {
+  g.beginPath();
+  g.moveTo(x, y - s);
+  g.quadraticCurveTo(x, y, x + s, y);
+  g.quadraticCurveTo(x, y, x, y + s);
+  g.quadraticCurveTo(x, y, x - s, y);
+  g.quadraticCurveTo(x, y, x, y - s);
+  g.fill();
+}
+const STAR5 = Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 0.45 : 1; return [r * Math.cos(a), r * Math.sin(a)]; });
+function star(g, x, y, s, rot) {
+  g.save();
+  g.translate(x, y);
+  g.rotate(rot);
+  g.beginPath();
+  STAR5.forEach(([px, py], i) => (i ? g.lineTo(px * s, py * s) : g.moveTo(px * s, py * s)));
+  g.closePath();
+  g.fill();
+  g.restore();
+}
+const STAR_COLS = ['#ffd43b', '#ff8787', '#ffa8c5', '#8ce99a', '#fff3bf', '#b197fc', '#ffc078'];
+const LIFE = { friend: 1.15, ring: 0.22, wave: 0.45, drop: 0.38, star: 0.8, spark: 0.62 }; // seconds each effect lasts
+
+// shared by every field: the bubbles of each theme (made when first used, with or without their
+// rainbow drawn in), their glows, the turning rainbow, the golden bubble, and friends
+const themeSprites = new Map(), glowSprites = new Map(), friendSprites = new Map();
+let goldSprite = null, sheen = null;
+function spritesFor(theme, withSheen = true) {
+  const id = (theme?.id || 'soap') + (withSheen ? '' : '-turning');
+  if (!themeSprites.has(id)) themeSprites.set(id, (theme?.tints || TINTS).map((t) => bubbleSprite(t, { thick: !!theme?.thick, sheen: withSheen })));
   return themeSprites.get(id);
+}
+function glowsFor(theme) {
+  const id = theme?.id || 'soap';
+  if (!glowSprites.has(id)) glowSprites.set(id, (theme?.tints || TINTS).map((t) => glowSprite(t)));
+  return glowSprites.get(id);
 }
 function friendSprite(ch) {
   if (!friendSprites.has(ch)) friendSprites.set(ch, emojiSprite(ch));
@@ -76,12 +138,14 @@ function friendSprite(ch) {
 export class BubbleField {
   // host: a positioned element the canvas fills. big: bigger, slower bubbles (Pre-K). theme: { id,
   // tints, thick }. pickFriend(gold): the friend for a new bubble; onFriend(friend, gold): one was freed.
-  constructor(host, { onPop, big = false, theme = null, pickFriend = null, onFriend = null } = {}) {
+  // look: the prettier touches the child's level has brought (BUBBLE_FX ids).
+  constructor(host, { onPop, big = false, theme = null, pickFriend = null, onFriend = null, look = [] } = {}) {
     this.host = host;
     this.onPop = onPop;
     this.big = big;
     this.pickFriend = pickFriend;
     this.onFriend = onFriend;
+    this.look = new Set(look);
     this.setTheme(theme);
     this.canvas = document.createElement('canvas');
     this.canvas.className = 'bubbles';
@@ -123,7 +187,12 @@ export class BubbleField {
     c.addEventListener('pointercancel', this.onUp);
   }
 
-  setTheme(theme) { this.theme = theme; this.tints = spritesFor(theme); if (this.list) this.draw(); }
+  setTheme(theme) {
+    this.theme = theme;
+    this.tints = spritesFor(theme, !this.look.has('shimmer'));
+    this.glows = this.look.has('glow') ? glowsFor(theme) : null;
+    if (this.list) this.draw();
+  }
 
   resize() {
     const r = this.host.getBoundingClientRect();
@@ -177,6 +246,7 @@ export class BubbleField {
     return this.live().map((b) => ({ x: r.left + b.x, y: r.top + b.y, r: b.r, g: b.g }));
   }
   count() { return this.list.length; }
+  looks() { return [...this.look]; }
 
   // pop every bubble the finger's path since its last event passes through (fast swipes skip none)
   sweep(a, b) {
@@ -196,10 +266,17 @@ export class BubbleField {
     this.list.splice(i, 1);
     const now = this.clock, last = this.sizes.length - 1;
     this.fx.push({ kind: 'ring', x: u.x, y: u.y, r: u.r, t0: now });
-    const k = u.r / 30;
+    const k = u.r / 30, stars = this.look.has('stars');
     for (let j = 0; j < 7; j++) {
-      const a = rand(0, TAU), v = rand(140, 260) * k;
-      this.fx.push({ kind: 'drop', x: u.x + Math.cos(a) * u.r * 0.8, y: u.y + Math.sin(a) * u.r * 0.8, vx: Math.cos(a) * v, vy: Math.sin(a) * v, s: rand(1.8, 3.2), t0: now });
+      const a = rand(0, TAU), v = rand(140, 260) * k, x = u.x + Math.cos(a) * u.r * 0.8, y = u.y + Math.sin(a) * u.r * 0.8;
+      if (stars) this.fx.push({ kind: 'star', x, y, vx: Math.cos(a) * v * 0.8, vy: Math.sin(a) * v * 0.8 - 60, s: rand(3.5, 6) * Math.min(1.6, Math.max(0.75, k)), rot: rand(0, TAU), vr: rand(-7, 7), c: STAR_COLS[Math.floor(rand(0, STAR_COLS.length))], t0: now });
+      else this.fx.push({ kind: 'drop', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, s: rand(1.8, 3.2), t0: now });
+    }
+    if (this.look.has('sparkle')) {
+      for (let j = 0; j < 4; j++) {
+        const a = rand(0, TAU), v = rand(30, 70) * Math.max(0.8, k);
+        this.fx.push({ kind: 'spark', x: u.x + Math.cos(a) * u.r * 0.5, y: u.y + Math.sin(a) * u.r * 0.5, vx: Math.cos(a) * v, vy: Math.sin(a) * v, s: rand(4, 7) * Math.min(1.5, Math.max(0.8, k)), t0: now + j * 0.06 });
+      }
     }
     if (u.friend) this.fx.push({ kind: 'friend', ch: u.friend, x: u.x, y: u.y, r: u.r, sway: rand(-1, 1), t0: now });
     if (u.g < last) { // always splits into three smaller bubbles, flying apart
@@ -277,8 +354,10 @@ export class BubbleField {
     }
     for (const f of this.fx) {
       if (f.kind === 'drop') { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 520 * dt; }
+      else if (f.kind === 'star') { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 420 * dt; f.rot += f.vr * dt; }
+      else if (f.kind === 'spark') { f.x += f.vx * dt; f.y += f.vy * dt; }
     }
-    this.fx = this.fx.filter((f) => now - f.t0 < (f.kind === 'friend' ? 1.15 : f.kind === 'ring' ? 0.22 : f.kind === 'wave' ? 0.45 : 0.38));
+    this.fx = this.fx.filter((f) => now - f.t0 < LIFE[f.kind]);
   }
 
   draw() {
@@ -286,12 +365,17 @@ export class BubbleField {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, this.canvas.width, this.canvas.height);
     g.setTransform(s, 0, 0, s, 0, 0);
-    const tints = this.tints;
+    const tints = this.tints, glows = this.glows, shimmer = this.look.has('shimmer'), sparkle = this.look.has('sparkle');
     if (!goldSprite) goldSprite = bubbleSprite(GOLD, { gold: true });
+    if (shimmer && !sheen) sheen = sheenSprite();
     const few = this.list.length > 0 && this.list.length <= 3 && this.list.every((u) => u.g > 0); // the last few small ones glow, so they're easy to find
     for (const u of this.list) {
       const age = now - u.born;
       const rr = u.r * Math.min(1, 0.45 + (age / 0.18) * 0.55) * (1 + 0.02 * Math.sin(now * 3 + u.ph));
+      if (glows && !u.gold) { // its own colour, softly breathing
+        const gk = GLOW_K * (1 + 0.05 * Math.sin(now * 2.1 + u.ph));
+        g.drawImage(glows[u.tint % glows.length], u.x - rr * gk, u.y - rr * gk, rr * 2 * gk, rr * 2 * gk);
+      }
       if (few) {
         const k = 0.5 + 0.5 * Math.sin(now * 4 + u.ph), glow = g.createRadialGradient(u.x, u.y, rr * 0.6, u.x, u.y, rr * 1.8);
         glow.addColorStop(0, `rgba(255,255,255,${0.35 + 0.25 * k})`); glow.addColorStop(1, 'rgba(255,255,255,0)');
@@ -314,6 +398,14 @@ export class BubbleField {
       const w = 0.035 * Math.sin(now * 2.2 + u.ph);
       g.scale(1 + w, 1 - w);
       g.drawImage(u.gold ? goldSprite : tints[u.tint % tints.length], -rr, -rr, rr * 2, rr * 2);
+      if (sparkle) { // two twinkles riding on the film, each in its own time
+        g.fillStyle = 'rgba(255,255,255,.95)';
+        for (let k = 0; k < 2; k++) {
+          const tw = Math.sin(now * 2.6 + u.ph * 3 + k * 2.4);
+          if (tw > 0.25) { const a = u.ph + k * 2.3 + now * 0.2; twinkle(g, Math.cos(a) * rr * 0.6, Math.sin(a) * rr * 0.6, (rr * 0.24 * (tw - 0.25)) / 0.75); }
+        }
+      }
+      if (shimmer && !u.gold) { g.rotate(now * 0.9 + u.ph); g.drawImage(sheen, -rr, -rr, rr * 2, rr * 2); } // the rainbow on the film, turning
       g.restore();
     }
     for (const f of this.fx) {
@@ -334,6 +426,16 @@ export class BubbleField {
         g.globalAlpha = Math.max(0, 1 - t / 0.38);
         g.fillStyle = '#fff';
         g.beginPath(); g.arc(f.x, f.y, f.s, 0, TAU); g.fill();
+      } else if (f.kind === 'star') {
+        g.globalAlpha = Math.max(0, Math.min(1, 1.4 * (1 - t / LIFE.star)));
+        g.fillStyle = f.c;
+        star(g, f.x, f.y, f.s, f.rot);
+      } else if (f.kind === 'spark') {
+        if (t < 0) continue; // (each waits its turn)
+        const p = t / LIFE.spark;
+        g.globalAlpha = Math.max(0, 1 - p * p);
+        g.fillStyle = '#fff';
+        twinkle(g, f.x, f.y, f.s * Math.sin(Math.PI * Math.min(1, p * 1.3)));
       } else {
         const p = t / 1.15;
         const sc = p < 0.2 ? 1 + p : p > 0.78 ? 1.2 * (1 - (p - 0.78) / 0.22) : 1.2;

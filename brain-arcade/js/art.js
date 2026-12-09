@@ -340,9 +340,9 @@ export function gameArt(id, player = {}) {
 export function extraTileArt(id) {
   if (id === 'read') return `<svg class="xt-art" viewBox="0 0 96 72" aria-hidden="true"><path d="M 48 20 C 36 10 18 10 6 16 V 62 C 18 56 36 56 48 66 Z" fill="#fff" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/><path d="M 48 20 C 60 10 78 10 90 16 V 62 C 78 56 60 56 48 66 Z" fill="#fff8ee" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
     <path d="M 14 26 Q 28 22 40 28 M 14 36 Q 28 32 40 38 M 14 46 Q 28 42 40 48 M 56 28 Q 68 22 82 26" stroke="#adb5bd" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <path d="M 60 40 q 6 -6 0 -12 M 66 46 q 12 -12 0 -24 M 72 52 q 18 -18 0 -36" stroke="#f76707" stroke-width="3.5" fill="none" stroke-linecap="round" transform="translate(4 6)"/></svg>`;
+    <g transform="translate(4 6)" stroke="#f76707" stroke-width="3.5" fill="none" stroke-linecap="round"><path class="xt-wave" d="M 60 40 q 6 -6 0 -12"/><path class="xt-wave" d="M 66 46 q 12 -12 0 -24"/><path class="xt-wave" d="M 72 52 q 18 -18 0 -36"/></g></svg>`;
   if (id === 'speed') return `<svg class="xt-art" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="44" r="30" fill="#fff" stroke="${INK}" stroke-width="4"/><rect x="34" y="4" width="12" height="9" rx="2" fill="#ffd43b" stroke="${INK}" stroke-width="3"/>
-    <path d="M 40 44 L 40 22 A 22 22 0 0 1 60 36 Z" fill="#ffe066"/><path d="M 40 44 L 54 30" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><circle cx="40" cy="44" r="4" fill="${INK}"/>
+    <path d="M 40 44 L 40 22 A 22 22 0 0 1 60 36 Z" fill="#ffe066"/><path class="xt-hand" d="M 40 44 L 54 30" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><circle cx="40" cy="44" r="4" fill="${INK}"/>
     <path d="M 62 8 L 50 30 H 60 L 52 50 L 72 24 H 62 L 70 8 Z" fill="#ffd43b" stroke="${INK}" stroke-width="3" stroke-linejoin="round" transform="translate(4 -2) scale(.9)"/></svg>`;
   return null;
 }

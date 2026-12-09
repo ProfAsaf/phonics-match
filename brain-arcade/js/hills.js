@@ -8,9 +8,14 @@
 //   Ferris wheel at 7, a rainbow at 8, a castle at 9, a second balloon at 10. They move (the kite
 //   sways, the sails and the wheel turn, the smoke rises). New ones arrive with a sparkle the first
 //   round they are there (rec.sceneSeen, a list, so two devices' lists merge).
+// - the child's own monsters walk along the far hills, and their rocket flies over now and then (the
+//   user's idea, 2026-12-08: lifeArt).
 // Drawn in the outlined style of art.js; css/art.css places and moves them. No state here.
 import { ridgeUp } from './art.js';
 import { FRIENDS, rarityOf } from './bubble-album.js';
+import { monsterSVG } from './monster-art.js';
+import { isEgg } from './monster-pet.js';
+import { rocketSVG } from './space-art.js';
 
 const INK = '#2b2d42';
 const r1 = (n) => Math.round(n * 10) / 10;
@@ -113,3 +118,37 @@ export function friendHTML(e, i, cls = '') {
 }
 // found: { emoji: times }, in the order they were found
 export const friendsHTML = (found = {}) => Object.keys(found).filter((e) => found[e] > 0).slice(0, SPOTS.length).map((e, i) => friendHTML(e, i)).join('');
+
+// The monsters walking the far hills: the one being raised (once hatched), then the Monster Castle's
+// newest; three at most, and for a team the children take turns. Each walks its own stretch of the
+// far ridge and back, slowly, waddling (its path is its own @keyframes, made here, so it follows the
+// ridge up and down). The rocket: the first child's who has played Rocket Ride, built as they built it.
+// kids: the players (a team: each child). ground goes in the hills, just after the land (so the
+// nearer trees stand in front); sky goes behind the hills.
+const WALKS = [[0.08, 0.3, 30], [0.6, 0.9, 37], [0.36, 0.56, 26]]; // [from t, to t, seconds one way]
+export const WALK_MAX = WALKS.length;
+const MON_H = 13; // a walking monster's height, % of the landscape
+export function lifeArt(kids = []) {
+  const lists = kids.map((p) => {
+    const pet = p?.pet;
+    if (!pet) return [];
+    return [...(pet.cur && !isEgg(pet.cur) ? [pet.cur] : []), ...[...(pet.family || [])].reverse()];
+  });
+  const mons = [];
+  for (let i = 0; mons.length < WALK_MAX && lists.some((l) => l.length > i); i++) for (const l of lists) if (l[i] && mons.length < WALK_MAX) mons.push(l[i]);
+  const at = (t) => `left: ${r1(t * 100)}%; bottom: ${r1(ridgeUp('far', t) - 1.1)}%;`;
+  const keys = [];
+  const walkers = mons.map((m, i) => {
+    const [a, b, secs] = WALKS[i];
+    const stops = Array.from({ length: 9 }, (_, k) => `${r1(6 + k * 11)}% { ${at(a + ((b - a) * k) / 8)} }`); // a moment's rest at each end
+    keys.push(`@keyframes hw${i} { 0% { ${at(a)} } ${stops.join(' ')} 100% { ${at(b)} } }`);
+    return `<span class="hw" style="${at(a)}height:${MON_H}%;animation-name:hw${i};animation-duration:${secs}s;animation-delay:-${r1(i * 7.3)}s">${monsterSVG(m, { big: true })}</span>`;
+  });
+  // (My World makes an empty trip just by showing the rocket card, so: one with some flying in it)
+  const flier = kids.find((p) => p?.trip && (p.trip.flights || 0) + (p.trip.leg || 0) + (p.trip.fuel || 0) + (p.trip.dust || 0) > 0);
+  return {
+    monsters: mons.length,
+    ground: walkers.length ? `<style>${keys.join(' ')}</style>${walkers.join('')}` : '',
+    sky: flier ? `<span class="hl-rocket"><i>${rocketSVG(flier.trip.parts || {})}</i></span>` : '',
+  };
+}

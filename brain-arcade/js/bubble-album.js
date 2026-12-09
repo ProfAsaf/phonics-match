@@ -44,6 +44,17 @@ export const THEMES = [
   { id: 'party', name: 'Party bubbles', icon: '🎉', team: true, tints: [[255, 99, 99], [255, 212, 59], [81, 207, 102], [77, 171, 247], [151, 117, 250], [255, 146, 43]] },
 ];
 export const themeOf = (id) => THEMES.find((t) => t.id === id) || THEMES[0];
+
+// Prettier bubbles as a child levels up (milestones.js levelOf), on top of whichever theme is picked.
+// The user asked on 2026-12-08 for "more cool and pretty bubbles" as the kids progress. Each one is
+// shown off once, the first time it is seen (rec.sceneSeen 'fx-<id>').
+export const BUBBLE_FX = [
+  { id: 'shimmer', lv: 3, say: 'Your bubbles shimmer now!' }, // the rainbow on the film slowly turns
+  { id: 'sparkle', lv: 5, say: 'Your bubbles sparkle now!' }, // twinkles on each bubble, and a pop leaves some
+  { id: 'stars', lv: 7, say: 'Your bubbles pop into stars now!' }, // a pop throws coloured stars
+  { id: 'glow', lv: 9, say: 'Your bubbles glow now!' }, // a soft halo in the bubble's own colour
+];
+export const bubbleFxFor = (level) => BUBBLE_FX.filter((f) => (level || 1) >= f.lv).map((f) => f.id);
 // the themes a child can use: by stars, and the team ones they won (rec.teamThemes)
 export const themesFor = (stars, rec = null) => THEMES.filter((t) => (t.team ? !!rec?.teamThemes?.includes(t.id) : (stars || 0) >= t.stars));
 
