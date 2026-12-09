@@ -349,3 +349,148 @@
   .scene.sky .sun-rays, .sp-tw, .rtrip .stars, .rtrip.flying::after, .r-flame { animation: none; }
   .sp-ground, .sp-planet { transition: none; }
 }
+
+/* =========================================================== My World: a meadow with the child's things in it */
+/* world.js lays it out, meadow.js draws. The scene fills the screen under the header. Its things are sized
+   in hundredths of its shorter side (cqmin), up to 6.4 px each, and stand at a spot (--x across, --b up). */
+.screen.world { display: flex; flex-direction: column; height: 100%; min-height: 0; padding-bottom: 0; overflow-x: hidden; overflow-y: auto; background: color-mix(in srgb, var(--c) 18%, #fff); }
+.world > .home-top { position: relative; z-index: 5; flex: none; margin: calc(-16px - var(--safe-t)) -16px 0; padding: calc(10px + var(--safe-t)) 16px 10px; background: color-mix(in srgb, var(--c) 18%, #fff); }
+.w-scene { position: relative; flex: 1 0 0; min-height: 440px; margin: 0 -16px; overflow: hidden; container-type: size; }
+/* the hills: a band from 44% to 78% up; the meadow below them */
+.w-sky .sun { display: none; } /* the level is the sun */
+.scene.w-sky .hills { bottom: 44%; height: 34%; container-type: normal; } /* (Balloon Pop sizes its friends by the hills; here everything goes by the whole scene) */
+.w-sky .c-near2 { display: none; } /* the near hill runs on into the meadow */
+.w-sky .sky-arc { bottom: 62%; }
+.w-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 44%; background: linear-gradient(180deg, var(--near) 0%, #6cba45 40%, #5ead3b 100%); pointer-events: none; }
+.w-path { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.w-tuft { position: absolute; display: block; translate: -50% 0; width: calc(var(--h) * 1.3cqmin); }
+.w-tuft svg { display: block; width: 100%; height: auto; }
+/* what the level grows in the sky (hills.js GROW), clear of the sun, the bubbles and the castle */
+.w-sky .grow-sky .gw-kite { left: auto; right: 5%; top: 3%; }
+.w-sky .grow-sky .gw-hab { left: 62%; top: 25%; }
+.w-sky .grow-sky .gw-hab2 { left: 7%; top: 27%; }
+
+.w-scene .w-thing { --W: min(calc(var(--w) * 1cqmin), calc(var(--w) * 6.4px)); position: absolute; z-index: 1; left: var(--x); bottom: calc(var(--b) + var(--safe-b) * .7); width: var(--W); translate: -50% 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font: inherit; color: var(--ink); pointer-events: auto; -webkit-tap-highlight-color: transparent; animation: wIn .5s cubic-bezier(.3, 1.6, .5, 1) calc(.12s + var(--i, 0) * .08s) backwards; }
+.w-scene .w-sky .w-thing { bottom: var(--b); } /* on the hills */
+.w-scene .w-thing:active { scale: .95; }
+@keyframes wIn { from { opacity: 0; transform: translateY(18px) scale(.6); } }
+.w-thing.hop > :first-child { animation: wHop .6s ease-out; transform-origin: 50% 100%; }
+@keyframes wHop { 30% { transform: translateY(-14%) scale(1.04, .96); } 60% { transform: translateY(0) scale(.96, 1.04); } }
+.w-art { display: block; width: 100%; height: auto; overflow: visible; }
+.w-tag { position: absolute; left: 50%; bottom: -6px; translate: -50% 0; z-index: 2; padding: 0 8px; border-radius: 12px; background: rgba(255, 255, 255, .95); box-shadow: 0 2px 5px rgba(0, 0, 0, .18); font-size: clamp(13px, 3.6cqmin, 19px); font-weight: 900; line-height: 1.35; white-space: nowrap; pointer-events: none; }
+
+/* the sun, around the level */
+.w-sun { position: absolute; z-index: 1; left: 3%; top: 2.5%; display: block; width: min(25cqmin, 150px); height: auto; aspect-ratio: 1; padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent; animation: wIn .5s cubic-bezier(.3, 1.6, .5, 1) .1s backwards; }
+.w-sun:active { scale: .95; }
+.w-sun .w-rays { position: absolute; inset: 0; width: 100%; height: 100%; }
+.w-sun .w-spin { animation: artSpin 90s linear infinite; }
+.w-sun .lv { position: absolute; left: 50%; top: 50%; width: 60%; height: 60%; translate: -50% -50%; }
+.w-sun .lv b { font-size: min(10cqmin, 60px); }
+/* bubble friends float */
+.w-bub { position: absolute; z-index: 1; display: grid; place-items: center; width: min(12cqmin, 72px); aspect-ratio: 1; padding: 0; border: 2px solid rgba(255, 255, 255, .85); border-radius: 50%; font-size: min(6.4cqmin, 38px); line-height: 1; background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .95) 0 8%, rgba(255, 255, 255, .2) 20%, rgba(170, 220, 255, .22) 62%, rgba(255, 160, 220, .38) 100%); box-shadow: inset 0 0 10px rgba(255, 255, 255, .6), 0 2px 8px rgba(80, 120, 200, .18); -webkit-tap-highlight-color: transparent; animation: wFloat 5s ease-in-out var(--dl) infinite alternate; }
+@keyframes wFloat { from { transform: translateY(-7%); } to { transform: translateY(9%); } }
+.w-bub.hop { animation: wWobble .6s ease-out; }
+@keyframes wWobble { 30% { transform: scale(1.16, .86); } 60% { transform: scale(.92, 1.08); } }
+/* the castle and the rocket, on the hills */
+.w-castle .w-flag { transform-box: fill-box; transform-origin: 0 50%; animation: gwFlag 1.1s ease-in-out infinite alternate; }
+.w-castle .w-tag { bottom: -10px; }
+.w-rocket { display: flex; flex-direction: column; align-items: center; }
+.w-rocket .w-ship { position: relative; z-index: 1; width: 54%; margin-bottom: -7%; }
+.w-rocket .w-ship svg { display: block; width: 100%; height: auto; }
+.w-rocket .w-pad { width: 100%; }
+.w-rocket.none .w-ship { opacity: .4; filter: grayscale(1) brightness(1.5); }
+/* the chess table: two pieces on the board, the animals who play around it */
+.w-chess { padding-top: calc(var(--W) * .3); } /* the pieces and the animals are part of what a finger can tap */
+.w-chess .w-piece { position: absolute; bottom: calc(var(--W) * .26); width: 17%; }
+.w-chess .w-piece svg { display: block; width: 100%; height: auto; }
+.w-chess .p1 { left: 30%; }
+.w-chess .p2 { left: 56%; bottom: calc(var(--W) * .29); width: 12%; }
+.w-chess .w-an { position: absolute; bottom: calc(var(--W) * .02); font-style: normal; font-size: min(8.5cqmin, 50px); line-height: 1; }
+.w-chess .a0 { left: -16%; }
+.w-chess .a1 { right: -16%; }
+.w-chess .a2 { right: 3%; bottom: calc(var(--W) * .34); font-size: min(6.6cqmin, 40px); }
+/* the signpost */
+.w-sign { display: flex; flex-direction: column; align-items: center; gap: 4px; padding-bottom: min(8cqmin, 46px); }
+.w-sign .w-post { position: absolute; left: 50%; bottom: 0; z-index: -1; width: min(2.4cqmin, 13px); height: 100%; translate: -50% 0; border: 2.5px solid var(--ink); border-radius: 4px; background: #a0673a; }
+.w-board { display: flex; align-items: center; gap: 4px; min-height: 32px; padding: 1px 10px 1px 7px; border: 2.5px solid var(--ink); border-radius: 8px; font: inherit; font-size: clamp(14px, 3.8cqmin, 20px); font-weight: 900; color: var(--ink); white-space: nowrap; background: #ecbd7c; box-shadow: 0 2px 0 rgba(0, 0, 0, .2); }
+.w-board:nth-of-type(odd) { rotate: -3deg; }
+.w-board:nth-of-type(even) { rotate: 3deg; }
+.w-board:active { scale: .95; }
+/* the garden */
+.w-garden { display: flex; flex-direction: column; }
+.w-garden .w-plants { position: relative; display: block; height: calc(var(--W) * .34); margin: 0 10% calc(var(--W) * -.05); }
+.w-garden .w-plants i { position: absolute; bottom: 0; left: calc((var(--k) + .5) / var(--n) * 100%); translate: -50% 0; font-style: normal; font-size: min(7.6cqmin, 44px); line-height: 1; }
+.w-garden .w-plants i:nth-child(even) { bottom: 24%; font-size: min(6.6cqmin, 38px); }
+.w-garden .w-tag { bottom: -12px; }
+/* the monster (as big as it has grown), or its egg in the nest */
+.w-pet .w-mon { display: block; width: calc(var(--sc, 1) * 100%); margin: 0 auto; }
+.w-pet .w-mon svg { display: block; width: 100%; height: auto; animation: mbob 1.1s ease-in-out infinite alternate; }
+.w-pet:is(.egg, .none) { aspect-ratio: 1 / .9; }
+.w-pet .w-nest { position: absolute; left: 7%; bottom: 0; display: block; width: 86%; }
+.w-pet .w-egg { position: absolute; left: 50%; bottom: 4%; width: 92%; translate: -50% 0; }
+.w-pet .w-egg svg { display: block; width: 100%; height: auto; }
+.w-pet.egg .w-egg svg { transform-origin: 50% 80%; animation: wRock 2.8s ease-in-out infinite; }
+@keyframes wRock { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(-6deg); } 86% { transform: rotate(5deg); } 93% { transform: rotate(-2deg); } }
+.w-pet.none .w-egg { bottom: 9%; width: 34%; }
+.w-pet .w-tag { bottom: -16px; }
+/* presents, books, the sticker book */
+/* the present tree (v36): the presents pile up under it; the top one wiggles now and then */
+.w-tree .w-pr:last-of-type { transform-box: fill-box; transform-origin: 50% 100%; animation: giftWiggle 2.4s ease-in-out infinite; }
+.w-tree .w-tag { bottom: -14px; }
+.ws-art.ws-tree { width: min(36vw, 140px); }
+.w-books .w-books-art { display: block; font-size: min(10cqmin, 58px); line-height: 1; text-align: center; }
+.w-stickers .w-st { position: absolute; bottom: 30%; font-style: normal; font-size: min(5.6cqmin, 32px); line-height: 1; rotate: var(--t, 0deg); }
+.w-stickers .s0 { left: 12%; bottom: 36%; --t: -8deg; }
+.w-stickers .s1 { left: 29%; --t: 6deg; }
+.w-stickers .s2 { left: 55%; --t: -5deg; }
+.w-stickers .s3 { left: 71%; bottom: 36%; --t: 8deg; }
+.w-stickers .w-tag { bottom: -10px; }
+/* the castle's monsters, out on the meadow (castle.js castleLife walks them) */
+.w-walk { position: absolute; left: 0; right: 0; bottom: calc(9% + var(--safe-b) * .7); height: 40%; isolation: isolate; pointer-events: none; }
+.w-walk .mwalker { width: min(14cqmin, 96px); pointer-events: auto; }
+.w-walk.live .mwalker { left: 0; bottom: 0; animation: none; touch-action: none; -webkit-user-select: none; user-select: none; transform-origin: 50% 100%; }
+.w-walk.live .mwalker.held { filter: drop-shadow(0 12px 8px rgba(0, 0, 0, .22)); cursor: grabbing; }
+
+/* what a tap opens: a sheet over the meadow */
+.w-sheet .sheet { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.w-sheet h2 { margin: 0; font-size: clamp(22px, 1.6vw + 16px, 28px); }
+.w-sheet p { margin: 0; font-size: clamp(16px, 1vw + 12px, 19px); }
+.w-sheet .w-ok { min-width: 160px; margin-top: 8px; }
+.ws-art { position: relative; width: min(44vw, 170px); }
+.ws-art svg { display: block; width: 100%; height: auto; }
+.ws-egg { width: min(50vw, 200px); }
+.ws-nest .w-egg { position: absolute; left: 50%; bottom: 34%; width: 36%; translate: -50% 0; }
+.ws-nest .w-egg svg { opacity: .9; }
+.ws-nest::before { content: ''; position: absolute; inset: -14px -24px -4px; z-index: -1; border-radius: 22px; background: linear-gradient(180deg, #a8dcff, #e6f6ff 55%, #8acb60 55%); }
+.ws-castle { width: min(62vw, 230px); padding: 14px 14px 0; border-radius: 22px; background: linear-gradient(180deg, #8fd0ff, #e3f5ff 74%, #8acb60 74%); }
+.ws-head { display: flex; align-items: center; gap: 14px; text-align: left; }
+.ws-head .ws-ring { width: 96px; height: 96px; }
+.ws-head .ws-ring b { font-size: 44px; }
+.ws-fam { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; width: 100%; max-height: 38dvh; overflow-y: auto; }
+.ws-fam span { display: grid; justify-items: center; }
+.ws-fam svg { width: 66px; height: auto; }
+.ws-fam small { font-size: 13px; font-weight: 800; }
+.w-got { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; font-size: 32px; }
+.w-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; width: 100%; }
+.w-stat { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 92px; padding: 10px 6px; border: 0; border-radius: 18px; font: inherit; color: inherit; background: color-mix(in srgb, var(--c) 9%, #fff); }
+.w-stat span { font-size: 26px; line-height: 1.1; }
+.w-stat b { font-size: 26px; font-weight: 900; }
+.w-stat small { font-size: 14px; line-height: 1.2; text-align: center; color: var(--muted); }
+.w-rkt { display: flex; align-items: center; justify-content: center; gap: 18px; width: 100%; padding: 10px; border-radius: 18px; background: linear-gradient(180deg, #1b1f3b, #3b2f6b); }
+.w-rkt .w-ship { width: 60px; transform: rotate(-12deg); }
+.w-rkt.none .w-ship { opacity: .4; filter: grayscale(1) brightness(1.5); }
+.w-rkt .w-to { width: 88px; }
+.w-rkt svg { display: block; width: 100%; height: auto; }
+.w-aliens { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.w-aliens span { display: grid; justify-items: center; width: 58px; }
+.w-aliens svg { display: block; width: 48px; height: auto; }
+.w-aliens small { font-size: 12px; font-weight: 800; }
+.w-animals { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; width: 100%; }
+.w-animal { display: grid; justify-items: center; gap: 2px; }
+.w-animal i { font-style: normal; font-size: 38px; line-height: 1.1; }
+.w-animal small { font-size: 13px; font-weight: 700; }
+.w-animal.locked i { filter: grayscale(1) brightness(.5); opacity: .35; }
+.w-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; width: 100%; padding-top: 10px; border-top: 2px dashed var(--line); font-size: 26px; }
+@media (prefers-reduced-motion: reduce) {
+  .w-scene .w-thing, .w-sun, .w-bub, .w-sun .w-spin, .w-castle .w-flag, .w-tree .w-pr, .w-pet .w-mon svg, .w-pet.egg .w-egg svg, .w-thing.hop > :first-child { animation: none; }
+}

@@ -89,9 +89,10 @@ export const growFor = (level) => GROW.filter((g) => g.lv <= level);
 export const nextGrow = (level) => GROW.find((g) => g.lv > level) || null;
 
 // The things a level brings, as markup: sky (before the hills), ground (inside them). fresh: the ids
-// not seen before (they arrive with a sparkle). rainbow: the scene shows its rainbow.
-export function growArt(level, seen = []) {
-  const have = growFor(level), fresh = have.filter((g) => !seen.includes(g.id)).map((g) => g.id);
+// not seen before (they arrive with a sparkle). rainbow: the scene shows its rainbow. skip: ids left
+// out (My World has its own castle, and keeps the hill in front of it clear).
+export function growArt(level, seen = [], skip = []) {
+  const have = growFor(level).filter((g) => !skip.includes(g.id)), fresh = have.filter((g) => !seen.includes(g.id)).map((g) => g.id);
   const cls = (g) => `gw gw-${g.id}${fresh.includes(g.id) ? ' arrive' : ''}`;
   const sky = have.filter((g) => g.sky).map((g) => `<span class="${cls(g)}">${g.sky}</span>`).join('');
   const ground = have.filter((g) => g.art).map((g) => `<span class="pr ${cls(g)}${g.ridge === 'far' ? ' far' : ''}" style="left:${r1(g.t * 100)}%;bottom:${r1(ridgeUp(g.ridge, g.t) - g.drop)}%;height:${g.h}%;aspect-ratio:${g.ar}">${g.art}</span>`).join('');

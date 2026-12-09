@@ -8,20 +8,25 @@ import { speak } from './speech.js';
 import { sfx } from './sfx.js';
 import { esc } from './ui.js';
 
-// Up to max monsters of the family (pet.family): the ones with a new surprise first, then the newest.
-// shown: the monsters in the hall, in the order of the buttons' data-i.
-export function castleHall(fam, max = 12) {
+// The monsters out walking: up to max of the family (pet.family), the ones with a new surprise first,
+// then the newest. shown: the monsters, in the order of the buttons' data-i. The hall has them, and
+// so does My World's meadow (world.js).
+export function castleWalkers(fam, max = 12) {
   const fresh = fam.filter((f) => f.newEx);
   const shown = [...fresh.slice(-max), ...fam.filter((f) => !f.newEx).slice(-(max - Math.min(max, fresh.length)))].slice(0, max);
   const walkers = shown.map((f, i) => {
     const fav = favourites(f)[0];
     return `<button class="mwalker${f.newEx ? ' fresh' : ''}" data-i="${i}" style="--x:${8 + ((i * 37) % 76)}%;--y:${i % 2 ? 6 : 26}%;--dur:${9 + ((i * 7) % 8)}s;--del:-${(i * 1.7) % 6}s"><span class="mw-say">${esc(f.name || '')} ${fav ? fav.emoji : ''}</span>${monsterSVG(f, { cls: 'mini', big: true })}</button>`;
   }).join('');
-  const more = fam.length - shown.length;
+  return { shown, fresh: fresh.length, html: walkers };
+}
+// The hall, with up to max of them (Monster Munch's 🏰).
+export function castleHall(fam, max = 12) {
+  const w = castleWalkers(fam, max), more = fam.length - w.shown.length;
   return {
-    shown,
+    shown: w.shown,
     rare: fam.filter((f) => f.trait).length,
-    html: `<div class="mhall"><div class="mh-wall">🏰</div>${walkers}</div>${more > 0 ? `<p class="mp-note">and ${more} more in the towers</p>` : ''}<p class="mh-news" aria-live="polite">${fresh.length ? '✨ Tap a sparkly monster to see what’s new!' : ''}</p>`,
+    html: `<div class="mhall"><div class="mh-wall">🏰</div>${w.html}</div>${more > 0 ? `<p class="mp-note">and ${more} more in the towers</p>` : ''}<p class="mh-news" aria-live="polite">${w.fresh ? '✨ Tap a sparkly monster to see what’s new!' : ''}</p>`,
   };
 }
 
@@ -156,7 +161,7 @@ export function castleLife(hall) {
 }
 
 // A tap on a monster in the hall: b, its button; f, the monster (castleHall's shown[b.dataset.i]);
-// news, the line under the hall.
+// news, the line under the hall (or a function given the line: My World shows it for a moment).
 // It hops, and its name shows for a moment. Each class comes off again: left on, 'jump' kept the monster
 // from bobbing, and replayed the hop after it was carried or had said hello (castleLife's classes).
 const tapTimers = new WeakMap();
@@ -173,6 +178,8 @@ export function castleTap(b, f, news) {
   delete f.newEx;
   store.saveSoon();
   b.classList.remove('fresh');
-  if (news) news.textContent = `✨ ${f.name ? line.replace(/^Your monster/, f.name) : line}`;
+  const said = `✨ ${f.name ? line.replace(/^Your monster/, f.name) : line}`;
+  if (typeof news === 'function') news(said);
+  else if (news) news.textContent = said;
   speak(line);
 }

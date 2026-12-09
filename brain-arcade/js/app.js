@@ -13,7 +13,7 @@ import { loadSounds, hasSound } from './sounds.js';
 import { openReadAloud, readAloudShown } from './readaloud.js';
 import { readAloudAsk } from './readaloud-core.js';
 import { openSpeed } from './speed-ui.js';
-import { openTogether } from './together.js';
+import { openTogether, goalBarHTML, GOAL_GARDEN } from './together.js';
 import { speedShown } from './speed.js';
 import { sfx, setSfx, unlockAudio } from './sfx.js';
 import { music } from './music.js';
@@ -120,10 +120,13 @@ function startTogether(seats, game = 'balloons') {
 // together, and the teamwork hearts.
 async function showTogetherResults(seats, res) {
   const sum = (k) => res.seats.reduce((a, r) => a + (r[k] || 0), 0);
-  const right = sum('correct'), asked = sum('total'), stars = sum('stars');
+  // the team's right answers count a miss turned round with help (a heart), as the team goal does (v34);
+  // each child's own results (and the report) count first tries only
+  const right = sum('correct') + (res.hearts || 0), asked = sum('total'), stars = sum('stars');
   root.innerHTML = `<div class="screen results together-res"><div class="res-card"><div class="res-stars">🤝</div><h2>${esc(TOGETHER.done)}</h2>
     <div class="tg-team">${res.seats.map((r) => `<span class="av" style="--c:${r.player.color}" title="${esc(r.player.name)}">${r.player.avatar}</span>`).join('')}</div>
     <div class="tg-total"><b>${right}</b><span>right answers together</span><small>out of ${asked} · ⭐ ${stars}</small></div>
+    ${goalResult(res.goal)}
     ${res.hearts ? `<p class="tg-hearts">❤️ ${res.hearts} teamwork heart${res.hearts === 1 ? '' : 's'}: someone helped, and it worked!</p>` : '<p class="tg-hearts muted">🙋 Next time, help each other: tap your picture when someone needs a hand.</p>'}
     ${res.prize ? `<p class="tg-prize">🎁 ${esc(TOGETHER.prize)} Open it on your home screen.</p>` : ''}
     <div class="row"><button class="btn primary big again">Play again</button><button class="btn ghost big home">Done</button></div></div><div class="fx"></div></div>`;
@@ -133,6 +136,15 @@ async function showTogetherResults(seats, res) {
   $('.again', root).addEventListener('click', () => startTogether(seats.map((x) => ({ player: store.player(x.player.id), subject: x.subject })), res.game));
   $('.home', root).addEventListener('click', showPicker);
   if (res.prize) { await talking; if (document.querySelector('.together-res')) speak(TOGETHER.prize); }
+}
+
+// The team goal on the results (v34): the meter as it ended, and what reaching it gave the family.
+function goalResult(g) {
+  if (!g) return '';
+  const grew = g.grew?.length ? ` A new ${g.grew.map((x) => x.e).join(' ')} in the garden!` : '';
+  const line = g.reached ? `🎉 <b>Team goal reached!</b> +${GOAL_GARDEN} ⭐ for the family garden.${grew}`
+    : `${g.got} of ${g.need} for the team goal. ${g.need - g.got <= 2 ? 'So close!' : 'Next time!'}`;
+  return `<div class="tg-goal${g.reached ? ' full' : ''}"><div class="team-goal${g.reached ? ' full' : ''}">${goalBarHTML(g, true)}</div><p>${line}</p></div>`;
 }
 
 // The team: who has played today (everyone it waits for → a team prize each), and the week's
@@ -173,7 +185,6 @@ export function showHome(player) {
     <header class="home-top">
       <button class="back" aria-label="Switch player">‹</button>
       <div class="me"><span class="av">${player.avatar}</span><b>${esc(player.name)}</b></div>
-      ${gifts ? `<button class="gift-btn" aria-label="Presents: ${gifts}">🎁<b>${gifts}</b></button>` : ''}
     </header>
     ${statsBar(player)}
     <div class="games">${Object.entries(GAMES).map(([id, g]) => `<button class="game-tile gt-${id}" data-g="${id}">${GAME_ART[id](player)}<b>${g.name}</b></button>`).join('')}</div>
@@ -181,7 +192,6 @@ export function showHome(player) {
   </div>`;
   $('.back', root).addEventListener('click', showPicker);
   $('.me-btn', root).addEventListener('click', () => { sfx.tap(); openWorld(player); });
-  $('.gift-btn', root)?.addEventListener('click', () => { sfx.tap(); openGifts(player); });
   $$('.game-tile', root).forEach((b) => b.addEventListener('click', () => { sfx.tap(); chooseSubject(player, b.dataset.g); }));
   $('.ra-tile', root)?.addEventListener('click', () => { sfx.tap(); openReadAloud(root, player, { onHome: () => showHome(player) }); });
   $('.sp-tile', root)?.addEventListener('click', () => { sfx.tap(); openSpeed(root, player, { onHome: () => showHome(player) }); });
@@ -250,8 +260,9 @@ function movedOutSheet(player) {
   $('.ps-ok', el).addEventListener('click', () => { sfx.tap(); moveOut(pet); store.save(); el.remove(); showHome(player); }, { once: true });
 }
 
-// The gift box: everything the results cards didn't show, one present at a time (gifts.js). Close it
-// any time; what is left stays for later.
+// The gift box: everything the results cards didn't show, one present at a time (gifts.js). The
+// presents wait under the tree in My World (v36: no longer along the top of the home screen) and open
+// from there. Close it any time; what is left stays for later.
 async function openGifts(player, back = () => showHome(player)) {
   stopSpeech();
   const el = document.createElement('div');
@@ -387,7 +398,7 @@ function placementIntro(player, subject) {
 // The results card: the round's title, ONE highlight (the designer's review: one calm moment per
 // round), and how far to the next learning surprise. The highlight is the most important of: new play
 // that learning opened, a skill mastered, the score news, facts learned, team news, a new sticker, the
-// daily treasure. The other prizes wait in the home screen's gift box (gifts.js). After the day's
+// daily treasure. The other prizes wait under the present tree in My World (gifts.js). After the day's
 // planned rounds (a grown-up setting, 2 by default), the card ends the session: time to read.
 const SESSION_ROUNDS = 2;
 export const sessionRounds = (player) => { const v = player.settings?.sessionRounds ?? 'auto'; return v === 'off' ? 0 : v === 'auto' ? SESSION_ROUNDS : +v || 0; };
@@ -422,7 +433,7 @@ async function showResults(player, res) {
     <div class="res-card"><div class="res-stars">${'⭐'.repeat(Math.min(res.stars, 12))}</div>
     <h2>${title}</h2><p>${line}</p>
     <div class="res-high hidden"></div>
-    <p class="res-next">🌱 ${nm.left} more thing${nm.left === 1 ? '' : 's'} to learn for your next surprise${waiting ? ` · 🎁 ${waiting} in your gift box` : ''}</p>
+    <p class="res-next">🌱 ${nm.left} more thing${nm.left === 1 ? '' : 's'} to learn for your next surprise${waiting ? ` · 🎁 ${waiting} under your tree` : ''}</p>
     ${ending ? `<div class="res-session"><b>📖 Time to read!</b><span>${ra ? 'Read a story to a grown-up, or read a book together.' : 'Read a book with a grown-up.'}</span><div class="row">${ra ? '<button class="btn primary big rs-ra">📖👂 Read to me</button>' : ''}<button class="btn ${ra ? '' : 'primary '}big rs-book">📚 We read a book</button></div></div>` : ''}
     ${cheerRow(player)}
     <div class="row">${ending ? '<button class="btn ghost big again">One more round</button><button class="btn ghost big home">Home</button>' : `<button class="btn primary big again">${moreCheck ? 'Keep going' : 'Play again'}</button><button class="btn ghost big home">Home</button>`}</div></div><div class="fx"></div></div>`;
@@ -467,7 +478,7 @@ async function showResults(player, res) {
       hl.addEventListener('click', () => showGrowth(root, player, { onBack: () => showHome(player), open: sn.subject }));
       lines.push(SCORES[sn.kind][sn.subject]);
     } else if (pick === 'team') {
-      hl.innerHTML = team.questDone ? '<b>🏆 Team quest done!</b><span>Everyone gets a special prize. It is in your gift box at home!</span>' : '<b>🤝 Team day!</b><span>You played as a team today, so everyone gets a team prize!</span>';
+      hl.innerHTML = team.questDone ? '<b>🏆 Team quest done!</b><span>Everyone gets a special prize. It is under the tree in your world!</span>' : '<b>🤝 Team day!</b><span>You played as a team today, so everyone gets a team prize!</span>';
       lines.push(team.questDone ? TEAM.quest : TEAM.day);
     } else if (pick === 'sticker') {
       hl.innerHTML = `<span class="sticker pop">${stickers[0]}</span><b>New sticker!</b>`;

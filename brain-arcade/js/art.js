@@ -89,7 +89,7 @@ const TREE = `<svg class="pr-svg" viewBox="-42 -106 84 110" aria-hidden="true">
     <path d="M -9 2 L -10 -62 L 0 -86 L 10 -62 L 9 2 Z" class="c-leaf" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
     <path d="M 0 -84 L 0 2 M -4 -60 L -6 -6" stroke="#fff" stroke-width="2.5" opacity=".55"/></g>
 </svg>`;
-const FLOWER = `<svg class="pr-svg" viewBox="-14 -36 28 38" aria-hidden="true">
+export const FLOWER = `<svg class="pr-svg" viewBox="-14 -36 28 38" aria-hidden="true">
   <g class="v v-land v-heart"><path d="M 0 2 Q -2 -12 0 -24" stroke="#2f9e44" stroke-width="3" fill="none"/><path d="M 0 -8 Q 8 -14 10 -8 Q 6 -4 0 -8 Z" fill="#51cf66" stroke="${INK}" stroke-width="1.5"/>
     ${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-31" rx="4.5" ry="6.5" class="c-petal" stroke="${INK}" stroke-width="2" transform="rotate(${a} 0 -25)"/>`).join('')}<circle cx="0" cy="-25" r="4" class="c-petal2" stroke="${INK}" stroke-width="2"/></g>
   <g class="v v-candy"><path d="M -12 -8 L -7 -12 L -7 -4 Z M 12 -8 L 7 -12 L 7 -4 Z" class="c-petal2" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><ellipse cx="0" cy="-8" rx="8" ry="6" class="c-petal" stroke="${INK}" stroke-width="2"/><path d="M -4 -11 L 3 -5" stroke="#fff" stroke-width="2"/></g>

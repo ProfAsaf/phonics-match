@@ -1,6 +1,7 @@
-// The gift box on the home screen (the designer's review, 2026-12-07: "one calm moment per round. The
-// results card shows one highlight, and every other prize waits in a single gift box on the home
-// screen"). What waits in it, in the order it opens:
+// The gift box (the designer's review, 2026-12-07: "one calm moment per round. The results card shows
+// one highlight, and every other prize waits in a single gift box on the home screen"). Since v36 the
+// presents wait piled under a tree in My World instead (the user: "presents shouldn't be on the top").
+// What waits, in the order it opens:
 // - new play that learning opened (milestones.js) and the results card didn't show;
 // - round prizes the results card didn't show: a new sticker, the daily treasure (player.gifts);
 // - cheers and team prizes from brothers and sisters (team.js; they used to pop up on arrival);

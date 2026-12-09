@@ -46,9 +46,9 @@ export const SCORES = {
 export const TREASURE = { chest: 'A treasure chest! Tap it to open it.', found: 'You found a treasure!' };
 export const GARDEN_NEW = 'Something new is in the family garden!';
 export const BALLOON = { newTheme: 'You unlocked new bubbles!' };
-// the gift box on the home screen (gifts.js); the unlocks' own lines are in milestones.js
+// the presents, under the tree in My World (gifts.js); the unlocks' own lines are in milestones.js
 export const GIFTS = {
-  box: 'You have presents! Tap the present to open them.',
+  box: 'You have presents under your tree! Tap your stars to go to your world.',
   open: 'Tap the present!',
   monster: 'New things for your monster!',
   board: 'A new chess board!',
@@ -129,6 +129,14 @@ export const TOGETHER = {
   heart: '❤️ Teamwork! A heart for you both.', // shown, not said
   done: 'Great teamwork!',
   prize: 'Everyone gets a team prize for playing together!',
+  // the team goal (v34): a meter everyone fills, said at the start and when it's full
+  goalIntro: (n) => `Team goal: ${n} right answers together! Help each other to get there.`,
+  goalTitle: 'Team goal', // shown
+  goalNeed: (n) => `${n} right answers together!`, // shown
+  goalHelp: 'Help each other to get there.', // shown
+  goalDone: 'Team goal!', // shown
+  goalDoneSub: 'You did it together!', // shown
+  goalSay: { balloons: 'Team goal! You did it together! Now pop the team bubbles!', rocket: 'Team goal! You did it together! Extra fuel for the family rocket!' },
 };
 
 // ---- signing in with a secret picture code (signin.js)
@@ -230,12 +238,22 @@ export const MONSTER = {
 };
 // The monster buddy: the monster a child is raising, in the corner of every game (play.js) and at
 // home (app.js). Its surprises are said by extraLine (monster-pet.js).
-// ---- My World (world.js): the page behind the level badge on the home screen
+// ---- My World (world.js): the page behind the numbers along the top of the home screen
 // (the level and how far to the next surprise are said as two recorded parts: levels 1 to 40, 1 to 60 more)
 export const WORLD = {
-  open: 'This is your world! Everything you learned and found is here.',
+  open: 'This is your world! Tap anything to see it.',
   levelIs: (level) => `You are on level ${level}!`,
   toNext: (left) => `Learn ${left} more ${left === 1 ? 'thing' : 'things'} for your next surprise.`,
+  // a tap on a thing in the meadow (world.js)
+  egg: 'Your monster egg! Answer questions to keep it warm, and it hatches.',
+  noPet: 'Play Monster Munch to get a monster egg!',
+  pet: 'Your monster! Feed it in Monster Munch to help it grow.',
+  castle: 'The Monster Castle! Your grown-up monsters live here.',
+  castleSoon: 'When your monster grows up, it moves into the castle, and the castle starts to grow!',
+  rocket: 'Your rocket! Look where it is flying.',
+  noRocket: 'Play Rocket Ride to build your rocket!',
+  chess: 'Your chess friends! More animals come to play as you win and learn.',
+  tree: 'Your present tree! Presents for you land under it.',
 };
 
 export const BUDDY = {

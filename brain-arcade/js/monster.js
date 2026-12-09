@@ -6,7 +6,7 @@
 // unlock hats (👒 button) and things for its room; grown monsters move into the Monster Castle (🏰)
 // and a new egg arrives. During a level check every answer feeds it (after a miss, the right answer is the plate it eats).
 // The monster remembers its menu: the child picks once a day (or when learning opened a new menu),
-// and 🍽️ changes it. New hats and room things wait in the home screen's gift box, not here.
+// and 🍽️ changes it. New hats and room things wait under the present tree in My World, not here.
 // The same monster eats in every game (play.js shows it in the top bar), so it can hatch somewhere
 // else: then it gets its name here (or at home) before anything else. Its surprises (ears, a tuft,
 // whiskers...: monster-pet.js) come as it grows, and the castle's monsters keep getting them; a ✨

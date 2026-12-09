@@ -137,6 +137,13 @@ export function noteTogether(data, players, now = Date.now()) {
   return { prize, rounds: T.together.rounds };
 }
 
+// Playing together, the team goal reached (play.js): counted for the family. Returns how many so far.
+export function noteTeamGoal(data) {
+  const T = state(data);
+  T.goals = (T.goals || 0) + 1;
+  return T.goals;
+}
+
 // When every child the quest waits for has reached its goal: a special prize each (helpers too).
 function checkQuest(data, now) {
   const T = state(data), st = questStatus(data, now);

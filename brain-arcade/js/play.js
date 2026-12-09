@@ -11,6 +11,9 @@
 // Playing together (together.js): two or three children take turns ("seats"), each with their own
 // questions, level and subject; the game is shared. While it is a child's turn, player and sess are
 // theirs. A right second try (after the hint, with help from the others) earns a teamwork heart.
+// A team goal (v34) shows before the first turn and fills in the top bar: a first-try right answer,
+// or a right one after help (with a heart), in that child's colour. Full, it's a moment for everyone
+// (Balloon Pop's team bubbles, the family rocket's extra fuel) and stars for the family garden.
 // The monster each child is raising (monster-pet.js) comes along to every game, in the top bar (its
 // "buddy"): a first-try right answer is a treat for it, and it hatches, grows and gets its surprises
 // right there. The big moments show after the answer, before the next question (buddyMoment).
@@ -29,8 +32,8 @@ import { store } from './store.js';
 import { STICKERS } from './stickers.js';
 import { familyAdd, dailyTreasure } from './family.js';
 import { checkMilestones } from './milestones.js';
-import { noteRound, noteTogether } from './team.js';
-import { PER_TURNS, partyPlayer } from './together.js';
+import { noteRound, noteTogether, noteTeamGoal } from './team.js';
+import { PER_TURNS, partyPlayer, goalNeed, goalBarHTML, GOAL_GARDEN } from './together.js';
 import { treat, loadPet, isEgg, stageOf, STAGES, HATCH, menuOf, growthLine, extraLine, lookOf } from './monster-pet.js';
 import { monsterSVG, eggSVG } from './monster-art.js';
 
@@ -51,6 +54,9 @@ export async function runRound(root, { player, players = null, subject, game, pl
   const turns = []; // playing together: each answer in order, for the dots
   let hearts = 0, helper = null; // teamwork hearts, and who is helping with this question
   const heartsBy = {}; // player id -> hearts (the helper and the one helped each get one)
+  // the team goal (v34): how many it needs, and what filled it so far ({ c: colour, h: after help })
+  const goal = team ? { need: goalNeed(seats.reduce((a, x) => a + x.sess.length, 0)), segs: [], reached: false } : null;
+  let goalNews = false; // just filled: its moment comes after this answer's turn in the game
   const lc = E.placementRounds(player, subject);
   music.play(game); // each game has its own tune
   root.innerHTML = `
@@ -58,7 +64,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
     <header class="hud">
       <button class="hud-btn home" aria-label="Home">🏠</button>
       <div class="dots"></div>
-      ${team ? '<div class="turn-chip"></div><div class="hud-hearts hidden" aria-label="Teamwork hearts">❤️ <b>0</b></div>' : ''}
+      ${team ? '<div class="team-goal" role="img"></div><div class="turn-chip"></div><div class="hud-hearts hidden" aria-label="Teamwork hearts">❤️ <b>0</b></div>' : ''}
       ${game !== 'monster' ? '<button class="hud-buddy" aria-label="Your monster"></button>' : ''}
       <div class="hud-stars"><span>⭐</span><b>${team ? 0 : player.stars || 0}</b></div>
     </header>
@@ -83,11 +89,11 @@ export async function runRound(root, { player, players = null, subject, game, pl
     play: $('.play', root), dots: $('.dots', root), stars: $('.hud-stars b', root), prompt: $('.prompt', root), passage: $('.passage', root),
     context: $('.context', root), visual: $('.visual', root), stage: $('.stage', root), cards: $('.cards', root), spell: $('.spell', root),
     why: $('.why', root), notsure: $('.notsure', root), speakBtn: $('.speak', root), qwrap: $('.qwrap', root), note: $('.pnote', root), hint: $('.qhint', root),
-    turn: $('.turn-chip', root), hearts: $('.hud-hearts', root), buddy: $('.hud-buddy', root),
+    turn: $('.turn-chip', root), hearts: $('.hud-hearts', root), buddy: $('.hud-buddy', root), goal: $('.hud .team-goal', root),
   };
   if (!settings.showDontKnow) el.notsure.classList.add('hidden');
   // While answer cards or keys are up, the game's corner buttons (Rocket Ride's map and garage, the
-  // monster's dress-up and castle) hide until the game has the screen again.
+  // monster's dress-up and castle) stay at the foot of its world, above them (v35: they used to hide).
   // The answers dock at the foot of the game, and the game's world moves up above them, at full
   // strength (it used to sit washed out under the cards and keys): --dock is the panel's height.
   let dockH = -1;
@@ -127,6 +133,21 @@ export async function runRound(root, { player, players = null, subject, game, pl
     const n = Math.max(sess.length, sess.i);
     el.dots.innerHTML = Array.from({ length: n }, (_, k) => `<i class="${k < sess.results.length ? (sess.placement ? 'done' : sess.results[k].correct ? 'ok' : 'miss') : k === sess.results.length ? 'now' : ''}"></i>`).join('');
   }
+  // Playing together: the team goal's meter, in the top bar in place of the dots (v34)
+  function drawGoal(fresh = false) {
+    if (!goal) return;
+    el.goal.innerHTML = goalBarHTML(goal);
+    el.goal.setAttribute('aria-label', `Team goal: ${goal.segs.length} of ${goal.need}`);
+    el.goal.classList.toggle('full', goal.reached);
+    if (fresh) [...el.goal.querySelectorAll('.tgoal-bar i.on')].pop()?.classList.add('fresh');
+  }
+  function fillGoal(color, helped = false) {
+    if (!goal || goal.reached) return;
+    goal.segs.push({ c: color, h: helped });
+    if (goal.segs.length >= goal.need) { goal.reached = true; goalNews = true; }
+    drawGoal(true);
+  }
+  drawGoal();
 
   function speakItem(item, manual = false) {
     const p = item.passage;
@@ -484,7 +505,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
       }
       if (correct) {
         sfx.good();
-        if (tries === 0) { flyStar(r.type === 'choice' ? optionEl(r.i) : el.spell); buddyTreat(r.type === 'choice' ? optionEl(r.i) : el.spell); }
+        if (tries === 0) { flyStar(r.type === 'choice' ? optionEl(r.i) : el.spell); buddyTreat(r.type === 'choice' ? optionEl(r.i) : el.spell); fillGoal(player.color); }
         else buddyDo(['happy'], 1200);
         if (Math.random() < 0.35 || tries > 0) speak(tries ? SECOND_TRY : PRAISE[Math.floor(Math.random() * PRAISE.length)]);
         if (tries) { // the second try: the answer lights up, without the game's turn (once a round, a note says why)
@@ -494,6 +515,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
             for (const id of new Set([helper, player.id])) heartsBy[id] = (heartsBy[id] || 0) + 1;
             el.hearts.classList.remove('hidden'); $('b', el.hearts).textContent = hearts; el.hearts.classList.add('bump'); setTimeout(() => el.hearts.classList.remove('bump'), 300);
             note(TOGETHER_LINES.heart);
+            fillGoal(player.color, true); // a miss turned round by helping counts for the team goal too
           }
           else if (!noted && skin.firstTry) { noted = true; note(`✓ That's it! A first-try answer ${skin.firstTry}.`); }
           if (r.type === 'spell') { spellState.show('right'); await wait(900); }
@@ -720,7 +742,50 @@ export async function runRound(root, { player, players = null, subject, game, pl
     return how;
   }
 
+  // The team goal's cards (v34): before the first turn, and when it's full. Each stays until its line
+  // has been said (at least min ms, at most max); a tap goes on sooner, and 🏠 still leaves.
+  async function goalCard(cls, inner, say, min, max) {
+    stopSpeech();
+    const card = document.createElement('div');
+    card.className = `goal-card ${cls}`;
+    card.innerHTML = `<div class="gc-in">${inner}</div><div class="fx"></div>`;
+    el.play.appendChild(card);
+    const spoken = speak(say);
+    if (cls === 'done') burst($('.fx', card), innerWidth / 2, innerHeight * 0.38, { n: 40, spread: 260 });
+    const how = await new Promise((r) => {
+      const t = setTimeout(() => r('done'), max);
+      Promise.all([spoken, wait(min)]).then(() => { clearTimeout(t); r('done'); });
+      card.addEventListener('click', () => { clearTimeout(t); r('done'); }, { once: true });
+      const arm = (x) => { if (x.type === 'exit') { clearTimeout(t); r('exit'); } else resolvePick = arm; };
+      resolvePick = arm;
+    });
+    resolvePick = null;
+    card.classList.add('out');
+    setTimeout(() => card.remove(), 300);
+    return how;
+  }
+  function goalIntro() {
+    sfx.soft();
+    return goalCard('intro', `<b class="gc-title">${esc(TOGETHER_LINES.goalTitle)}</b><div class="team-goal">${goalBarHTML(goal, true)}</div>
+      <b class="gc-need">${esc(TOGETHER_LINES.goalNeed(goal.need))}</b><small>${esc(TOGETHER_LINES.goalHelp)}</small>`, TOGETHER_LINES.goalIntro(goal.need), 2600, 7000);
+  }
+  // Full: stars for the family garden (now, so leaving early can't lose them), everyone's moment, then
+  // the shared game's (Balloon Pop's team bubbles, the family rocket's extra fuel).
+  async function goalMoment() {
+    goal.grew = familyAdd(store.family, GOAL_GARDEN);
+    goal.count = noteTeamGoal(store.data);
+    store.saveSoon();
+    sfx.win();
+    if (window.__BA_TEST) window.__BA_TEST.goal = { at: goal.segs.length, helped: goal.segs.filter((s) => s.h).length, garden: goal.grew.length, count: goal.count };
+    const how = await goalCard('done', `<b class="gc-title">🎉 ${esc(TOGETHER_LINES.goalDone)}</b><div class="team-goal full">${goalBarHTML(goal, true)}</div>
+      <b class="gc-need">${esc(TOGETHER_LINES.goalDoneSub)}</b>`, TOGETHER_LINES.goalSay[game] || TOGETHER_LINES.goalDone, 2400, 6500);
+    if (how === 'exit' || exiting) return 'exit';
+    await skin.teamGoal?.(seats.length);
+    return exiting ? 'exit' : 'done';
+  }
+
   let item;
+  if (team && (await goalIntro()) === 'exit') exiting = true;
   while (!exiting && (item = nextQuestion())) {
     if (announce) { announce = false; if ((await announceTurn()) === 'exit') break; }
     const pid = item.passage?.id;
@@ -732,6 +797,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
     const res = await playItem(item);
     if (res === 'exit') break;
     if (buddyNews && (await buddyMoment()) === 'exit') { exiting = true; break; }
+    if (goalNews) { goalNews = false; if ((await goalMoment()) === 'exit') { exiting = true; break; } }
     const p = item.passage;
     if (p?.mode === 'read' && p.summary && !sess.retold && !sess.placement && player.grade >= 2 && sess.queue[0]?.passage?.id !== p.id) { sess.retold = true; await retell(p); }
     store.saveSoon();
@@ -762,7 +828,8 @@ export async function runRound(root, { player, players = null, subject, game, pl
     const together = noteTogether(store.data, seats.map((x) => x.player));
     store.save();
     skin.destroy();
-    onDone?.({ together: true, seats: out, hearts, heartsBy, prize: together.prize, game });
+    onDone?.({ together: true, seats: out, hearts, heartsBy, prize: together.prize, game,
+      goal: { need: goal.need, segs: goal.segs, got: goal.segs.length, reached: goal.reached, grew: goal.grew || [], count: goal.count || 0 } });
     return;
   }
   drawDots();

@@ -252,6 +252,12 @@ export class RocketGame extends Skin {
     pip.style.setProperty('--fill', Math.min(0.8, 0.2 + n * 0.2).toFixed(2));
     pip.classList.add('charging');
   }
+  // Playing together, the team goal reached (play.js, v34): extra fuel for the family rocket, and a flight.
+  async teamGoal() {
+    if (this.w.aborted) return;
+    this.banner('🎯 Team goal! Extra fuel for the family rocket!', 2600);
+    await this.reward();
+  }
   async reward() {
     if (this.w.aborted) return;
     this.clear();

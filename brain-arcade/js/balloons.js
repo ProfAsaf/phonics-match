@@ -6,8 +6,8 @@
 // card or by spelling gets a surprise balloon that pops by itself. Friends freed from bubbles go into
 // the child's album (bubble-album.js). A golden bubble (rarer friends) comes from a learning moment, not
 // chance: an answer that made a fact solid, or an earlier miss answered right (play.js sets
-// skin.special), at most two a round. Stars unlock bubble themes (🎨; new ones wait in the home
-// screen's gift box). The round ends with the bubbles popped, the friends found, and the totals so far,
+// skin.special), at most two a round. Stars unlock bubble themes (🎨; new ones wait under the present
+// tree in My World). The round ends with the bubbles popped, the friends found, and the totals so far,
 // as balloons rise (they pop too, if tapped).
 // The scene grows with the child (hills.js): the friends found live on the hills, and each level
 // brings something new to the sky or the hills.
@@ -264,6 +264,23 @@ export class Balloons extends Skin {
     });
     b.classList.remove('tap-me');
     await this.popOut(0);
+  }
+
+  // Playing together, the team goal reached (play.js, v34): a big bubble for each child at once, to pop
+  // together, into the family's bubbles.
+  async teamGoal(n = 2) {
+    if (this.w.aborted || !this.field) return;
+    this.busy = true;
+    const W = this.scene.clientWidth, H = this.scene.clientHeight, all = [];
+    this.toast('🎯 Team bubbles! Pop them together!', 2600);
+    if (window.__BA_TEST?.goal) window.__BA_TEST.goal.bubbles = n;
+    for (let k = 0; k < n; k++) {
+      const x = (W * (k + 1)) / (n + 1), y = H * 0.3;
+      burst(this.fx, x, y, { n: 12, spread: 80 });
+      all.push(this.field.burst(x, y));
+    }
+    await this.w.until((done) => Promise.all(all).then(() => done(true)));
+    this.busy = false;
   }
 
   abort() { this.w.abort(); this.field?.stop(); }

@@ -153,7 +153,7 @@ export class ChessGame {
     this.playEl.classList.add('c-move'); // show the board until the first question
     this.applyBoard();
     this.renderAll();
-    if (this.aborted) return; // (new boards are shown in the home screen's gift box)
+    if (this.aborted) return; // (new boards wait under the present tree in My World)
     if (!this.game) await this.newGame();
     else if (this.game.turn === BLACK) await this.robotTurn(); // left before the animal moved
     if (!this.aborted) this.setStatus('answer');

@@ -4,6 +4,7 @@
 // turns, each with their own questions at their own level, in the subject each picks; each turn is
 // said and shown big. After a first miss the others can help: a helper taps their picture, sees the
 // hint and explains it in their own words, and a right answer then earns a teamwork heart for both.
+// A team goal (v34) fills as they go, in each child's colour (see goalNeed below).
 // The results show the team's totals, not each child's score. Each child's answers count for them as
 // in any round; playing together also gives each of them a team prize once a day. Picking who plays,
 // their subjects and the game is here; the round is play.js (seats).
@@ -16,6 +17,25 @@ import { $, $$, esc } from './ui.js';
 import { levelOf } from './milestones.js';
 
 export const PER_TURNS = { 2: 5, 3: 4 }; // questions each: 10 or 12 in all
+
+// The team goal (v34): a meter everyone fills, shown from the start. A first-try right answer fills
+// the next part in that child's colour; a right answer after someone helped fills one too, with a
+// heart, so a miss is a chance to help rather than a setback. It asks for 3 in 4 of the round's
+// questions (8 of 10, 9 of 12): the questions are aimed at about 4 in 5 right on the first try, so a
+// team usually gets there, sooner when they help each other. Reaching it is a moment in the shared
+// game (team bubbles to pop together, or extra fuel for the family rocket) and stars for the family
+// garden.
+export const GOAL_SHARE = 0.75;
+export const GOAL_GARDEN = 25; // stars for the family garden
+export const goalNeed = (questions) => Math.ceil(questions * GOAL_SHARE);
+// The meter: { need, segs: [{ c: colour, h: helped }] }; big for the cards, small in the top bar.
+export function goalBarHTML(goal, big = false) {
+  const segs = Array.from({ length: goal.need }, (_, k) => {
+    const s = goal.segs[k];
+    return s ? `<i class="on${s.h ? ' help' : ''}" style="--tc:${s.c}"></i>` : '<i></i>';
+  }).join('');
+  return `<span class="tgoal-ico" aria-hidden="true">🎯</span><span class="tgoal-bar${big ? ' big' : ''}" style="--n:${goal.need}">${segs}</span>`;
+}
 
 // Who can play a subject together: the level check for it is done (a team round never runs one).
 export const canPlay = (player, subject) => E.placementDone(player, subject);
