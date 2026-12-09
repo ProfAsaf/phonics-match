@@ -4,7 +4,7 @@
 // try: no game turn), finish (end of the round). firstTry: what a first-try answer earns, for the
 // note shown after a second-try answer ("... feeds your monster").
 import { sfx } from './sfx.js';
-import { maxLabel, wait } from './ui.js';
+import { maxLabel, wait, mark } from './ui.js';
 
 export const COLORS = ['#ff6b6b', '#4dabf7', '#ffa94d', '#51cf66', '#9775fa', '#f783ac', '#f7c531', '#20c997'];
 
@@ -22,12 +22,13 @@ export class Skin {
     const r = this.stage.getBoundingClientRect();
     return Math.max(70, Math.min(160, Math.min(r.width / (n + 0.7), r.height * 0.42)));
   }
-  markWrong(i) { const el = this.els[i]; if (!el) return; el.classList.add('wrong'); el.disabled = true; }
-  reveal(i) { this.els[i]?.classList.add('reveal'); }
+  // a wrong pick: a red ✕ (ui.js mark); the answer after a miss: a green ✓
+  markWrong(i) { const el = this.els[i]; if (!el) return; mark(el, 'wrong'); el.disabled = true; }
+  reveal(i) { mark(this.els[i], 'reveal'); }
   // right on the second try: the answer lights up and the others go, without the game's turn
   async gotIt(i) {
     const el = this.els[i];
-    el?.classList.add('got');
+    mark(el, 'got');
     this.els.forEach((e) => { if (e !== el) e.classList.add('fade'); });
     await wait(900);
     this.clear();

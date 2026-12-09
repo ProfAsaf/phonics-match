@@ -4,7 +4,7 @@
 // today, every right answer (on the first try) feeds it a treat, and what it eats most shapes how
 // it grows. After a wrong answer it tilts its head, curious: a mistake is never yucky. Stars
 // unlock hats (👒 button) and things for its room; grown monsters move into the Monster Castle (🏰)
-// and a new egg arrives. During a level check every answer feeds it (no right or wrong is shown).
+// and a new egg arrives. During a level check every answer feeds it (after a miss, the right answer is the plate it eats).
 // The monster remembers its menu: the child picks once a day (or when learning opened a new menu),
 // and 🍽️ changes it. New hats and room things wait in the home screen's gift box, not here.
 // The same monster eats in every game (play.js shows it in the top bar), so it can hatch somewhere

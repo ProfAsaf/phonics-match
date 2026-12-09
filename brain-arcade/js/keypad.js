@@ -5,6 +5,7 @@
 // With slots (the word's length shown, as the letter tiles do) the answer is checked when the last
 // slot fills; without them the child taps ✓. A hardware keyboard works too.
 import { sfx } from './sfx.js';
+import { esc, mkHTML } from './ui.js';
 
 const ABC = 'abcdefghijklmnopqrstuvwxyz'.split('');
 const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
@@ -25,7 +26,10 @@ export function renderKeypad(host, item, { onSubmit, onType = () => {} }) {
   const lock = (v) => { st.locked = v; host.dataset.locked = v ? '1' : ''; }; // locked: checking, or shown
   const slotEls = [...host.querySelectorAll('.slot')];
   const textEl = host.querySelector('.typed-text'), okBtn = host.querySelector('.kp-ok');
+  const line = textEl?.parentElement, slotRow = host.querySelector('.slots');
   const shown = (s) => (digits && s.length > 3 ? Number(s).toLocaleString('en-US') : s); // 1,234 as it is typed
+  // the ✕ or ✓ by the answer (v33), and a wrong answer's red, go at the next try
+  const unmark = () => { host.querySelectorAll('.typed-line > .mk, .slots > .mk').forEach((m) => m.remove()); line?.classList.remove('wrong'); slotEls.forEach((s) => s.classList.remove('wrong')); };
   function draw() {
     if (slots) slotEls.forEach((s, k) => { s.textContent = st.typed[k] || ''; s.classList.toggle('filled', k < st.typed.length); });
     else { textEl.textContent = shown(st.typed); okBtn.disabled = !st.typed.length; }
@@ -61,17 +65,31 @@ export function renderKeypad(host, item, { onSubmit, onType = () => {} }) {
       let keep = 0;
       if (keepRight && !digits) while (keep < st.typed.length && st.typed[keep] === ans[keep]) keep++;
       st.typed = st.typed.slice(0, keep);
+      unmark();
       lock(false);
       draw();
       onType(st.typed.length);
     },
-    // the right answer, in green (or as the reveal)
-    show(cls) {
+    // the right answer, in green with a ✓: cls 'right' (the child's own) or 'reveal' (shown after a
+    // miss; was: what the child typed, crossed out in front of it)
+    show(cls, was) {
       lock(true);
-      if (slots) slotEls.forEach((s, k) => { s.textContent = ans[k]; s.classList.add(cls); });
-      else { textEl.textContent = shown(ans); textEl.parentElement.classList.add(cls); okBtn.disabled = true; }
+      unmark();
+      if (slots) { slotEls.forEach((s, k) => { s.textContent = ans[k]; s.classList.add(cls); }); slotRow.insertAdjacentHTML('beforeend', mkHTML(true)); }
+      else {
+        textEl.innerHTML = `${was ? `<s class="was">${esc(shown(was))}</s>` : ''}${esc(shown(ans))}`;
+        line.classList.add(cls);
+        line.insertAdjacentHTML('beforeend', mkHTML(true));
+        okBtn.disabled = true;
+      }
     },
-    wrongShown(text) { if (!slots) { textEl.textContent = shown(text); textEl.parentElement.classList.add('wrong'); setTimeout(() => textEl.parentElement.classList.remove('wrong'), 500); } },
+    // a wrong answer stays, in red with a ✕, until the next try (a spelling: its letters from the first
+    // wrong one); it used to flash red for half a second and go, too quick to notice
+    wrongShown(text) {
+      unmark();
+      if (slots) { const bad = [...text].findIndex((c, k) => c !== ans[k]); slotEls.forEach((s, k) => s.classList.toggle('wrong', bad >= 0 && k >= bad)); slotRow.insertAdjacentHTML('beforeend', mkHTML(false)); }
+      else { textEl.textContent = shown(text); line.classList.add('wrong'); line.insertAdjacentHTML('beforeend', mkHTML(false)); okBtn.disabled = true; }
+    },
     destroy() { document.removeEventListener('keydown', onKey); host.classList.remove('typed', 'pad', 'abc'); delete host.dataset.locked; },
   };
 }

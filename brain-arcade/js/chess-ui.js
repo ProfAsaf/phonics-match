@@ -19,7 +19,7 @@ import { sfx } from './sfx.js';
 import { speak, speakParts } from './speech.js';
 import { CHESS, chessResult, TEAM } from './lines.js';
 import { store } from './store.js';
-import { optionInner, burst, centerIn, fitLabels, esc, confirmBox } from './ui.js';
+import { optionInner, burst, centerIn, fitLabels, esc, confirmBox, mark } from './ui.js';
 
 const VALUE = [0, 1, 3, 3, 5, 9, 0];
 const START_COUNT = [0, 8, 2, 2, 2, 1, 1];
@@ -354,16 +354,16 @@ export class ChessGame {
     this.tiles.style.setProperty('--tw', w + 'px');
     this.tiles.style.setProperty('--th', Math.round(w * ratio) + 'px');
   }
-  markWrong(i) { const el = this.els[i]; if (!el) return; el.classList.add('wrong'); el.disabled = true; }
-  reveal(i) { this.els[i]?.classList.add('reveal'); }
+  markWrong(i) { const el = this.els[i]; if (!el) return; mark(el, 'wrong'); el.disabled = true; }
+  reveal(i) { mark(this.els[i], 'reveal'); }
   lock() { this.els.forEach((e) => { e.disabled = true; }); }
   clear() { this.els.forEach((e) => e.remove()); this.els = []; this.tiles?.classList.add('hidden'); }
   progress() {}
-  async markRight(i) { this.els[i]?.classList.add('right'); await this.sleep(380); await this.turn(); }
+  async markRight(i) { mark(this.els[i], 'right'); await this.sleep(380); await this.turn(); }
   async neutral(i) { this.els[i]?.classList.add('picked'); sfx.soft(); await this.sleep(320); await this.turn(); }
   async reward() { await this.turn(); }
   // right on the second try: the answer lights up, and no move (moves are for a first try)
-  async gotIt(i) { this.els[i]?.classList.add('right'); await this.sleep(900); this.clear(); }
+  async gotIt(i) { mark(this.els[i], 'right'); await this.sleep(900); this.clear(); }
 
   // ------------------------------------------------------------ one turn: the child moves, the animal replies
   async turn() {

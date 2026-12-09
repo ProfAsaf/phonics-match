@@ -7,7 +7,7 @@ import { speak, speakParts, stopSpeech } from './speech.js';
 import { SPEED } from './lines.js';
 import { sfx } from './sfx.js';
 import { store } from './store.js';
-import { $, $$, esc, wait, optionInner, burst } from './ui.js';
+import { $, $$, esc, wait, optionInner, burst, mark } from './ui.js';
 
 const ICON = { math: '🔢', reading: '📖' }, NAME = { math: 'Math', reading: 'Reading' };
 
@@ -80,11 +80,12 @@ export function openSpeed(root, player, { onHome, subject = null }) {
         right++;
         score.textContent = right;
         sfx.good();
-        if (it.kind === 'digits') pad.show('right'); else $(`.sp-opt[data-i="${got.i}"]`, aEl)?.classList.add('right');
+        if (it.kind === 'digits') pad.show('right'); else mark($(`.sp-opt[data-i="${got.i}"]`, aEl), 'right');
         await wait(220);
       } else {
         sfx.soft();
-        if (it.kind === 'digits') { pad.wrongShown(got.text); await wait(350); pad.show('reveal'); } else { $(`.sp-opt[data-i="${got.i}"]`, aEl)?.classList.add('wrong'); $(`.sp-opt[data-i="${it.answer}"]`, aEl)?.classList.add('reveal'); }
+        // the same marks as a round (v33): a red ✕ on the miss, a green ✓ on the answer
+        if (it.kind === 'digits') { pad.wrongShown(got.text); await wait(350); pad.show('reveal', got.text); } else { mark($(`.sp-opt[data-i="${got.i}"]`, aEl), 'wrong'); mark($(`.sp-opt[data-i="${it.answer}"]`, aEl), 'reveal'); }
         await wait(800);
       }
     }

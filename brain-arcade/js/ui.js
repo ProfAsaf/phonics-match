@@ -4,6 +4,19 @@ export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Right and wrong at a glance (v33: a family playing together couldn't tell a miss, or what the right
+// answer was). how: 'wrong' (a red ✕ badge), 'right' (picked right), 'got' (right on a second try) or
+// 'reveal' (the answer, shown after a miss): a green ✓ badge; 'missed' (a level check's wrong pick)
+// only fades, with no ✕. The badge goes inside the answer, so it leaves with it.
+const MK = { wrong: 'no', right: 'yes', got: 'yes', reveal: 'yes' };
+export const mkHTML = (yes) => `<span class="mk ${yes ? 'yes' : 'no'}" aria-hidden="true"></span>`;
+export function mark(el, how) {
+  if (!el) return el;
+  el.classList.add(how);
+  if (MK[how] && !el.querySelector(':scope > .mk')) el.insertAdjacentHTML('beforeend', mkHTML(MK[how] === 'yes'));
+  return el;
+}
+
 export function fracHTML([n, d, whole]) {
   return `<span class="fracwrap">${whole ? `<span class="whole">${whole}</span>` : ''}<span class="frac"><span>${n}</span><span>${d}</span></span></span>`;
 }

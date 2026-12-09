@@ -1,8 +1,10 @@
 // The play screen: question on top (or left), the game world below (or right).
-// Right answer: the game celebrates. Wrong: a hint and one more try, then the right answer and a
-// short explanation. A right answer on the second try lights up, but the game's turn (a treat, a
-// chess move, fuel, bubbles) is only for a first try, so guessing doesn't pay. During a level check
-// there is no right/wrong feedback, just "got it".
+// Right answer: the game celebrates. Wrong: a red ✕ on it, a hint and one more try, then the right
+// answer with a green ✓ and a short explanation headed "The answer is". A right answer on the second
+// try lights up, but the game's turn (a treat, a chess move, fuel, bubbles) is only for a first try,
+// so guessing doesn't pay. During a level check there is one try, no buzzer and no ✕, and every
+// answer earns the game's turn; the right answer shows with a ✓ for a moment (v33: a family playing
+// couldn't tell a miss, or what the answer was).
 // Before a question on a skill that is new to the child (or missed twice in a row), a short worked
 // example shows how (teach.js). Some answers are typed: a number pad for math facts, the letter keys
 // for spelling (keypad.js).
@@ -22,7 +24,7 @@ import { teachDue, noteTaught } from './teach.js';
 import { sceneHTML } from './scenes.js';
 import { sfx } from './sfx.js';
 import { music } from './music.js';
-import { $, esc, wait, optionInner, centerIn, burst } from './ui.js';
+import { $, esc, wait, optionInner, centerIn, burst, mark, mkHTML } from './ui.js';
 import { store } from './store.js';
 import { STICKERS } from './stickers.js';
 import { familyAdd, dailyTreasure } from './family.js';
@@ -236,7 +238,8 @@ export async function runRound(root, { player, players = null, subject, game, pl
       <div class="tiles">${item.tiles.map((t, i) => `<button class="tile" data-i="${i}">${esc(t)}</button>`).join('')}</div>
       <button class="undo" aria-label="Take back a letter">⌫</button>`;
     spellState = { item, typed: [] };
-    const slots = [...el.spell.querySelectorAll('.slot')];
+    const slots = [...el.spell.querySelectorAll('.slot')], slotRow = $('.slots', el.spell);
+    const unmark = () => { slots.forEach((s) => s.classList.remove('wrong')); slotRow.querySelector('.mk')?.remove(); };
     const draw = () => slots.forEach((s, k) => { s.textContent = spellState.typed[k]?.ch || ''; s.classList.toggle('filled', !!spellState.typed[k]); });
     el.spell.querySelectorAll('.tile').forEach((t) => t.addEventListener('click', () => {
       if (t.disabled || spellState.typed.length >= slots.length) return;
@@ -250,12 +253,20 @@ export async function runRound(root, { player, players = null, subject, game, pl
     }));
     $('.undo', el.spell).addEventListener('click', () => { const x = spellState.typed.pop(); if (x) { x.tile.disabled = false; draw(); skin.typing?.(spellState.typed.length); } });
     spellState.reset = (keepRight) => {
+      unmark();
       const keep = keepRight ? spellState.typed.filter((x, k) => x.ch === ans[k] && spellState.typed.slice(0, k).every((y, j) => y.ch === ans[j])) : [];
       spellState.typed.slice(keep.length).forEach((x) => { x.tile.disabled = false; });
       spellState.typed = spellState.typed.slice(0, keep.length);
       draw();
     };
-    spellState.show = (cls) => { slots.forEach((s, k) => { s.textContent = ans[k]; s.classList.add(cls); }); };
+    // a wrong word: its letters from the first wrong one turn red, with a ✕, until the next try (v33)
+    spellState.wrongShown = () => {
+      const bad = spellState.typed.findIndex((x, k) => x.ch !== ans[k]);
+      slots.forEach((s, k) => s.classList.toggle('wrong', bad >= 0 && k >= bad));
+      if (!slotRow.querySelector('.mk')) slotRow.insertAdjacentHTML('beforeend', mkHTML(false));
+    };
+    // the right word, in green with a ✓ (cls: 'right', or 'reveal' after a miss)
+    spellState.show = (cls) => { unmark(); slots.forEach((s, k) => { s.textContent = ans[k]; s.classList.add(cls); }); slotRow.insertAdjacentHTML('beforeend', mkHTML(true)); };
   }
 
   function flyStar(fromEl) {
@@ -361,7 +372,8 @@ export async function runRound(root, { player, players = null, subject, game, pl
     const right = item.units ? `<span class="why-units">${item.units.map((u) => `<span class="snd">${esc(u)}</span>`).join('')}</span>`
       : item.input === 'digits' ? `<span class="o-label m">${esc(Number(item.answerText).toLocaleString('en-US'))}</span>`
         : item.kind === 'spell' ? `<span class="o-label m read">${esc(item.answerText)}</span>` : optionInner(item.options[item.answer]);
-    el.why.innerHTML = `<div class="why-card"><div class="why-ans">${right}</div><p>${esc(item.why || '')}</p><button class="btn primary next">Next ▶</button></div>`;
+    // headed "The answer is", with a ✓ (v33: the answer alone, with no words, wasn't clearly the answer)
+    el.why.innerHTML = `<div class="why-card"><div class="why-head">${mkHTML(true)}<span>The answer is</span></div><div class="why-ans">${right}</div><p>${esc(item.why || '')}</p><button class="btn primary next">Next ▶</button></div>`;
     el.why.classList.remove('hidden');
     const sayWhy = item.whySay || item.why;
     if (item.whySounds && canSound(item)) speakMix([...soundSteps(item, item.units ? [...el.why.querySelectorAll('.why-units .snd')] : undefined), { wait: 150 }, item.word]); // the sounds, then the word
@@ -396,6 +408,21 @@ export async function runRound(root, { player, players = null, subject, game, pl
     el.spell.classList.add('hidden');
     await skin.reward();
   }
+  // The right answer with a green ✓ (v33), after a miss or "Not sure": on the game's piece or the card,
+  // or in the typed answer's place (was: what the child typed, crossed out in front of it).
+  function revealAnswer(item, was) {
+    if (item.kind === 'choice') { if (skin.handles(item)) skin.reveal(item.answer); else mark(optionEl(item.answer), 'reveal'); }
+    else spellState?.show('reveal', was);
+  }
+  // A level check (v33): still one try, with no buzzer and no ✕ (it goes past what a child has learned,
+  // on purpose), but the answer shows for a moment, so a child and a grown-up watching can tell: a ✓
+  // on the child's pick, or their pick fades and the ✓ goes on the right answer. r: the answer given
+  // (null for "Not sure").
+  async function showLevelAnswer(item, r, correct) {
+    if (correct) { if (r.type === 'choice') mark(optionEl(r.i), 'right'); else spellState?.show('right'); }
+    else { if (r?.type === 'choice') mark(optionEl(r.i), 'missed'); revealAnswer(item, r?.type === 'spell' ? r.text : undefined); }
+    await wait(correct ? 600 : 1600);
+  }
 
   async function playItem(item) {
     if (window.__BA_TEST) window.__BA_TEST.item = item;
@@ -429,9 +456,8 @@ export async function runRound(root, { player, players = null, subject, game, pl
       if (r.type === 'dontknow') {
         stopSpeech();
         if (!scored) { E.answer(sess, item, { dontKnow: true, ms }); scored = true; store.saveSoon(); if (team) { turns.push({ ok: false, color: player.color }); drawDots(); } }
-        if (sess.placement) { onQuestion(ms); sfx.soft(); skin.clear(); skin.thinking?.(false, 'turn'); await moveAfterAnswer(); return 'next'; }
-        if (item.kind === 'choice') { skin.handles(item) ? skin.reveal(item.answer) : optionEl(item.answer)?.classList.add('reveal'); }
-        else spellState?.show('right');
+        if (sess.placement) { onQuestion(ms); sfx.soft(); await showLevelAnswer(item, null, false); skin.clear(); skin.thinking?.(false, 'turn'); await moveAfterAnswer(); return 'next'; }
+        revealAnswer(item);
         skin.thinking?.(false, 'miss');
         await showWhy(item);
         onQuestion(since());
@@ -449,8 +475,11 @@ export async function runRound(root, { player, players = null, subject, game, pl
         onQuestion(ms);
         flyStar(r.type === 'choice' ? optionEl(r.i) : el.spell);
         buddyTreat(r.type === 'choice' ? optionEl(r.i) : el.spell);
-        if (r.type === 'choice' && skin.handles(item)) await skin.neutral(r.i);
-        else { sfx.soft(); await wait(300); skin.thinking?.(false, 'turn'); await moveAfterAnswer(); }
+        sfx.soft();
+        await showLevelAnswer(item, r, correct);
+        // the game's turn: the right answer pops, is eaten, flies to the rocket...
+        if (r.type === 'choice' && skin.handles(item)) await skin.neutral(correct ? r.i : item.answer);
+        else { skin.thinking?.(false, 'turn'); await moveAfterAnswer(); }
         return 'next';
       }
       if (correct) {
@@ -469,25 +498,26 @@ export async function runRound(root, { player, players = null, subject, game, pl
           else if (!noted && skin.firstTry) { noted = true; note(`✓ That's it! A first-try answer ${skin.firstTry}.`); }
           if (r.type === 'spell') { spellState.show('right'); await wait(900); }
           else if (skin.handles(item)) await skin.gotIt(r.i);
-          else { optionEl(r.i)?.classList.add('right'); await wait(900); }
+          else { mark(optionEl(r.i), 'right'); await wait(900); }
           onQuestion(since());
           return 'next';
         }
         onQuestion(ms);
         if (r.type === 'spell') { spellState.show('right'); await wait(500); skin.thinking?.(false, 'right'); el.spell.classList.add('hidden'); await skin.reward(); }
         else if (skin.handles(item)) await skin.markRight(r.i);
-        else { optionEl(r.i)?.classList.add('right'); await wait(400); skin.thinking?.(false, 'right'); el.cards.classList.add('hidden'); await skin.reward(); }
+        else { mark(optionEl(r.i), 'right'); await wait(400); skin.thinking?.(false, 'right'); el.cards.classList.add('hidden'); await skin.reward(); }
         return 'next';
       }
       tries++;
       sfx.bad();
       buddyDo(['hmm'], 900);
       const left = item.kind === 'choice' ? item.options.length - tries : 2; // a built answer (typed, tiles) gets a second try too
-      if (r.type === 'choice') { if (skin.handles(item)) skin.markWrong(r.i); else { const c = optionEl(r.i); c?.classList.add('wrong'); if (c) c.disabled = true; } }
+      // a red ✕ on the wrong pick; a typed or built answer turns red with a ✕
+      if (r.type === 'choice') { if (skin.handles(item)) skin.markWrong(r.i); else { const c = mark(optionEl(r.i), 'wrong'); if (c) c.disabled = true; } }
       else { el.spell.classList.add('shake'); setTimeout(() => el.spell.classList.remove('shake'), 500); spellState?.wrongShown?.(r.text); }
       if (tries >= 2 || left <= 1) {
-        if (item.kind === 'choice') { skin.handles(item) ? skin.reveal(item.answer) : optionEl(item.answer)?.classList.add('reveal'); }
-        else spellState.show('right');
+        if (r.type === 'spell') await wait(600); // the red answer first, then the right one in its place
+        revealAnswer(item, r.type === 'spell' ? r.text : undefined);
         await wait(350);
         skin.thinking?.(false, 'miss');
         await showWhy(item);
@@ -495,9 +525,11 @@ export async function runRound(root, { player, players = null, subject, game, pl
         skin.clear();
         return 'next';
       }
-      if (r.type === 'spell') { await wait(450); spellState.reset(true); }
-      if (team) { askForHelp(item); continue; } // playing together: a brother or sister can help
-      showHint(item);
+      // the hint comes up at once (playing together: the others can help), while a typed answer stays
+      // red with its ✕ a moment longer
+      if (team) askForHelp(item);
+      else showHint(item);
+      if (r.type === 'spell') { await wait(1100); spellState.reset(true); }
     }
   }
 
@@ -505,7 +537,12 @@ export async function runRound(root, { player, players = null, subject, game, pl
   // light up the part of the text where the answer is (look), and the voice says to look there.
   function showHint(item, { say = true } = {}) {
     const lookEl = markLook(item);
-    if (!item.hint && !lookEl) { if (say) speak(TRY_AGAIN); return; }
+    if (!item.hint && !lookEl) { // no hint to give: say to try again, and show it (v33: a miss must show, even with the sound off)
+      el.hint.innerHTML = '<span>🔄</span>Not quite. Try again!';
+      el.hint.classList.remove('hidden');
+      if (say) speak(TRY_AGAIN);
+      return;
+    }
     el.hint.innerHTML = `<span>💡</span>${esc(lookEl ? LOOK.shown : item.hint)}`;
     el.hint.classList.remove('hidden');
     if (say) speakParts(lookEl ? [LOOK.say] : item.hintAgain ? [item.hintSay || item.hint, ...sayPartsOf(item)] : [item.hintSay || item.hint]);

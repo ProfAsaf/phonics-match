@@ -376,10 +376,11 @@ function placementIntro(player, subject) {
     root.innerHTML = `<div class="screen intro" style="--c:${player.color}">
       <div class="intro-card"><div class="big">🧭</div><h2>Let's find your ${subject} level!</h2>
       <p>It takes ${of} short rounds. Some questions will be easy and some will be tricky. That's on purpose! Just do your best. If you don't know, tap <b>🤔 Not sure</b>.</p>
-      <button class="btn primary big go">Start</button><button class="link back">Not now</button></div></div>`;
+      <button class="btn primary big go">Start</button><button class="link not-now">Not now</button></div></div>`;
     speak(levelIntro(subject, of));
     $('.go', root).addEventListener('click', () => { stopSpeech(); resolve(true); });
-    $('.back', root).addEventListener('click', () => { stopSpeech(); resolve(false); });
+    // (not "back": that class is the round ‹ button, whose style squeezed "Not now" into a 48 px circle)
+    $('.not-now', root).addEventListener('click', () => { stopSpeech(); resolve(false); });
   });
 }
 

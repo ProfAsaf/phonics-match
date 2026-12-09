@@ -12,7 +12,7 @@
 // The scene grows with the child (hills.js): the friends found live on the hills, and each level
 // brings something new to the sky or the hills.
 import { sfx } from './sfx.js';
-import { wait, burst, centerIn, fitLabels, optionInner, esc } from './ui.js';
+import { wait, burst, centerIn, fitLabels, optionInner, esc, mark } from './ui.js';
 import { Skin, Waits, COLORS } from './skin.js';
 import { BubbleField } from './bubbles.js';
 import { store } from './store.js';
@@ -196,7 +196,7 @@ export class Balloons extends Skin {
   neutral(i) { return this.popOut(i); }
   // right on the second try: the balloon lights up and floats away with the others, no bubbles
   async gotIt(i) {
-    this.els[i]?.classList.add('got');
+    mark(this.els[i], 'got');
     await wait(450);
     this.els.forEach((e) => e.classList.add('flyaway'));
     await wait(550);
