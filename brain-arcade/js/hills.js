@@ -127,7 +127,8 @@ export const friendsHTML = (found = {}) => Object.keys(found).filter((e) => foun
 // nearer trees stand in front); sky goes behind the hills.
 const WALKS = [[0.08, 0.3, 30], [0.6, 0.9, 37], [0.36, 0.56, 26]]; // [from t, to t, seconds one way]
 export const WALK_MAX = WALKS.length;
-const MON_H = 13; // a walking monster's height, % of the landscape
+const MON_H = 13; // a walking monster's height, % of the landscape, but never under MON_MIN px: on a
+const MON_MIN = 15; // phone with a tall question and the number pad the landscape is a thin strip, and 13% was a 7 px speck (live, 2026-12-08)
 export function lifeArt(kids = []) {
   const lists = kids.map((p) => {
     const pet = p?.pet;
@@ -142,7 +143,7 @@ export function lifeArt(kids = []) {
     const [a, b, secs] = WALKS[i];
     const stops = Array.from({ length: 9 }, (_, k) => `${r1(6 + k * 11)}% { ${at(a + ((b - a) * k) / 8)} }`); // a moment's rest at each end
     keys.push(`@keyframes hw${i} { 0% { ${at(a)} } ${stops.join(' ')} 100% { ${at(b)} } }`);
-    return `<span class="hw" style="${at(a)}height:${MON_H}%;animation-name:hw${i};animation-duration:${secs}s;animation-delay:-${r1(i * 7.3)}s">${monsterSVG(m, { big: true })}</span>`;
+    return `<span class="hw" style="${at(a)}height:max(${MON_H}%, ${MON_MIN}px);animation-name:hw${i};animation-duration:${secs}s;animation-delay:-${r1(i * 7.3)}s">${monsterSVG(m, { big: true })}</span>`;
   });
   // (My World makes an empty trip just by showing the rocket card, so: one with some flying in it)
   const flier = kids.find((p) => p?.trip && (p.trip.flights || 0) + (p.trip.leg || 0) + (p.trip.fuel || 0) + (p.trip.dust || 0) > 0);
