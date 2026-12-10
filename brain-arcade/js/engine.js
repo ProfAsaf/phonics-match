@@ -205,7 +205,7 @@ function chooseStrand(sess) {
   }
   const focus = sess.settings.focus?.[player.id] || {};
   const recent = sess.strandsUsed.slice(-2);
-  const expected = expectedNow(player.grade);
+  const expected = expectedNow(player.grade, new Date(sess.started)); // the session's clock, not the machine's (so a simulated week stays the same week)
   const cands = ids.map((id) => {
     const i = strandInfo(player, id);
     let w = i.pIn * (1 + 1.5 * Math.min(i.sd, 1));
@@ -218,7 +218,7 @@ function chooseStrand(sess) {
     if (i.state === 'notyet') w = imp >= 1.2 && i.pIn > 0.1 ? 0.4 * imp : i.pIn > 0.25 ? 0.05 : 0;
     if (focus[id]) w *= 2.5;
     if (recent[1] === id) w *= 0.15; else if (recent[0] === id) w *= 0.5;
-    if (Date.now() - (i.last || 0) > 3 * DAY) w *= 1.3;
+    if (sess.started - (i.last || 0) > 3 * DAY) w *= 1.3;
     // nothing to ask here at this grade or level (a 3rd grader's sight words are all hear-and-tap)
     if (sess.closed.has(id) || !skillsOf(id).some((s) => skillWeight(s, player.grade) > 0)) w = 0;
     return { id, w };

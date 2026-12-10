@@ -25,11 +25,7 @@ export async function loadReadAloud() {
   return content;
 }
 
-// On the home screen from kindergarten to 2nd grade, unless a grown-up turns it on or off.
-export function readAloudShown(player) {
-  const s = player.settings?.readToMe || 'auto';
-  return s === 'on' || (s === 'auto' && player.grade >= 0 && player.grade <= 2);
-}
+export { readAloudShown } from './readaloud-core.js'; // (its rule lives there, with no DOM, for the parents' dashboard)
 
 const when = (t) => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 const dayKey = () => E.dayKey();

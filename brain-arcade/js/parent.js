@@ -24,6 +24,7 @@ import { BOOK_STARS } from './family.js';
 import { hasCode, codeText } from './signin.js';
 import { sync } from './family-sync.js';
 import { answerLog, answersCSV, readsCSV, within } from './answers.js';
+import { digest, monthDay } from './dashboard.js';
 
 const AVATARS = ['🦊', '🐼', '🐯', '🦁', '🐸', '🐵', '🐨', '🐧', '🦄', '🐙', '🦖', '🐶', '🐱', '🐰', '🐻', '🐲'];
 const COLORS = ['#ff6b6b', '#ffa94d', '#f7c531', '#51cf66', '#4dabf7', '#9775fa', '#f783ac', '#20c997'];
@@ -53,6 +54,7 @@ const levelText = (g) => (g < 0 ? gradeLabel(g) : `${gradeLabel(g)} · ${levelNu
 function parentHome() {
   const ps = store.players;
   const body = frame('Grown-ups', `
+    ${ps.length ? '<button class="p-dash"><span class="av">📋</span><span class="info"><b>Parents\' dashboard</b><small>The week at a glance: where each child is, what they practised, and suggestions</small></span><span class="chev">›</span></button>' : ''}
     <div class="p-cards">${ps.map((p) => {
       const ex = expectedNow(p.grade);
       const sub = (s) => {
@@ -73,6 +75,7 @@ function parentHome() {
     </div>
     <p class="fine">Levels use a grade scale like IXL's diagnostic: 270 means "ready for late-2nd-grade skills". They are estimates from the questions answered here, not a standardized test; the band on each bar shows how sure the estimate is. From kindergarten up, each child also sees their own numbers on their 🌱 My growth page (Edit player can turn that off).</p>`, { back: () => { store.save(); onClose?.(); } });
   $$('.p-kid', body).forEach((b) => b.addEventListener('click', () => report(store.player(b.dataset.id))));
+  $('.p-dash', body)?.addEventListener('click', dashboardScreen);
   $('.add', body).addEventListener('click', () => editPlayer(null));
   $('.setupcode', body).addEventListener('click', () => setupCodeScreen(parentHome));
   $('.fluency', body).addEventListener('click', () => fluencyStart());
@@ -80,6 +83,51 @@ function parentHome() {
   $('.answers', body).addEventListener('click', answersScreen);
   $('.backup', body).addEventListener('click', backupScreen);
   $('.famsync', body)?.addEventListener('click', () => syncScreen(parentHome));
+}
+
+// ---------------------------------------------------------------- parents' dashboard (dashboard.js)
+// Every child on one card: where they are, the last 7 days, what they practised, what's going well,
+// and up to three suggestions. The names lead to the full reports (and back here).
+function dashboardScreen() {
+  const now = Date.now(), ps = store.players;
+  const cards = ps.map((p) => [p, digest(p, { now, gameName: (id) => GAMES[id]?.name || id })]);
+  const played = cards.filter(([, c]) => c.week.q);
+  const row = (p, c, s) => {
+    const w = c.where[s], sub = SUBJECTS[s];
+    if (!w.started) return `<div class="d-row"><span class="d-subj">${sub.icon} ${sub.name}</span><span class="d-lvl muted">Not started yet</span></div>`;
+    const ixl = s === 'math' && Number.isFinite(p.school?.ixl?.overall) ? ` · school IXL ${p.school.ixl.overall}${p.school.ixl.date ? ` (${monthDay(p.school.ixl.date)})` : ''}` : '';
+    const meta = w.placed ? (w.growth != null && Math.abs(w.growth) >= 0.05 ? `${delta(w.growth)} since the level check` : 'level check done') : `level check: ${w.check.n} of ${w.check.of} questions, so this may still move`;
+    return `<div class="d-row"><span class="d-subj">${sub.icon} ${sub.name}</span><span class="d-lvl"><b>${w.text}</b><span class="chip" style="background:${w.status.color}">${w.status.label}</span></span><small class="d-meta">${meta}${ixl}</small></div>`;
+  };
+  const week = (c) => {
+    const w = c.week;
+    if (!w.q) return `<span class="muted">${c.lastPlayed ? `No games in the last 7 days (last on ${monthDay(c.lastPlayed)}).` : 'Not played yet.'}</span>`;
+    const games = Object.entries(w.games).sort((a, b) => b[1] - a[1]).map(([id, n]) => `${GAMES[id]?.icon || '🎮'} ${esc(GAMES[id]?.name || id)} ×${n}`).join(', ');
+    return `<b>Last 7 days:</b> ${w.days} day${w.days === 1 ? '' : 's'} · ${w.min} min on questions · ${w.q} questions · ${Math.round(w.pct * 100)}% right on the first try${games ? ` · ${games}` : ''}`;
+  };
+  const work = (c) => {
+    const top = c.working.slice(0, 3);
+    if (top.length) return `<p class="d-work"><b>Practising:</b> ${top.map((x) => `${esc(x.name)} <small>(${x.ok} of ${x.n} right)</small>`).join(' · ')}</p>`;
+    if (!c.week.q) return '';
+    // a finished check with no practice yet says so (practice starts with that subject's next round)
+    const done = ['math', 'reading'].filter((s) => c.where[s].placed).map((s) => SUBJECTS[s].name.toLowerCase());
+    const next = done.length === 2 ? 'both level checks are done, so practice starts with the next round'
+      : done.length ? `the ${done[0]} level check is done, so ${done[0]} practice starts with the next ${done[0]} round` : 'practice starts after the level check';
+    return `<p class="d-work"><b>Practising:</b> <span class="muted">only level-check questions so far (from every area); ${next}</span></p>`;
+  };
+  const items = (xs) => xs.map((x) => `<li><span class="d-ic">${x.icon}</span><span>${esc(x.text)}</span></li>`).join('');
+  const body = frame('📋 Parents\' dashboard', `
+    <p class="p-sub">The last 7 days, from this device's copy of everyone's games${sync.configured() ? ' (family sync keeps it up to date)' : ''}. ${played.length ? `${played.length} of ${ps.length} played: ${played.reduce((a, [, c]) => a + c.week.q, 0)} questions, ${played.reduce((a, [, c]) => a + c.week.min, 0)} minutes on questions.` : 'Nobody has played in the last 7 days.'}</p>
+    <div class="d-cards">${cards.map(([p, c]) => `<section class="d-kid" style="--c:${p.color}">
+      <button class="d-head" data-id="${p.id}"><span class="av">${p.avatar}</span><span class="d-name"><b>${esc(c.name)}</b><small>${gradeName(p.grade)}</small></span><span class="d-more">Full report ›</span></button>
+      <div class="d-where">${row(p, c, 'math')}${row(p, c, 'reading')}</div>
+      <p class="d-week">${week(c)}</p>${work(c)}
+      ${c.good.length ? `<ul class="d-list d-good">${items(c.good)}</ul>` : ''}
+      <h4 class="d-h">Suggestions</h4>
+      <ul class="d-list d-tips">${c.tips.length ? items(c.tips) : '<li><span class="d-ic">👍</span><span>Nothing to change right now: keep going.</span></li>'}</ul>
+    </section>`).join('')}</div>
+    <p class="fine">Levels are the reports' own estimates. Suggestions come from simple rules, most important first and at most three a child: a subject not started yet, the school's reading check, Read to me this week, the area furthest behind once the level check is done, a hard week (under 60% right), a game left early again and again, days without play, “Not sure” a lot, slow math facts, and books read together. “For home” ideas are for the area that matters most at the child's grade.</p>`);
+  $$('.d-head', body).forEach((b) => b.addEventListener('click', () => report(store.player(b.dataset.id), 'math', dashboardScreen)));
 }
 
 // ---------------------------------------------------------------- report
@@ -104,15 +152,15 @@ function baselineFor(player, strandId) {
   return p ? p.mean : null;
 }
 
-function report(player, tab = 'math') {
+function report(player, tab = 'math', back = parentHome) {
   const ex = expectedNow(player.grade);
   const tabs = ['math', 'reading', 'activity'];
   const body = frame(`${player.avatar} ${esc(player.name)}`, `
     <div class="p-sub">${gradeName(player.grade)} · a typical ${gradeName(player.grade)} student is at <b>${gradeLabel(ex)}</b> right now <button class="link edit">Edit player & school scores</button></div>
     <div class="tabs">${tabs.map((t) => `<button class="tab ${t === tab ? 'on' : ''}" data-t="${t}">${t === 'math' ? '🔢 Math' : t === 'reading' ? '📖 Reading' : '📅 Activity'}</button>`).join('')}</div>
-    <div class="tab-body"></div>`);
+    <div class="tab-body"></div>`, { back });
   $('.edit', body).addEventListener('click', () => editPlayer(player));
-  $$('.tab', body).forEach((b) => b.addEventListener('click', () => report(player, b.dataset.t)));
+  $$('.tab', body).forEach((b) => b.addEventListener('click', () => report(player, b.dataset.t, back)));
   const tb = $('.tab-body', body);
   if (tab === 'activity') return activityTab(player, tb);
   const subject = tab;
@@ -149,7 +197,7 @@ function report(player, tab = 'math') {
   $$('.strand', tb).forEach((b) => b.addEventListener('click', () => strandSheet(player, b.dataset.id)));
   $('.redo', tb).addEventListener('click', async () => {
     if (await confirmBox(`Start a new ${subject} level check for ${player.name}? Their history stays; the next ${subject} game starts with the check.`, { ok: 'Start new check' })) {
-      E.restartPlacement(player, subject); store.save(); report(player, subject);
+      E.restartPlacement(player, subject); store.save(); report(player, subject, back);
     }
   });
 }

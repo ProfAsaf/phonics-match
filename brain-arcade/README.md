@@ -43,6 +43,19 @@ Every answer is kept for good: when, who, the question (and the word or sentence
 - Getting them, on this computer: `node tools/family-pull.mjs "the family code"` (or the code in `private/family-code.txt`) only reads, and saves `answers.csv`, `read-to-me.csv`, parquet copies of both (with Python's duckdb), `answers.json` and the children's records in `private/data/` (never published). Then `python tools/answers-summary.py` shows each child's answers by day, subject, area and question type (right on the first try, second tries, seconds) and their latest misses; give it a spreadsheet's path to read one saved from the game.
 - Code: `js/answers.js` (keeping, merging, sending, the spreadsheets); the entry itself is made in `js/engine.js` (`answerEntry`, with the field list).
 
+## Parents' dashboard (v38)
+
+Grown-ups → **📋 Parents' dashboard**: one card per child, the week at a glance, from this device's copy of everyone's games (family sync keeps it current).
+
+- Where they are: the math and reading levels with the report's own status (Above grade level, On track, A little behind, Needs support), the rise since the level check (or how far the check has got, since the level may still move), and the school's IXL math score.
+- The last 7 days: days played, minutes on questions, questions, right on the first try, and the games picked.
+- Practising: the skills answered most in the last two weeks, counting only answers after the level check, with how many were right.
+- Going well (up to two): growth since the level check, skills learned this week, an area the school flagged that the child's own answers now have on track, above grade, a finished level check, a strong week, a streak of days.
+- Suggestions (up to three, most important first), from simple rules: a subject not started (math picked every time), the school's reading check (DIBELS flags from the last 200 days), Read to me when nobody did it this week (where its tile is on the home screen: kindergarten to 2nd grade unless Edit player says otherwise; higher when the school flagged sounding out, reading words or reading aloud), or turning it on for a child up to 3rd grade whose reading aloud was flagged, the area furthest behind once a level check is done (with something to do at home), a hard week (under 60% right in practice), one skill missed again and again, a game left after a question or two while another held, days without play, "Not sure" a lot, slow math facts, books read together, and a "For home" idea for the area that matters most at the child's grade.
+- A child's name opens the full report; its back button returns to the dashboard.
+- Code: `js/dashboard.js` (every number and rule, no screen code; tested in `test/dashboard.test.mjs`) and `dashboardScreen` in `js/parent.js`.
+- To see it with the family's own records before publishing: `node tools/family-pull.mjs`, then `node tools/ui-test.mjs dashpreview records=private/data/records-<day>.json` (a picture of each child's card at phone size, from a browser that has no family code, so nothing syncs).
+
 ## How it adapts
 
 Every skill area ("strand") has its own level on a grade scale: 0 = start of kindergarten, 1 = start of 1st grade, 2.5 = middle of 2nd grade, negative = Pre-K. Like IXL's diagnostic, a level of 2.7 (shown as **270**) means "ready to learn late-2nd-grade skills": easier skills are mostly mastered.
@@ -277,7 +290,7 @@ The report shows each strand's level (the same numbers the child sees on their �
 
 - `js/model.js`: the ability model. `js/engine.js`: starting levels, level check, question choice, scoring, report numbers.
 - `js/curriculum.js`: subjects and strands. `js/gen/math.js`, `js/gen/reading.js`: about 80 question generators.
-- `js/play.js`: the play screen (hints, typed answers, worked examples, questions coming back, playing together). `js/together.js`: picking who plays together. `js/scenes.js`: story pictures. `js/review.js`: spaced review. `js/speed.js`, `js/speed-ui.js`: the speed round. `js/keypad.js`: the number pad and the letter keys. `js/typing.js`: who types which answers. `js/teach.js`: the worked examples and when they come. `js/games.js`: the list of games. `js/skin.js`: what every game can do. `js/app.js`: kid screens. `js/parent.js`: grown-up area.
+- `js/play.js`: the play screen (hints, typed answers, worked examples, questions coming back, playing together). `js/together.js`: picking who plays together. `js/scenes.js`: story pictures. `js/review.js`: spaced review. `js/speed.js`, `js/speed-ui.js`: the speed round. `js/keypad.js`: the number pad and the letter keys. `js/typing.js`: who types which answers. `js/teach.js`: the worked examples and when they come. `js/games.js`: the list of games. `js/skin.js`: what every game can do. `js/app.js`: kid screens. `js/parent.js`: grown-up area. `js/dashboard.js`: the parents' dashboard's numbers and suggestions (v38).
 - `js/balloons.js`, `js/bubbles.js`: Balloon Pop and its bubbles. `js/monster.js`, `js/monster-pet.js`, `js/monster-art.js`: Monster Munch's screen, rules and drawings. `js/rocket.js`, `js/space.js`, `js/space-art.js`: Rocket Ride's screen, trip and drawings.
 - `js/chess.js`: chess rules, free play and the computer opponents. `js/chess-ui.js`: the Chess game screen. `js/chess-rewards.js`: unlocks. `js/chess-pieces.js`: the piece drawings.
 - `js/art.js`, `css/art.css`: the drawn scenes, home tiles, garden and sticker slots. `js/sfx.js`, `js/music.js`: sound effects and background music.
@@ -312,6 +325,8 @@ node tools/ui-test.mjs scenes    # listening stories with their pictures (no ans
 node tools/ui-test.mjs signin    # secret picture codes: making one (after a mismatch), a miss, Pre-K, Not now, the grown-up settings
 node tools/ui-test.mjs sync      # family sync on an iPad and a phone at once, against a stand-in for Firebase (test/fake-firestore.mjs)
 node tools/ui-test.mjs answers   # every answer (v37): a level check and practice with second tries on the iPad, the family's answer records, the 📊 Every answer spreadsheet on the iPad and on a phone that joined, a round on the phone reaching the iPad's spreadsheet, Erase everything
+node tools/ui-test.mjs dashboard # the parents' dashboard (v38) on the iPad and a phone: a card per child with both subjects, the week, one to three suggestions (school flags, Read to me, a game left early), nothing off the screen, a name opening the report and back again
+node tools/ui-test.mjs dashpreview records=private/data/records-<day>.json # the dashboard with the family's own records: pictures only, nothing checked or synced
 node tools/ui-test.mjs livesync  # family sync against the family's real Firebase project: start, join, a change crossing over (leaves a test family there)
 node tools/firebase-check.mjs     # the Firebase project and its rules, from this computer (leaves a test family; add a test family's id to check only the rules)
 node tools/ui-test.mjs world     # the numbers along the top of home (no Math/Reading row, no presents) and My World's meadow (v36) on a phone and both iPads: every thing inside the picture, big enough to tap, not on top of another and not covered; what each shows; the sun's, castle's, rocket's, chess table's and monster's cards; the castle tap, the castle monsters strolling, one carried over to another saying hello, a tap after a carry; a present opened from under the tree; a new player's meadow (a nest, the castle still to come, a faint rocket, the tree with nothing under it); the growth page, sticker book and presents it opens, and back; the home tiles moving
@@ -321,6 +336,8 @@ node tools/ui-test.mjs buddy     # the monster buddy: hatching in Balloon Pop, a
 node tools/ui-test.mjs feedback iphone ipad # a miss shows (v33): in practice a red ✕ on the wrong pick and "try again" on screen, then a green ✓ on the right answer and the card headed "The answer is"; in a level check the right answer's ✓ and no ✕. Game pieces, cards, the number pad, letter keys and tiles in all four games, with a picture of each (fb-<step>-<type>-<game>)
 node tools/ui-test.mjs quiet iphone ipad # the quiet buttons (Back, Not now, Later, Skip) are soft pills on one line, never underlined links, and still work: the subject picker, the level check's start, the grown-ups' player page
 ```
+The simulated children run on fixed dates; since v38 question choice goes by the round's own clock rather than the computer's, so the results don't drift with the real date.
+
 Add `iphone` or `ipadL` to run a scenario at another size. To keep it short, the full run's bubbles have two sizes instead of three and its flights are faster; the `balloons` and `rocket` scenarios play them for real.
 
 The UI test uses the Chromium that Playwright installs, saves screenshots to `%TEMP%\brain-arcade-shots`, and deletes its browser profiles when it ends.

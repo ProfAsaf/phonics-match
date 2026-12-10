@@ -11,6 +11,12 @@ export const CHECK_SECONDS = 60;
 export const ASK_DAYS = 4; // Read to me first, on about 4 days a week
 const DAY = 86400000;
 
+// On the home screen from kindergarten to 2nd grade, unless a grown-up turns it on or off.
+export function readAloudShown(player) {
+  const s = player.settings?.readToMe || 'auto';
+  return s === 'on' || (s === 'auto' && player.grade >= 0 && player.grade <= 2);
+}
+
 // Read to me first (the educator's review, 2026-12-07: about 10 minutes, 3 or 4 days a week, first
 // in the session, with the game calling the grown-up). When a child it is on for (shown) opens their
 // games on a day with no Read to me and no round yet, and fewer than ASK_DAYS of the 6 days before had
