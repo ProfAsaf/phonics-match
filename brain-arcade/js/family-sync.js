@@ -1,7 +1,8 @@
 // Family sync, wired to this app: the saved data (store.js), when it is safe to apply changes from
 // other devices (on "Who's playing?" or a child's home screen, with nothing open on top: never in
 // the middle of a round), and when to sync: soon after a save, when the app comes back to the front
-// or back online, and every two minutes while it's open. After changes arrive, the app gets a
+// or back online, every two minutes while it's open, and right away when it's put away (v40: a child
+// who stops mid-game; in the middle of a round only this device's own changes go out, sync.js). After changes arrive, the app gets a
 // 'ba-synced' event (app.js redraws the screen). The UI test can swap in a stand-in for Firebase
 // (window.__BA_TEST.syncConfig and syncFetch).
 import { store } from './store.js';
@@ -27,7 +28,7 @@ export function startSync() {
   if (started) return;
   started = true;
   setInterval(() => { if (!document.hidden) sync.cycle(); }, 120000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) sync.soon(800); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) sync.cycle(); else sync.soon(800); });
   window.addEventListener('online', () => sync.soon(800));
   sync.soon(300);
 }

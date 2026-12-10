@@ -4,6 +4,25 @@ export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// A card that only tells the child something (the monster grew up, a new planet, a won game): its
+// button moves on, and so does a tap anywhere on el once the card has been up a moment, so a tap meant
+// for the game just before doesn't skip it (v40: children who can't read the button yet). Taps on any
+// other button or link inside el do their own thing. fn gets the button (or el, if it has none).
+export const ARM_MS = 700;
+export function anyTap(el, sel, fn, arm = ARM_MS) {
+  const t0 = performance.now();
+  const on = (e) => {
+    const b = e.target.closest(sel);
+    if (!b) {
+      if (e.target.closest('button, a, input, select, label, summary')) return;
+      if (performance.now() - t0 < arm) return;
+    }
+    el.removeEventListener('click', on);
+    fn(b || el.querySelector(sel) || el, e);
+  };
+  el.addEventListener('click', on);
+}
+
 // Right and wrong at a glance (v33: a family playing together couldn't tell a miss, or what the right
 // answer was). how: 'wrong' (a red ✕ badge), 'right' (picked right), 'got' (right on a second try) or
 // 'reveal' (the answer, shown after a miss): a green ✓ badge; 'missed' (a level check's wrong pick)

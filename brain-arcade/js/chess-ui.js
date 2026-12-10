@@ -20,6 +20,7 @@ import { speak, speakParts } from './speech.js';
 import { CHESS, chessResult, TEAM } from './lines.js';
 import { store } from './store.js';
 import { optionInner, burst, centerIn, fitLabels, esc, confirmBox, mark } from './ui.js';
+import { tapThrough } from './skin.js';
 
 const VALUE = [0, 1, 3, 3, 5, 9, 0];
 const START_COUNT = [0, 8, 2, 2, 2, 1, 1];
@@ -614,7 +615,7 @@ export class ChessGame {
       burst(this.fx, r.width / 2, r.height * 0.4, { n: 36, spread: 240 });
     } else sfx.soft();
     speakParts([`${title}! ${line}`, ...sayMore]);
-    await this.until((done) => cover.querySelector('.cgo').addEventListener('click', () => { sfx.tap(); done(true); }, { once: true }));
+    await tapThrough(this, cover, '.cgo'); // the button, or a tap anywhere on the card (v40)
     cover.remove();
   }
   // The first open animal not beaten yet (with every animal open: Dragon, which adapts).
@@ -700,8 +701,9 @@ export class ChessGame {
   }
   async askNewGame() {
     if (!this.moveDone) return;
-    const msg = this.free ? 'Start a new game? All the pieces go back to the start.' : 'Start a new game? This one will end.';
-    const ok = await confirmBox(msg, { ok: 'New game', cancel: 'Keep playing' });
+    const msg = this.free ? CHESS.newBoard : CHESS.newGame;
+    speak(msg); // said, with pictures on the buttons (v40)
+    const ok = await confirmBox(msg, { ok: '🏳️ New game', cancel: '▶ Keep playing' });
     if (ok && this.moveDone) { const d = this.moveDone; this.moveDone = null; d('new'); }
   }
   pickPromotion() {

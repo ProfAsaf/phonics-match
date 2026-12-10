@@ -87,9 +87,13 @@ function parentHome() {
 
 // ---------------------------------------------------------------- parents' dashboard (dashboard.js)
 // Every child on one card: where they are, the last 7 days, what they practised, what's going well,
-// and up to three suggestions. The names lead to the full reports (and back here).
-function dashboardScreen() {
+// and up to three suggestions. The names lead to the full reports (and back here). With family sync
+// on, each opening first asks the family's copy for the latest (v40: a child may be playing on a
+// tablet right now) and draws again with what arrived; fresh: when that last answered.
+function dashboardScreen({ fresh = 0 } = {}) {
   const now = Date.now(), ps = store.players;
+  const syncing = sync.on();
+  const clock = (t) => new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
   const cards = ps.map((p) => [p, digest(p, { now, gameName: (id) => GAMES[id]?.name || id })]);
   const played = cards.filter(([, c]) => c.week.q);
   const row = (p, c, s) => {
@@ -117,7 +121,7 @@ function dashboardScreen() {
   };
   const items = (xs) => xs.map((x) => `<li><span class="d-ic">${x.icon}</span><span>${esc(x.text)}</span></li>`).join('');
   const body = frame('📋 Parents\' dashboard', `
-    <p class="p-sub">The last 7 days, from this device's copy of everyone's games${sync.configured() ? ' (family sync keeps it up to date)' : ''}. ${played.length ? `${played.length} of ${ps.length} played: ${played.reduce((a, [, c]) => a + c.week.q, 0)} questions, ${played.reduce((a, [, c]) => a + c.week.min, 0)} minutes on questions.` : 'Nobody has played in the last 7 days.'}</p>
+    <p class="p-sub">The last 7 days, from ${syncing ? "the family's games" : `this device's copy of everyone's games${sync.configured() ? ' (family sync keeps it up to date)' : ''}`}. ${played.length ? `${played.length} of ${ps.length} played: ${played.reduce((a, [, c]) => a + c.week.q, 0)} questions, ${played.reduce((a, [, c]) => a + c.week.min, 0)} minutes on questions.` : 'Nobody has played in the last 7 days.'}${syncing ? ` <span class="d-sync">${fresh ? `Up to date as of ${clock(fresh)}. <button class="link d-again">🔄 Check again</button>` : 'Checking for the latest from the other devices…'}</span>` : ''}</p>
     <div class="d-cards">${cards.map(([p, c]) => `<section class="d-kid" style="--c:${p.color}">
       <button class="d-head" data-id="${p.id}"><span class="av">${p.avatar}</span><span class="d-name"><b>${esc(c.name)}</b><small>${gradeName(p.grade)}</small></span><span class="d-more">Full report ›</span></button>
       <div class="d-where">${row(p, c, 'math')}${row(p, c, 'reading')}</div>
@@ -128,6 +132,21 @@ function dashboardScreen() {
     </section>`).join('')}</div>
     <p class="fine">Levels are the reports' own estimates. Suggestions come from simple rules, most important first and at most three a child: a subject not started yet, the school's reading check, Read to me this week, the area furthest behind once the level check is done, a hard week (under 60% right), a game left early again and again, days without play, “Not sure” a lot, slow math facts, and books read together. “For home” ideas are for the area that matters most at the child's grade.</p>`);
   $$('.d-head', body).forEach((b) => b.addEventListener('click', () => report(store.player(b.dataset.id), 'math', dashboardScreen)));
+  $('.d-again', body)?.addEventListener('click', () => dashboardScreen());
+  if (!syncing || fresh) return;
+  sync.cycle({ force: true }).then((r) => {
+    if (!body.isConnected) return; // (gone on to something else)
+    const note = $('.d-sync', body);
+    if (r?.skipped) { note?.remove(); return; }
+    if (r?.error) {
+      if (note) note.innerHTML = `Couldn't reach the family's games just now (${esc(r.error)}), so this may be behind. <button class="link d-again">🔄 Try again</button>`;
+      $('.d-again', body)?.addEventListener('click', () => dashboardScreen());
+      return;
+    }
+    const keep = [document.scrollingElement, root].map((el) => [el, el?.scrollTop || 0]); // drawn again where the grown-up is
+    dashboardScreen({ fresh: Date.now() });
+    for (const [el, y] of keep) if (el) el.scrollTop = y;
+  });
 }
 
 // ---------------------------------------------------------------- report

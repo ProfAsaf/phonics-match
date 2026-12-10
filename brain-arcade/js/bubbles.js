@@ -2,8 +2,11 @@
 // (off the edges and off each other) until the child pops it and all its pieces. Every pop splits a
 // bubble into three smaller ones, three sizes down, so a burst ends as a little field of small
 // bubbles to swipe through, with bubble-wrap snaps. Nothing pops by itself, and a burst is short (13
-// pops, so the game's turn stays a short break from the questions). A few bubbles have a little
-// friend inside (the game keeps an album of them).
+// pops, so the game's turn stays a short break from the questions). But a child who stops is never
+// left waiting (2026-12-10: a 4-year-old popped some, stopped, and the next question never came):
+// 3 seconds without a pop, a hand points at a bubble; 6 seconds, the bubbles still out float up out
+// of the sky (they can still be popped on the way), and the burst is over. A few bubbles have a
+// little friend inside (the game keeps an album of them).
 // Now and then a burst has a golden bubble: it and its pieces are gold, hold rarer friends, and
 // every golden pop sets off the bubbles around it. The tints come from the child's bubble theme.
 // As the child levels up the bubbles get prettier (bubble-album.js BUBBLE_FX, the field's look): the
@@ -115,6 +118,8 @@ function star(g, x, y, s, rot) {
 }
 const STAR_COLS = ['#ffd43b', '#ff8787', '#ffa8c5', '#8ce99a', '#fff3bf', '#b197fc', '#ffc078'];
 const LIFE = { friend: 1.15, ring: 0.22, wave: 0.45, drop: 0.38, star: 0.8, spark: 0.62 }; // seconds each effect lasts
+export const HINT_AFTER = 3; // seconds without a pop: a hand points at a bubble
+export const LEAVE_AFTER = 6; // seconds without a pop: the bubbles still out float up and away
 
 // shared by every field: the bubbles of each theme (made when first used, with or without their
 // rainbow drawn in), their glows, the turning rainbow, the golden bubble, and friends
@@ -155,6 +160,8 @@ export class BubbleField {
     this.fx = [];
     this.waiters = [];
     this.total = 0; // popped by the child, this round
+    this.lastTouch = 0; // (the field's clock) the last pop, or the burst
+    this.hintU = null; // the bubble the hand points at
     this.sizes = [40];
     this.lastSound = 0;
     this.raf = 0;
@@ -224,6 +231,7 @@ export class BubbleField {
     const fast = !!window.__BA_TEST?.fast; // the long UI test plays a smaller burst
     this.sizes = this.sizeSteps(fast);
     const r = this.sizes[0], a = Math.PI / 2 + rand(-0.35, 0.35), v = rand(230, 300) * this.speedK; // out and down: the balloons float high
+    this.lastTouch = this.clock;
     this.list.push(this.bubble(x + Math.cos(a) * r * 0.3, y + Math.sin(a) * r * 0.3, Math.cos(a) * v, Math.sin(a) * v, 0, Math.floor(Math.random() * this.tints.length), 0.15, gold));
     this.canvas.classList.add('live');
     this.go();
@@ -247,6 +255,8 @@ export class BubbleField {
   }
   count() { return this.list.length; }
   looks() { return [...this.look]; }
+  leaving() { return this.list.filter((u) => u.leaving != null).length; }
+  hinting() { return !!this.hintU && this.list.includes(this.hintU) && !this.leaving(); } // (the hand is drawn)
 
   // pop every bubble the finger's path since its last event passes through (fast swipes skip none)
   sweep(a, b) {
@@ -265,6 +275,8 @@ export class BubbleField {
     if (i < 0) return;
     this.list.splice(i, 1);
     const now = this.clock, last = this.sizes.length - 1;
+    this.lastTouch = now;
+    this.hintU = null;
     this.fx.push({ kind: 'ring', x: u.x, y: u.y, r: u.r, t0: now });
     const k = u.r / 30, stars = this.look.has('stars');
     for (let j = 0; j < 7; j++) {
@@ -318,7 +330,18 @@ export class BubbleField {
   squash(u, nx, ny, amt) { u.sq = Math.min(0.28, Math.max(u.sq, amt)); u.sqa = Math.atan2(ny, nx); }
   step(dt) {
     const W = this.W, H = this.H, now = this.clock;
+    // left alone a while: the bubbles still out float up and away (a pop starts the wait again for the new ones)
+    if (this.list.length && now - this.lastTouch > LEAVE_AFTER) for (const u of this.list) u.leaving ??= now;
     for (const u of this.list) {
+      if (u.leaving != null) { // rising out of the top of the sky, faster and faster, between the sides
+        u.vy = Math.min(u.vy, -40) - 420 * dt;
+        u.vx *= Math.exp(-2 * dt);
+        u.x += u.vx * dt; u.y += u.vy * dt;
+        if (u.x < u.r) { u.x = u.r; u.vx = Math.abs(u.vx); }
+        if (u.x > W - u.r) { u.x = W - u.r; u.vx = -Math.abs(u.vx); }
+        u.sq *= Math.exp(-9 * dt);
+        continue;
+      }
       // ease back to a calm cruising speed, and wander a little
       const sp = Math.hypot(u.vx, u.vy), want = this.cruise(u.g), ns = sp + (want - sp) * (1 - Math.exp(-1.5 * dt));
       if (sp > 0.01) { u.vx *= ns / sp; u.vy *= ns / sp; } else { const a = rand(0, TAU); u.vx = Math.cos(a) * want; u.vy = Math.sin(a) * want; }
@@ -352,6 +375,7 @@ export class BubbleField {
         }
       }
     }
+    if (this.list.some((u) => u.leaving != null)) this.list = this.list.filter((u) => u.leaving == null || u.y > -u.r * 1.5); // gone out of the top
     for (const f of this.fx) {
       if (f.kind === 'drop') { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 520 * dt; }
       else if (f.kind === 'star') { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 420 * dt; f.rot += f.vr * dt; }
@@ -372,6 +396,7 @@ export class BubbleField {
     for (const u of this.list) {
       const age = now - u.born;
       const rr = u.r * Math.min(1, 0.45 + (age / 0.18) * 0.55) * (1 + 0.02 * Math.sin(now * 3 + u.ph));
+      g.globalAlpha = u.leaving != null ? Math.max(0.25, 1 - (now - u.leaving) / 2.2) : 1; // floating away, fading
       if (glows && !u.gold) { // its own colour, softly breathing
         const gk = GLOW_K * (1 + 0.05 * Math.sin(now * 2.1 + u.ph));
         g.drawImage(glows[u.tint % glows.length], u.x - rr * gk, u.y - rr * gk, rr * 2 * gk, rr * 2 * gk);
@@ -407,6 +432,22 @@ export class BubbleField {
       }
       if (shimmer && !u.gold) { g.rotate(now * 0.9 + u.ph); g.drawImage(sheen, -rr, -rr, rr * 2, rr * 2); } // the rainbow on the film, turning
       g.restore();
+    }
+    g.globalAlpha = 1;
+    // a while without a pop: a hand points at a bubble (the biggest, nearest the middle), bobbing
+    const idle = now - this.lastTouch;
+    if (this.list.length && idle > HINT_AFTER && !this.list.some((u) => u.leaving != null)) {
+      if (!this.list.includes(this.hintU)) {
+        const mid = (u) => Math.hypot(u.x - this.W / 2, u.y - this.H / 2);
+        this.hintU = this.list.filter((u) => now >= u.immune).sort((a, b) => a.g - b.g || mid(a) - mid(b))[0] || null;
+      }
+      const u = this.hintU;
+      if (u) {
+        const s = Math.max(40, Math.min(64, u.r * 1.15)), bob = 7 * Math.sin(now * 7), below = u.y + u.r + s < this.H; // under it pointing up, or over it pointing down
+        g.globalAlpha = Math.min(1, (idle - HINT_AFTER) / 0.3);
+        g.drawImage(friendSprite(below ? '👆' : '👇'), u.x - s * 0.45, below ? u.y + u.r * 0.6 + bob : u.y - u.r * 0.6 - s - bob, s, s);
+        g.globalAlpha = 1;
+      }
     }
     for (const f of this.fx) {
       const t = now - f.t0;

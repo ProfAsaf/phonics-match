@@ -210,6 +210,9 @@ export const CHESS = {
   puzzleAgain: 'Not checkmate. Look again!',
   puzzleShow: 'Here is the checkmate.',
   badge: 'You earned a badge!',
+  // the 🏳️ button's question, said aloud (v40: a child who can't read it could end a game by mistake)
+  newGame: 'Start a new game? This one will end.',
+  newBoard: 'Start a new game? All the pieces go back to the start.',
 };
 export const DRAW_WHY = {
   stalemate: "Stalemate! The king can't move but isn't in check, so it's a draw.",

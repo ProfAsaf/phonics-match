@@ -13,8 +13,8 @@
 // marks one with something new, and a tap says what.
 import { sfx } from './sfx.js';
 import { speak, speakParts } from './speech.js';
-import { burst, centerIn, fitLabels, optionInner, esc } from './ui.js';
-import { Skin, Waits } from './skin.js';
+import { burst, centerIn, fitLabels, optionInner, esc, ARM_MS } from './ui.js';
+import { Skin, Waits, tapThrough } from './skin.js';
 import { store } from './store.js';
 import { MENUS, menuOf, menusFor, traitOf, NAMES, UNLOCKS, HATCH, STAGES, loadPet, isEgg, stageOf, isGrown, treat, moveOut, unlocked, unlockedFor, growthLine, extraLine } from './monster-pet.js';
 import { TEAM } from './lines.js';
@@ -139,7 +139,7 @@ export class MonsterGame extends Skin {
     const t = traitOf(this.m.trait);
     const c = this.cover(`<div class="cpanel mpanel"><div class="mp-pet">${eggSVG(this.m, { cls: 'mini' })}</div><h2>${t ? `✨ ${t.egg}` : 'A monster egg!'}</h2>${t ? '<p><b>A rare egg! Something special will hatch.</b></p>' : ''}<p>Answer questions to keep it warm. After ${HATCH} answers, it hatches!</p><button class="btn primary big m-ok">OK!</button></div>`);
     this.say(MONSTER.eggIntro(HATCH));
-    await this.tapIn(c, '.m-ok');
+    await tapThrough(this.w, c, '.m-ok');
     this.closeCover(c);
   }
   async pickMenu(first = false) {
@@ -150,7 +150,13 @@ export class MonsterGame extends Skin {
       <div class="mmenus">${(() => { const open = menusFor(this.player), next = MENUS.find((x) => !open.includes(x)); return [...open, ...(next ? [next] : [])].map((x) => open.includes(x) ? `<button class="mmenu${x.id === last ? ' last' : ''}" data-id="${x.id}"><span>${x.foods.slice(0, 3).join('')}</span><b>${x.name}</b></button>` : `<button class="mmenu locked" disabled><span>🔒</span><b>${x.name}</b><small>🌱 keep learning</small></button>`).join(''); })()}</div>
       <p class="mp-note">What it eats most changes how it grows!</p></div>`);
     this.say(MONSTER.menu(m.name, first));
-    const b = await this.tapIn(c, '.mmenu');
+    // a tap away from the foods keeps the food it had (v40: one less card a child must answer)
+    const keep = !first && menusFor(this.player).some((x) => x.id === last) ? last : null, t0 = performance.now();
+    const b = await this.w.until((done) => c.addEventListener('click', (e) => {
+      const x = e.target.closest('.mmenu');
+      if (x && !x.disabled) { sfx.tap(); done(x); return; }
+      if (keep && !e.target.closest('.mmenus') && performance.now() - t0 >= ARM_MS) { sfx.tap(); done(c.querySelector(`.mmenu[data-id="${keep}"]`)); }
+    }));
     this.closeCover(c);
     if (b) { this.pet.menu = b.dataset.id; this.pet.menuDay = dayKey(); this.pet.menusKnown = menusFor(this.player).map((x) => x.id); store.saveSoon(); }
   }
@@ -160,7 +166,7 @@ export class MonsterGame extends Skin {
     const c = this.cover(`<div class="cpanel mpanel"><div class="mp-pet">${monsterSVG(m, { cls: 'mini', big: true })}</div><h2>${name} is all grown up!</h2>
       <p>${name} moved into the Monster Castle 🏰. Visit any time!</p><p><b>And look: a new egg!</b></p><button class="btn primary big m-ok">Hello, egg! 🥚</button></div>`);
     this.say(MONSTER.movedOut(m.name), true);
-    await this.tapIn(c, '.m-ok');
+    await tapThrough(this.w, c, '.m-ok');
     this.closeCover(c);
     moveOut(this.pet);
     store.saveSoon();

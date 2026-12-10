@@ -1,9 +1,10 @@
 // Balloon Pop. The answers float up as balloons; popping the right one lets out a big soap bubble
 // that bounces around until popped (tap or swipe), each pop splitting a bubble into three smaller
-// ones (bubbles.js), 13 pops in all. When the last one is gone, the next balloons float up. A
+// ones (bubbles.js), 13 pops in all. When the last one is gone, the next balloons float up; a child
+// who stops popping gets a pointing hand after 3 seconds, and after 6 the rest float away (v39). A
 // second-try answer lets out none: the balloon lights up and floats away. During a level check
 // every answer lets one out (there is no right or wrong shown then), and a question answered on a
-// card or by spelling gets a surprise balloon that pops by itself. Friends freed from bubbles go into
+// card or by spelling gets a surprise balloon that waits to be popped (by itself after 9 s). Friends freed from bubbles go into
 // the child's album (bubble-album.js). A golden bubble (rarer friends) comes from a learning moment, not
 // chance: an answer that made a fact solid, or an earlier miss answered right (play.js sets
 // skin.special), at most two a round. Stars unlock bubble themes (🎨; new ones wait under the present
@@ -64,7 +65,7 @@ export class Balloons extends Skin {
       pickFriend: (gold) => pickFriend(this.rec.friends, { gold }), onFriend: (e) => this.freed(e),
     });
     this.stage.querySelector('.bub-theme-btn')?.addEventListener('click', () => this.pickTheme());
-    if (window.__BA_TEST) window.__BA_TEST.bubbles = { spots: () => this.field.spots(), count: () => this.field.count(), sizes: () => this.field.sizes.slice(), popped: () => this.field.total, busy: () => this.busy, friends: () => ({ ...this.rec.friends }), goldens: () => this.goldens, look: () => this.field.looks() };
+    if (window.__BA_TEST) window.__BA_TEST.bubbles = { spots: () => this.field.spots(), count: () => this.field.count(), sizes: () => this.field.sizes.slice(), popped: () => this.field.total, busy: () => this.busy, leaving: () => this.field.leaving(), hinting: () => this.field.hinting(), friends: () => ({ ...this.rec.friends }), goldens: () => this.goldens, look: () => this.field.looks() };
   }
   show(item) {
     this.clear();

@@ -6,7 +6,7 @@
 import { sfx } from './sfx.js';
 import { speak } from './speech.js';
 import { burst, centerIn, fitLabels, optionInner, esc } from './ui.js';
-import { Skin, Waits, COLORS } from './skin.js';
+import { Skin, Waits, COLORS, tapThrough } from './skin.js';
 import { store } from './store.js';
 import { isOpen } from './milestones.js';
 import { STOPS, PRETEND, DEEP, loadTrip, target, from, addFuel, pilotAfter, flightPlan, FLIGHT_SECS, PARTS, PART_KINDS, wallet, owns, usePart, canBuy } from './space.js';
@@ -163,7 +163,7 @@ export class RocketGame extends Skin {
     const c = this.cover(`<div class="cpanel rpanel"><div class="rp-art">${planetSVG(s.id)}<div class="rp-ship">${rocketSVG(this.trip.parts)}</div></div><h2>Let's fly to ${esc(s.name)}!</h2>
       <p>Every answer fills your rocket with fuel. Then steer: grab the stars ★ and dodge the rocks!</p><button class="btn primary big r-ok">Blast off! 🚀</button></div>`);
     this.say(ROCKET.intro(s.name));
-    await this.tapIn(c, '.r-ok');
+    await tapThrough(this.w, c, '.r-ok');
     this.closeCover(c);
   }
 
@@ -412,7 +412,7 @@ export class RocketGame extends Skin {
       <h2>You made it to ${esc(stop.name)}!</h2><p class="rp-hi">“${esc(hi)}”</p><p class="rp-fact">${esc(stop.fact)}</p>
       <p class="mp-note">${esc(friend.name)} joined your space map 🗺️</p><button class="btn primary big r-ok">Hooray! 🎉</button></div>`);
     speak(ROCKET.arrive(friend.name, stop.fact));
-    await this.tapIn(cv, '.r-ok');
+    await tapThrough(this.w, cv, '.r-ok');
     this.closeCover(cv);
     this.scene.classList.remove('arriving');
     this.park(true);

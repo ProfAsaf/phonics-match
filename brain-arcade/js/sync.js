@@ -14,7 +14,10 @@
 // changed only there → taken here; changed only here → sent; changed on both since they last agreed
 // → merged (merge.js), kept here and sent. A send names the version it replaces (Firestore's
 // updateTime), so if another device wrote in between, it fails and the next round merges again.
-// Changes are applied only when the app says it's a safe moment (not in the middle of a round).
+// Changes are applied only when the app says it's a safe moment (not in the middle of a round);
+// in the middle of one, this device's own changes still go out (sendMine), so a child's progress
+// reaches the family's copy while they play (v40: before, a child who stopped mid-game left the
+// last stretch on the tablet until it was next opened, and the grown-ups' dashboard was behind).
 // A removed child is sent as a tombstone (gone), so the other devices remove them too.
 import { merge3 } from './merge.js';
 import { DEFAULT_PLAYER_SETTINGS } from './store.js';
@@ -59,14 +62,17 @@ export const canon = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'obje
 // devices were applied (save, and redraw what's on screen); canApply(): whether now is a safe moment;
 // storage: localStorage (or a stand-in in tests); fetchFn: fetch; config: { apiKey, projectId } (or a function
 // that gives it, read each time); afterCycle: after each round of syncing that ran (answers.js sends
-// the answers waiting on this device; its troubles are its own, never sync's).
-export function createSync({ getData, onChange = () => {}, canApply = () => true, storage, fetchFn, config, now = () => Date.now(), rng = Math.random, afterCycle = null }) {
+// the answers waiting on this device; its troubles are its own, never sync's); timeoutMs: how long a
+// request may hang before it is given up.
+export function createSync({ getData, onChange = () => {}, canApply = () => true, storage, fetchFn, config, now = () => Date.now(), rng = Math.random, afterCycle = null, timeoutMs = 30000 }) {
   const STATE = 'brainArcade.sync', BASES = 'brainArcade.syncBase';
   let state = null, running = null, timer = null;
   const st = () => {
     if (!state) { try { state = JSON.parse(storage.getItem(STATE)) || {}; } catch { state = {}; } }
     state.dev ||= 'd' + Math.floor(rng() * 1e12).toString(36);
     state.deleted ||= {};
+    state.agreed ||= {};
+    state.pending ||= {};
     return state;
   };
   const saveState = () => { try { storage.setItem(STATE, JSON.stringify(st())); } catch { /* full */ } };
@@ -77,8 +83,17 @@ export function createSync({ getData, onChange = () => {}, canApply = () => true
   const on = () => configured() && !!st().fid;
 
   // ---------------------------------------------------------------- sign-in and requests
-  // a request that couldn't go out at all (no internet) says so in words a grown-up can use
-  const net = (url, opts) => fetchFn(url, opts).catch(() => { throw Object.assign(new Error('no internet connection'), { offline: true }); });
+  // a request that couldn't go out at all (no internet) says so in words a grown-up can use. One that
+  // hangs (say, caught by the app being put away) is given up after timeoutMs: a round of syncing
+  // waiting on it would hold up every later one until the app was opened afresh.
+  const net = (url, opts) => {
+    const ac = typeof AbortController === 'function' ? new AbortController() : null;
+    const t = ac ? setTimeout(() => ac.abort(), timeoutMs) : null;
+    t?.unref?.(); // (in Node, for the tests)
+    return fetchFn(url, ac ? { ...opts, signal: ac.signal } : opts)
+      .catch(() => { throw Object.assign(new Error('no internet connection'), { offline: true }); })
+      .finally(() => clearTimeout(t));
+  };
   async function token(fresh = false) {
     const s = st();
     if (!fresh && s.idToken && s.idExp > now() + 60000) return s.idToken;
@@ -115,9 +130,55 @@ export function createSync({ getData, onChange = () => {}, canApply = () => true
   const isConflict = (e) => e.code === 'FAILED_PRECONDITION' || e.code === 'ALREADY_EXISTS' || e.status === 409;
   const put = (path, doc, ut) => call('PATCH', path, enc(doc), ut ? `?currentDocument.updateTime=${encodeURIComponent(ut)}` : '?currentDocument.exists=false');
 
+  // What this device and the family's copy last agreed on, per record: its text (bases, in storage
+  // of their own) and the copy's updateTime and rev there (s.agreed), so a send in the middle of a
+  // round can name the version it replaces without reading anything first. s.pending: a send that
+  // went out but was never heard back from (the app put away mid-send). If it landed, the next
+  // round of syncing takes it as agreed, or its changes would count twice in a merge.
+  const agree = (bases, key, d, r) => { bases[key] = d; st().agreed[key] = { ut: r.ut || null, rev: r.rev || 0 }; };
+  const forget = (bases, key) => { delete bases[key]; delete st().agreed[key]; delete st().pending[key]; };
+  const waiting = new Set(); // sends refused in the middle of a round (changed there too): left for the next whole round
+
+  // In the middle of a round (or with something open on top), what changed here still goes out, so
+  // the family's copy (and the grown-ups' dashboard on another device) keeps up with a child who is
+  // playing; nothing from elsewhere is taken in until the child is home again. Each send names the
+  // version last agreed on, so a record changed there too is refused and waits for the merge. No
+  // reads: when nothing changed here, nothing goes out at all.
+  async function sendMine() {
+    const s = st();
+    if (s.adopt) return 0;
+    const fid = s.fid, data = getData(), bases = loadBases();
+    let sent = 0;
+    const one = async (key, path, obj) => {
+      const was = s.agreed[key];
+      if (!obj || !was?.ut || bases[key] == null || waiting.has(key)) return;
+      const d = canon(obj);
+      if (d === bases[key]) return;
+      const rev = was.rev + 1;
+      s.pending[key] = rev;
+      saveState();
+      try {
+        const res = await put(path, { d, rev, t: now(), dev: s.dev }, was.ut);
+        delete s.pending[key];
+        agree(bases, key, d, { ut: res?.updateTime, rev });
+        saveBases(bases);
+        saveState();
+        sent++;
+      } catch (e) {
+        if (!isConflict(e)) throw e;
+        waiting.add(key); // (pending stays: it may be our own last send, landed unheard)
+      }
+    };
+    try {
+      for (const p of data.players) if (!s.deleted[p.id]) await one(p.id, `families/${fid}/players/${p.id}`, p);
+      await one('#family', `families/${fid}/shared/family`, data.family);
+    } catch { /* no internet or the like: tried again in a little while */ }
+    return sent;
+  }
+
   // ---------------------------------------------------------------- one round of syncing
   async function cycleOnce(force) {
-    if (!force && !canApply()) return { skipped: 'busy' }; // (asked again once the records have arrived)
+    if (!force && !canApply()) return { skipped: 'busy', sent: await sendMine() }; // (asked again in a little while)
     const s = st(), fid = s.fid;
     const list = (await call('GET', `families/${fid}/players`, null, '?pageSize=300'))?.documents || [];
     const sharedDoc = await call('GET', `families/${fid}/shared/family`);
@@ -130,12 +191,14 @@ export function createSync({ getData, onChange = () => {}, canApply = () => true
     // One record (obj, changed in place) against its copy there (r). Compared as canon() text, the
     // same whatever order its keys were written in. fix: fills in what a record here always has.
     const plan = (key, path, r, obj, fix, mineNewer) => {
+      if (r?.d && s.pending[key] === r.rev && r.dev === s.dev) agree(bases, key, canon(fix(JSON.parse(r.d))), r); // our own send, landed unheard
+      delete s.pending[key];
       const base = bases[key], mine = canon(obj);
-      const send = (d) => sends.push({ path, ut: r ? r.ut : null, doc: { d, rev: (r?.rev || 0) + 1, t: now(), dev: s.dev }, done: () => { bases[key] = d; } });
+      const send = (d) => { const rev = (r?.rev || 0) + 1; sends.push({ key, path, ut: r ? r.ut : null, doc: { d, rev, t: now(), dev: s.dev }, done: (res) => agree(bases, key, d, { ut: res?.updateTime, rev }) }); };
       if (!r) { send(mine); return; }
       const got = fix(JSON.parse(r.d)), theirs = canon(got);
-      if (mine === theirs) { bases[key] = mine; return; }
-      if (adopt || mine === base) { replaceInPlace(obj, got); bases[key] = theirs; changed.push(key); return; } // changed only there
+      if (mine === theirs) { agree(bases, key, mine, r); return; }
+      if (adopt || mine === base) { replaceInPlace(obj, got); agree(bases, key, theirs, r); changed.push(key); return; } // changed only there
       if (theirs === base) { send(mine); return; } // changed only here
       replaceInPlace(obj, fix(merge3(base ? JSON.parse(base) : undefined, JSON.parse(mine), got, mineNewer(got)))); // both
       changed.push(key);
@@ -144,12 +207,12 @@ export function createSync({ getData, onChange = () => {}, canApply = () => true
     for (const id of new Set([...local.keys(), ...remote.keys(), ...Object.keys(s.deleted)])) {
       const r = remote.get(id), p = local.get(id), path = `families/${fid}/players/${id}`;
       if (s.deleted[id]) { // removed on this device: tell the others
-        if (r && !r.gone) sends.push({ path, ut: r.ut, doc: { d: '', rev: (r.rev || 0) + 1, t: now(), gone: true, dev: s.dev }, done: () => { delete bases[id]; delete s.deleted[id]; } });
-        else { delete s.deleted[id]; delete bases[id]; }
+        if (r && !r.gone) sends.push({ key: id, path, ut: r.ut, doc: { d: '', rev: (r.rev || 0) + 1, t: now(), gone: true, dev: s.dev }, done: () => { forget(bases, id); delete s.deleted[id]; } });
+        else { delete s.deleted[id]; forget(bases, id); }
         continue;
       }
-      if (r?.gone) { if (p) { data.players = data.players.filter((x) => x.id !== id); changed.push(id); } delete bases[id]; continue; }
-      if (r && !p) { const got = withDefaults(JSON.parse(r.d)); data.players.push(got); bases[id] = canon(got); changed.push(id); continue; }
+      if (r?.gone) { if (p) { data.players = data.players.filter((x) => x.id !== id); changed.push(id); } forget(bases, id); continue; }
+      if (r && !p) { const got = withDefaults(JSON.parse(r.d)); data.players.push(got); agree(bases, id, canon(got), r); changed.push(id); continue; }
       plan(id, path, r, p, withDefaults, (got) => lastT(p) >= lastT(got));
     }
     // the family's shared things: the same, for one record
@@ -162,8 +225,15 @@ export function createSync({ getData, onChange = () => {}, canApply = () => true
     if (changed.length) onChange(changed);
     let conflicts = 0;
     for (const x of sends) {
-      try { await put(x.path, x.doc, x.ut); x.done(); } catch (e) { if (isConflict(e)) conflicts++; else throw e; }
+      s.pending[x.key] = x.doc.rev;
+      saveState();
+      try { x.done(await put(x.path, x.doc, x.ut)); delete s.pending[x.key]; } catch (e) {
+        if (!isConflict(e)) { saveBases(bases); throw e; } // (offline: pending stays, in case it landed)
+        conflicts++;
+        delete s.pending[x.key]; // refused, so not landed
+      }
     }
+    waiting.clear();
     saveBases(bases);
     s.last = now();
     s.error = '';
@@ -171,10 +241,16 @@ export function createSync({ getData, onChange = () => {}, canApply = () => true
     return { changed, sent: sends.length - conflicts, conflicts };
   }
   // a few seconds after a save (several saves in a row: one round of syncing)
+  // A cycle in ms, unless one already comes sooner (v40: each answer's save asks again, and pushing
+  // the cycle back each time would keep a child who answers fast from sending anything until the end).
+  let due = 0;
   function soon(ms = 5000) {
     if (!on()) return;
+    const at = Date.now() + ms;
+    if (timer && due <= at) return;
     clearTimeout(timer);
-    timer = setTimeout(() => cycle(), ms);
+    due = at;
+    timer = setTimeout(() => { timer = null; cycle(); }, ms);
     timer?.unref?.(); // (in Node, for the tests: a waiting retry doesn't keep the process alive)
   }
   async function cycle({ force = false } = {}) {
@@ -214,7 +290,7 @@ export function createSync({ getData, onChange = () => {}, canApply = () => true
       for (let k = 0; k < 3; k++) {
         const code = newCode(rng), fid = await familyId(code);
         try { await put(`families/${fid}`, { made: now() }, null); } catch (e) { if (isConflict(e)) continue; throw e; }
-        Object.assign(st(), { code, fid, adopt: false, deleted: {}, last: 0, error: '' });
+        Object.assign(st(), { code, fid, adopt: false, deleted: {}, agreed: {}, pending: {}, last: 0, error: '' });
         saveBases({});
         saveState();
         await cycle({ force: true });
@@ -231,17 +307,17 @@ export function createSync({ getData, onChange = () => {}, canApply = () => true
       if (!(await call('GET', `families/${fid}`))) throw new Error('No family has that code. Check the four words and the number.');
       const list = (await call('GET', `families/${fid}/players`, null, '?pageSize=300'))?.documents || [];
       const shared = await call('GET', `families/${fid}/shared/family`);
-      const data = getData(), bases = {};
-      data.players = list.map(dec).filter((r) => !r.gone && r.d).map((r) => { const p = withDefaults(JSON.parse(r.d)); bases[r.id] = canon(p); return p; });
+      const data = getData(), bases = {}, agreed = {};
+      data.players = list.map(dec).filter((r) => !r.gone && r.d).map((r) => { const p = withDefaults(JSON.parse(r.d)); bases[r.id] = canon(p); agreed[r.id] = { ut: r.ut, rev: r.rev || 0 }; return p; });
       const fam = shared ? dec(shared) : null;
       data.family = fam?.d ? JSON.parse(fam.d) : { stars: 0 };
-      if (fam?.d) bases['#family'] = canon(data.family);
-      Object.assign(st(), { code: normCode(code), fid, adopt: false, deleted: {}, last: now(), error: '' });
+      if (fam?.d) { bases['#family'] = canon(data.family); agreed['#family'] = { ut: fam.ut, rev: fam.rev || 0 }; }
+      Object.assign(st(), { code: normCode(code), fid, adopt: false, deleted: {}, agreed, pending: {}, last: now(), error: '' });
       saveBases(bases);
       saveState();
       onChange(['*']);
       return { players: data.players.length };
     },
-    leave() { const s = st(); for (const k of ['code', 'fid', 'adopt', 'last', 'error']) delete s[k]; s.deleted = {}; saveBases({}); saveState(); },
+    leave() { const s = st(); for (const k of ['code', 'fid', 'adopt', 'last', 'error']) delete s[k]; s.deleted = {}; s.agreed = {}; s.pending = {}; saveBases({}); saveState(); },
   };
 }

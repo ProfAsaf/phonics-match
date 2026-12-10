@@ -143,6 +143,33 @@ export function placementDone(player, subject) {
   if (sub.placement.n >= PLACEMENT_MAX(player, subject)) return true;
   return SUBJECTS[subject].strands.every((id) => strandPlacementDone(player, id));
 }
+// "Math or reading?" (v40): the subject the card lights up for the child. One whose level check isn't
+// done while the other's is comes first. With both checked, the one further behind (the lower level:
+// both are on the grade scale) gets about two rounds in three over the last week; within a quarter of a
+// grade of each other they take turns. null: nothing to suggest yet (a child who hasn't started either).
+export const EVEN_LEVELS = 0.25;
+export function pickSubject({ checked, started, level, week, last }) {
+  const other = (s) => (s === 'math' ? 'reading' : 'math');
+  if (checked.math !== checked.reading) return checked.math ? 'reading' : 'math';
+  if (!checked.math) return started.math === started.reading ? null : started.math ? 'math' : 'reading';
+  if (Math.abs(level.math - level.reading) <= EVEN_LEVELS) {
+    if (week.math !== week.reading) return week.math < week.reading ? 'math' : 'reading';
+    return last ? other(last) : 'reading';
+  }
+  const low = level.math < level.reading ? 'math' : 'reading';
+  return week[low] < (2 / 3) * (week.math + week.reading + 1) ? low : other(low);
+}
+export function suggestSubject(player, now = Date.now()) {
+  const checked = {}, started = {}, level = {}, week = { math: 0, reading: 0 };
+  for (const s of ['math', 'reading']) {
+    const sub = player.subjects?.[s]; // (not made here: a subject the child never opened stays unmade)
+    checked[s] = !!sub && placementDone(player, s);
+    started[s] = !!sub && (sub.placement?.n || 0) > 0;
+    level[s] = checked[s] ? overallLevel(player, s).mean : 0;
+  }
+  for (let k = 0; k < 7; k++) { const d = player.days?.[dayKey(now - k * DAY)]; if (d) { week.math += d.math || 0; week.reading += d.reading || 0; } }
+  return pickSubject({ checked, started, level, week, last: player.lastSubject });
+}
 export function placementProgress(player, subject) {
   const sub = ensureSubject(player, subject);
   return { n: sub.placement.n, max: PLACEMENT_MAX(player, subject) };

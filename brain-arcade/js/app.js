@@ -17,7 +17,7 @@ import { openTogether, goalBarHTML, GOAL_GARDEN } from './together.js';
 import { speedShown } from './speed.js';
 import { sfx, setSfx, unlockAudio } from './sfx.js';
 import { music } from './music.js';
-import { $, $$, esc, wait, holdToOpen, burst } from './ui.js';
+import { $, $$, esc, wait, holdToOpen, burst, anyTap } from './ui.js';
 import { hiPickGame, HI_PICK_GAME, MATH_OR_READING, levelIntro, roundDone, NEW_STICKER, GROWTH, TREASURE, TEAM, TOGETHER, READ_ALOUD, SCORES, GIFTS, SESSION, MONSTER, BUDDY } from './lines.js';
 import { showGrowth } from './growth-ui.js';
 import { growthMoment } from './growth.js';
@@ -258,7 +258,7 @@ function movedOutSheet(player) {
     <button class="btn primary big ps-ok">Hello, egg! 🥚</button></div>`;
   root.appendChild(el);
   if (m.name) speak(MONSTER.movedOut(m.name));
-  $('.ps-ok', el).addEventListener('click', () => { sfx.tap(); moveOut(pet); store.save(); el.remove(); showHome(player); }, { once: true });
+  anyTap(el, '.ps-ok', () => { sfx.tap(); moveOut(pet); store.save(); el.remove(); showHome(player); }); // or a tap anywhere (v40)
 }
 
 // The gift box: everything the results cards didn't show, one present at a time (gifts.js). The
@@ -343,7 +343,7 @@ function askReadToMe(player) {
     <button class="btn primary big yes">👂 A grown-up is here</button><button class="link later">Not now</button></div>`;
   root.appendChild(el);
   speak(READ_ALOUD.first);
-  $('.yes', el).addEventListener('click', () => { sfx.tap(); el.remove(); openReadAloud(root, player, { onHome: () => showHome(player) }); });
+  $('.yes', el).addEventListener('click', () => { sfx.tap(); el.remove(); openReadAloud(root, player, { onHome: () => showHome(player), straight: true }); });
   $('.later', el).addEventListener('click', () => { sfx.tap(); stopSpeech(); el.remove(); });
 }
 
@@ -351,13 +351,15 @@ function chooseSubject(player, game) {
   const mode = player.settings?.subjectMode || 'choice';
   if (mode === 'math' || mode === 'reading') return startGame(player, game, mode);
   if (mode === 'alternate') return startGame(player, game, player.lastSubject === 'math' ? 'reading' : 'math');
+  const tip = E.suggestSubject(player); // v40: it glows, with a hand pointing at it (engine.js says which)
   const needs = (s) => !E.placementDone(player, s);
+  const cls = (s) => `subj ${s}${tip === s ? ' suggested' : ''}`;
   const el = document.createElement('div');
   el.className = 'sheet-wrap';
   el.innerHTML = `<div class="sheet subject-pick"><p>What do you want to play?</p>
     <div class="row">
-      <button class="subj math" data-s="math"><span>123</span><b>Math</b>${needs('math') ? '<i>level check</i>' : ''}</button>
-      <button class="subj reading" data-s="reading"><span>ABC</span><b>Reading</b>${needs('reading') ? '<i>level check</i>' : ''}</button>
+      <button class="${cls('math')}" data-s="math"><span>123</span><b>Math</b>${needs('math') ? '<i>level check</i>' : ''}</button>
+      <button class="${cls('reading')}" data-s="reading"><span>ABC</span><b>Reading</b>${needs('reading') ? '<i>level check</i>' : ''}</button>
     </div><button class="link cancel">Back</button></div>`;
   root.appendChild(el);
   speak(MATH_OR_READING);
@@ -388,11 +390,11 @@ function placementIntro(player, subject) {
     root.innerHTML = `<div class="screen intro" style="--c:${player.color}">
       <div class="intro-card"><div class="big">🧭</div><h2>Let's find your ${subject} level!</h2>
       <p>It takes ${of} short rounds. Some questions will be easy and some will be tricky. That's on purpose! Just do your best. If you don't know, tap <b>🤔 Not sure</b>.</p>
-      <button class="btn primary big go">Start</button><button class="link not-now">Not now</button></div></div>`;
+      <button class="btn primary big go">Start ▶</button></div></div>`;
     speak(levelIntro(subject, of));
-    $('.go', root).addEventListener('click', () => { stopSpeech(); resolve(true); });
-    // (not "back": that class is the round ‹ button, whose style squeezed "Not now" into a 48 px circle)
-    $('.not-now', root).addEventListener('click', () => { stopSpeech(); resolve(false); });
+    // v40: no "Not now" (a second question for a child who just chose): Start, or a tap anywhere, begins.
+    // The round's ‹ still goes home.
+    anyTap(root.firstElementChild, '.go', () => { stopSpeech(); resolve(true); });
   });
 }
 
@@ -437,7 +439,7 @@ async function showResults(player, res) {
     <p class="res-next">🌱 ${nm.left} more thing${nm.left === 1 ? '' : 's'} to learn for your next surprise${waiting ? ` · 🎁 ${waiting} under your tree` : ''}</p>
     ${ending ? `<div class="res-session"><b>📖 Time to read!</b><span>${ra ? 'Read a story to a grown-up, or read a book together.' : 'Read a book with a grown-up.'}</span><div class="row">${ra ? '<button class="btn primary big rs-ra">📖👂 Read to me</button>' : ''}<button class="btn ${ra ? '' : 'primary '}big rs-book">📚 We read a book</button></div></div>` : ''}
     ${cheerRow(player)}
-    <div class="row">${ending ? '<button class="btn ghost big again">One more round</button><button class="btn ghost big home">Home</button>' : `<button class="btn primary big again">${moreCheck ? 'Keep going' : 'Play again'}</button><button class="btn ghost big home">Home</button>`}</div></div><div class="fx"></div></div>`;
+    <div class="row">${ending ? '<button class="btn ghost big again">▶ One more round</button><button class="btn ghost big home">🏠 Home</button>' : `<button class="btn primary big again">▶ ${moreCheck ? 'Keep going' : 'Play again'}</button><button class="btn ghost big home">🏠 Home</button>`}</div></div><div class="fx"></div></div>`;
   sfx.win();
   const fx = $('.fx', root);
   burst(fx, innerWidth / 2, innerHeight * 0.3, { n: 30, spread: 220 });

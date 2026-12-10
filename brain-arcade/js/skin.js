@@ -4,7 +4,7 @@
 // try: no game turn), finish (end of the round). firstTry: what a first-try answer earns, for the
 // note shown after a second-try answer ("... feeds your monster").
 import { sfx } from './sfx.js';
-import { maxLabel, wait, mark } from './ui.js';
+import { maxLabel, wait, mark, anyTap } from './ui.js';
 
 export const COLORS = ['#ff6b6b', '#4dabf7', '#ffa94d', '#51cf66', '#9775fa', '#f783ac', '#f7c531', '#20c997'];
 
@@ -63,3 +63,7 @@ export class Waits {
   sleep(ms) { return this.until((done) => setTimeout(() => done(true), ms)); }
   abort() { this.aborted = true; for (const c of [...this.cancels]) c(); }
 }
+
+// A game's announcement card: its button, or a tap anywhere on it (ui.js anyTap), moves on. w is
+// what Home can cut short (a Waits, or the chess room); resolves with the button, or null after Home.
+export const tapThrough = (w, el, sel) => w.until((done) => anyTap(el, sel, (b) => { sfx.tap(); done(b); }));

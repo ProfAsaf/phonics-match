@@ -30,7 +30,7 @@ export { readAloudShown } from './readaloud-core.js'; // (its rule lives there, 
 const when = (t) => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 const dayKey = () => E.dayKey();
 
-export async function openReadAloud(root, player, { onHome }) {
+export async function openReadAloud(root, player, { onHome, straight = false }) {
   stopSpeech();
   music.stop(); // the child reads out loud: no music (the home screen starts it again)
   let c;
@@ -322,5 +322,8 @@ export async function openReadAloud(root, player, { onHome }) {
     $('.ok', el).addEventListener('click', intro);
   }
 
-  intro();
+  // From "Read to me first" (a grown-up just said they're here): straight to the story, unless the
+  // two-week made-up words check is due (it's on the story card). v40.
+  if (straight && !(Object.keys(ra.stories).length && checkDue(ra).due)) readStory(currentStory(ra, c.stories));
+  else intro();
 }

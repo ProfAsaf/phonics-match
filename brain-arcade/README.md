@@ -30,7 +30,7 @@ Later, hold the ⚙️ on the "Who's playing?" screen for two seconds to open th
 
 **Family sync.** Keeps each child's games the same on every device: progress, stickers, pets, trips, codes and the family garden. The voice, the music and other device settings stay with each device. In the grown-up area, open **☁️ Family sync** and **Start** on the device the kids have played on most: it shows a family code, four words and a number. On each other device, **Join** with that code (on a new device, "Join your family" is on the welcome screen). Joining replaces that device's games with the family's.
 
-Devices sync a few seconds after a round, when the game opens or comes back online, and every two minutes while it's open, but never in the middle of a round. If a child played on two devices before they synced (say, one offline), both count: stars and counts add up, histories join, and a level reached on either device stays. Keep the family code with the grown-ups: anyone who has it can see and change the kids' games. **Stop syncing on this device** keeps its games but stops sharing them; **Erase everything** (💾 Backup) also stops syncing.
+A device sends its own progress a few seconds after each answer, even in the middle of a round, and right away when the app is put away (v40), so a child's games are on the family's other devices up to the last answer. What comes in from the other devices waits for "Who's playing?" or a child's home screen, never the middle of a round. Devices also sync when the game opens or comes back online, and every two minutes while it's open. If a child played on two devices before they synced (say, one offline), both count: stars and counts add up, histories join, and a level reached on either device stays. Keep the family code with the grown-ups: anyone who has it can see and change the kids' games. **Stop syncing on this device** keeps its games but stops sharing them; **Erase everything** (💾 Backup) also stops syncing.
 
 Setting it up, once: a free Firebase project with **Authentication → Anonymous** turned on and a **Firestore Database**; its web config (`apiKey`, `projectId`) goes in `js/sync-config.js` (not secret: the rules decide what anyone can do), and `tools/firestore.rules` gets pasted into **Firestore → Rules**. A family's games are stored under a hash of its code, so only devices that know the code can find them; nothing can be listed or deleted, and nothing can be written outside a family that was made. The family's project is set up (v27). v37 added the family's answer records to the rules, so they need publishing again once.
 
@@ -45,7 +45,7 @@ Every answer is kept for good: when, who, the question (and the word or sentence
 
 ## Parents' dashboard (v38)
 
-Grown-ups → **📋 Parents' dashboard**: one card per child, the week at a glance, from this device's copy of everyone's games (family sync keeps it current).
+Grown-ups → **📋 Parents' dashboard**: one card per child, the week at a glance, from this device's copy of everyone's games. With family sync on, it first checks for the latest from the other devices (v40): "Up to date as of 4:05 PM" and **🔄 Check again**, so a round being played on another device is there up to its last answer.
 
 - Where they are: the math and reading levels with the report's own status (Above grade level, On track, A little behind, Needs support), the rise since the level check (or how far the check has got, since the level may still move), and the school's IXL math score.
 - The last 7 days: days played, minutes on questions, questions, right on the first try, and the games picked.
@@ -88,12 +88,27 @@ Every skill area ("strand") has its own level on a grade scale: 0 = start of kin
 
 Simulated children (`test/sim.test.mjs`) check that the level check lands within about a quarter grade when school scores are entered, and within about 0.4 grade without them.
 
+## Fewer cards to read (v40)
+
+The family found the cards the children had to tap through (a question, then Back; Start or Not now) a lot for children who can't read them yet. So:
+
+- **Math or reading?** lights up the subject to play next, with a glow and a hand pointing at it (`suggestSubject` in `js/engine.js`). A level check still to do comes first; once both are done, the subject further behind gets about two rounds in three over the last week, and within a quarter of a grade of each other they take turns. The child can still pick either.
+- Cards that only tell the child something move on with a tap anywhere, not just on their button: a monster grown up or a new egg (in Monster Munch and at home), Rocket Ride's first trip and each new planet, a finished chess game, the level check's first card, the speed round's rules. A tap in the first 0.7 s is let go, so a tap meant for the game doesn't skip one (`anyTap` in `js/ui.js`).
+- The level check's first card has one button, Start (no "Not now": the child just chose; the round's 🏠 still goes home).
+- Read to me first: **A grown-up is here** opens the story itself, without a second grown-up question (unless the two-week made-up words check is due, which is on the story card).
+- Monster Munch's menu of the day: a tap away from the foods keeps the food it had.
+- The speed round's **Again** goes straight to another minute.
+- Chess's 🏳️ question is said aloud, and its buttons have pictures (▶ Keep playing, 🏳️ New game); the results card's have them too (▶ Play again, 🏠 Home).
+
+Lessons are unchanged: worked examples, hints, "The answer is", retells and Read to me all stay.
+
 ## The games
 
 While a question is up, its answers dock at the foot of the screen and the game's world stays in view above them (in Chess the board shrinks into the room the question leaves, beside it on a wide screen, and grows back for the move; on a phone a reading passage gets that room while its answers are up). The game's own buttons (Rocket Ride's 🔧 garage and 🗺️ map, the monster's 👒 dress-up, 🍽️ food and 🏰 castle, Balloon Pop's 🎨 bubbles) stay in view at the foot of the game, above the answers, whatever kind of answer a question has; on a phone a reading passage keeps the room, and they wait behind it until the answer (v36: a strip for them left some stories two lines). (Until v35 they hid while answer cards or keys were up, so for some question types a child could not find them.) A panel opened from one takes the whole game, the answers too, and the question is still there to answer when it closes. Each game plays its own little game around the questions: a right answer on the first try earns a turn (bubbles to pop, a treat, fuel, a chess move), and during a level check every answer does, since no right or wrong is shown then. A right answer on the second try lights up and gets a "Yes! You got it", but no turn, so guessing doesn't pay; the first time in a round a note says what a first try earns. The turns are kept short, so most of a round is spent on the questions (the report's Activity tab shows the share for each game). The question itself is never timed and nothing moves while the child answers, so the play never affects the level estimates. Everything a child builds up is saved on the device with the rest of their progress.
 
 **Balloon Pop** (`js/balloons.js`, `js/bubbles.js`). The answers float up as balloons. Popping the right one lets out a big soap bubble.
 - It bounces around the sky, off the edges and off the others, until the child pops it and all its pieces. Nothing pops by itself.
+- A child who stops is never left waiting (v39): 3 seconds without a pop, a hand points at a bubble; 6 seconds, the bubbles left float up out of the sky (they can still be popped on the way) and the next question comes. Before, the game waited for every last bubble, and a 4-year-old who popped some and stopped saw it "not moving on to the next question". Team bubbles work the same way.
 - Every pop splits a bubble into three smaller ones, three sizes down, so each right answer makes 13 pops (it was 39, which made the popping longer than the question).
 - A burst ends as a little field of small bubbles to tap or swipe through, with bubble-wrap snaps. Then the next balloons come up.
 - A few bubbles have a little friend inside. Popped friends go into an album in the sticker book: 44 friends, the rare ones glowing (`js/bubble-album.js`). Most are friends already met, and now and then a new one turns up, so the album fills over about 30–40 rounds.
@@ -323,8 +338,9 @@ node tools/ui-test.mjs corners   # v35: with answer cards or keys up, Rocket Rid
 node tools/ui-test.mjs together  # two children taking turns in Balloon Pop, teamwork hearts, the results, the team prize; the team goal (v34): its card, the meter, help counted, team bubbles, the garden's 25; then a Rocket Ride round's extra fuel
 node tools/ui-test.mjs scenes    # listening stories with their pictures (no answer emoji), at iPad and iPhone sizes
 node tools/ui-test.mjs signin    # secret picture codes: making one (after a mismatch), a miss, Pre-K, Not now, the grown-up settings
-node tools/ui-test.mjs sync      # family sync on an iPad and a phone at once, against a stand-in for Firebase (test/fake-firestore.mjs)
+node tools/ui-test.mjs sync      # family sync on an iPad and a phone at once, against a stand-in for Firebase (test/fake-firestore.mjs); v40: a round's answers going up mid-round, the phone's dashboard up to date mid-round, the iPad put away
 node tools/ui-test.mjs answers   # every answer (v37): a level check and practice with second tries on the iPad, the family's answer records, the 📊 Every answer spreadsheet on the iPad and on a phone that joined, a round on the phone reaching the iPad's spreadsheet, Erase everything
+node tools/ui-test.mjs prek      # a new Pre-K child (v39) in every game and both subjects, level checks and practice, at real speed: every answer leads to the next question, Balloon Pop's bubbles left alone get a pointing hand and float away, tap targets of 56 px or more
 node tools/ui-test.mjs dashboard # the parents' dashboard (v38) on the iPad and a phone: a card per child with both subjects, the week, one to three suggestions (school flags, Read to me, a game left early), nothing off the screen, a name opening the report and back again
 node tools/ui-test.mjs dashpreview records=private/data/records-<day>.json # the dashboard with the family's own records: pictures only, nothing checked or synced
 node tools/ui-test.mjs livesync  # family sync against the family's real Firebase project: start, join, a change crossing over (leaves a test family there)

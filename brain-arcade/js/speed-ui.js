@@ -8,7 +8,7 @@ import { SPEED } from './lines.js';
 import { sfx } from './sfx.js';
 import { store } from './store.js';
 import { keepSpeed } from './engine.js';
-import { $, $$, esc, wait, optionInner, burst, mark } from './ui.js';
+import { $, $$, esc, wait, optionInner, burst, mark, anyTap } from './ui.js';
 
 const ICON = { math: '🔢', reading: '📖' }, NAME = { math: 'Math', reading: 'Reading' };
 
@@ -29,7 +29,7 @@ export function openSpeed(root, player, { onHome, subject = null }) {
   function intro(s) {
     frame(`<div class="sp-card"><div class="sp-big">⚡</div><h2>${NAME[s]}: one minute!</h2><p>${esc(SPEED.intro)}</p>${best(s) ? `<p class="sp-best">Your best: <b>${best(s)}</b></p>` : ''}<button class="btn primary big go">Start ▶</button></div>`);
     speak(SPEED.intro);
-    $('.go', root).addEventListener('click', () => { sfx.tap(); run(s); });
+    anyTap(root.firstElementChild, '.go', () => { sfx.tap(); run(s); }); // or a tap anywhere (v40)
   }
 
   async function run(s) {
@@ -110,7 +110,7 @@ export function openSpeed(root, player, { onHome, subject = null }) {
     sfx.win();
     if (res.isBest) burst($('.fx', root), innerWidth / 2, innerHeight * 0.3, { n: 30, spread: 220 });
     speakParts(res.isBest ? [SPEED.time(right), SPEED.best] : [SPEED.time(right)]);
-    $('.again', root).addEventListener('click', () => { sfx.tap(); intro(s); });
+    $('.again', root).addEventListener('click', () => { sfx.tap(); run(s); }); // the rules were just read (v40)
     $('.home', root).addEventListener('click', () => { stopSpeech(); onHome(); });
   }
 }
