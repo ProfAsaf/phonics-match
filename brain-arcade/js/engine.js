@@ -371,6 +371,87 @@ export function nextItem(sess) {
   return item;
 }
 
+// ---------------------------------------------------------------- every answer, kept (v37)
+// Each scored answer becomes one entry (answers.js keeps them on the device and sends them to the
+// family's Firebase; the grown-ups can save them as a spreadsheet). The app hands in where entries go
+// (setAnswerSink); simulations and tests leave it unset. The fields, kept short:
+//   id  `<child id>.<t>`      k, n  the child's id and name    t  when (ms)
+//   sub math | reading        s     the skill (the question's type)
+//   b   the question's difficulty, lv the child's level in that area just before it (grade levels)
+//   ok  right on the first try (1/0)    ms  how long it took    dk  1: "Not sure"
+//   ag  r: a second chance in the round, d: a missed question from an earlier day
+//   lc  1: a level check    g  the game    r  the round (when it started)    tg  1: playing together
+//   key the question's id   q  the question as shown   qs  as said aloud (when that says more)
+//   sh  the words shown with it (a word to read, a sentence; not pictures)
+//   ps  the story it is about   a  the right answer   p  what the child tapped or typed
+//   t2  the second try after a miss (1/0)   p2  what they tapped then   hp  1: a brother or sister helped
+//   x   speed (a speed round's answer) | retell (what the child said a story was about; self: their own check)
+//   v   the game's version, dv the device (answers.js adds both)
+//   bf  1: filled in from the recent-answers list in the child's record (answers from before v37)
+let answerSink = null;
+export function setAnswerSink(s) { answerSink = s; }
+const clip = (s, n) => {
+  const x = String(s ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  return x.length > n ? x.slice(0, n - 1) + '…' : x;
+};
+const r2 = (x) => (Number.isFinite(x) ? Math.round(x * 100) / 100 : undefined);
+// An answer card in words: its label, a picture's words (alt), or what it shows (a number of pictures, a number, an emoji).
+export function optLabel(o) {
+  if (o == null) return '';
+  if (typeof o !== 'object') return clip(o, 80);
+  if (o.label != null && String(o.label).trim()) return clip(o.label, 80);
+  if (o.alt) return clip(o.alt, 80); // a picture's words (gen/math.js)
+  if (o.say) return clip(o.say, 80);
+  if (o.count != null) return `${o.count}${o.emoji ? ' ' + o.emoji : ''}`;
+  if (o.value != null) return clip(o.value, 80);
+  if (o.word) return clip(o.word, 80);
+  if (o.emoji) return o.emoji;
+  return o.svg ? '(picture)' : '';
+}
+// A typed or built answer in words (sound boxes join their sounds with |: shown as sh-i-p).
+const builtText = (item, text) => (item.units ? String(text ?? '').split('|').join('-') : clip(text, 80));
+const pickText = (item, response) => (response.dontKnow ? 'Not sure' : item.kind === 'spell' ? builtText(item, response.text) : optLabel(item.options?.[response.choice ?? response.i]));
+export const rightText = (item) => (item.kind === 'spell' ? builtText(item, item.units ? item.answerKey : (item.answerText ?? item.answerKey)) : optLabel(item.options?.[item.answer]));
+function answerEntry(sess, item, response, correct, level, now) {
+  const { player } = sess;
+  const e = { id: `${player.id}.${now}`, k: player.id, n: player.name, t: now, sub: sess.subject, s: item.skill, b: r2(item.b), lv: r2(level), ok: correct ? 1 : 0, ms: Math.round(response.ms || 0) };
+  if (response.dontKnow) e.dk = 1;
+  if (item.again) e.ag = item.again[0];
+  if (sess.placement) e.lc = 1;
+  if (sess.game) e.g = sess.game;
+  if (sess.started) e.r = sess.started;
+  if (sess.together) e.tg = 1;
+  if (item.key != null) e.key = String(item.key);
+  e.q = clip(item.prompt, 160);
+  const said = clip(item.say, 160), shown = clip(item.visual?.html, 100);
+  if (said && said !== e.q) e.qs = said;
+  if (shown) e.sh = shown;
+  if (item.passage?.title) e.ps = clip(item.passage.title, 60);
+  e.a = rightText(item);
+  if (!response.dontKnow) e.p = pickText(item, response);
+  return e;
+}
+// After a first miss, how the second try went (play.js): kept with the answer. response: the pick
+// ({ i } or { text }), or { dontKnow: true }; helped: a brother or sister helped (playing together).
+export function noteSecondTry(item, correct, response, helped = false) {
+  const e = item.rec;
+  if (!e || e.t2 != null) return;
+  e.t2 = correct ? 1 : 0;
+  e.p2 = pickText(item, response);
+  if (helped) e.hp = 1;
+  answerSink?.update(e);
+}
+// What a child said a story was about (play.js's retell: { t, id, title, text, self }).
+export function keepRetell(sess, r) {
+  const { player } = sess;
+  answerSink?.add({ id: `${player.id}.${r.t}`, k: player.id, n: player.name, t: r.t, sub: 'reading', s: 'retell', x: 'retell', key: String(r.id ?? ''), q: clip(r.title, 160), p: clip(r.text, 300), ...(r.self ? { self: r.self } : {}), ...(sess.game ? { g: sess.game } : {}), ...(sess.started ? { r: sess.started } : {}), ...(sess.together ? { tg: 1 } : {}) });
+}
+// A speed round's answer (speed-ui.js): got is { i } or { text }; started: when the round began.
+export function keepSpeed(player, subject, item, got, ok, ms, started, now = Date.now()) {
+  const shown = clip(item.visual?.html, 100);
+  answerSink?.add({ id: `${player.id}.${now}`, k: player.id, n: player.name, t: now, sub: subject, s: item.skill, x: 'speed', ...(Number.isFinite(item.b) ? { b: r2(item.b) } : {}), ok: ok ? 1 : 0, ms: Math.round(ms || 0), r: started, ...(item.key != null ? { key: String(item.key) } : {}), q: clip(item.prompt, 160), ...(shown ? { sh: shown } : {}), a: item.kind === 'digits' ? clip(item.answerText, 80) : optLabel(item.options?.[item.answer]), p: item.kind === 'digits' ? clip(got.text, 80) : optLabel(item.options?.[got.i]) });
+}
+
 // Score the first try at an item. response: { choice, text, dontKnow, ms }
 export function answer(sess, item, response, now = Date.now()) {
   const correct = !response.dontKnow && (item.kind === 'spell' ? response.text === (item.answerKey ?? item.answerText) : response.choice === item.answer);
@@ -381,7 +462,8 @@ export function answer(sess, item, response, now = Date.now()) {
   // nothing new about the child's level: no change to the estimate, the skill's record or the growth
   // page. A question from an earlier day counts like any other.
   const fresh = item.again !== 'round';
-  const levelBefore = fresh && !correct ? strandInfo(player, item.strand).mean : null;
+  const levelNow = STRANDS[item.strand] ? strandInfo(player, item.strand).mean : null; // before this answer moves it
+  const levelBefore = fresh && !correct ? levelNow : null;
   if (fresh) {
     const ss = st8(player, item.strand);
     const lp = lpOf(ss);
@@ -415,6 +497,8 @@ export function answer(sess, item, response, now = Date.now()) {
   }
   // a short answer log (for the parent's "recent answers")
   player.log = [...(player.log || []).slice(-199), { t: now, s: item.skill, b: Math.round(item.b * 100) / 100, ok: correct ? 1 : 0, ms: response.ms | 0, dk: response.dontKnow ? 1 : 0, ...(item.again ? { ag: item.again[0] } : {}) }];
+  // every answer, kept whole (answers.js): the question, what was tapped, the right answer...
+  if (answerSink) { item.rec = answerEntry(sess, item, response, correct, levelNow, now); answerSink.add(item.rec); }
   const star = sess.placement || correct ? 1 : 0;
   sess.stars += star;
   player.stars = (player.stars || 0) + star;

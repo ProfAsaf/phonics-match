@@ -23,6 +23,7 @@ import { nextMilestone, loadMs } from './milestones.js';
 import { BOOK_STARS } from './family.js';
 import { hasCode, codeText } from './signin.js';
 import { sync } from './family-sync.js';
+import { answerLog, answersCSV, readsCSV, within } from './answers.js';
 
 const AVATARS = ['🦊', '🐼', '🐯', '🦁', '🐸', '🐵', '🐨', '🐧', '🦄', '🐙', '🦖', '🐶', '🐱', '🐰', '🐻', '🐲'];
 const COLORS = ['#ff6b6b', '#ffa94d', '#f7c531', '#51cf66', '#4dabf7', '#9775fa', '#f783ac', '#20c997'];
@@ -66,6 +67,7 @@ function parentHome() {
       <button class="btn setupcode">📋 Paste a setup code</button>
       <button class="btn fluency">📖 Read-aloud check</button>
       <button class="btn settings">⚙️ Settings</button>
+      <button class="btn answers">📊 Every answer</button>
       <button class="btn backup">💾 Backup</button>
       ${sync.configured() ? '<button class="btn famsync">☁️ Family sync</button>' : ''}
     </div>
@@ -75,6 +77,7 @@ function parentHome() {
   $('.setupcode', body).addEventListener('click', () => setupCodeScreen(parentHome));
   $('.fluency', body).addEventListener('click', () => fluencyStart());
   $('.settings', body).addEventListener('click', settingsScreen);
+  $('.answers', body).addEventListener('click', answersScreen);
   $('.backup', body).addEventListener('click', backupScreen);
   $('.famsync', body)?.addEventListener('click', () => syncScreen(parentHome));
 }
@@ -556,6 +559,55 @@ function settingsScreen() {
   });
 }
 
+// ---------------------------------------------------------------- every answer (answers.js)
+// Every question each child has answered, as a spreadsheet, through the share sheet where there is
+// one (an iPad or phone: Save to Files, Mail, AirDrop...) or downloaded. With family sync on, the
+// family's answers from every device.
+async function answersScreen() {
+  const body = frame('📊 Every answer', `
+    <p>Every question each child has answered, one line each: when, the question, what they tapped, the right answer, right or wrong, the second try, how many seconds it took, and how hard it was. Read to me reads and read-aloud checks come in a second file.</p>
+    <p class="ans-count">Getting the answers…</p>
+    <div class="p-actions"><button class="btn primary ans-save" disabled>📤 Save or send the spreadsheet</button></div>
+    <p class="fine">Spreadsheet files (CSV) that open in Numbers, Excel or Google Sheets. On an iPad or phone, “Save to Files” can put them in Dropbox or iCloud Drive.</p>`, { cls: 'answers-screen' });
+  const fam = sync.on() ? sync.familyPath() : null;
+  const got = await answerLog.gather({ players: store.players, req: fam ? sync.request : null, fam });
+  if (!body.isConnected) return; // left meanwhile
+  const { entries } = got;
+  const kids = [...new Set(entries.map((e) => e.n || e.k))];
+  const when = (t) => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  const why = (err) => (err === 'rules' ? "Firebase's rules don't allow it yet" : err === 'offline' ? 'no internet connection' : esc(err));
+  const st = answerLog.status();
+  const where = !fam ? 'on this device' : got.family ? 'from every device in the family' : `from this device and the recent-answers lists only: the family's copy could not be read (${why(got.err)})`;
+  $('.ans-count', body).innerHTML = entries.length
+    ? `<b>${entries.length.toLocaleString()} answers</b> from ${esc(kids.join(', '))}, ${when(entries[0].t) === when(entries.at(-1).t) ? `on ${when(entries[0].t)}` : `${when(entries[0].t)} to ${when(entries.at(-1).t)}`}, ${where}.${fam && st.waiting && st.err ? ` <span class="muted">Some of this device's answers are still waiting to go to the family (${why(st.err)}); they are in this file.</span>` : ''}`
+    : 'No answers yet.';
+  const btn = $('.ans-save', body);
+  btn.disabled = !entries.length;
+  btn.addEventListener('click', async () => {
+    const day = E.dayKey();
+    const files = [{ name: `brain-arcade-answers-${day}.csv`, text: answersCSV(entries) }];
+    const reads = readsCSV(store.players);
+    if (reads) files.push({ name: `brain-arcade-read-to-me-${day}.csv`, text: reads });
+    if (window.__BA_TEST) { window.__BA_TEST.lastExport = files; return; } // (the UI test reads the files instead)
+    await shareFiles(files);
+  });
+}
+async function shareFiles(files) {
+  const asFiles = files.map((f) => new File([f.text], f.name, { type: 'text/csv' }));
+  if (navigator.canShare?.({ files: asFiles })) {
+    try { await navigator.share({ files: asFiles, title: 'Brain Arcade answers' }); return; } catch (e) { if (e?.name === 'AbortError') return; } // (closed without choosing: fine)
+  }
+  for (const f of asFiles) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(f);
+    a.download = f.name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    await wait(400);
+  }
+}
+
 function backupScreen() {
   const body = frame('Backup', `
     <p>Progress is saved on this device only. Safari can clear a website's storage if it isn't used for a while, so add the game to the Home Screen (Share → Add to Home Screen) and keep a backup now and then.</p>
@@ -584,7 +636,10 @@ function backupScreen() {
   });
   $('.reset', body).addEventListener('click', async () => {
     const synced = sync.on(); // with family sync on, erasing here also stops syncing here (or the family's games would come straight back)
-    if (await confirmBox(synced ? 'Erase all players and progress on this device, and stop family sync here? The family\'s other devices keep their games.' : 'Erase all players and progress on this device?', { ok: 'Erase', danger: true })) { if (synced) sync.leave(); store.resetAll(); toast('Erased'); parentHome(); }
+    if (await confirmBox(synced ? 'Erase all players and progress on this device, and stop family sync here? The family\'s other devices keep their games.' : 'Erase all players and progress on this device?', { ok: 'Erase', danger: true })) {
+      if (synced) { await within(answerLog.upload({ req: sync.request, fam: sync.familyPath(), kids: new Set(store.players.map((p) => p.id)) }), 10000).catch(() => {}); sync.leave(); } // (answers still waiting here go to the family first)
+      store.resetAll(); await answerLog.clear(); toast('Erased'); parentHome();
+    }
   });
 }
 

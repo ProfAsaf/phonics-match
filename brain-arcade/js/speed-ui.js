@@ -7,6 +7,7 @@ import { speak, speakParts, stopSpeech } from './speech.js';
 import { SPEED } from './lines.js';
 import { sfx } from './sfx.js';
 import { store } from './store.js';
+import { keepSpeed } from './engine.js';
 import { $, $$, esc, wait, optionInner, burst, mark } from './ui.js';
 
 const ICON = { math: '🔢', reading: '📖' }, NAME = { math: 'Math', reading: 'Reading' };
@@ -46,7 +47,7 @@ export function openSpeed(root, player, { onHome, subject = null }) {
     const t0 = performance.now(), end = t0 + secs * 1000;
     const tick = () => { if (!alive) return; const left = Math.max(0, end - performance.now()); bar.style.width = (100 * left) / (secs * 1000) + '%'; bar.classList.toggle('low', left < 10000); if (left > 0) requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
-    const answers = [], recent = new Set();
+    const answers = [], recent = new Set(), started = Date.now();
     let right = 0, pad = null;
     while (alive && performance.now() < end) {
       const it = speedItem(player, s, Math.random, recent);
@@ -76,6 +77,7 @@ export function openSpeed(root, player, { onHome, subject = null }) {
       const ms = performance.now() - shown;
       const ok = it.kind === 'digits' ? got.text === it.answerText : got.i === it.answer;
       answers.push({ key: it.key, skill: it.skill, ok, ms });
+      keepSpeed(player, s, it, got, ok, ms, started); // kept for good with the answers (answers.js)
       if (ok) {
         right++;
         score.textContent = right;

@@ -7,6 +7,7 @@
 import { store } from './store.js';
 import { createSync } from './sync.js';
 import { FIREBASE } from './sync-config.js';
+import { answerLog } from './answers.js';
 
 export const sync = createSync({
   getData: () => store.data,
@@ -15,6 +16,8 @@ export const sync = createSync({
   storage: localStorage,
   fetchFn: (...a) => (window.__BA_TEST?.syncFetch || window.fetch.bind(window))(...a),
   config: () => window.__BA_TEST?.syncConfig || FIREBASE,
+  // then every answer waiting on this device goes to the family's records (answers.js)
+  afterCycle: () => answerLog.upload({ req: sync.request, fam: sync.familyPath(), kids: new Set(store.players.map((p) => p.id)) }),
 });
 
 let started = false;

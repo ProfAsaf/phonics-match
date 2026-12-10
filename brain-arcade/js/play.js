@@ -48,7 +48,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
     player: x.player, subject: x.subject,
     sess: E.newSession(x.player, x.subject, { settings: { ...settings, focus: { [x.player.id]: x.player.settings?.focus || {} } }, placement: team ? false : placement }),
   }));
-  for (const st of seats) { st.sess.game = game; if (team) st.sess.length = PER_TURNS[seats.length] || 4; }
+  for (const st of seats) { st.sess.game = game; if (team) { st.sess.length = PER_TURNS[seats.length] || 4; st.sess.together = true; } }
   let seat = seats[0], sess = seat.sess;
   player = seat.player;
   const turns = []; // playing together: each answer in order, for the dots
@@ -477,6 +477,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
       if (r.type === 'dontknow') {
         stopSpeech();
         if (!scored) { E.answer(sess, item, { dontKnow: true, ms }); scored = true; store.saveSoon(); if (team) { turns.push({ ok: false, color: player.color }); drawDots(); } }
+        else if (tries === 1) E.noteSecondTry(item, false, { dontKnow: true }, !!(team && helper)); // "Not sure" after a miss
         if (sess.placement) { onQuestion(ms); sfx.soft(); await showLevelAnswer(item, null, false); skin.clear(); skin.thinking?.(false, 'turn'); await moveAfterAnswer(); return 'next'; }
         revealAnswer(item);
         skin.thinking?.(false, 'miss');
@@ -509,6 +510,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
         else buddyDo(['happy'], 1200);
         if (Math.random() < 0.35 || tries > 0) speak(tries ? SECOND_TRY : PRAISE[Math.floor(Math.random() * PRAISE.length)]);
         if (tries) { // the second try: the answer lights up, without the game's turn (once a round, a note says why)
+          E.noteSecondTry(item, true, r, !!(team && helper));
           skin.thinking?.(false, 'got');
           if (team && helper) { // teamwork: right after a brother or sister helped, a heart for both
             hearts++;
@@ -531,6 +533,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
         return 'next';
       }
       tries++;
+      if (tries === 2) E.noteSecondTry(item, false, r, !!(team && helper)); // missed again
       sfx.bad();
       buddyDo(['hmm'], 900);
       const left = item.kind === 'choice' ? item.options.length - tries : 2; // a built answer (typed, tiles) gets a second try too
@@ -637,8 +640,10 @@ export async function runRound(root, { player, players = null, subject, game, pl
     stopSpeech();
     box.remove();
     if (how !== '.skip' && how !== 'exit') {
-      (player.retells ||= []).push({ t: Date.now(), id: p.id, title: p.title, text, self });
+      const rt = { t: Date.now(), id: p.id, title: p.title, text, self };
+      (player.retells ||= []).push(rt);
       if (player.retells.length > 50) player.retells.splice(0, player.retells.length - 50);
+      E.keepRetell(sess, rt); // kept for good with the answers (answers.js)
     }
     onQuestion(performance.now() - t0);
   }

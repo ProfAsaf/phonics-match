@@ -99,6 +99,10 @@ const SHAPE_NAMES = {
   hexagon: 'hexagon', pentagon: 'pentagon', rhombus: 'rhombus', trapezoid: 'trapezoid', octagon: 'octagon', parallelogram: 'parallelogram',
 };
 const randColor = (rng) => pick(rng, S.PAL);
+// Words for a picture answer (alt): what the grown-ups' spreadsheet says was tapped (answers.js). Never shown or said.
+const FRACTION_SHAPE = { rect: 'rectangle', circle: 'circle', bar: 'bar' };
+const partsAlt = (shape, parts, shaded = 0) => `${FRACTION_SHAPE[shape] || shape} in ${Array.isArray(parts) ? `${parts.length} unequal` : `${parts} equal`} parts${shaded ? `, ${shaded} shaded` : ''}`;
+const LINE_WORD = { v: 'an up-and-down', h: 'a side-to-side', d: 'a slanted', d2: 'a slanted', off: 'an off-centre' };
 
 // ================================================================== COUNTING
 const count = [
@@ -774,7 +778,7 @@ const nf = [
       const shape = pick(rng, ['rect', 'circle', 'bar']);
       const col = randColor(rng);
       const unequal = pick(rng, { 2: [[1, 2], [2, 3], [1, 3]], 3: [[1, 1, 2], [1, 2, 3], [2, 2, 1]], 4: [[1, 1, 1, 2], [1, 2, 2, 3], [2, 1, 1, 2]] }[n]);
-      const pic = (parts, shaded = 0) => ({ label: '', svg: S.fractionSVG({ shape, parts, shaded, color: col }) });
+      const pic = (parts, shaded = 0) => ({ label: '', svg: S.fractionSVG({ shape, parts, shaded, color: col }), alt: partsAlt(shape, parts, shaded) });
       const kind = pick(rng, t < 0.3 ? ['which', 'equal', 'count'] : ['which', 'equal', 'count', 'name', 'shaded']);
       if (kind === 'equal') {
         const eq = chance(rng, 0.5);
@@ -824,7 +828,7 @@ const nf = [
       const n = pick(rng, t < 0.5 ? [2, 3, 4] : [3, 4, 6, 8]), k = t < 0.25 ? 1 : int(rng, 1, n - 1);
       const shape = pick(rng, ['rect', 'circle', 'bar']), col = randColor(rng);
       if (chance(rng, 0.35)) { // the other way round: which picture shows the fraction?
-        const pic = (parts, shaded) => ({ label: '', svg: S.fractionSVG({ shape, parts, shaded, color: col }) });
+        const pic = (parts, shaded) => ({ label: '', svg: S.fractionSVG({ shape, parts, shaded, color: col }), alt: `${shaded}/${parts} shaded` });
         const wrong = [[n, n - k], [n + 1, k], [n - 1 > 1 ? n - 1 : n + 2, Math.min(k, n - 2 > 0 ? n - 2 : 1)]].filter(([d, s]) => !(d === n && s === k) && s > 0 && s < d);
         const seen = new Set([`${n}/${k}`]);
         const opts = [pic(n, k), ...wrong.filter(([d, s]) => (seen.has(`${d}/${s}`) ? false : seen.add(`${d}/${s}`))).map(([d, s]) => pic(d, s))].slice(0, 3);
@@ -972,7 +976,7 @@ const md = [
         const e = pick(rng, ['🍎', '⚽', '🐶', '⭐', '🎈', '🐟', '🍪', '🌸', '🚗', '🐸', '🧸', '🍩']);
         const biggest = chance(rng, 0.5);
         const sizes = [34, 56, 84];
-        const pic = (px) => ({ label: '', svg: `<svg viewBox="0 0 100 100" class="qsvg"><text x="50" y="54" font-size="${px}" text-anchor="middle" dominant-baseline="middle">${e}</text></svg>`, value: px });
+        const pic = (px) => ({ label: '', svg: `<svg viewBox="0 0 100 100" class="qsvg"><text x="50" y="54" font-size="${px}" text-anchor="middle" dominant-baseline="middle">${e}</text></svg>`, value: px, alt: `${e} ${px >= 84 ? 'big' : px >= 56 ? 'middle-sized' : 'small'}` });
         const ans = biggest ? 84 : 34;
         return { prompt: `Which one is the ${biggest ? 'biggest' : 'smallest'}?`, say: `Which one is the ${biggest ? 'biggest' : 'smallest'}?`, options: [pic(ans), ...sizes.filter((s) => s !== ans).map(pic)], why: `Look at how much space each one takes up.`, key: `sz3${e}${biggest}` };
       }
@@ -982,7 +986,7 @@ const md = [
       const ans = longest ? Math.max(...lens) : Math.min(...lens);
       return {
         prompt: `Which ${kind} is the ${longest ? 'longest' : 'shortest'}?`, say: `Which ${kind} is the ${longest ? 'longest' : 'shortest'}?`,
-        options: [ans, ...lens.filter((l) => l !== ans)].map((l) => ({ label: '', svg: S.lengthSVG(l, max, kind), value: l })),
+        options: [ans, ...lens.filter((l) => l !== ans)].map((l) => ({ label: '', svg: S.lengthSVG(l, max, kind), value: l, alt: `${kind} ${l} long` })),
         why: `Line them up at one end and look at the other end.`, key: `ln${lens.join()}${longest}`,
       };
     },
@@ -1037,7 +1041,7 @@ const md = [
       const uniq = [...new Set(cands)].filter((c) => c !== ans);
       if (t > 0.3 && chance(rng, 0.3)) {
         const parse = (s) => s.split(':').map(Number);
-        return { prompt: `Which clock shows ${ans}?`, say: `Which clock shows ${ans}?`, options: [ans, ...uniq.slice(0, 2)].map((s) => ({ label: '', svg: S.clockSVG(...parse(s)) })), why: `At ${ans} the short hand is near ${h} and the long hand points to ${m === 0 ? 12 : m / 5 === Math.floor(m / 5) ? m / 5 : 'the minute mark'}.`, key: `ck${ans}`, ...hint(`Find the short hand near ${h} first. Then check the long hand for the minutes.`) };
+        return { prompt: `Which clock shows ${ans}?`, say: `Which clock shows ${ans}?`, options: [ans, ...uniq.slice(0, 2)].map((s) => ({ label: '', svg: S.clockSVG(...parse(s)), alt: `clock at ${s}` })), why: `At ${ans} the short hand is near ${h} and the long hand points to ${m === 0 ? 12 : m / 5 === Math.floor(m / 5) ? m / 5 : 'the minute mark'}.`, key: `ck${ans}`, ...hint(`Find the short hand near ${h} first. Then check the long hand for the minutes.`) };
       }
       return {
         prompt: 'What time is it?', say: 'What time does the clock show?', visual: { svg: S.clockSVG(h, m) },
@@ -1074,7 +1078,7 @@ const md = [
         const types = ['p', 'n', 'd', 'q'];
         if (chance(rng, 0.5)) {
           const ty = pick(rng, types), name = S.COIN_INFO[ty].name;
-          return { prompt: `Which coin is a ${name}?`, say: `Which coin is a ${name}?`, options: [ty, ...types.filter((x) => x !== ty)].map((x) => ({ label: '', svg: S.coinsSVG([x], { labeled: false }) })), why: { p: 'A penny is the copper coin.', n: 'A nickel is big and silver, smaller than a quarter.', d: 'A dime is the smallest coin.', q: 'A quarter is the biggest coin.' }[ty], key: `cn${ty}` };
+          return { prompt: `Which coin is a ${name}?`, say: `Which coin is a ${name}?`, options: [ty, ...types.filter((x) => x !== ty)].map((x) => ({ label: '', svg: S.coinsSVG([x], { labeled: false }), alt: S.COIN_INFO[x].name })), why: { p: 'A penny is the copper coin.', n: 'A nickel is big and silver, smaller than a quarter.', d: 'A dime is the smallest coin.', q: 'A quarter is the biggest coin.' }[ty], key: `cn${ty}` };
         }
         const ty = pick(rng, types), v = { p: 1, n: 5, d: 10, q: 25 }[ty];
         return { prompt: `How much is a ${S.COIN_INFO[ty].name} worth?`, say: `How much is a ${S.COIN_INFO[ty].name} worth?`, visual: { svg: S.coinsSVG([ty], { labeled: false }) }, options: [C(v), ...[1, 5, 10, 25].filter((x) => x !== v).map(C)], sortOptions: true, why: `A ${S.COIN_INFO[ty].name} is worth ${v} cent${v > 1 ? 's' : ''}.`, key: `cv${ty}` };
@@ -1192,7 +1196,7 @@ const geo = [
       const col = randColor(rng);
       return {
         prompt: 'Find the same shape', say: 'Find the shape that is the same as this one.', visual: { svg: S.shapeSVG(kinds[0], { color: col }) },
-        options: kinds.slice(0, 3).map((k) => ({ label: '', svg: S.shapeSVG(k, { color: col }) })), why: `They are both ${SHAPE_NAMES[kinds[0]]}s.`, key: `sm${kinds[0]}`,
+        options: kinds.slice(0, 3).map((k) => ({ label: '', svg: S.shapeSVG(k, { color: col }), alt: SHAPE_NAMES[k] || k })), why: `They are both ${SHAPE_NAMES[kinds[0]]}s.`, key: `sm${kinds[0]}`,
       };
     },
   },
@@ -1207,7 +1211,7 @@ const geo = [
       const dist = shuffle(rng, [...(near[target] || []), ...pool].filter((k, i, a) => k !== target && a.indexOf(k) === i)).slice(0, n - 1);
       return {
         prompt: `Find the ${target}`, say: `Find the ${target}.`, hideSayText: false,
-        options: [target, ...dist].map((k) => ({ label: '', svg: S.shapeSVG(k, { color: randColor(rng), rot: t > 0.5 ? pick(rng, [0, 15, -20, 30]) : 0 }) })),
+        options: [target, ...dist].map((k) => ({ label: '', svg: S.shapeSVG(k, { color: randColor(rng), rot: t > 0.5 ? pick(rng, [0, 15, -20, 30]) : 0 }), alt: SHAPE_NAMES[k] || k })),
         why: { circle: 'A circle is perfectly round.', square: 'A square has 4 equal sides.', triangle: 'A triangle has 3 sides.', rectangle: 'A rectangle has 4 sides and 4 square corners.', star: 'A star has 5 points.', heart: 'This is a heart.', oval: 'An oval is like a stretched circle.', hexagon: 'A hexagon has 6 sides.', rhombus: 'A rhombus has 4 equal sides, like a tilted square.', trapezoid: 'A trapezoid has 4 sides and one pair of parallel sides.', pentagon: 'A pentagon has 5 sides.', octagon: 'An octagon has 8 sides, like a stop sign.' }[target],
         key: `n2${target}${dist.join()}`,
       };
@@ -1221,7 +1225,7 @@ const geo = [
       const real = { cube: 'like a dice', sphere: 'like a ball', cylinder: 'like a can', cone: 'like an ice cream cone', pyramid: 'with a square bottom and triangle sides', prism: 'like a box' };
       const tgt = pick(rng, kinds);
       const dist = sample(rng, kinds.filter((k) => k !== tgt), 3);
-      return { prompt: `Find the ${names[tgt]}`, say: `Find the ${names[tgt]}.`, options: [tgt, ...dist].map((k) => ({ label: '', svg: S.solidSVG(k, randColor(rng)) })), why: `A ${names[tgt]} looks ${real[tgt]}.`, key: `n3${tgt}` };
+      return { prompt: `Find the ${names[tgt]}`, say: `Find the ${names[tgt]}.`, options: [tgt, ...dist].map((k) => ({ label: '', svg: S.solidSVG(k, randColor(rng)), alt: names[k] })), why: `A ${names[tgt]} looks ${real[tgt]}.`, key: `n3${tgt}` };
     },
   },
   {
@@ -1247,7 +1251,7 @@ const geo = [
         const others = sample(rng, names.filter((x) => x[1] !== n), 3);
         return {
           prompt: `Which shape is a ${name}?`, say: `Which shape is a ${name}?`,
-          options: [[name, n], ...others].map(([, s]) => ({ label: '', svg: S.shapeSVG(`poly${s}`, { color: randColor(rng), seed: int(rng, 1, 999), rot: int(rng, 0, 40) }) })),
+          options: [[name, n], ...others].map(([nm, s]) => ({ label: '', svg: S.shapeSVG(`poly${s}`, { color: randColor(rng), seed: int(rng, 1, 999), rot: int(rng, 0, 40) }), alt: nm })),
           why: `A ${name} has ${n} sides. Count the sides of each shape.`, key: `pg${name}`,
         };
       }
@@ -1265,7 +1269,7 @@ const geo = [
       if (t < 0.6) {
         const tgt = pick(rng, ['rhombus', 'trapezoid', 'parallelogram', 'rectangle']);
         const pool = ['rhombus', 'trapezoid', 'parallelogram', 'rectangle', 'kite', 'triangle', 'pentagon'].filter((k) => k !== tgt && !(tgt === 'parallelogram' && ['rhombus', 'rectangle'].includes(k)));
-        return { prompt: `Which shape is a ${tgt}?`, say: `Which shape is a ${tgt}?`, options: [tgt, ...sample(rng, pool, 3)].map((k) => ({ label: '', svg: S.shapeSVG(k, { color: randColor(rng) }) })), why: `A ${tgt} has ${defs[tgt]}.`, key: `qd${tgt}` };
+        return { prompt: `Which shape is a ${tgt}?`, say: `Which shape is a ${tgt}?`, options: [tgt, ...sample(rng, pool, 3)].map((k) => ({ label: '', svg: S.shapeSVG(k, { color: randColor(rng) }), alt: k })), why: `A ${tgt} has ${defs[tgt]}.`, key: `qd${tgt}` };
       }
       const qs = [
         ['A square is always a ___.', 'rectangle', ['triangle', 'pentagon', 'circle'], 'A square has 4 right angles, so it is a rectangle too.'],
@@ -1284,7 +1288,7 @@ const geo = [
       const pairs = [['heart', 'v', ['h', 'd', 'off']], ['triangle', 'v', ['h', 'd', 'off']], ['rectangle', 'h', ['d', 'off', 'd2']], ['star', 'v', ['h', 'off', 'd']], ['pentagon', 'v', ['h', 'off', 'd']]];
       const [k, good, bad] = pick(rng, pairs);
       const col = randColor(rng);
-      return { prompt: 'Which shows a line of symmetry?', say: 'Which picture shows a line of symmetry?', options: [good, ...bad].map((l) => ({ label: '', svg: S.symmetrySVG(k, l, col) })), why: 'A line of symmetry cuts a shape into two halves that match exactly when folded.', key: `sy${k}` };
+      return { prompt: 'Which shows a line of symmetry?', say: 'Which picture shows a line of symmetry?', options: [good, ...bad].map((l) => ({ label: '', svg: S.symmetrySVG(k, l, col), alt: `${k} with ${LINE_WORD[l] || 'a'} line` })), why: 'A line of symmetry cuts a shape into two halves that match exactly when folded.', key: `sy${k}` };
     },
   },
   {

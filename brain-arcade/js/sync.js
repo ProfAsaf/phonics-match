@@ -4,7 +4,9 @@
 // up. Anyone with the code can see and change the family's games, so it stays with the grown-ups.
 //
 // What syncs: each child (a record each: families/<id>/players/<child>) and the family's shared
-// things (families/<id>/shared/family: the garden's stars, team days and quests). What stays on each
+// things (families/<id>/shared/family: the garden's stars, team days and quests). Every answer
+// (answers.js) goes to families/<id>/answers/<child>~<day>, sent after each round of syncing
+// (afterCycle) and never read back by sync itself. What stays on each
 // device: its settings (voice, sound, music), the letter-sound recordings, and this file's own state
 // (localStorage brainArcade.sync, with the last synced copy of each record in brainArcade.syncBase).
 //
@@ -56,8 +58,9 @@ export const canon = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'obje
 // getData(): the saved data ({ players, family }); onChange(ids): called after changes from other
 // devices were applied (save, and redraw what's on screen); canApply(): whether now is a safe moment;
 // storage: localStorage (or a stand-in in tests); fetchFn: fetch; config: { apiKey, projectId } (or a function
-// that gives it, read each time).
-export function createSync({ getData, onChange = () => {}, canApply = () => true, storage, fetchFn, config, now = () => Date.now(), rng = Math.random }) {
+// that gives it, read each time); afterCycle: after each round of syncing that ran (answers.js sends
+// the answers waiting on this device; its troubles are its own, never sync's).
+export function createSync({ getData, onChange = () => {}, canApply = () => true, storage, fetchFn, config, now = () => Date.now(), rng = Math.random, afterCycle = null }) {
   const STATE = 'brainArcade.sync', BASES = 'brainArcade.syncBase';
   let state = null, running = null, timer = null;
   const st = () => {
@@ -183,6 +186,8 @@ export function createSync({ getData, onChange = () => {}, canApply = () => true
         let res = await cycleOnce(force);
         if (res.conflicts) res = await cycleOnce(force); // someone wrote in between: merge again
         if (res.skipped === 'busy') soon(20000); // in the middle of a round: again in a little while
+        // (waited for at most 20 s: a stalled upload carries on by itself and never holds up syncing)
+        if (!res.skipped && afterCycle) await Promise.race([Promise.resolve().then(afterCycle).catch(() => {}), new Promise((r) => setTimeout(r, 20000))]);
         return res;
       } catch (e) {
         st().error = e.message;
@@ -196,6 +201,9 @@ export function createSync({ getData, onChange = () => {}, canApply = () => true
   return {
     configured, on,
     code: () => st().code || '',
+    // for answers.js: the family's place in Firestore, and a signed-in request there (null for 404)
+    familyPath: () => (on() ? `families/${st().fid}` : null),
+    request: (method, path, body = null, query = '') => call(method, path, body, query),
     status: () => ({ on: on(), code: st().code || '', last: st().last || 0, error: st().error || '' }),
     soon,
     cycle,

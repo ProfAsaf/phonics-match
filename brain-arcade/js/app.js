@@ -33,6 +33,7 @@ import { STICKER_PAGES } from './stickers.js';
 import { openParent } from './parent.js';
 import { signIn } from './signin.js';
 import { startSync, sync } from './family-sync.js';
+import { answerLog } from './answers.js';
 import { pieceSVG } from './chess-pieces.js';
 import { WHITE, KNIGHT } from './chess.js';
 
@@ -551,6 +552,9 @@ function showStickers(player, back = () => showHome(player)) {
 async function boot() {
   store.load();
   if (window.__BA_TEST) window.__BA_TEST.store = store; // the UI test reads and sets saved games
+  // every answer, kept (answers.js), starting with what the children's recent-answers lists hold
+  E.setAnswerSink(answerLog);
+  answerLog.fill(store.players);
   configureSpeech(store.settings);
   loadClips(); // the recorded voice's list of clips (until it arrives, the device voice speaks)
   setSoundCheck(hasSound);
