@@ -92,11 +92,12 @@ export function weekOf(p, now = Date.now()) {
 }
 
 // Answers since each subject's level check (the check's own questions come from every area, so they
-// don't say what a child is working on), in the last `days` days of the kept log (the last 200).
+// don't say what a child is working on), in the last `days` days of the kept log (the last 400).
+// Not the answers that don't count (v41: no sound, or a play session a grown-up left out).
 export function practiceLog(p, now = Date.now(), days = 14) {
   const since = now - days * DAY, from = {};
   for (const s of Object.keys(SUBJECTS)) { const sub = p.subjects?.[s]; from[s] = sub?.placed ? (sub.placedAt || 0) : Infinity; }
-  return (p.log || []).filter((l) => { const s = STRANDS[SKILL[l.s]?.strand]?.subject; return s && l.t >= since && l.t >= from[s]; });
+  return (p.log || []).filter((l) => { const s = STRANDS[SKILL[l.s]?.strand]?.subject; return s && l.t >= since && l.t >= from[s] && !l.ns && !E.isLeftOut(p, l); });
 }
 export function workingOn(log) {
   const by = {};

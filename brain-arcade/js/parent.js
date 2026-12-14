@@ -277,6 +277,7 @@ function activityTab(player, tb) {
     <div class="stats"><div><b>${wq}</b><small>questions this week</small></div><div><b>${wq ? Math.round((wok / wq) * 100) : 0}%</b><small>right on the first try</small></div><div><b>${Math.round(wms / 60000)}</b><small>minutes answering</small></div><div><b>${streak}</b><small>day streak</small></div></div>
     <svg viewBox="0 0 300 110" class="daybars">${list.map((x, i) => `<rect x="${8 + i * 20.5}" y="${92 - (x.q / maxQ) * 80}" width="15" height="${(x.q / maxQ) * 80}" rx="3" fill="#4dabf7"/><rect x="${8 + i * 20.5}" y="${92 - (x.ok / maxQ) * 80}" width="15" height="${(x.ok / maxQ) * 80}" rx="3" fill="#1c7ed6"/><text x="${15.5 + i * 20.5}" y="104" font-size="7.5" text-anchor="middle" fill="#8a93a6">${x.d.getDate()}</text>`).join('')}</svg>
     <p class="muted small">Light bars: questions per day. Dark: right on the first try.</p>
+    ${sessionsHTML(player)}
     ${gamesHTML(player)}
     ${areasHTML(player)}
     ${taughtHTML(player)}
@@ -284,7 +285,41 @@ function activityTab(player, tb) {
     ${speedHTML(player)}
     ${chessHTML(player)}
     <h4>Recent answers</h4>
-    <ul class="recent">${(player.log || []).slice(-25).reverse().map((l) => `<li class="${l.ok ? 'ok' : 'miss'}"><span>${l.ok ? '✓' : l.dk ? '🤔' : '✗'}</span><b>${esc(skillName(l.s))}</b><small>${gradeLabel(l.b)} · ${Math.round(l.ms / 100) / 10}s</small></li>`).join('') || '<li class="muted">No answers yet.</li>'}</ul>`;
+    <ul class="recent">${(player.log || []).slice(-25).reverse().map((l) => `<li class="${l.ok ? 'ok' : 'miss'}"><span>${l.ok ? '✓' : l.dk ? '🤔' : '✗'}</span><b>${esc(skillName(l.s))}</b><small>${gradeLabel(l.b)} · ${Math.round(l.ms / 100) / 10}s${l.ns ? ' · no sound: not counted' : l.ag !== 'r' && E.isLeftOut(player, l) ? ' · not counted' : ''}</small></li>`).join('') || '<li class="muted">No answers yet.</li>'}</ul>`;
+  wireSessions(player, tb);
+}
+
+// v41: the play sessions in the answer log, each of which a grown-up can leave out of the levels (a
+// tired evening, no sound, someone else playing) or count again. The answers stay in the records;
+// only the levels are worked out again (engine.js leaveOut()).
+const clockOf = (t) => new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+const dayOf = (t) => new Date(t).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+function sessionsHTML(player) {
+  const list = E.playSessions(player);
+  if (!list.length) return '';
+  return `<h4>Play sessions</h4>
+    <p class="muted small">If a session doesn't show what ${esc(player.name)} can do (no sound, too tired, someone else playing), tap <b>Don't count</b>: its answers stay in the records but stop moving the levels. <b>Count again</b> puts them back.</p>
+    <p class="sess-note small" hidden></p>
+    <ul class="sessions">${list.map((x, i) => `<li class="${x.out ? 'out' : ''}">
+      <div><b>${x.sub === 'math' ? '🔢 Math' : '📖 Reading'}</b> · ${dayOf(x.from)}, ${clockOf(x.from)}${x.to - x.from > 60000 ? `–${clockOf(x.to)}` : ''}
+      <small>${x.n} answer${x.n === 1 ? '' : 's'}${x.n ? ` · ${Math.round((100 * x.ok) / x.n)}% right first try` : ''}${x.out ? ' · not counted' : ''}</small></div>
+      ${x.can ? `<button class="btn small sess" data-i="${i}">${x.out ? 'Count again' : "Don't count"}</button>` : '<small class="muted">too far back to change</small>'}</li>`).join('')}</ul>`;
+}
+function wireSessions(player, tb) {
+  const list = E.playSessions(player);
+  $$('.sess', tb).forEach((b) => b.addEventListener('click', async () => {
+    const x = list[+b.dataset.i];
+    const what = `${x.sub === 'math' ? 'math' : 'reading'} on ${dayOf(x.from)}, ${clockOf(x.from)} (${x.n} answers)`;
+    if (!x.out && !(await confirmBox(`Don't count ${player.name}'s ${what}? The ${x.sub} levels are worked out again without those answers. You can count them again later.`, { ok: "Don't count" }))) return;
+    const ids = SUBJECTS[x.sub].strands, before = Object.fromEntries(ids.map((id) => [id, E.strandInfo(player, id).mean]));
+    if (!E.leaveOut(player, x, !x.out)) { toast('Those answers are too far back to change now.'); return; }
+    store.save();
+    activityTab(player, tb);
+    const moved = ids.map((id) => [id, Math.round((E.strandInfo(player, id).mean - before[id]) * 100)]).filter(([, d]) => Math.abs(d) >= 5);
+    const n = $('.sess-note', tb);
+    n.hidden = false;
+    n.innerHTML = `${x.out ? 'Counted again.' : 'Not counted any more.'} ${moved.length ? moved.map(([id, d]) => `${esc(STRANDS[id].name)} ${d > 0 ? '▲' : '▼'} ${Math.abs(d)}`).join(' · ') : 'The levels hardly moved.'}`;
+  }));
 }
 
 // Where the questions went lately (the last 200 answers), by area. The game gives more time to what
@@ -652,7 +687,7 @@ async function answersScreen() {
   btn.disabled = !entries.length;
   btn.addEventListener('click', async () => {
     const day = E.dayKey();
-    const files = [{ name: `brain-arcade-answers-${day}.csv`, text: answersCSV(entries) }];
+    const files = [{ name: `brain-arcade-answers-${day}.csv`, text: answersCSV(entries, store.players) }];
     const reads = readsCSV(store.players);
     if (reads) files.push({ name: `brain-arcade-read-to-me-${day}.csv`, text: reads });
     if (window.__BA_TEST) { window.__BA_TEST.lastExport = files; return; } // (the UI test reads the files instead)

@@ -40,12 +40,14 @@ import { WHITE, KNIGHT } from './chess.js';
 const root = document.getElementById('app');
 let unlocked = false;
 function unlock() {
+  // every tap (v41): the voice starts again after the iPad slept or a line was refused; otherwise
+  // this does nothing. iOS counts the end of a touch, not its start, as a tap that may start sound.
+  unlockSpeech();
   if (unlocked) return;
   unlocked = true;
-  unlockSpeech();
-  unlockAudio();
+  unlockAudio(); // (the effects wake themselves on later taps: sfx.js)
 }
-document.addEventListener('pointerdown', unlock, { capture: true });
+for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(ev, unlock, { capture: true, passive: true });
 
 // The picture on each game's button. Monster Munch shows the child's own monster (or its egg), with
 // the castle's monsters beside it (those with a new surprise first, then the newest: two on a phone,
@@ -580,7 +582,8 @@ async function boot() {
   };
   maybeSetup();
   window.addEventListener('hashchange', maybeSetup);
-  if ('serviceWorker' in navigator && !/^(localhost|127\.)/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
+  // (not on a local server, except for the UI test's ?sw, which checks the clip cache)
+  if ('serviceWorker' in navigator && (!/^(localhost|127\.)/.test(location.hostname) || /[?&]sw\b/.test(location.search))) navigator.serviceWorker.register('sw.js').catch(() => {});
   startSync();
 }
 // Changes from the family's other devices arrived (family-sync.js): redraw "Who's playing?", or the

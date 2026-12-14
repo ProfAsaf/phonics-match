@@ -253,6 +253,185 @@ function chooseStrand(sess) {
   return weighted(rng, cands).id;
 }
 
+// Rated behind but getting it right (v41): in a strand where a child is rated over half a grade
+// below where their grade puts them, each answer after 3 right in a row loosens the estimate
+// (blurs it by STREAK_SD) before it counts, so right answers move it up quickly instead of a couple
+// of points each. The questions stay at the usual aim (mostly answered right). A level that started
+// too low (a level check done tired, or stories never heard, 2026-12-10) used
+// to keep a child on Pre-K stories for days; one miss and it is back to the usual pace. In a
+// simulation (test/stretch.test.mjs) a 1st grader rated early Pre-K but really at the end of K is
+// most of the way back after 16 rounds (0.66 of 1.0; v40: 0.09); a child rated right is hardly
+// affected (only when their estimate dips below the bar). Only an estimate still sure of itself
+// (sd under STREAK_CAP) is loosened: a child really behind gets 3 right in a row half the time at the
+// usual aim, and without the cap their level stayed unsure for good (sd near 0.5 instead of 0.3), so
+// the dashboard stopped naming it as the area to grow and skills weren't marked learned.
+export const STREAK_SD = 0.25, STREAK_CAP = 0.4;
+export function onStreak(player, strandId, now = Date.now()) {
+  if (strandInfo(player, strandId).mean > expectedNow(player.grade, new Date(now)) - 0.5) return false;
+  const ids = new Set(skillsOf(strandId).map((s) => s.id));
+  const last = (player.log || []).filter((e) => ids.has(e.s) && countsForLevel(player, e)).slice(-3); // (a second chance in the round says nothing new)
+  return last.length === 3 && last.every((e) => e.ok && !e.dk);
+}
+
+// v41: answers that don't count for the levels. Answering needs the question heard when it is a story
+// read aloud, a word said but not shown (find the word you hear, spell the word you hear), letter
+// sounds played (Blend it), or anything asked of a Pre-K child (who can't read it). When none of it
+// could be heard (the voice failed and 🔊 didn't bring it back: play.js), the answer is kept but
+// marked (ns) and doesn't count. And a grown-up can leave a whole play session out (the report's
+// Activity tab): its times are kept in player.skip, [{ t: when, from, to, sub }], and leaveOut()
+// works the levels out again without it.
+const HEARD = /\.heard$|^spell\.(build|write)$/;
+export function needsSound(item, player) {
+  return item.passage?.mode === 'listen' || !!item.playSounds || HEARD.test(item.skill || '') || (player?.grade ?? 0) < 0;
+}
+export const subjectOfSkill = (skillId) => STRANDS[SKILL[skillId]?.strand]?.subject || null;
+export const isLeftOut = (player, e) => (player.skip || []).some((w) => e.t >= w.from && e.t <= w.to && (!w.sub || w.sub === subjectOfSkill(e.s)));
+export const countsForLevel = (player, e) => e.ag !== 'r' && !e.ns && !isLeftOut(player, e);
+export const LOG_MAX = 400; // answers kept in player.log (200 before v41): about a week of play, so a session can be left out later
+
+// The play sessions in the answer log, newest first: one subject's answers with no break longer than
+// 10 minutes. { from, to, sub, n, ok, out: left out, can: can be left out (or counted again) }
+export function playSessions(player, max = 14) {
+  const list = [];
+  let cur = null;
+  for (const e of player.log || []) {
+    const sub = subjectOfSkill(e.s);
+    if (!sub) continue;
+    if (!cur || cur.sub !== sub || e.t - cur.to > 10 * 60000) list.push((cur = { from: e.t, to: e.t, sub, n: 0, ok: 0, out: true }));
+    cur.to = e.t;
+    if (e.ag === 'r') continue;
+    cur.n++; cur.ok += e.ok ? 1 : 0;
+    if (!isLeftOut(player, e)) cur.out = false;
+  }
+  return list.reverse().slice(0, max).map((x) => ({ ...x, can: !!recountPlan(player, x.sub, x.from, x.to) }));
+}
+
+// Leave a play session out of the levels (out = true), or count it again (false). Returns whether it
+// could: the levels are worked out again from the answers in the log, so it has to reach back far
+// enough (recountPlan).
+export function leaveOut(player, { sub, from, to }, out = true, now = Date.now()) {
+  const plan = recountPlan(player, sub, from, to);
+  if (!plan) return false;
+  const before = player.skip || [];
+  const after = out
+    ? [...before, { t: now, from, to, sub }]
+    : before.filter((w) => !(w.sub === sub && w.from <= to && w.to >= from)); // (a window it overlaps, on another device's say-so too)
+  if (out === before.some((w) => w.sub === sub && w.from <= from && w.to >= to)) return true; // already so
+  recount(player, sub, plan, before, after, now);
+  player.skip = after;
+  return true;
+}
+
+// Which strands a change between from and to touches, and where each starts again: the last day it
+// was played before (its point in the history, [day, mean, sd, n]; n since v41) or, with none, its
+// starting level. null when the log no longer has every answer since then.
+function recountPlan(player, sub, from, to) {
+  const log = player.log || [];
+  if (!log.length) return null;
+  const d0 = dayNum(from);
+  const strands = [...new Set(log.filter((e) => e.t >= from && e.t <= to && subjectOfSkill(e.s) === sub).map((e) => SKILL[e.s].strand))];
+  if (!strands.length) return null;
+  const cut = log.length >= 199; // (a log this long may have lost its oldest answers: 200 were kept before v41)
+  const plan = [];
+  for (const id of strands) {
+    const ss = player.subjects?.[sub]?.strands?.[id];
+    if (!ss) return null;
+    const pt = [...(player.history?.[id] || [])].reverse().find((h) => h[0] < d0) || null;
+    const mine = log.filter((e) => SKILL[e.s]?.strand === id && (!pt || dayNum(e.t) > pt[0]));
+    // every answer since the start point is still here: the log reaches back into that day (or, with no
+    // start point, the strand's answers here add up to all it ever had)
+    if (cut) {
+      const counted = mine.filter((e) => countsForLevel(player, e)).length;
+      const ok = pt ? (Number.isFinite(pt[3]) ? counted === ss.n - pt[3] : dayNum(log[0].t) <= pt[0]) : counted === ss.n;
+      if (!ok) return null;
+    }
+    plan.push({ id, pt, entries: mine });
+  }
+  return plan;
+}
+
+// A guess's chance (c) and how sharply a question tells levels apart (a), for answers logged before
+// v41 kept them: from a question of that skill made up now.
+const ASKED = new Map();
+function askedLike(skillId, b) {
+  if (!ASKED.has(skillId)) {
+    let c = SKILL[skillId]?.typed ? 0.02 : 0.25, a = M.DEFAULT_A;
+    try {
+      const it = SKILL[skillId].gen(b, seeded(7), { recent: new Set(), player: { grade: 1, subjects: {}, skills: {}, log: [] }, fact: null, level: b });
+      if (it) { c = it.c ?? (it.kind === 'spell' || !it.options ? 0.02 : 1 / it.options.length); a = it.a ?? M.DEFAULT_A; }
+    } catch { /* keep the guess */ }
+    ASKED.set(skillId, { c, a });
+  }
+  return ASKED.get(skillId);
+}
+
+// Work the strands in plan out again with the answers that count under `after` instead of `before`,
+// the way answer() and newSession() did: a blur for each day away, a small one before each answer (a
+// bigger one on a streak), then the answer. The history's points from then on are redone, the
+// strand's count of answers corrected, and where the level check left it, if the check was in that
+// time (a check left out entirely: where the first day counted afterwards left it). A strand with no
+// day before and no school score starts, as in the level check (borrowPrior), near the child's other
+// areas: from the grade alone (sd 1.15) a few easy questions answered right left it far too high.
+function recount(player, sub, plan, before, after, now) {
+  const slip = player.grade < 1 ? 0.08 : 0.05;
+  const sb = player.subjects[sub];
+  const dayEnd = (d) => (d + 1) * DAY + new Date(d * DAY).getTimezoneOffset() * 60000 - 1;
+  const startOf = ({ id, pt, entries }) => pt ? { mean: pt[1] / 100, sd: Math.max(0.05, pt[2] / 100) } : priorFor(player, id, entries[0]?.t ?? now);
+  const order = [...plan].sort((x, y) => !!startOf(x).generic - !!startOf(y).generic); // (the ones to borrow from first)
+  for (const { id, pt, entries } of order) {
+    const ss = sb.strands[id];
+    const was = { ...player, skip: before }, now2 = { ...player, skip: after };
+    let p0 = startOf({ id, pt, entries });
+    if (p0.generic) {
+      const others = SUBJECTS[sub].strands.filter((o) => o !== id && sb.strands[o].n >= 3 && !order.slice(order.findIndex((x) => x.id === id)).some((x) => x.id === o && startOf(x).generic)).map((o) => strandInfo(player, o).mean);
+      if (others.length) p0 = { mean: others.reduce((a, x) => a + x, 0) / others.length, sd: 0.75 };
+    }
+    const lp = M.prior(p0.mean, p0.sd);
+    let last = pt ? dayEnd(pt[0]) : entries[0]?.t ?? now, nBefore = 0, nAfter = 0;
+    const kept = [], points = new Map();
+    let atCheck = null, firstDay = null, countedBeforeCheck = false;
+    const checkAt = sb.placedAt && (!pt || sb.placedAt > dayEnd(pt[0])) ? sb.placedAt : null;
+    for (const e of entries) {
+      if (checkAt && atCheck == null && e.t > checkAt) atCheck = M.summarize(lp).mean;
+      const days = (e.t - last) / DAY;
+      if (days > 0.5) M.drift(lp, 0.035 * Math.sqrt(days));
+      last = e.t;
+      if (countsForLevel(was, e)) nBefore++;
+      if (!countsForLevel(now2, e)) continue;
+      nAfter++;
+      if (checkAt && e.t <= checkAt) countedBeforeCheck = true;
+      M.drift(lp, 0.04);
+      const st = kept.slice(-3);
+      const sn = M.summarize(lp);
+      if (st.length === 3 && st.every((k) => k.ok && !k.dk) && sn.sd < STREAK_CAP && sn.mean <= expectedNow(player.grade, new Date(e.t)) - 0.5) M.drift(lp, STREAK_SD);
+      const like = (e.c == null || e.a == null) ? askedLike(e.s, e.b) : null;
+      M.observe(lp, e.b, !!e.ok, { a: e.a ?? like.a, c: e.dk ? 0 : e.c ?? like.c, slip });
+      kept.push(e);
+      const s = M.summarize(lp);
+      points.set(dayNum(e.t), [dayNum(e.t), Math.round(s.mean * 100), Math.round(s.sd * 100)]);
+      if (checkAt && e.t > checkAt && firstDay == null) firstDay = dayNum(e.t);
+    }
+    const end = M.summarize(lp);
+    if (checkAt && atCheck == null) atCheck = end.mean;
+    ss.lp = M.pack(lp);
+    ss.n = Math.max(0, ss.n + nAfter - nBefore);
+    // the history from the start point on
+    const h = (player.history ||= {})[id] || [];
+    const nOf = (d) => (pt && Number.isFinite(pt[3]) ? pt[3] : 0) + kept.filter((k) => dayNum(k.t) <= d).length;
+    player.history[id] = [...h.filter((x) => (pt ? x[0] <= pt[0] : false)), ...[...points.values()].map((x) => [...x, nOf(x[0])])].sort((x, y) => x[0] - y[0]);
+    if (checkAt && sb.placedLevels) {
+      const firstDayMean = firstDay != null ? player.history[id].find((x) => x[0] === firstDay)?.[1] / 100 : end.mean;
+      sb.placedLevels[id] = Math.round((countedBeforeCheck ? atCheck : firstDayMean) * 100) / 100;
+    }
+  }
+  if (sb.placedLevels && sb.placedOverall != null) {
+    const ids = SUBJECTS[sub].strands.filter((id) => Number.isFinite(sb.placedLevels[id]));
+    let w = 0, s = 0;
+    for (const id of ids) { const wi = 1 / (strandInfo(player, id).sd ** 2 + 0.04); w += wi; s += wi * sb.placedLevels[id]; }
+    if (w) sb.placedOverall = Math.round((s / w) * 100) / 100;
+  }
+}
+
 // c: the chance of a guess being right. A typed answer (c near 0) is harder to get right than a
 // four-way choice at the same level, so it is asked a little easier to keep about 80% right.
 function targetDifficulty(sess, strandId, c = 0.25) {
@@ -448,6 +627,8 @@ function answerEntry(sess, item, response, correct, level, now) {
   if (sess.game) e.g = sess.game;
   if (sess.started) e.r = sess.started;
   if (sess.together) e.tg = 1;
+  if (response.snd) e.snd = response.snd; // v41: how the voice went ('ok', 'silent', 'cut'; 'none': not read aloud)
+  if (response.noSound) e.nc = 'sound'; // not counted: it couldn't be heard
   if (item.key != null) e.key = String(item.key);
   e.q = clip(item.prompt, 160);
   const said = clip(item.say, 160), shown = clip(item.visual?.html, 100);
@@ -487,8 +668,9 @@ export function answer(sess, item, response, now = Date.now()) {
   const { player } = sess;
   // A second chance in the same round (review.js) comes right after the answer was shown, so it says
   // nothing new about the child's level: no change to the estimate, the skill's record or the growth
-  // page. A question from an earlier day counts like any other.
-  const fresh = item.again !== 'round';
+  // page. A question from an earlier day counts like any other. So does one that couldn't be heard
+  // (v41, response.noSound: needsSound() and no sound played): kept, marked, and it comes back.
+  const fresh = item.again !== 'round' && !response.noSound;
   const levelNow = STRANDS[item.strand] ? strandInfo(player, item.strand).mean : null; // before this answer moves it
   const levelBefore = fresh && !correct ? levelNow : null;
   if (fresh) {
@@ -496,7 +678,9 @@ export function answer(sess, item, response, now = Date.now()) {
     const lp = lpOf(ss);
     M.drift(lp, 0.04);
     const slip = player.grade < 1 ? 0.08 : 0.05;
-    M.observe(lp, item.b, correct, { a: item.a ?? M.DEFAULT_A, c: response.dontKnow ? 0 : item.c, slip });
+    const how = { a: item.a ?? M.DEFAULT_A, c: response.dontKnow ? 0 : item.c, slip };
+    if (M.summarize(lp).sd < STREAK_CAP && onStreak(player, item.strand, now)) M.drift(lp, STREAK_SD); // rated behind but getting it right: let it move
+    M.observe(lp, item.b, correct, how);
     ss.lp = M.pack(lp);
     ss.n++;
     ss.last = now;
@@ -523,7 +707,10 @@ export function answer(sess, item, response, now = Date.now()) {
     sub.placement.strands[item.strand] = (sub.placement.strands[item.strand] || 0) + 1;
   }
   // a short answer log (for the parent's "recent answers")
-  player.log = [...(player.log || []).slice(-199), { t: now, s: item.skill, b: Math.round(item.b * 100) / 100, ok: correct ? 1 : 0, ms: response.ms | 0, dk: response.dontKnow ? 1 : 0, ...(item.again ? { ag: item.again[0] } : {}) }];
+  // (v41: with the guess chance c and, when not the usual, a, so the levels can be worked out again
+  // from it: leaveOut())
+  player.log = [...(player.log || []).slice(-(LOG_MAX - 1)), { t: now, s: item.skill, b: Math.round(item.b * 100) / 100, ok: correct ? 1 : 0, ms: response.ms | 0, dk: response.dontKnow ? 1 : 0, ...(item.again ? { ag: item.again[0] } : {}),
+    c: Math.round((item.c ?? 0.25) * 1000) / 1000, ...(item.a != null && item.a !== M.DEFAULT_A ? { a: item.a } : {}), ...(response.noSound ? { ns: 1 } : {}) }];
   // every answer, kept whole (answers.js): the question, what was tapped, the right answer...
   if (answerSink) { item.rec = answerEntry(sess, item, response, correct, levelNow, now); answerSink.add(item.rec); }
   const star = sess.placement || correct ? 1 : 0;
@@ -561,7 +748,7 @@ export function finishRound(sess, stickerPool, now = Date.now()) {
   for (const id of new Set(sess.strandsUsed)) {
     const i = strandInfo(player, id);
     const h = (player.history[id] ||= []);
-    const pt = [dayNum(now), Math.round(i.mean * 100), Math.round(i.sd * 100)];
+    const pt = [dayNum(now), Math.round(i.mean * 100), Math.round(i.sd * 100), i.n]; // (n since v41)
     if (h.length && h[h.length - 1][0] === pt[0]) h[h.length - 1] = pt; else h.push(pt);
   }
   let finishedPlacement = false;

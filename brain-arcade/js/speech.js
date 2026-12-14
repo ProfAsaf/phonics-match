@@ -4,6 +4,18 @@
 // numbers, a child's name) uses the device's own voice (Web Speech API). On iPads and iPhones Safari
 // often offers web pages only the basic voices, whatever else is downloaded, hence the clips.
 // Either voice says a line as speakable() words it (voice-clips.js): "3/4" is "three fourths".
+//
+// v41: the voice must never quietly stop. An iPad mutes a page after the screen locks or the child
+// leaves the app, until the next tap; the sound was started only by the first tap after the game
+// opened, so after a break it could stay off (a Pre-K child, 2026-12-13). Now:
+//  - every tap calls unlockSpeech() (app.js), which starts the sound again when it may need it: at
+//    first, after the page was hidden, and after a line was refused or stuck (otherwise it does nothing);
+//  - a clip that hasn't started within CLIP_START (slow Wi-Fi) is said by the device's voice instead
+//    of being counted as said in silence, and so is one that stops moving partway (CLIP_STALL: the
+//    network gave out, or iOS took the sound away): a clip counts as playing only while its time
+//    moves on;
+//  - every line tells how it went: 'ok' (said), 'cut' (stopped for another line or by stopSpeech) or
+//    'silent' (no sound could play), so a round never waits on a voice that isn't there (play.js).
 import { clipKey, normalize, speakable } from './voice-clips.js';
 import { music } from './music.js'; // the background music dips while the voice speaks
 
@@ -51,8 +63,24 @@ let clipVoice = '';
 let useClips = true;
 const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
 const base = typeof document !== 'undefined' ? new URL('audio/', document.baseURI).href : 'audio/';
-const stats = { clip: 0, device: 0, sound: 0, soundFail: 0, missed: [] }; // for the UI test
+export const CLIP_STALL = 1500; // ms a started clip may stand still
+export const CLIP_START = 2000; // a clip not playing by then (ms) is said by the device's voice
+export const VOICE_START = 2500; // the device's voice not speaking by then (ms): stuck or refused
+// for the UI test: lines from clips / the device voice, letter sounds played / failed, clips that
+// failed or started too late, lines no voice could say, taps that started the sound again
+const stats = { clip: 0, device: 0, sound: 0, soundFail: 0, clipFail: 0, clipLate: 0, clipStall: 0, silent: 0, unlocks: 0, missed: [] };
 if (typeof window !== 'undefined' && window.__BA_TEST) window.__BA_TEST.speech = stats;
+
+let needTap = true; // the next tap should start the sound: at first, after the page was hidden, after a refused or stuck line
+let busy = false; // a clip is loading or playing
+export const soundNeedsTap = () => needTap;
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) return;
+    needTap = true; // iOS stops the sound with the page; the next tap starts it again
+    stopSpeech(); // a line waiting on a sleeping page ends now (as 'cut') instead of at its safety net
+  });
+}
 
 export async function loadClips() {
   try {
@@ -66,11 +94,26 @@ export async function loadClips() {
 export const recordedVoice = () => ({ on: useClips, clips: clips?.size || 0, voice: clipVoice });
 const hasClip = (text) => !!clips && clips.has(clipKey(text));
 
-// iOS needs the first sound to come from a tap.
+// A tap. app.js calls this on every one (the start and the end of a touch, a click, a key: iOS
+// counts the end of a touch as the tap that may start sound); it does nothing unless the sound may
+// need starting. Then a silent sound from inside the tap lets the clip player (and the device's
+// voice) play on their own again.
 export function unlockSpeech() {
-  if (synth) { try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); } catch { /* ignore */ } }
-  if (player && !player.dataset?.unlocked) {
-    try { player.src = SILENT; const p = player.play(); if (p) p.then(() => player.pause()).catch(() => {}); player.dataset && (player.dataset.unlocked = '1'); } catch { /* ignore */ }
+  if (!needTap) return;
+  needTap = false;
+  stats.unlocks++;
+  if (synth) {
+    try {
+      synth.resume?.(); // an iOS voice left paused by a sleep
+      if (!synth.speaking && !synth.pending) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); }
+    } catch { /* ignore */ }
+  }
+  if (player && !busy) { // (a clip on its way is left alone: if it fails, it asks for another tap)
+    try {
+      player.src = SILENT;
+      const p = player.play();
+      if (p) p.then(() => { if (!busy) player.pause(); }).catch(() => { needTap = true; });
+    } catch { needTap = true; }
   }
 }
 
@@ -82,60 +125,85 @@ export function stopSpeech() {
   cutPlaying?.();
 }
 
-// Play one recording; resolves true when it ends (or is cut short), false if it can't play (say,
-// offline and never heard).
-function playSrc(src, r, my, safety) {
+// Play one recording. Resolves 'ok' when it ends, 'cut' when stopped for another line, 'fail' when
+// it can't play: never heard and offline, refused (the page needs a tap again), or not started
+// within `start` ms (slow Wi-Fi). A failed clip is stopped, so it can't start late over what comes next.
+function playSrc(src, r, my, safety, start = CLIP_START) {
   return new Promise((resolve) => {
-    if (!player) { resolve(false); return; }
-    let done = false;
-    const finish = (ok) => { if (done) return; done = true; player.onended = player.onerror = null; clearTimeout(t); if (cutPlaying === cut) cutPlaying = null; music.duck(false); resolve(ok); };
-    music.duck(true);
-    const cut = () => finish(true);
+    if (!player) { resolve('fail'); return; }
+    let done = false, started = false, at = -1, moved = 0;
+    const finish = (how) => {
+      if (done) return;
+      done = true;
+      busy = false;
+      player.onended = player.onerror = player.onplaying = null;
+      clearTimeout(late); clearTimeout(net); clearInterval(beat);
+      if (cutPlaying === cut) cutPlaying = null;
+      if (how === 'fail') { try { player.pause(); player.removeAttribute('src'); player.load(); } catch { /* ignore */ } }
+      music.duck(false);
+      resolve(how);
+    };
+    const cut = () => finish('cut');
     cutPlaying = cut;
-    const t = setTimeout(() => finish(true), safety); // a safety net
-    player.onended = () => finish(true);
-    player.onerror = () => finish(false);
+    busy = true;
+    music.duck(true);
+    const late = setTimeout(() => { if (!started) { stats.clipLate++; finish('fail'); } }, start);
+    const net = setTimeout(() => finish(started ? 'ok' : 'fail'), Math.max(safety, start + 500)); // a safety net
+    const go = () => { if (!started) { started = true; moved = Date.now(); } };
+    // the heartbeat: once started, the clip's time has to keep moving on
+    const beat = setInterval(() => {
+      if (!started || done) return;
+      if (player.ended) { finish('ok'); return; }
+      const t = player.currentTime;
+      if (t > at + 0.02) { at = t; moved = Date.now(); } else if (Date.now() - moved > CLIP_STALL) { stats.clipStall++; finish('fail'); }
+    }, 250);
+    player.onplaying = go;
+    player.onended = () => finish('ok');
+    player.onerror = () => finish('fail');
     player.src = src;
     player.playbackRate = r;
-    const p = player.play();
-    if (p) p.catch(() => finish(false));
-    if (my !== seq) finish(true);
+    try {
+      const p = player.play();
+      if (p) p.then(go).catch((e) => { if (e?.name === 'NotAllowedError') needTap = true; finish('fail'); });
+    } catch { finish('fail'); }
+    if (my !== seq) finish('cut');
   });
 }
 // the recorded voice's clips are made at the usual pace
 const playClip = (text, r, my) => playSrc(base + clipKey(text) + '.mp3', Math.max(0.6, Math.min(1.4, r / 0.95)), my, 4000 + normalize(text).length * 140);
 
-// Speak text; resolves when finished (or when interrupted, or after a safety timeout).
+// Speak text; resolves when finished, interrupted, or after a safety timeout, with how it went:
+// 'ok', 'cut' or 'silent'.
 export function speak(text, opts = {}) { return speakParts([text], opts); }
 
 // Speak several pieces in order (a story, then its question). They come from the recorded voice
 // when every piece has a clip; otherwise all of it is said by the device's voice, so one line never
-// switches voices halfway.
+// switches voices halfway (unless a clip can't play: the device's voice says the rest).
 export async function speakParts(parts, { rate: r, interrupt = true } = {}) {
   const list = parts.filter(Boolean).map(normalize).filter(Boolean);
-  if (!list.length) return;
-  const busy = synth && (synth.speaking || synth.pending);
+  if (!list.length) return 'ok';
+  const wasBusy = synth && (synth.speaking || synth.pending);
   if (interrupt) stopSpeech();
   const my = ++seq;
-  await sayList(list, r ?? rate, my, interrupt && busy);
+  return sayList(list, r ?? rate, my, interrupt && wasBusy);
 }
 
 // Speak and play in order, as one line that a tap or the next line cuts short: text (the voice) and
 // recordings kept on the device ({ url, before, after, gap }: a letter sound, with something to
 // light up while it plays; with no url, before/after light it for hold ms). Resolves true if it got to the end.
 export async function speakMix(steps, { rate: r } = {}) {
-  const busy = synth && (synth.speaking || synth.pending);
+  const wasBusy = synth && (synth.speaking || synth.pending);
   stopSpeech();
   const my = ++seq;
   const pace = r ?? rate;
   for (const st of steps) {
     if (my !== seq) return false;
-    if (typeof st === 'string') { const t = normalize(st); if (t) await sayList([t], pace, my, busy); continue; }
+    if (typeof st === 'string') { const t = normalize(st); if (t) await sayList([t], pace, my, wasBusy); continue; }
     if (st.url) {
       st.before?.();
-      const ok = await playSrc(st.url, 1, my, 3000);
+      const how = await playSrc(st.url, 1, my, 3000);
       st.after?.();
-      stats[ok ? 'sound' : 'soundFail']++;
+      stats[how === 'fail' ? 'soundFail' : 'sound']++;
     } else if (st.before) { // a step with nothing to play: light it up for a moment (hold ms)
       st.before();
       await new Promise((res) => setTimeout(res, st.hold ?? 600));
@@ -150,36 +218,51 @@ export async function speakMix(steps, { rate: r } = {}) {
 async function sayList(list, pace, my, wasBusy) {
   if (useClips && player && list.every(hasClip)) {
     for (let i = 0; i < list.length; i++) {
-      if (my !== seq) return;
-      const ok = await playClip(list[i], pace, my);
-      if (!ok) { if (my === seq) await device(list.slice(i).join(' '), pace, my, false); return; } // can't play it: the device says the rest
+      if (my !== seq) return 'cut';
+      const how = await playClip(list[i], pace, my);
+      if (how === 'cut' || my !== seq) return 'cut';
+      if (how === 'fail') { stats.clipFail++; return device(list.slice(i).join(' '), pace, my, false); } // the device says the rest
       stats.clip++;
       if (i < list.length - 1) await new Promise((res) => setTimeout(res, /,$/.test(list[i]) ? 220 : 420)); // a list goes quicker
     }
-    return;
+    return my === seq ? 'ok' : 'cut';
   }
   if (list.some((x) => !hasClip(x))) stats.missed.push(...list.filter((x) => !hasClip(x)).slice(0, 2));
   if (stats.missed.length > 60) stats.missed.splice(0, stats.missed.length - 60);
-  await device(list.join(' '), pace, my, wasBusy);
+  return device(list.join(' '), pace, my, wasBusy);
 }
 
+// The device's own voice. Resolves 'ok', 'cut', or 'silent': no voice here, refused, or stuck (iOS
+// can leave it silent after a sleep, its line never starting): then the next tap starts it again.
 function device(text, r, my, wasBusy) {
-  if (!synth || !text) return Promise.resolve();
+  if (!text) return Promise.resolve('ok');
+  if (!synth) { stats.silent++; return Promise.resolve('silent'); }
   stats.device++;
   return new Promise((resolve) => {
-    let done = false;
-    const finish = () => { if (!done) { done = true; music.duck(false); resolve(); } };
+    let done = false, started = false;
+    const finish = (how) => { if (done) return; done = true; clearTimeout(late); clearTimeout(net); music.duck(false); if (how === 'silent') stats.silent++; resolve(how); };
     music.duck(true);
     const u = new SpeechSynthesisUtterance(speakable(text));
     if (!voice) voice = chooseVoice();
     if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-US';
     u.rate = r;
     u.pitch = 1.05;
-    u.onend = finish;
-    u.onerror = finish;
-    setTimeout(finish, 1700 + String(text).length * 95);
+    u.onstart = () => { started = true; };
+    u.onend = () => finish(my === seq ? 'ok' : 'cut');
+    u.onerror = (e) => {
+      if (e?.error === 'not-allowed') needTap = true;
+      finish(my !== seq || e?.error === 'interrupted' || e?.error === 'canceled' ? 'cut' : 'silent');
+    };
+    const late = setTimeout(() => {
+      if (my !== seq) return finish('cut');
+      if (started) return;
+      needTap = true;
+      try { synth.cancel(); } catch { /* ignore */ }
+      finish('silent');
+    }, VOICE_START + (wasBusy ? 90 : 0));
+    const net = setTimeout(() => finish(my !== seq ? 'cut' : started ? 'ok' : 'silent'), 1700 + String(text).length * 95);
     // Safari can drop an utterance queued right after cancel(), so give it a moment.
-    const go = () => { if (my !== seq) return finish(); try { synth.speak(u); } catch { finish(); } };
+    const go = () => { if (my !== seq) return finish('cut'); try { synth.speak(u); } catch { finish('silent'); } };
     if (wasBusy) setTimeout(go, 90); else go();
   });
 }

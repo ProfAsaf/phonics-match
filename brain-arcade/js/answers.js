@@ -13,11 +13,12 @@
 //    the version it read (Firestore's updateTime), so two devices never write over each other's
 //    answers. Records waiting to go up are listed in localStorage (brainArcade.answers); if the
 //    upload can't happen (offline, or Firebase's rules don't allow answers yet), they wait.
-// The last 200 answers in each child's own record (player.log, which syncs with the rest) fill in
+// The last answers in each child's own record (player.log, which syncs with the rest: 200, and 400
+// from v41) fill in
 // what isn't here: answers from before v37, or from a device still on an older version. Those lines
 // have no question text (bf: 1).
 import { SKILL, STRANDS, SUBJECTS } from './curriculum.js';
-import { dayKey } from './engine.js';
+import { dayKey, isLeftOut } from './engine.js';
 import { gradeLabel } from './scale.js';
 import { VERSION } from './version.js';
 
@@ -80,12 +81,16 @@ export const ANSWER_COLUMNS = [
   ['area', (e) => (e.x === 'retell' ? STRANDS.comp?.name || 'Comprehension' : STRANDS[SKILL[e.s]?.strand]?.name || '')],
   ['question type', (e) => (e.x === 'retell' ? 'Retell: what the story was about' : SKILL[e.s]?.name || e.s || '')],
   ['part', partOf],
+  // v41: whether it moved the child's level (not: a second chance in the same round, a question that
+  // couldn't be heard, or a play session a grown-up left out)
+  ['counted for level', (e, c) => (e.x || e.ok == null ? '' : e.ag === 'r' ? 'no: second chance' : e.nc === 'sound' ? 'no: no sound' : c.leftOut(e) ? 'no: left out by a grown-up' : 'yes')],
   ['game', (e) => GAME_NAMES[e.g] || e.g || ''],
   ['together', (e) => (e.tg ? 'yes' : '')],
   ['story', (e) => e.ps || ''],
   ['question', (e) => e.q || ''],
   ['shown', (e) => e.sh || ''],
   ['said aloud', (e) => e.qs || ''],
+  ['voice', (e) => ({ ok: 'played', silent: 'no sound', cut: 'cut short' })[e.snd] || ''], // v41: how the read-aloud went
   ['right answer', (e) => e.a ?? ''],
   ['tapped', (e) => (e.dk ? 'Not sure' : e.p ?? '')],
   ['right first try', (e) => (e.x === 'retell' || e.ok == null ? '' : e.ok ? 1 : 0)],
@@ -106,7 +111,12 @@ export const ANSWER_COLUMNS = [
   ['note', (e) => (e.bf ? 'from the recent-answers list (no question text)' : '')],
 ];
 const byChild = (a, b) => (a.n || a.k || '').localeCompare(b.n || b.k || '') || a.t - b.t;
-export const answersCSV = (entries) => csv([ANSWER_COLUMNS.map(([h]) => h), ...[...entries].sort(byChild).map((e) => ANSWER_COLUMNS.map(([, f]) => f(e)))]);
+// players: the children's records, for the play sessions a grown-up left out (player.skip)
+export function answersCSV(entries, players = []) {
+  const kids = new Map(players.map((p) => [p.id, p]));
+  const c = { leftOut: (e) => { const p = kids.get(e.k); return !!p && isLeftOut(p, e); } };
+  return csv([ANSWER_COLUMNS.map(([h]) => h), ...[...entries].sort(byChild).map((e) => ANSWER_COLUMNS.map(([, f]) => f(e, c)))]);
+}
 
 // Read to me (every read of every story, and the made-up words checks) and the grown-ups' one-minute
 // read-aloud checks, from the children's own records (kept there in full).

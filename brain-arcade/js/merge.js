@@ -12,9 +12,14 @@
 //   scores): the side changed last;
 //   the monster being raised (cur) when it's another monster on each side (one device moved it into
 //   the castle, say): the side changed last, whole, never half of each (monster-pet.js loadPet()
-//   sorts out the castle).
+//   sorts out the castle);
+//   a level estimate (lp: log chances over the grid, x10, model.js pack()) both devices moved (v41;
+//   before, it came out the wrong length and the level fell back to a 1st-grade guess): both
+//   devices' answers count, as the two estimates times each other over the one they both started
+//   from (adding up in logs), so a grown-up leaving answers out on one device and play on the other
+//   both stay; a skill's last few results (recent): the side changed last, whole.
 // No DOM here.
-const WHOLE = new Set(['code', 'settings', 'school']);
+const WHOLE = new Set(['code', 'settings', 'school', 'recent']);
 const HIGHEST = new Set(['leg', 'lap', 'stage', 'level', 'lvl', 'box', 'grade', 'size', 'unlocked', 'best', 'scoreBest', 'record', 'streak', 'max', 'hi', 'rev', 'version', 'shown']);
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const key = (v) => JSON.stringify(v);
@@ -30,6 +35,7 @@ export function merge3(base, mine, theirs, mineNewer = true, name = '') {
   const newer = mineNewer ? mine : theirs;
   if (WHOLE.has(name)) return newer;
   if (name === 'cur' && isObj(mine) && isObj(theirs) && mine.id !== theirs.id) return newer;
+  if (name === 'lp' && Array.isArray(mine) && Array.isArray(theirs)) return mergeLevel(base, mine, theirs, newer);
   if (isObj(mine) && isObj(theirs)) {
     const b = isObj(base) ? base : {};
     const out = {};
@@ -57,4 +63,14 @@ export function merge3(base, mine, theirs, mineNewer = true, name = '') {
     return newer;
   }
   return newer;
+}
+
+// Two level estimates moved from one they both started from: mine x theirs / base, in packed logs
+// (x10), the best at 0 and nothing below -600 (as model.js pack() keeps them). Without a base of the
+// same length (a record new on both devices), the side changed last.
+function mergeLevel(base, mine, theirs, newer) {
+  if (!Array.isArray(base) || base.length !== mine.length || theirs.length !== mine.length) return newer;
+  const sum = mine.map((m, i) => m + theirs[i] - base[i]);
+  const top = Math.max(...sum);
+  return sum.map((x) => Math.max(-600, Math.round(x - top)));
 }

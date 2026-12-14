@@ -121,8 +121,8 @@ export async function runRound(root, { player, players = null, subject, game, pl
   $('.home', root).addEventListener('click', () => { exiting = true; stopSpeech(); skin.abort?.(); pick({ type: 'exit' }); });
   await skin.start(seats.reduce((a, x) => a + x.sess.length, 0));
   el.notsure.addEventListener('click', () => pick({ type: 'dontknow' }));
-  let current = null, lastPassage = null;
-  el.speakBtn.addEventListener('click', () => { if (current) speakItem(current, true); });
+  let current = null, lastPassage = null, gate = null;
+  el.speakBtn.addEventListener('click', () => { if (current) waitHeard(speakItem(current, true)); });
 
   function drawDots() {
     if (team) { // everyone's turns in one row, each answer in its child's colour
@@ -149,16 +149,58 @@ export async function runRound(root, { player, players = null, subject, game, pl
   }
   drawGoal();
 
+  // Says a question (and its story, the first time); resolves with how it went (speech.js): 'ok',
+  // 'cut', 'silent', or 'none' (not read aloud). When no sound could play, 🔊 pulses for a tap: on an
+  // iPad that tap starts the sound again (v41).
   function speakItem(item, manual = false) {
+    const how = sayItem(item, manual);
+    how.then((h) => {
+      if (h === 'ok') item.heard = true; // (kept with the answer: soundOf)
+      else if (h === 'silent') item.silent = true;
+      else if (h === 'cut') item.spoke = true;
+      if (current !== item || (h !== 'ok' && h !== 'silent')) return;
+      el.play.classList.toggle('no-sound', h === 'silent');
+      if (h === 'silent') note('🔇 No sound? Tap 🔊');
+    });
+    return how;
+  }
+  function sayItem(item, manual) {
     const p = item.passage;
     if (p && p.mode === 'listen' && (lastPassage !== p.id || manual)) {
       lastPassage = p.id;
       return speakParts([p.text, ...sayPartsOf(item)], { rate: (settings.rate || 0.95) * 0.95 }); // the story, then its question
     }
     if (p) lastPassage = p.id;
-    if (item.playSounds) return speakMix([...sayPartsOf(item), { wait: 150 }, ...soundSteps(item)]); // Blend it: the question, then the sounds
+    if (item.playSounds) return speakMix([...sayPartsOf(item), { wait: 150 }, ...soundSteps(item)]).then((done) => (done ? 'ok' : 'cut')); // Blend it: the question, then the sounds
     if (manual || autoSay(item, player)) return speakParts([...sayPartsOf(item), ...countTip(item)]);
-    return Promise.resolve();
+    return Promise.resolve('none');
+  }
+  // How the voice went for a question, kept with its answer (v41): 'ok' (heard, perhaps after 🔊),
+  // 'silent' (no sound could play), 'cut' (stopped early) or 'none' (not read aloud). A question that
+  // has to be heard (engine.js needsSound) and couldn't be doesn't count for the level.
+  function soundOf(item) {
+    const snd = item.heard ? 'ok' : item.silent ? 'silent' : item.spoke ? 'cut' : 'none';
+    return snd === 'silent' && E.needsSound(item, player) ? { snd, noSound: true } : { snd };
+  }
+  // The answers wait until the question has been said: always for Pre-K (a tap before it is a
+  // guess), and for everyone while a listening story is told (v41: a 1st grader who answered 4 s
+  // into a 12 s story was guessing, and their level fell). 🔊 pulses meanwhile. A replay (🔊, Hear
+  // the story) starts the wait again; with no sound at all the answers open at once ('silent'). A
+  // listening story can take a minute or more. (Also for any question that has to be heard, like
+  // "find the word you hear": not before it has been said.) Put away while it was being said (the
+  // iPad locked): the answers stay shut, and the next tap on one says it again (the tap that starts
+  // the sound again, speech.js) (v41).
+  function waitHeard(spoken) {
+    const g = gate;
+    if (!g || g.open || g.item !== current) return;
+    const n = ++g.n; // the latest reading is the one to wait for
+    g.away = false;
+    Promise.race([spoken, wait(g.item.passage?.mode === 'listen' ? 90000 : 12000)]).then((how) => {
+      if (gate !== g || g.open || n !== g.n) return;
+      if (how === 'cut' && document.hidden) { g.away = true; return; }
+      g.open = true;
+      el.play.classList.remove('listen-first');
+    });
   }
   // Pre-K and kindergarten: the first counting question of a round says the pictures can be tapped
   let tipped = false;
@@ -207,7 +249,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
   function render(item) {
     current = item;
     counted = [];
-    el.play.classList.remove('listen-first');
+    el.play.classList.remove('listen-first', 'no-sound');
     el.play.classList.toggle('prek', (player.grade ?? 0) < 0); // bigger buttons (at least 56px)
     el.play.classList.remove('starting'); // the question card stays hidden while a game opens (its menus, a new egg...)
     skin.ask?.(item);
@@ -221,7 +263,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
       el.passage.innerHTML = p.mode === 'listen'
         ? `${p.scene ? sceneHTML(p.scene, { cls: 'story-scene' }) : ''}<div class="story-card">${p.scene ? '' : `<span class="story-emoji">${p.emoji || '📖'}</span>`}<b>Story time</b><button class="btn small hear">🔊 Hear the story</button></div>`
         : `${p.setTitle ? `<div class="set-tag">📚 ${esc(p.setTitle)} · part ${p.part} of 3</div>` : ''}<h3>${p.emoji ? p.emoji + ' ' : ''}${esc(p.title)}</h3>${p.text.split(/\n\n+/).map((t) => `<p>${esc(t)}</p>`).join('')}`;
-      $('.hear', el.passage)?.addEventListener('click', () => { lastPassage = null; speakItem(item, true); });
+      $('.hear', el.passage)?.addEventListener('click', () => { lastPassage = null; waitHeard(speakItem(item, true)); });
       if (lastPassage !== p.id) el.passage.scrollTop = 0;
     }
     el.context.classList.toggle('hidden', !item.context);
@@ -452,21 +494,22 @@ export async function runRound(root, { player, players = null, subject, game, pl
     drawDots();
     const t0 = performance.now(), since = () => Math.round(performance.now() - t0);
     const fastMs = readMs(item), story = item.passage?.mode === 'read' && lastPassage !== item.passage.id; // before speakItem notes the story as seen
+    const telling = item.passage?.mode === 'listen' && lastPassage !== item.passage.id; // a listening story told now (not its second question)
     const spoken = speakItem(item);
     if (window.__BA_TEST) window.__BA_TEST.readyAt = t0 + fastMs; // tests wait this long before answering
-    // Pre-K: the answers wait until the question has been said (a tap before it is a guess); the
-    // 🔊 button pulses meanwhile. A listening story can take a minute or more.
-    let heard = (player.grade ?? 0) >= 0 || item.kind !== 'choice';
-    if (!heard) {
-      el.play.classList.add('listen-first');
-      Promise.race([spoken, wait(item.passage?.mode === 'listen' ? 90000 : 12000)]).then(() => { if (current === item) { heard = true; el.play.classList.remove('listen-first'); } });
-    }
+    // the answers wait for the question (Pre-K) or the story (everyone): waitHeard
+    gate = item.kind === 'choice' && ((player.grade ?? 0) < 0 || telling || E.needsSound(item, player)) ? { item, open: false, n: 0, story: telling } : null;
+    if (gate) { el.play.classList.add('listen-first'); waitHeard(spoken); }
     let scored = false, tries = 0;
     for (;;) {
       const r = await nextPick();
       if (r.type === 'exit') return 'exit';
       const ms = Math.round(performance.now() - t0);
-      if (r.type === 'choice' && !heard) { note('👂 Listen first!'); continue; }
+      if (r.type === 'choice' && gate?.item === item && !gate.open) {
+        note(gate.story ? '👂 Listen to the story first!' : '👂 Listen first!');
+        if (gate.away) waitHeard(speakItem(item, true)); // back after the iPad was put away: say it again
+        continue;
+      }
       if (r.type === 'choice' && !scored && ms < fastMs) { // too fast to have read it: not counted
         note('👀 Read it all first!');
         speak(story ? FAST.story : FAST.question);
@@ -476,7 +519,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
       }
       if (r.type === 'dontknow') {
         stopSpeech();
-        if (!scored) { E.answer(sess, item, { dontKnow: true, ms }); scored = true; store.saveSoon(); if (team) { turns.push({ ok: false, color: player.color }); drawDots(); } }
+        if (!scored) { E.answer(sess, item, { dontKnow: true, ms, ...soundOf(item) }); scored = true; store.saveSoon(); if (team) { turns.push({ ok: false, color: player.color }); drawDots(); } }
         else if (tries === 1) E.noteSecondTry(item, false, { dontKnow: true }, !!(team && helper)); // "Not sure" after a miss
         if (sess.placement) { onQuestion(ms); sfx.soft(); await showLevelAnswer(item, null, false); skin.clear(); skin.thinking?.(false, 'turn'); await moveAfterAnswer(); return 'next'; }
         revealAnswer(item);
@@ -488,7 +531,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
       }
       const correct = r.type === 'spell' ? r.text === (item.answerKey ?? item.answerText) : r.i === item.answer;
       if (!scored) {
-        const ans = E.answer(sess, item, r.type === 'spell' ? { text: r.text, ms } : { choice: r.i, ms });
+        const ans = E.answer(sess, item, { ...(r.type === 'spell' ? { text: r.text } : { choice: r.i }), ms, ...soundOf(item) });
         skin.special = !!(correct && (ans?.learnedNow || item.again)); // a learning moment: a fact just turned solid, or an earlier miss answered right (Balloon Pop's golden bubble)
         scored = true; store.saveSoon(); if (team) { turns.push({ ok: correct, color: player.color }); drawDots(); }
       }

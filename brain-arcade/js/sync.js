@@ -54,7 +54,14 @@ function replaceInPlace(target, src) {
   for (const k of Object.keys(target)) if (!(k in src)) delete target[k];
   Object.assign(target, src);
 }
-const withDefaults = (p) => { p.settings = { ...DEFAULT_PLAYER_SETTINGS, ...p.settings }; return p; };
+// What a child's record here always has. And (v41) one point a day in each strand's history, in
+// order: two devices that both played that day each added one, and merge.js keeps both.
+const oneADay = (h) => [...new Map(h.filter(Array.isArray).map((x) => [x[0], x])).values()].sort((a, b) => a[0] - b[0]);
+const withDefaults = (p) => {
+  p.settings = { ...DEFAULT_PLAYER_SETTINGS, ...p.settings };
+  for (const [k, h] of Object.entries(p.history || {})) if (Array.isArray(h)) p.history[k] = oneADay(h);
+  return p;
+};
 // JSON with every object's keys in order, so the same record always reads the same
 export const canon = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, key) => { o[key] = x[key]; return o; }, {}) : x));
 
