@@ -79,6 +79,27 @@ const mushroom = (x, y, s, c) => at(x, y, s, p('M-13 0 C-10 -18 -10 -30 -12 -40 
 const weed = (x, y, h, c, k = 1) => { const d = `M${x} ${y} C${x - 20 * k} ${y - h * 0.25} ${x + 22 * k} ${y - h * 0.5} ${x} ${y - h * 0.74} C${x - 10 * k} ${y - h * 0.86} ${x + 4 * k} ${y - h * 0.94} ${x + 8 * k} ${y - h}`; return ln(d, INK, 20) + ln(d, c.m, 13) + ln(d, c.l, 3, 0.8); };
 const coral = (x, y, s, c) => { const d = 'M0 0 V-46 M0 -30 C-26 -34 -34 -50 -32 -76 M-31 -56 C-46 -58 -52 -68 -52 -82 M0 -46 C2 -66 -10 -78 -8 -104 M0 -40 C24 -44 32 -58 32 -88 M31 -66 C46 -66 54 -76 54 -92'; return at(x, y, s, ln(d, INK, 22) + ln(d, c.m, 15) + ln(d, c.l, 3, 0.7)); };
 
+// The ballroom of the school's castle: one great hall, lit another way for each ball. o: the colors (wall,
+// shade, line, frame, drape, drapeD, lamp), what is outside its windows, what stands by its columns.
+const arch = (cx, w, top, foot) => `M${cx - w / 2} ${foot} V${top + w / 2} A${w / 2} ${w / 2} 0 0 1 ${cx + w / 2} ${top + w / 2} V${foot} Z`;
+const WINDOWS = [[40, 130, 250], [250, 150, 210], [500, 214, 120], [750, 150, 210], [960, 130, 250]];
+const lamp = (x, y, s, o) => at(x, y, s, ln('M0 -220 V-52', o.line, 4) + ci(0, 0, 74, o.lamp, 0, 0.32) + ln('M-58 -14 C-52 20 -18 26 0 26 C18 26 52 20 58 -14 M-30 -20 C-28 6 -12 12 0 12 C12 12 28 6 30 -20 M0 -54 V30', o.line, 11) + ln('M-58 -14 C-52 20 -18 26 0 26 C18 26 52 20 58 -14 M-30 -20 C-28 6 -12 12 0 12 C12 12 28 6 30 -20 M0 -54 V30', o.frame, 6)
+  + [[-58, -14], [-30, -20], [0, -58], [30, -20], [58, -14]].map(([a, b]) => q(`M${a - 5} ${b} V${b - 18} H${a + 5} V${b} Z`, '#fffaf0', o.line, 2) + ci(a, b - 27, 13, o.lamp, 0, 0.7) + `<path d="${M.flame}" transform="translate(${a} ${b - 27}) scale(.85)" fill="#ffb84d"/>`).join('') + [-44, -22, 0, 22, 44].map((a) => mo(M.gem, a, 40 - Math.abs(a) * 0.34, 7, '#fff', 1.4)).join(''));
+const hall = (o) => ({
+  sky: o.sky, ground: o.ground, groundD: o.groundD, carpet: o.carpet, trim: o.trim, floor: o.floor, bit: o.bit,
+  far: () => `${o.outside}
+    <path fill-rule="evenodd" fill="${o.wall}" d="M-20 -20 H1020 V720 H-20 Z ${WINDOWS.map(([cx, w, top]) => arch(cx, w, top, 560)).join(' ')}"/>
+    ${fl('M-20 596 H1020 V720 H-20 Z', o.shade)}${list(13, (i) => q(`M${i * 84 - 30} 616 h64 v66 h-64 Z`, o.wall, o.line, 2.4)).join('')}${q('M-20 580 H1020 V598 H-20 Z', o.frame, o.line, 3)}
+    ${WINDOWS.map(([cx, w, top]) => ln(arch(cx, w, top, 560), o.line, 17) + ln(`M${cx} ${top} V560 M${cx - w / 2} ${top + w / 2 + 40} H${cx + w / 2}`, o.line, 10) + ln(`M${cx} ${top} V560 M${cx - w / 2} ${top + w / 2 + 40} H${cx + w / 2}`, o.frame, 5) + ln(arch(cx, w, top, 560), o.frame, 10)).join('')}
+    ${[144, 366, 634, 856].map((x) => q(`M${x - 17} 580 V150 H${x + 17} V580 Z`, o.pillar, o.line, 3) + ln(`M${x - 6} 562 V170 M${x + 6} 562 V170`, o.shade, 4) + q(`M${x - 27} 150 V128 H${x + 27} V150 Z M${x - 25} 580 V562 H${x + 25} V580 Z`, o.frame, o.line, 3)).join('')}
+    ${list(9, (i) => q(`M${i * 125 - 62} -20 V34 C${i * 125 - 40} 92 ${i * 125 + 40} 92 ${i * 125 + 62} 34 V-20 Z`, o.drape, o.line, 3) + ln(`M${i * 125 - 60} 38 C${i * 125 - 40} 90 ${i * 125 + 40} 90 ${i * 125 + 60} 38`, o.frame, 5) + ln(`M${i * 125 - 34} 0 C${i * 125 - 22} 40 ${i * 125 + 22} 40 ${i * 125 + 34} 0`, o.drapeD, 3)).join('')}
+    ${lamp(500, 208, 1.12, o)}${lamp(258, 176, 0.8, o)}${lamp(742, 176, 0.8, o)}${o.more || ''}`,
+  side: () => p('M-14 -20 H84 C92 60 78 150 44 236 C34 270 28 330 26 384 H-14 Z', o.drape) + ln('M14 -10 C22 90 14 190 4 300 M46 -10 C52 70 44 150 22 230', o.drapeD, 4) + p('M-10 226 C10 246 34 246 52 226 L56 244 C36 266 8 266 -10 246 Z', o.frame)
+    + p('M94 404 V96 H166 V404 Z', o.pillar) + ln('M112 384 V112 M130 384 V112 M148 384 V112', o.shade, 5) + p('M80 98 V70 H180 V98 Z', o.frame) + p('M80 420 V392 H180 V420 Z', o.frame) + ci(130, 34, 50, o.lamp, 0, 0.4) + ln('M96 40 C98 66 118 62 130 62 C142 62 162 66 164 40 M130 72 V28', INK, 11) + ln('M96 40 C98 66 118 62 130 62 C142 62 162 66 164 40 M130 72 V28', o.frame, 5.4)
+    + [[96, 40], [130, 28], [164, 40]].map(([x, y]) => p(`M${x - 6} ${y} V${y - 22} H${x + 6} V${y} Z`, '#fffaf0', 2.6) + mo(M.flame, x, y - 32, 10, '#ffb84d', 2)).join('') + o.by(),
+});
+const pot = (c) => p('M36 372 H104 L96 420 H44 Z', c.m) + p('M30 360 H110 V376 H30 Z', c.l) + ci(58, 398, 4, '#fff') + ci(80, 398, 4, '#fff');
+
 export const SHOWS = {
   winter: {
     sky: ['#2b3a86', '#6f7fd6', '#c9d8ff'], ground: '#e9f3ff', groundD: '#c6daf6', carpet: '#7db4f5', trim: '#ffffff',
@@ -147,10 +168,39 @@ export const SHOWS = {
     side: () => p('M34 240 H186 V418 H34 Z', '#4a3a78') + ci(110, 338, 56, '#2b2150', 3.4) + ci(110, 338, 36, '#6d5aa8', 2.6) + ci(110, 338, 14, '#ff7ac0', 2.6) + p('M46 116 H174 V240 H46 Z', '#5a4890') + ci(82, 178, 27, '#2b2150', 3) + ci(82, 178, 12, '#7ff0ff', 2.4) + ci(140, 178, 27, '#2b2150', 3) + ci(140, 178, 12, '#ffe28a', 2.4) + p('M78 116 L70 70 L150 58 L148 116 Z', '#3b2d66') + el(110, 64, 40, 13, '#ffe9a3', 3, -8) + note(44, 74, 22, '#ff9fd2', 1) + note(182, 36, 18, '#7ff0ff', 1),
     bit: (i) => note(20, 20, 15, ['#ffd873', '#7ff0ff', '#ff9fd2'][i % 3], 0.8),
   },
+  gold: hall({
+    sky: ['#3b3f86', '#8d6bb5', '#ffb98a'], ground: '#ffe9b8', groundD: '#f0cc82', floor: '#fff7df', carpet: '#e8564f', trim: '#ffd445',
+    wall: '#fff1cf', shade: '#f6dda0', pillar: '#fffaf0', line: '#b98a3a', frame: '#ffd45c', drape: '#e8564f', drapeD: '#b53a3a', lamp: '#fff3b0',
+    outside: twinkles(26, '#fff6cf') + hillside(560, 60, '#6d5aa0', '#574786'), bit: (i) => mo(i % 2 ? M.spark : M.star, 20, 20, i % 2 ? 15 : 11, i % 3 ? '#ffd445' : '#fff', i % 2 ? 1.6 : 2.2),
+    by: () => pot(FAM.red) + puff([[48, 336, 22], [92, 336, 22], [70, 318, 26]], '#6fbf72') + rose(46, 326, 13, FAM.yellow) + rose(72, 306, 15, FAM.white) + rose(96, 326, 13, FAM.yellow) + rose(70, 340, 13, FAM.orange),
+  }),
+  moon: hall({
+    sky: ['#141a4c', '#2b3a86', '#6b7fd0'], ground: '#8fa3e6', groundD: '#6f85d0', floor: '#b4c4f7', carpet: '#5a4bb8', trim: '#e6ecff',
+    wall: '#4a56a8', shade: '#3a4591', pillar: '#c9d4f8', line: '#262f6b', frame: '#dfe6fb', drape: '#5a4bb8', drapeD: '#43378f', lamp: '#cfe0ff',
+    outside: `${twinkles(34, '#fff')}${ci(500, 300, 92, '#fff', 0, 0.18)}${ci(500, 300, 70, '#fff6d6')}${ci(478, 282, 12, '#efe0ae')}${ci(520, 320, 16, '#efe0ae')}${ci(526, 276, 7, '#efe0ae')}${cloud(250, 440, 0.8, '#8a9ae0', 0.8)}${cloud(742, 400, 0.9, '#8a9ae0', 0.8)}`, bit: (i) => mo(i % 2 ? M.star : M.spark, 20, 20, i % 2 ? 12 : 14, i % 3 ? '#fff' : '#ffe28a', i % 2 ? 2.2 : 0),
+    by: () => pot(FAM.blue) + puff([[48, 336, 22], [92, 336, 22], [70, 318, 26]], '#4f8f9c') + flower(48, 326, 15, '#fff', GOLD) + flower(74, 304, 17, '#cce7ff', GOLD) + flower(96, 328, 14, '#fff', GOLD) + flower(70, 338, 13, '#e1d1ff', GOLD),
+  }),
+  rose: hall({
+    sky: ['#7a4a9c', '#e77fa8', '#ffd2b8'], ground: '#ffd3de', groundD: '#f3b0c4', floor: '#fff0f4', carpet: '#d8395f', trim: '#ffe28a',
+    wall: '#ffdfe8', shade: '#f9bfd0', pillar: '#fff6f8', line: '#b85a7c', frame: '#ffe08a', drape: '#e64a72', drapeD: '#b02a52', lamp: '#fff0c9',
+    outside: ci(500, 330, 60, '#fff2c0') + cloud(262, 380, 0.8, '#fff', 0.7) + cloud(748, 350, 0.9, '#fff', 0.7) + hillside(560, 50, '#c86a96', '#a34f7a'), bit: (i) => mo(M.petal, 20, 20, 12, i % 2 ? '#ff6f91' : '#ffd6e5', 2.2, i * 47),
+    more: [144, 366, 634, 856].map((x) => list(7, (i) => rose(x + Math.sin(i * 1.5) * 15, 190 + i * 54, 13, i % 2 ? FAM.pink : FAM.red)).join('')).join(''),
+    by: () => pot(FAM.pink) + puff([[48, 336, 22], [92, 336, 22], [70, 318, 26]], '#6fbf72') + rose(46, 328, 14, FAM.red) + rose(72, 306, 16, FAM.pink) + rose(97, 326, 14, FAM.red) + rose(70, 342, 13, FAM.pink) + rose(112, 128, 12, FAM.red) + rose(148, 170, 12, FAM.pink) + rose(114, 214, 12, FAM.red) + rose(148, 258, 12, FAM.pink) + rose(114, 302, 12, FAM.red),
+  }),
+  rainbow: hall({
+    sky: ['#6cc3f7', '#aee2ff', '#eafaff'], ground: '#efe6ff', groundD: '#d3c2f5', floor: '#ffffff', carpet: '#a97df2', trim: '#ffe066',
+    wall: '#fbf6ff', shade: '#e4d6fb', pillar: '#ffffff', line: '#8a6bd8', frame: '#ffd873', drape: '#a97df2', drapeD: '#7748c6', lamp: '#fff7c9',
+    outside: cloud(250, 470, 1, '#fff') + cloud(760, 460, 1.1, '#fff') + kit.rbow.map((c, i) => ln(`M${130 + i * 24} 600 A${370 - i * 24} ${370 - i * 24} 0 0 1 ${870 - i * 24} 600`, c, 25)).join('') + cloud(500, 560, 1.3, '#fff'), bit: (i) => at(20, 20, 1.5, i % 3 === 2 ? ci(0, 0, 6, kit.rbow[i % 6], 1.8) : p('M-4 -7 H4 V7 H-4 Z', kit.rbow[i % 6], 1.8), i * 47),
+    more: list(8, (i) => q(`M${66 + i * 124 - 26} 92 h52 l-26 56 Z`, kit.rbow[i % 6], '#8a6bd8', 3)).join(''),
+    by: () => pot(FAM.purple) + puff([[48, 336, 22], [92, 336, 22], [70, 318, 26]], '#6fbf72') + flower(46, 328, 15, kit.rbow[0], '#fff') + flower(72, 304, 17, kit.rbow[2], '#fff') + flower(97, 326, 15, kit.rbow[4], '#fff') + flower(70, 340, 13, kit.rbow[1], '#fff'),
+  }),
 };
 
-// The ground and the carpet, stretched to the scene's width (a straight-sided path takes no harm).
-const groundSVG = (s) => svg(1000, 400, `<rect width="1000" height="400" fill="${s.ground}"/>${fl('M0 0 H1000 V26 H0 Z', s.groundD, 0.55)}
+// The ground and the carpet, stretched to the scene's width (a straight-sided path takes no harm). floor: a
+// ballroom's tiles, every other one in this color, getting bigger as they come nearer.
+const TILE_ROWS = [0, 30, 74, 138, 230, 400];
+const tiles = (c) => { const x = (k, y) => n1(500 + (k - 7) * (56 + y * 0.42)); return fl(TILE_ROWS.slice(1).map((y1, r) => { const y0 = TILE_ROWS[r]; return list(14, (k) => ((k + r) % 2 ? '' : `M${x(k, y0)} ${y0} H${x(k + 1, y0)} L${x(k + 1, y1)} ${y1} H${x(k, y1)} Z`)).join(' '); }).join(' '), c); };
+const groundSVG = (s) => svg(1000, 400, `<rect width="1000" height="400" fill="${s.ground}"/>${s.floor ? tiles(s.floor) : ''}${fl('M0 0 H1000 V26 H0 Z', s.groundD, 0.55)}
   ${fl('M424 0 H576 L884 400 H116 Z', INK, 0.12)}${fl('M430 0 H570 L860 400 H140 Z', s.trim)}${fl('M438 0 H562 L828 400 H172 Z', s.carpet)}${fl('M486 0 H514 L560 400 H440 Z', '#fff', 0.2)}`, 'none');
 const BITS = [[6, 10, 1], [20, 24, 0.7], [34, 8, 0.8], [64, 12, 0.7], [80, 26, 0.9], [93, 9, 1], [12, 46, 0.8], [89, 48, 0.8], [27, 40, 0.6], [73, 44, 0.6]];
 export const showHTML = (id) => {
@@ -159,5 +209,5 @@ export const showHTML = (id) => {
     <div class="rws-side l">${side}</div><div class="rws-side r">${side}</div>
     <div class="rws-bits">${BITS.map(([x, y, k], i) => `<i style="left:${x}%;top:${y}%;--k:${k};--i:${i}">${svg(40, 40, s.bit(i))}</i>`).join('')}</div>`;
 };
-// a small picture of a show's place, for its invitation (the far view alone)
-export const showPic = (id) => { const s = SHOWS[id] || SHOWS.winter; return `<span class="rw-pic" style="background:linear-gradient(${s.sky.join(',')})">${svg(1000, 700, s.far(), 'xMidYMax slice')}</span>`; };
+// a small picture of a show's place, for its invitation (the far view alone: its lower part, or a ballroom's middle)
+export const showPic = (id) => { const s = SHOWS[id] || SHOWS.winter; return `<span class="rw-pic" style="background:linear-gradient(${s.sky.join(',')})">${svg(1000, 700, s.far(), s.floor ? 'xMidYMid slice' : 'xMidYMax slice')}</span>`; };

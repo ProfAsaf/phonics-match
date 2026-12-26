@@ -1,0 +1,224 @@
+// Royal Runway's day events (v44), on the stage after the report card: Awards Day, the Style Match, Club
+// Day, Score Day and the ball. runway-judge.js has worked out everything before this opens (holdDay) and it is
+// saved already, so leaving in the middle loses nothing; the one thing decided here is which club to join. This
+// file only shows it: the students side by side, a number for each, whoever leads, and the very
+// pieces that were counted, so that a child can check the judges.
+import { sfx } from './sfx.js';
+import { burst, centerIn, esc } from './ui.js';
+import { tapThrough } from './skin.js';
+import { JUDGES, modelOf, themeOf } from './runway-looks.js';
+import { AWARDS, CLUBS, DAYS, STAR_GEMS, awardOf, clubOf, compliment, lookName } from './runway-judge.js';
+import { dollSVG, pieceSVG } from './runway-art.js';
+import { RUNWAY } from './lines.js';
+
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const KEPT = { kind: ['💗', 'Kindness', 'cheered for everyone'], heart: ['💪', 'Brave Heart', 'came after a hard day'] }; // the ball's two crowns that aren't a club's
+const crownOf = (id) => { const c = clubOf(id); return c ? [c.icon, c.name] : KEPT[id]; };
+// small pictures of the pieces that were counted
+const pics = (p, slots, friend) => { const l = [...new Set(slots || [])]; return l.length ? `<div class="rwc-pics">${l.map((s) => `<span>${pieceSVG(s === 'dress' && p.w.fabric ? p.w.fabric : p.w[s], { model: p.model, w: p.w, friend })}</span>`).join('')}</div>` : ''; };
+
+// me: { model, name, friend (her monster's picture) }; say: read aloud when the app does; join(id): she picked a club
+export async function showEvent({ w, stage, event, player, me, say, join }) {
+  const people = event.cast.map((c) => (c.me ? { ...c, model: me.model, name: me.name } : { ...c, model: c.id, name: modelOf(c.id).name })), day = DAYS[event.day];
+  const doll = (p, pose = 'stand', mood = 'smile') => dollSVG({ model: p.model, w: p.w }, { pose, mood, friend: p.me ? me.friend : '' });
+  const root = document.createElement('div');
+  root.className = `rwc rwc-${event.kind}`;
+  root.innerHTML = `<div class="rwc-top"><b>${day.icon} ${esc(day.name)}</b><span class="rwc-dots" aria-hidden="true"></span></div>
+    <div class="rwc-line n${people.length}">${people.map((p, i) => `<button class="rwc-one${p.me ? ' rwc-me' : ''}" data-i="${i}" aria-label="${esc(p.name)}"><span class="rwc-doll">${doll(p)}</span><span class="rwc-won"></span><span class="rwc-tag"><b>${esc(p.name)}</b><em></em></span></button>`).join('')}</div>
+    <div class="rwc-card" aria-live="polite"></div><div class="fx"></div>`;
+  stage.appendChild(root);
+  const q = (s) => root.querySelector(s), one = (i) => root.querySelector(`.rwc-one[data-i="${i}"]`), card = q('.rwc-card'), fx = q('.fx');
+  const isMe = (i) => people[i].me;
+  const pose = (i, p = 'stand', m = 'smile') => { one(i).querySelector('.rwc-doll').innerHTML = doll(people[i], p, m); };
+  const dots = (k, n) => { q('.rwc-dots').innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i < k ? 'on' : i === k ? 'now' : ''}"></i>`).join(''); };
+  const sparks = (i, chars = ['✨', '💖', '⭐'], n = 14) => { const c = centerIn(one(i), fx); burst(fx, c.x, c.y, { n, chars, spread: 130 }); };
+  // a moment to look; a tap moves on
+  const pause = (ms) => w.until((done) => { const from = performance.now(), t = setTimeout(() => done(true), calm() ? Math.min(ms, 600) : ms); const on = (e) => { if (performance.now() - from < 200 || e.target.closest('.rwc-one')) return; root.removeEventListener('click', on); clearTimeout(t); done(true); }; root.addEventListener('click', on); });
+  const next = () => tapThrough(w, root, '.m-ok');
+  const ok = (text) => `<button class="btn primary big m-ok">${text}</button>`;
+  // lead: who has the most, one student or a list
+  const numbers = (counts, lead = []) => people.forEach((_, i) => { const e = one(i).querySelector('em'); e.textContent = counts?.[i] ?? ''; e.style.setProperty('--d', `${i * 0.13}s`); one(i).classList.toggle('counted', !!counts); one(i).classList.toggle('lead', [lead].flat().includes(i)); });
+  const bubble = (i, text) => { root.querySelectorAll('.rwc-bubble').forEach((b) => b.remove()); if (text) one(i).insertAdjacentHTML('beforeend', `<span class="rwc-bubble">${esc(text)}</span>`); };
+  const pin = (i, icon) => one(i).querySelector('.rwc-won').insertAdjacentHTML('beforeend', `<i>${icon}</i>`);
+  const quiet = () => { bubble(0, ''); people.forEach((_, i) => { if (one(i).classList.contains('lead')) pose(i); }); numbers(null); };
+  // a tap on a student: a twirl, and a classmate says what they like about her look; a tap on one of the week's looks
+  // (Score Day) tells its name
+  let step = null; // the dance: a tap changes the pose, too. (Called from here, last: a new pose replaces the very picture that was tapped)
+  root.addEventListener('click', (e) => {
+    const b = e.target.closest('.rwc-one');
+    if (!b) return;
+    const i = +b.dataset.i, d = b.querySelector('.rwc-doll');
+    d.classList.remove('twirl'); void d.offsetWidth; d.classList.add('twirl');
+    if (root.classList.contains('week')) bubble(i, lookName(event.week[i].w).name);
+    else if (!isMe(i)) bubble(i, compliment(people[i].id, people[0].w));
+    step?.(i);
+  });
+  const says = (i) => `<q>${esc(compliment(people[i].id, people[0].w))}</q> <small>says ${esc(people[i].name)}</small>`; // a winner with a kind word for her
+  // "You!", "Wren!", "You and Wren!": students who are level share it
+  const who = (...l) => { const n = l.flat().map((i) => (isMe(i) ? 'You' : people[i].name)); return n.length > 2 && n.length === people.length ? 'Everyone!' : `${n.length > 1 ? `${n.slice(0, -1).join(', ')} and ` : ''}${n.at(-1)}!`; };
+
+  // -------------------------------------------------------------- Monday: the awards, one at a time
+  async function awards() {
+    const list = event.beats;
+    for (let k = 0; k < list.length && !w.aborted; k++) {
+      const b = list[k], a = awardOf(b.id), mine = isMe(b.who), p = people[b.who], all = b.tie || [b.who];
+      quiet(); dots(k, list.length);
+      card.innerHTML = `<h2><i>${a.icon}</i>${esc(a.name)}</h2><p class="rwc-wait"><i>${JUDGES[k % 3]}</i> And it goes to…</p>`; // (the three teachers take turns)
+      sfx.pop();
+      if (b.counts) { numbers(b.counts); await pause(1250); } else await pause(650);
+      if (w.aborted) return;
+      numbers(b.counts || null, all);
+      for (const i of all) { pose(i, 'tada', 'happy'); pin(i, a.icon); }
+      card.innerHTML = `<h2><i>${a.icon}</i>${esc(a.name)}</h2><p class="rwc-why"><b>${esc(who(all))}</b> ${esc(a.what(b.r))}</p>${pics(p, b.r.with, me.friend)}<p class="rwc-yes">${mine ? esc(a.yes) : says(b.who)}</p>${ok(mine ? 'Thank you!' : '👏 Yay!')}`;
+      if (mine) { sfx.win(); sparks(b.who); } else sfx.star();
+      say(mine ? [a.name, a.yes] : [a.name, RUNWAY.to(p.name)]);
+      await next();
+    }
+    if (w.aborted) return;
+    quiet(); dots(list.length, list.length);
+    pose(0, 'wave', 'happy');
+    const mine = list.filter((b) => isMe(b.who)).map((b) => awardOf(b.id)), found = AWARDS.filter((a) => player.runway.aw[a.id]).length;
+    card.innerHTML = `<h2>${esc(RUNWAY.awards(mine.length))}</h2><ul class="rwc-mine">${mine.map((a) => `<li><i>${a.icon}</i><b>${esc(a.name)}</b>${player.runway.aw[a.id] === 1 ? '<em>New!</em>' : ''}</li>`).join('')}</ul>
+      <p class="rwc-found"><s><u style="width:${Math.round((100 * found) / AWARDS.length)}%"></u></s>${found} of ${AWARDS.length} awards found</p>${ok('Hooray!')}`;
+    sfx.win(); sparks(0, null, 26);
+    say(RUNWAY.awards(mine.length));
+    await next();
+  }
+
+  // -------------------------------------------------------------- Tuesday: two looks, round by round
+  async function match() {
+    const list = event.beats, stars = [0, 0], other = people[1];
+    root.querySelector('.rwc-line').insertAdjacentHTML('beforeend', '<span class="rwc-vs">VS</span>');
+    for (let k = 0; k < list.length && !w.aborted; k++) {
+      const b = list[k], a = awardOf(b.id), last = k === list.length - 1;
+      quiet(); dots(k, list.length);
+      card.innerHTML = `<h2><i>${a.icon}</i>${esc(a.name)}</h2><p class="rwc-wait"><i>${JUDGES[k % 3]}</i> ${last ? 'The last round!' : `Round ${k + 1}`}</p>`;
+      sfx.pop();
+      if (b.n) numbers(b.n);
+      await pause(b.n ? 1200 : 650);
+      if (w.aborted) return;
+      const p = b.win < 0 ? null : people[b.win];
+      if (p) { numbers(b.n, b.win); pose(b.win, 'tada', 'happy'); pin(b.win, '⭐'); stars[b.win]++; }
+      card.innerHTML = `<h2><i>${a.icon}</i>${esc(a.name)}</h2><p class="rwc-why">${p ? `<b>${esc(who(b.win))}</b> ${esc(a.what(b.r[b.win]))}` : `<b>A tie!</b> You both have ${b.n[0]}.`}</p>${p ? pics(p, b.r[b.win].with, me.friend) : ''}<p class="rwc-yes">${b.win === 0 ? esc(a.yes) : ''}</p>${ok(last ? 'Who won?' : 'Next round!')}`;
+      if (b.win === 0) { sfx.win(); sparks(0); } else sfx.star();
+      say(b.win === 0 ? [a.name, a.yes] : p ? [a.name, RUNWAY.to(p.name)] : [a.name, RUNWAY.tie]);
+      await next();
+    }
+    if (w.aborted) return;
+    quiet(); dots(list.length, list.length);
+    const [a, b] = event.score, won = event.won.map(awardOf);
+    if (a >= b) pose(0, 'tada', 'happy');
+    if (b >= a) pose(1, 'tada', 'happy');
+    card.innerHTML = `<h2>${esc(a > b ? RUNWAY.win : a < b ? RUNWAY.lose(other.name) : RUNWAY.tie)}</h2><p class="rwc-score"><b>${a}</b> to <b>${b}</b></p><p class="rwc-yes">${says(1)}</p><ul class="rwc-mine">${won.map((x) => `<li><i>${x.icon}</i><b>${esc(x.name)}</b></li>`).join('')}</ul>${ok(a > b ? 'Hooray!' : 'Good match!')}`;
+    if (a >= b) { sfx.win(); sparks(0, null, 26); } else sfx.friend();
+    say(a > b ? RUNWAY.win : a < b ? RUNWAY.lose(other.name) : RUNWAY.tie);
+    await next();
+  }
+
+  // -------------------------------------------------------------- Wednesday: each club picks a student, and she picks a club
+  async function clubs() {
+    const list = event.beats;
+    for (let k = 0; k < list.length && !w.aborted; k++) {
+      const b = list[k], c = clubOf(b.club), mine = isMe(b.who), p = people[b.who], all = b.tie || [b.who];
+      quiet(); dots(k, list.length);
+      card.innerHTML = `<h2><i>${c.icon}</i>${esc(c.name)}</h2><p class="rwc-why"><i class="rwc-pal">${c.pal}</i><b>${esc(who(all))}</b> ${esc(b.r.say || c.what(b.r))}</p>${pics(p, b.r.with, me.friend)}`;
+      numbers(b.counts, all);
+      for (const i of all) { pose(i, 'tada', 'happy'); pin(i, c.pal); }
+      // (ten clubs: the classmates' go by quickly, hers take their time)
+      if (mine) { sfx.star(); sparks(b.who, [c.pal, c.icon, '✨'], 9); say(RUNWAY.picks(c.name)); } else sfx.pop();
+      await pause(mine ? 2200 : 1000);
+    }
+    if (w.aborted) return;
+    quiet(); dots(list.length, list.length);
+    pose(0, 'wave', 'happy');
+    const mine = list.filter((b) => isMe(b.who)).map((b) => ({ ...b, c: clubOf(b.club) }));
+    card.innerHTML = `<h2>${esc(RUNWAY.club)}</h2><div class="rwc-clubs">${mine.map(({ c, r }) => `<button class="rwc-club" data-c="${c.id}"><i>${c.pal}</i><span><b>${esc(c.name)}</b><small>${esc(r.say || c.what(r))}</small></span></button>`).join('')}</div>`;
+    say(RUNWAY.club);
+    const b = await w.until((done) => card.addEventListener('click', (e) => { const x = e.target.closest('.rwc-club'); if (x) { sfx.tap(); done(x); } }));
+    if (!b) return;
+    const c = clubOf(b.dataset.c);
+    join(c.id);
+    const n = CLUBS.filter((x) => player.runway.aw[`club-${x.id}`]).length;
+    pose(0, 'tada', 'happy');
+    card.innerHTML = `<div class="rwc-join">${c.pal}</div><h2>${esc(RUNWAY.joined(c.name))}</h2><p class="rwc-found"><s><u style="width:${n * 10}%"></u></s>${n} of ${CLUBS.length} clubs tried</p>${ok('Hooray!')}`;
+    sfx.win(); sparks(0, [c.pal, c.icon, '🎉'], 22);
+    say(RUNWAY.joined(c.name));
+    await next();
+  }
+
+  // -------------------------------------------------------------- Thursday: three numbers, then the week's looks side by side
+  async function scores() {
+    const list = event.beats;
+    dots(0, 2);
+    card.innerHTML = `<ul class="rwc-marks">${list.map((b, i) => `<li class="off"><i>${JUDGES[i]}</i><p><b>${esc(b.for)}</b><small>${esc(awardOf(b.id).what(b.r))}</small></p><em>${b.n}</em></li>`).join('')}</ul><p class="rwc-total off">Total: <b>${event.total}</b> <small>of 30</small></p>`;
+    const rows = [...card.querySelectorAll('li')];
+    for (let k = 0; k < rows.length && !w.aborted; k++) {
+      await pause(k ? 1500 : 700);
+      rows[k].classList.remove('off');
+      if (list[k].n >= 9) { sfx.win(); pose(0, ['wave', 'tada', 'kiss'][k], 'happy'); sparks(0, ['✨', '💖', '⭐'], 9); } else sfx.star();
+      say(String(list[k].n));
+    }
+    await pause(1300);
+    if (w.aborted) return;
+    card.querySelector('.rwc-total').classList.remove('off');
+    card.insertAdjacentHTML('beforeend', ok('Next'));
+    await next();
+    if (w.aborted) return;
+    // the week so far: her own looks, and the best of them
+    dots(1, 2);
+    const wk = event.week, best = wk[event.best];
+    root.classList.add('week');
+    q('.rwc-line').className = `rwc-line n${wk.length}`;
+    q('.rwc-line').innerHTML = wk.map((x, i) => `<button class="rwc-one${i === event.best ? ' lead rwc-me' : ''} counted" data-i="${i}"><span class="rwc-doll">${dollSVG({ model: x.m || me.model, w: x.w }, { pose: i === event.best ? 'tada' : 'stand', mood: i === event.best ? 'happy' : 'smile', friend: me.friend })}</span><span class="rwc-won">${i === event.best ? '<i>👑</i>' : ''}</span><span class="rwc-tag"><b>${x.today ? 'Today' : DAYS[i + event.day - (wk.length - 1)]?.short || ''}</b><em style="--d:${i * 0.13}s">${x.n}</em></span></button>`).join('');
+    const t = themeOf(best.th);
+    card.innerHTML = `<h2>${esc(best.today ? RUNWAY.bestToday : RUNWAY.bestWeek)}</h2><p class="rwc-why"><b>${best.n}</b> of 30 at ${t.icon} ${esc(t.name)}</p>${ok('Hooray!')}`;
+    sfx.win();
+    const c = centerIn(one(event.best), fx); burst(fx, c.x, c.y, { n: 22, spread: 150 });
+    say(best.today ? RUNWAY.bestToday : RUNWAY.bestWeek);
+    await next();
+  }
+
+  // -------------------------------------------------------------- Friday: a crown for everyone, the Star of the Ball, and a dance
+  async function ball() {
+    const list = event.beats, n = list.length;
+    for (let k = 0; k < n && !w.aborted; k++) {
+      const b = list[k], [icon, name, why] = crownOf(b.club), c = clubOf(b.club), mine = isMe(b.who), p = people[b.who];
+      if (mine) { quiet(); card.innerHTML = `<h2>${esc(RUNWAY.lastCrown)}</h2><p class="rwc-wait">🥁 🥁 🥁</p>`; say(RUNWAY.lastCrown); await pause(1600); if (w.aborted) return; }
+      quiet(); dots(k, n);
+      numbers(b.counts || null, b.who);
+      pose(b.who, 'tada', 'happy'); pin(b.who, '👑');
+      card.innerHTML = `<h2><i>${icon}</i>${esc(name)} crown</h2><p class="rwc-why"><b>${esc(who(b.who))}</b> ${esc(why || c.what(b.r))}</p>${pics(p, b.r.with, me.friend)}${mine ? ok('Thank you!') : ''}`;
+      if (mine) { sfx.win(); sparks(b.who, ['👑', '✨', icon], 24); say(RUNWAY.crown(name)); await next(); } else { sfx.star(); say(RUNWAY.to(p.name)); await pause(1900); }
+    }
+    if (w.aborted) return;
+    quiet(); dots(n, n);
+    if (event.star) {
+      // she stands alone in the light, with the crown that is hers from now on
+      const had = people[0].w;
+      people[0].w = { ...had, crown: 'starcrown.yellow' };
+      root.classList.add('star'); pose(0, 'tada', 'happy'); one(0).classList.add('lead'); pin(0, '🌟');
+      card.innerHTML = `<h2>${esc(RUNWAY.star)}</h2><p class="rwc-why">💎 <b>${event.gems}</b> this week!${player.runway.aw.grand === 1 ? ' The star crown is yours to wear!' : ''}</p>${ok('Wow!')}`;
+      sfx.win(); sparks(0, ['🌟', '⭐', '✨'], 34);
+      say(RUNWAY.star);
+    } else {
+      card.innerHTML = `<h2>💎 ${event.gems} this week</h2><p class="rwc-found"><s><u style="width:${Math.round((100 * event.gems) / STAR_GEMS)}%"></u></s>${STAR_GEMS} makes you the Star of the Ball!</p><p class="rwc-yes">${esc(RUNWAY.nextBall)}</p>${ok('Next')}`;
+      say(RUNWAY.nextBall);
+    }
+    await next();
+    if (w.aborted) return;
+    // the dance: everyone sways, and a tap makes a student twirl and strike a new pose
+    root.classList.remove('star'); root.classList.add('dance');
+    const STEPS = ['wave', 'tada', 'kiss', 'hips', 'point'], now = [1, 0, 3, 4, 1, 0];
+    people.forEach((_, i) => { one(i).classList.remove('lead'); one(i).style.setProperty('--i', i); pose(i, STEPS[now[i]], 'happy'); });
+    let turn = 0;
+    step = (i) => { now[i] = (now[i] + 1 + (turn++ % 4)) % 5; sfx.pop(); pose(i, STEPS[now[i]], 'happy'); sparks(i, ['🎵', '✨', '💃'], 6); }; // (never the pose they are in)
+    card.innerHTML = `<h2>${esc(RUNWAY.dance)}</h2><p class="rwc-wait">Tap a dancer to twirl!</p>${ok('What a night!')}`;
+    sfx.win(); say(RUNWAY.dance);
+    // (only the button ends the dance: taps are for the dancers)
+    await w.until((done) => q('.m-ok').addEventListener('click', () => { sfx.tap(); done(true); }));
+  }
+
+  sfx.whoosh();
+  await ({ awards, match, clubs, scores, ball })[event.kind]();
+  root.remove();
+}

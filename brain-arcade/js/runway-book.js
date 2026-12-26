@@ -1,10 +1,11 @@
 // The lookbook: the looks a child walked (the last ones kept, runway-looks.js LOOKS_KEPT), their gems
-// and rank, and the choice of model. Royal Runway opens it with 📖, and My World from the model
-// standing in the meadow. It fills an element and handles the taps inside it.
+// and rank, the awards won and how to win the others, and the choice of model. Royal Runway opens it
+// with 📖, and My World from the model standing in the meadow. It fills an element and handles the taps inside it.
 import { esc } from './ui.js';
 import { sfx } from './sfx.js';
 import { store } from './store.js';
 import { MODELS, themeOf, rankOf, loadRunway } from './runway-looks.js';
+import { AWARDS, CLUBS, awardOf, clubOf, lookName } from './runway-judge.js';
 import { dollSVG } from './runway-art.js';
 import { showPic } from './runway-room.js';
 import { loadPet, isEgg } from './monster-pet.js';
@@ -37,20 +38,35 @@ export function lookbook(el, player, { onModel = null } = {}) {
     page = Math.min(page, pages - 1);
     el.innerHTML = `<h2>📖 My lookbook</h2>${rankHTML(r.gems)}
       ${looks.length ? `<div class="rw-looks">${looks.slice(page * PER, (page + 1) * PER).map((l, i) => { const t = themeOf(l.th); return `<button class="rw-look" data-k="${page * PER + i}" aria-label="${esc(t.name)}">${dollSVG({ model: l.m, w: l.w }, { friend })}<span>${t.icon} 💎 ${l.g || 0}</span></button>`; }).join('')}</div>` : '<p>Every look you walk lands here!</p>'}
-      <div class="rw-turn">${pages > 1 ? `<button class="rw-pg" data-d="-1" aria-label="Newer"${page ? '' : ' disabled'}>‹</button><span>${page + 1} / ${pages}</span><button class="rw-pg" data-d="1" aria-label="Older"${page < pages - 1 ? '' : ' disabled'}>›</button>` : ''}<button class="link rw-change">Change model</button></div>`;
+      <div class="rw-turn">${pages > 1 ? `<button class="rw-pg" data-d="-1" aria-label="Newer"${page ? '' : ' disabled'}>‹</button><span>${page + 1} / ${pages}</span><button class="rw-pg" data-d="1" aria-label="Older"${page < pages - 1 ? '' : ' disabled'}>›</button>` : ''}<button class="btn small rw-awards">🏆 My awards <small>${got().length}/${AWARDS.length}</small></button><button class="link rw-change">Change model</button></div>`;
+  };
+  // the awards wall: ten clubs with four badges each. A tap on a club tells what it loves and how its awards are won.
+  const got = () => AWARDS.filter((a) => r.aw[a.id]), ofClub = (c) => AWARDS.filter((a) => a.club === c.id), crowns = (c) => r.aw[`crown-${c.id}`] || 0;
+  const badge = (a) => `<i class="rwa-badge${r.aw[a.id] ? ' got' : ''}">${a.icon}</i>`;
+  const wall = () => {
+    const all = CLUBS.reduce((n, c) => n + crowns(c), 0);
+    el.innerHTML = `<h2 class="rwa-top">🏆 My awards <small>${got().length} of ${AWARDS.length}${all ? ` · 👑 ${all}` : ''}${r.aw.grand ? ` · 🌟 ${r.aw.grand}` : ''}</small></h2><p>Tap a club to see how to win its awards!</p>
+      <div class="rwa-wall">${CLUBS.map((c) => `<button class="rwa-club${r.club === c.id ? ' mine' : ''}" data-c="${c.id}" aria-label="${esc(c.name)}: ${ofClub(c).filter((a) => r.aw[a.id]).length} of 4 awards"><span><i>${c.pal}</i><b>${esc(c.name)}</b>${crowns(c) ? '<s>👑</s>' : ''}</span><span class="rwa-four">${ofClub(c).map(badge).join('')}</span></button>`).join('')}</div><button class="link rw-grid">‹ All my looks</button>`;
+  };
+  const club = (c) => {
+    const n = crowns(c);
+    el.innerHTML = `<h2>${c.pal} ${esc(c.name)}</h2><p>They love ${esc(c.loves)}.${r.club === c.id ? ' <b>You are in this club!</b>' : ''}${n ? ` 👑 ${n === 1 ? 'You won their crown!' : `You won their crown ${n} times!`}` : ''}</p>
+      <ul class="rwa-list">${ofClub(c).map((a) => { const k = r.aw[a.id] || 0; return `<li class="${k ? 'got' : ''}">${badge(a)}<p><b>${esc(a.name)}</b>${k ? `<em>${k > 1 ? `won ${k} times` : 'won'}</em>` : ''}<span>${esc(a.how)}</span></p></li>`; }).join('')}</ul><button class="link rw-awards">‹ My awards</button>`;
   };
   const one = (l) => {
     const t = themeOf(l.th);
-    el.innerHTML = `<h2>${t.icon} ${esc(t.name)}</h2><div class="rw-big">${showPic(l.th)}${dollSVG({ model: l.m, w: l.w }, { pose: 'tada', mood: 'happy', friend })}</div><p>${'💎'.repeat(l.g || 0)}</p><button class="link rw-grid">‹ All my looks</button>`;
+    el.innerHTML = `<h2>${esc(lookName(l.w).name)}</h2><div class="rw-big${l.a?.length ? ' won' : ''}">${showPic(l.th)}${dollSVG({ model: l.m, w: l.w }, { pose: 'tada', mood: 'happy', friend })}</div><p>${t.icon} ${esc(t.name)} · 💎 ${l.g || 0}</p>${l.a?.length ? `<p class="rwa-won">${l.a.map(awardOf).filter(Boolean).map((a) => `<span>${a.icon} ${esc(a.name)}</span>`).join('')}</p>` : ''}<button class="link rw-grid">‹ All my looks</button>`;
   };
   const models = () => { el.innerHTML = `<h2>Pick your model</h2>${modelsHTML(r.model)}<button class="link rw-grid">‹ My lookbook</button>`; };
   el.addEventListener('click', (e) => {
-    const b = e.target.closest('.rw-look, .rw-pg, .rw-change, .rw-grid, .rw-mod');
+    const b = e.target.closest('.rw-look, .rw-pg, .rw-change, .rw-grid, .rw-mod, .rw-awards, .rwa-club');
     if (!b || b.disabled) return;
     sfx.tap();
     if (b.matches('.rw-look')) one(all()[+b.dataset.k]);
     else if (b.matches('.rw-pg')) { page += +b.dataset.d; grid(); }
     else if (b.matches('.rw-change')) models();
+    else if (b.matches('.rw-awards')) wall();
+    else if (b.matches('.rwa-club')) club(clubOf(b.dataset.c));
     else { if (b.matches('.rw-mod')) { r.model = b.dataset.m; store.saveSoon(); onModel?.(); } grid(); }
   });
   grid();

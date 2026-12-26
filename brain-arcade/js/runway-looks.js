@@ -6,8 +6,10 @@
 // 2 to 5 gems: 2 for walking it and 1 for each wish. What wins gems is reading the invitation and
 // choosing to fit it, never luck, and no choice is wrong: a judge who missed something says what
 // to try next time. Gems raise the rank; learning (stars) opens new collections, each a theme with its
-// own clothes.
-//   player.runway = { model, shows, gems, looks: [{ t, th, m, w, g }], last: { theme: time }, seen: [theme] }
+// own clothes. Every fifth show is a ball (v44): the day's event, its judging and the awards are in runway-judge.js.
+//   player.runway = { model, shows, gems, looks: [{ t, th, m, w, g, a: [awards] }], last: { theme: time }, seen: [theme],
+//                     aw: { what was won: how many times }, club }
+//   (aw: an award's id, club-<id> a club joined, crown-<id> a crown from a ball, grand: Star of the Ball)
 
 // ---- colors. m: main, l: light, d: dark. word: what the piece's name says.
 export const FAM = {
@@ -33,6 +35,8 @@ export function famFits(fam, wanted) {
   if (fam === 'rainbow') return true;
   return wanted.some((c) => c === fam || (c === 'blue' && isBlue.includes(fam)) || (c === 'green' && isGreen.includes(fam)) || (c === 'white' && isWhite.includes(fam)));
 }
+// the color a child would call it, for counting different colors: dark blue is a blue
+export const hueOf = (fam) => (!FAM[fam] ? null : fam === 'night' ? 'blue' : fam);
 
 // ---- where a piece goes, in the order that changes the look most
 export const SLOTS = {
@@ -43,7 +47,8 @@ export const SLOTS = {
 export const SLOT_IDS = Object.keys(SLOTS);
 
 // ---- the clothes. Each shape comes in the colors listed; tags are what wishes ask for. set: the
-// theme whose collection it belongs to (none: there from the start). metal: yellow is called gold.
+// theme whose collection it belongs to (none: there from the start; 'ball': from the first ball on). metal: yellow
+// is called gold.
 const S = (slot, name, tags, fams, more = {}) => ({ slot, name, tags: tags ? tags.split(' ') : [], fams: fams.split(' '), ...more });
 export const SHAPES = {
   // dresses
@@ -58,6 +63,7 @@ export const SHAPES = {
   flame: S('dress', 'flame gown', 'fire', 'red orange purple green', { set: 'dragon' }),
   robe: S('dress', 'magic robe', 'magic', 'purple green blue red', { set: 'magic' }),
   popstar: S('dress', 'pop star suit', 'music sparkle', 'pink purple silver night', { set: 'pop' }),
+  grand: S('dress', 'grand ball gown', 'royal sparkle', 'pink blue purple yellow white red green night', { set: 'ball' }),
   // hair (natural: the model's own color)
   waves: S('hair', 'long waves', 'long', 'natural natural pink blue purple teal red'),
   straight: S('hair', 'long straight hair', 'long', 'natural natural pink purple blue white'),
@@ -69,6 +75,7 @@ export const SHAPES = {
   bob: S('hair', 'short bob', '', 'natural pink blue purple white'),
   updo: S('hair', 'royal bun', 'royal', 'natural natural yellow white pink'),
   short: S('hair', 'spiky short hair', '', 'natural blue green red white'),
+  ringlets: S('hair', 'ball curls', 'long royal', 'natural natural pink yellow purple red', { set: 'ball' }),
   // on the head
   tiara: S('crown', 'tiara', 'royal sparkle', 'yellow silver pink blue', { metal: true }),
   crown: S('crown', 'royal crown', 'royal', 'yellow silver red purple', { metal: true }),
@@ -83,6 +90,7 @@ export const SHAPES = {
   horns: S('crown', 'dragon horns', 'fire', 'red orange purple green', { set: 'dragon' }),
   wizard: S('crown', 'wizard hat', 'magic star', 'purple green blue night', { set: 'magic' }),
   headset: S('crown', 'headphones', 'music', 'pink purple silver blue', { set: 'pop' }),
+  starcrown: S('crown', 'star crown', 'royal star sparkle', 'yellow silver pink blue purple', { set: 'ball', metal: true, grand: true }), // a Star of the Ball's own
   // on the back
   butterfly: S('back', 'butterfly wings', 'wings', 'pink orange purple blue yellow green'),
   fairy: S('back', 'fairy wings', 'wings sparkle', 'pink green teal white purple'),
@@ -95,6 +103,7 @@ export const SHAPES = {
   batwings: S('back', 'dragon wings', 'wings fire', 'red orange purple green', { set: 'dragon' }),
   broom: S('back', 'flying broom', 'magic', 'purple green red', { set: 'magic' }),
   guitar: S('back', 'guitar', 'music', 'red pink purple yellow', { set: 'pop' }),
+  train: S('back', 'royal train', 'cape royal', 'red purple blue white pink yellow', { set: 'ball' }),
   // shoes
   flats: S('shoes', 'dancing shoes', '', 'pink white red blue purple yellow'),
   glass: S('shoes', 'glass slippers', 'sparkle royal', 'blue silver pink purple'),
@@ -107,6 +116,7 @@ export const SHAPES = {
   claws: S('shoes', 'dragon boots', 'fire', 'red orange green', { set: 'dragon' }),
   curly: S('shoes', 'wizard shoes', 'magic', 'purple green blue', { set: 'magic' }),
   disco: S('shoes', 'light-up boots', 'sparkle music', 'pink purple silver', { set: 'pop' }),
+  heels: S('shoes', 'ballroom shoes', 'sparkle', 'yellow silver pink red blue purple', { set: 'ball', metal: true }),
   // in the hand
   wand: S('hand', 'star wand', 'star sparkle magic', 'yellow pink blue purple', { metal: true }),
   bouquet: S('hand', 'bouquet', 'flower', 'pink red yellow purple white'),
@@ -120,6 +130,7 @@ export const SHAPES = {
   egg: S('hand', 'dragon egg', 'fire', 'red orange purple green', { set: 'dragon' }),
   book: S('hand', 'spell book', 'magic', 'purple green red blue', { set: 'magic' }),
   mic: S('hand', 'microphone', 'music sparkle', 'pink silver purple yellow', { set: 'pop', metal: true }),
+  mask: S('hand', 'party mask', 'royal', 'purple red blue green yellow pink', { set: 'ball', metal: true }),
   // at the neck
   pearls: S('neck', 'pearl necklace', 'royal sea', 'white pink'),
   scarf: S('neck', 'wool scarf', 'warm', 'red blue white green purple pink'),
@@ -132,6 +143,7 @@ export const SHAPES = {
   amulet: S('neck', 'fire amulet', 'fire sparkle', 'red orange purple', { set: 'dragon' }),
   potion: S('neck', 'potion necklace', 'magic', 'purple green blue', { set: 'magic' }),
   noteneck: S('neck', 'music necklace', 'music', 'pink purple silver yellow', { set: 'pop', metal: true }),
+  sash: S('neck', 'royal sash', 'royal', 'red blue purple pink green yellow', { set: 'ball' }),
   // the dress's fabric: a new color and a pattern
   dots: S('fabric', 'polka dots', '', 'pink red blue yellow green purple teal white orange'),
   hearts: S('fabric', 'hearts', '', 'pink red purple white blue'),
@@ -145,6 +157,7 @@ export const SHAPES = {
   scales: S('fabric', 'dragon scales', 'fire', 'red orange green purple', { set: 'dragon' }),
   moons: S('fabric', 'moons', 'magic', 'purple green night blue', { set: 'magic' }),
   tunes: S('fabric', 'music notes', 'music', 'pink purple night silver', { set: 'pop' }),
+  lace: S('fabric', 'swirly lace', 'royal', 'white pink blue purple red green night', { set: 'ball' }),
   // a friend (e: its picture, an emoji: its colors differ between devices, so a friend never counts as a color)
   monster: S('friend', 'your monster', '', 'natural', { own: true }), // the monster the child is raising
   kitty: S('friend', 'kitty', '', 'natural', { e: '🐈' }),
@@ -164,6 +177,7 @@ export const SHAPES = {
   dragon: S('friend', 'baby dragon', 'fire', 'natural', { e: '🐲', set: 'dragon' }),
   bat: S('friend', 'little bat', 'magic', 'natural', { e: '🦇', set: 'magic' }),
   parrot: S('friend', 'singing parrot', 'music', 'natural', { e: '🦜', set: 'pop' }),
+  dove: S('friend', 'white dove', '', 'natural', { e: '🕊️', set: 'ball' }),
   // magic in the air
   snowfall: S('magic', 'falling snow', '', 'white blue'),
   sparkles: S('magic', 'sparkles', 'sparkle', 'yellow pink blue white', { metal: true }),
@@ -176,10 +190,12 @@ export const SHAPES = {
   embers: S('magic', 'dragon fire', 'fire', 'orange red', { set: 'dragon' }),
   swirls: S('magic', 'magic swirls', 'magic sparkle', 'purple green blue', { set: 'magic' }),
   melody: S('magic', 'music notes', 'music', 'pink purple blue', { set: 'pop' }),
+  confetti: S('magic', 'confetti', '', 'rainbow pink yellow blue', { set: 'ball' }),
 };
 
 // ---- the shows. wishes: c + n: n things in these colors; t + n: n things of this kind; s: something
-// in this slot. want: the wish in words. yes / next: what its judge says. stars: when learning opens it.
+// in this slot; d + n: n different colors. want: the wish in words. yes / next: what its judge says.
+// stars: when learning opens it.
 export const THEMES = [
   { id: 'winter', icon: '❄️', name: "The Snow Queen's Ball", stars: 0,
     brief: 'The Snow Queen is having a ball in her ice palace! Wear blue or white, like snow. It is cold there, so bring something warm. And make it sparkle, like ice in the sun!',
@@ -245,7 +261,38 @@ export const THEMES = [
       { t: 'sparkle', n: 2, icon: '✨', want: '2 things that sparkle', yes: 'You sparkle in the stage lights!', next: 'Next time, wear more things that sparkle.' },
     ] },
 ];
-export const themeOf = (id) => THEMES.find((t) => t.id === id) || THEMES[0];
+// The balls, one at the end of each school week, in turn.
+export const BALLS = [
+  { id: 'gold', icon: '🌟', name: 'The Golden Ball', stars: 0, ball: true,
+    brief: 'Tonight the whole school dances at the Golden Ball! Wear yellow or white, like the golden lights. Look like royalty: wear two royal things. And wear two things that sparkle, so you shine on the dance floor!',
+    wishes: [
+      { c: ['yellow', 'white'], n: 4, icon: '💛', want: '4 things that are yellow or white', yes: 'Yellow and white! You glow like the golden lights.', next: 'Next time, wear more yellow and white, like the lights.' },
+      { t: 'royal', n: 2, icon: '👑', want: '2 royal things', yes: 'You look like you live in this castle!', next: 'Next time, wear more royal things to the ball.' },
+      { t: 'sparkle', n: 2, icon: '✨', want: '2 things that sparkle', yes: 'You shine on the dance floor!', next: 'Next time, wear more sparkle on the dance floor.' },
+    ] },
+  { id: 'moon', icon: '🌕', name: 'The Moonlight Ball', stars: 0, ball: true,
+    brief: 'The moon is full, and tonight is the ball! Wear blue or purple, like the night. Bring a cape that swirls when you dance. And wear two things that sparkle, like moonlight on a lake!',
+    wishes: [
+      { c: ['blue', 'purple'], n: 4, icon: '💙', want: '4 things that are blue or purple', yes: 'Blue and purple! The moon picked you to dance.', next: 'Next time, wear more blue and purple, like the night.' },
+      { t: 'cape', n: 1, icon: '🌀', want: 'a cape that swirls', yes: 'Look at that cape swirl!', next: 'Next time, bring a cape that swirls when you dance.' },
+      { t: 'sparkle', n: 2, icon: '✨', want: '2 things that sparkle', yes: 'You sparkle like moonlight on a lake!', next: 'Next time, wear more sparkle, like moonlight.' },
+    ] },
+  { id: 'rose', icon: '🌹', name: 'The Rose Ball', stars: 0, ball: true,
+    brief: 'The ballroom is full of roses tonight! Wear red or pink, like the petals. Wear two flowery things, so you match the room. And put something pretty at your neck for the dance!',
+    wishes: [
+      { c: ['red', 'pink'], n: 4, icon: '❤️', want: '4 things that are red or pink', yes: 'Red and pink! You are the best rose in the room.', next: 'Next time, wear more red and pink, like rose petals.' },
+      { t: 'flower', n: 2, icon: '🌸', want: '2 flowery things', yes: 'Your flowers match the whole ballroom!', next: 'Next time, wear more flowers to the ball.' },
+      { s: 'neck', n: 1, icon: '📿', want: 'something pretty at your neck', yes: 'That looks so pretty at your neck!', next: 'Next time, wear something pretty at your neck.' },
+    ] },
+  { id: 'rainbow', icon: '🌈', name: 'The Rainbow Ball', stars: 0, ball: true,
+    brief: 'Tonight every color comes to the ball! Wear four different colors, like a rainbow. Bring a friend to dance with. And put some magic in the air, so the whole room glows!',
+    wishes: [
+      { d: true, n: 4, icon: '🌈', want: '4 different colors', yes: 'So many colors! You are a dancing rainbow.', next: 'Next time, wear more different colors, like a rainbow.' },
+      { s: 'friend', n: 1, icon: '🐾', want: 'a friend to dance with', yes: 'Your friend knows all the best dances!', next: 'Next time, bring a friend to dance with.' },
+      { s: 'magic', n: 1, icon: '🪄', want: 'magic in the air', yes: 'Your magic makes the whole room glow!', next: 'Next time, put some magic in the air.' },
+    ] },
+];
+export const themeOf = (id) => THEMES.find((t) => t.id === id) || BALLS.find((t) => t.id === id) || THEMES[0];
 export const JUDGES = ['🦉', '🐸', '🐲']; // the school's teachers: one for each wish
 
 // ---- the models (names of our own)
@@ -275,7 +322,7 @@ function makePiece(id) {
   return { id, shape, fam, slot: s.slot, tags: s.tags, set: s.set || null, e: s.e, own: !!s.own, name: fam === 'natural' ? cap(s.name) : cap(`${word} ${s.slot === 'hair' ? plain : s.name}`) };
 }
 // what the dress looks like with its fabric: the fabric's color, and both kinds
-const worn = (w) => Object.entries(w).filter(([slot]) => slot !== 'fabric').map(([slot, id]) => {
+export const worn = (w) => Object.entries(w).filter(([slot]) => slot !== 'fabric').map(([slot, id]) => {
   const p = pieceOf(id);
   if (!p) return null;
   const fab = slot === 'dress' ? pieceOf(w.fabric) : null;
@@ -286,7 +333,7 @@ const worn = (w) => Object.entries(w).filter(([slot]) => slot !== 'fabric').map(
 export function wishState(theme, w) {
   const on = worn(w);
   return theme.wishes.map((x) => {
-    const have = x.c ? on.filter((p) => famFits(p.fam, x.c)).length : x.t ? on.filter((p) => p.tags.includes(x.t)).length : w[x.s] ? 1 : 0;
+    const have = x.c ? on.filter((p) => famFits(p.fam, x.c)).length : x.t ? on.filter((p) => p.tags.includes(x.t)).length : x.d ? new Set(on.map((p) => hueOf(p.fam)).filter(Boolean)).size : w[x.s] ? 1 : 0;
     return { have: Math.min(have, x.n), need: x.n, ok: have >= x.n };
   });
 }
@@ -308,17 +355,19 @@ export const slotAt = (theme, turn) => { const o = slotOrder(theme); return o[tu
 // such pieces): so it is the invitation that tells which, and guessing does not do as well.
 const shuffled = (a, rng) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 export const openSets = (stars) => THEMES.filter((t) => (stars || 0) >= t.stars).map((t) => t.id);
-export function piecesFor(slot, { stars = 0, monster = false } = {}) {
-  const open = openSets(stars), out = [];
+// ball: the ball's clothes are open (ballOpen); grand: the child was a Star of the Ball
+export function piecesFor(slot, { stars = 0, monster = false, ball = false, grand = false } = {}) {
+  const open = [...openSets(stars), ...(ball ? ['ball'] : [])], out = [];
   for (const [shape, s] of Object.entries(SHAPES)) {
-    if (s.slot !== slot || (s.set && !open.includes(s.set)) || (s.own && !monster)) continue;
+    if (s.slot !== slot || (s.set && !open.includes(s.set)) || (s.own && !monster) || (s.grand && !grand)) continue;
     for (const fam of new Set(s.fams)) out.push(`${shape}.${fam}`);
   }
   return out;
 }
 export const OWN = 'monster.natural';
-export function offers(theme, w, slot, { stars = 0, monster = false, rng = Math.random, n = 4 } = {}) {
-  const pool = shuffled(piecesFor(slot, { stars, monster }).filter((id) => id !== w[slot]), rng);
+export function offers(theme, w, slot, { stars = 0, monster = false, ball = false, grand = false, rng = Math.random, n = 4 } = {}) {
+  const pool = shuffled(piecesFor(slot, { stars, monster, ball, grand }).filter((id) => id !== w[slot]), rng);
+  if (theme.ball) pool.sort((a, b) => (pieceOf(b).set === 'ball') - (pieceOf(a).set === 'ball')); // at a ball, its own clothes come out first
   const shapeOf = (id) => id.split('.')[0], famOf = (id) => id.split('.')[1];
   const picked = [];
   const take = (id) => { if (id && !picked.includes(id)) picked.push(id); };
@@ -328,6 +377,10 @@ export function offers(theme, w, slot, { stars = 0, monster = false, rng = Math.
   if (best > 0) take(pool.find((id) => gain.get(id) === best));
   if (monster && slot === 'friend' && w.friend !== OWN) take(OWN); // the child's own monster always asks to come
   const colors = theme.wishes.find((x) => x.c)?.c || [];
+  if (grand && slot === 'crown' && !picked.some((id) => shapeOf(id) === 'starcrown') && !/^starcrown/.test(w.crown || '')) { // and so does a Star's own crown
+    const own = pool.filter((id) => shapeOf(id) === 'starcrown');
+    take(own.find((id) => famFits(famOf(id), colors)) || own[0]);
+  }
   take(fresh(pool.filter((id) => famFits(famOf(id), colors))));
   // the rest: no closer to the wishes, other shapes first, and colors not on the rail yet
   while (picked.length < Math.min(n, pool.length)) {
@@ -354,6 +407,14 @@ export function rankOf(gems) {
   return { i, name: RANKS[i].name, from: RANKS[i].from, next: RANKS[i + 1] || null };
 }
 
+// ---- the school week: five shows, and the fifth is a ball (runway-judge.js has what each day does)
+export const WEEK = 5;
+export const dayOf = (r) => (r?.shows || 0) % WEEK; // today: 0 Monday ... 4 Friday
+export const weekOf = (r) => Math.floor((r?.shows || 0) / WEEK);
+export const ballOf = (r) => BALLS[weekOf(r) % BALLS.length];
+// the ball's clothes are open at a ball, and at every show after the first one
+export const ballOpen = (r, theme) => !!theme?.ball || BALLS.some((b) => r?.last?.[b.id]);
+
 // ---- what is saved
 export const LOOKS_KEPT = 40;
 export function loadRunway(player) {
@@ -361,22 +422,36 @@ export function loadRunway(player) {
   r.shows ||= 0; r.gems ||= 0;
   if (!Array.isArray(r.looks)) r.looks = [];
   if (!r.last || typeof r.last !== 'object') r.last = {};
+  if (!r.aw || typeof r.aw !== 'object') r.aw = {};
   if (!Array.isArray(r.seen)) r.seen = openSets(player.stars); // the collections already open are not news
   return r;
 }
-export function saveShow(player, theme, w, now = Date.now()) {
+const won = (r, id) => { r.aw[id] = (r.aw[id] || 0) + 1; };
+// day: what the day's event gave (runway-judge.js holdDay)
+export function saveShow(player, theme, w, now = Date.now(), day = null) {
   const r = loadRunway(player), before = rankOf(r.gems), res = judge(theme, w);
   r.gems += res.gems;
   r.shows++;
   r.last[theme.id] = now;
-  r.looks.push({ t: now, th: theme.id, m: r.model || MODELS[0].id, w: { ...w }, g: res.gems });
+  r.looks.push({ t: now, th: theme.id, m: r.model || MODELS[0].id, w: { ...w }, g: res.gems, ...(day?.won?.length ? { a: [...day.won] } : {}) });
+  for (const id of day?.won || []) won(r, id);
+  if (day?.crown) won(r, `crown-${day.crown}`);
+  if (day?.star) won(r, 'grand');
   if (r.looks.length > LOOKS_KEPT) r.looks.splice(0, r.looks.length - LOOKS_KEPT);
   const rank = rankOf(r.gems);
   return { ...res, rank, rankUp: rank.i > before.i };
 }
+// won during the show itself, after the save: the poses, a club she joins
+export function addAward(player, id) {
+  const r = loadRunway(player), l = r.looks.at(-1);
+  won(r, id);
+  if (l && !id.includes('-')) (l.a ||= []).push(id);
+}
+export function joinClub(player, id) { const r = loadRunway(player); r.club = id; won(r, `club-${id}`); }
 // The three shows to pick from: one never played first (the newest collection before the others),
-// then the ones played longest ago.
+// then the ones played longest ago. On the week's last day: the ball.
 export function themeChoices(player, { rng = Math.random, n = 3 } = {}) {
+  if (dayOf(player.runway) === WEEK - 1) return [ballOf(player.runway)];
   const last = player.runway?.last || {}, open = THEMES.filter((t) => (player.stars || 0) >= t.stars);
   const never = open.filter((t) => !last[t.id]).sort((a, b) => b.stars - a.stars || rng() - 0.5);
   const played = open.filter((t) => last[t.id]).sort((a, b) => last[a.id] - last[b.id]);

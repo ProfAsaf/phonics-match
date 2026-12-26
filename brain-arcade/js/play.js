@@ -909,7 +909,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
   drawDots();
   el.cards.classList.add('hidden');
   el.spell.classList.add('hidden');
-  await skin.finish();
+  await skin.finish(sess.placement ? null : { asked: sess.results.length, right: sess.results.filter((r) => r.correct).length });
   const result = E.finishRound(sess, STICKERS);
   result.garden = familyAdd(store.family, result.stars);
   result.treasure = dailyTreasure(player, E.dayKey(), Math.random, { earned: !!result.growth?.skills?.length });
