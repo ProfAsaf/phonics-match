@@ -223,7 +223,9 @@ export function barGraphSVG({ bars, max, step = 1, title = '' }) {
 }
 
 export function picGraphHTML({ rows, key = 1, keyEmoji = '' }) {
-  let h = '<div class="picgraph">';
+  // one line for each row, however many pictures it has (--n: the most in a row, --r: the rows): app.css sizes it by them
+  const most = Math.max(1, ...rows.map((r) => Math.round(r.value / key)));
+  let h = `<div class="picgraph" style="--n:${most};--r:${rows.length}">`;
   for (const r of rows) {
     const icons = Math.round(r.value / key);
     h += `<div class="pg-row"><span class="pg-lab">${r.emoji}</span><span class="pg-icons">${(r.icon || '⭐').repeat(icons)}</span></div>`;
@@ -402,6 +404,24 @@ export function emojiGroupHTML(e, n, { cross = 0, cls = '' } = {}) {
   let h = `<span class="egroup ${cls}">`;
   for (let i = 0; i < n; i++) h += `<span class="e${i >= n - cross ? ' crossed' : ''}">${e}</span>`;
   return h + '</span>';
+}
+// g equal groups of k things (each one can be tapped and counted, as every .egroup). How many circles go in a row, and
+// how many things in a row of a circle, is whatever draws the things biggest in a phone's card (350 px wide, about 165 px
+// left for a picture under a question and its hint), with a leaning to even rows and a flat picture; the size itself comes
+// from the card it lands in (.groups.fit in app.css: --w and --h are this drawing's width and height in ems).
+export function groupsLayout(g, k) {
+  const inRow = k < 3 ? [k, 1] : k === 3 ? [2, 3] : k === 9 ? [3, 5] : [Math.ceil(k / 2)];
+  let best = null;
+  for (const c of inRow) for (let a = g; a > 0; a--) {
+    const rows = Math.ceil(g / a), w = a * (c * 1.35 + 1.2) + (a - 1) * 0.4, h = rows * (Math.ceil(k / c) * 1.25 + 0.9) + (rows - 1) * 0.4;
+    const em = Math.min(26, 350 / w, 165 / h), score = em - h * 0.8 - (g % a ? 2 : 0);
+    if (!best || score > best.score + 0.5) best = { score, em, across: a, inRow: c, w, h };
+  }
+  return best;
+}
+export function groupsHTML(e, g, k) {
+  const { inRow, w, h } = groupsLayout(g, k);
+  return `<div class="groups fit" style="--c:${inRow};--w:${w.toFixed(2)};--h:${h.toFixed(2)}">${`<span class="grp">${emojiGroupHTML(e, k)}</span>`.repeat(g)}</div>`;
 }
 export function emojiSumHTML(parts) {
   // parts: [{e, n, cross}, '+', {e, n}] -> joined

@@ -5,7 +5,8 @@
 // - new play that learning opened (milestones.js) and the results card didn't show;
 // - round prizes the results card didn't show: a new sticker, the daily treasure (player.gifts);
 // - cheers and team prizes from brothers and sisters (team.js; they used to pop up on arrival);
-// - things stars unlocked in the games: monster hats and room things, chess boards, bubble themes
+// - things stars unlocked in the games: monster hats and room things, chess boards, bubble themes,
+//   Royal Runway's shows and their clothes
 //   (each game used to announce them at the start of a round).
 // Opening one marks it taken and says what it was. No DOM here.
 import { unshown, markShown } from './milestones.js';
@@ -13,8 +14,10 @@ import { loadPet, newUnlocks, markSeen } from './monster-pet.js';
 import { boardsOpen } from './chess-rewards.js';
 import { loadRecord, newThemes } from './bubble-album.js';
 import { takeCheers, openPrize } from './team.js';
+import { newCollections } from './runway-looks.js';
+import { homeGames } from './home-games.js';
 import { TREASURES } from './family.js';
-import { GIFTS, NEW_STICKER, TREASURE, TEAM, BALLOON } from './lines.js';
+import { GIFTS, NEW_STICKER, TREASURE, TEAM, BALLOON, RUNWAY } from './lines.js';
 
 // A prize for later: { k: 'sticker', e } or { k: 'treasure', e, name, n, isNew, r }.
 export function queueGift(player, gift) { (player.gifts ||= []).push(gift); }
@@ -37,8 +40,11 @@ export function giftsFor(player) {
   if (mon.length) out.push({ k: 'monster', items: mon });
   const boards = newBoards(player);
   if (boards.length) out.push({ k: 'boards', items: boards });
-  const themes = newBubbleThemes(player);
+  // (new bubbles and new shows wait while their game isn't on this child's home screen)
+  const home = homeGames(player), themes = home.includes('balloons') ? newBubbleThemes(player) : [];
   if (themes.length) out.push({ k: 'themes', items: themes });
+  const shows = home.includes('runway') ? newCollections(player) : [];
+  if (shows.length) out.push({ k: 'runway', items: shows });
   return out;
 }
 export const giftCount = (player) => giftsFor(player).length;
@@ -84,6 +90,11 @@ export function openGift(player, gift, rng = Math.random) {
       const rec = loadRecord(player);
       rec.themesSeen.push(...gift.items.map((t) => t.id).filter((id) => !rec.themesSeen.includes(id)));
       return { icons: gift.items.map((t) => t.icon), title: gift.items.length > 1 ? 'New bubbles!' : `New bubbles: ${gift.items[0].name}!`, text: 'In Balloon Pop, tap 🎨 to try them.', say: BALLOON.newTheme };
+    }
+    case 'runway': { // a new show to dress for, and its clothes
+      const r = player.runway, n = gift.items.length;
+      r.seen = [...new Set([...(r.seen || []), ...gift.items.map((t) => t.id)])];
+      return { icons: gift.items.map((t) => t.icon), title: n > 1 ? 'New shows and new clothes!' : `A new show: ${gift.items[0].name}!`, text: `${n > 1 ? `${gift.items.map((t) => t.name).join(', ')}. ` : ''}The new clothes are waiting in Royal Runway.`, say: RUNWAY.clothes };
     }
     default: return null;
   }

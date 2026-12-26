@@ -89,7 +89,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
     play: $('.play', root), dots: $('.dots', root), stars: $('.hud-stars b', root), prompt: $('.prompt', root), passage: $('.passage', root),
     context: $('.context', root), visual: $('.visual', root), stage: $('.stage', root), cards: $('.cards', root), spell: $('.spell', root),
     why: $('.why', root), notsure: $('.notsure', root), speakBtn: $('.speak', root), qwrap: $('.qwrap', root), note: $('.pnote', root), hint: $('.qhint', root),
-    turn: $('.turn-chip', root), hearts: $('.hud-hearts', root), buddy: $('.hud-buddy', root), goal: $('.hud .team-goal', root),
+    turn: $('.turn-chip', root), hearts: $('.hud-hearts', root), buddy: $('.hud-buddy', root), goal: $('.hud .team-goal', root), panel: $('.qpanel', root),
   };
   if (!settings.showDontKnow) el.notsure.classList.add('hidden');
   // While answer cards or keys are up, the game's corner buttons (Rocket Ride's map and garage, the
@@ -111,6 +111,25 @@ export async function runRound(root, { player, players = null, subject, game, pl
   const docking = new ResizeObserver(dock);
   for (const x of [el.cards, el.spell]) docking.observe(x);
 
+  // The question's picture gets the room its card has left. A hint, a long question or a short screen leaves less, so the
+  // picture is drawn smaller: an svg by its height, down to its least in app.css; the others by --fit, down to 0.7. Past
+  // that the card scrolls. It never lies over the question, 🔊, the hint or Not sure (v43: on a phone ten circles covered
+  // "80 ÷ 10 = ?", and most clocks their hint).
+  function fitPicture() {
+    const pic = el.visual.firstElementChild;
+    if (!pic) return;
+    pic.style.maxHeight = '';
+    el.visual.style.removeProperty('--fit');
+    for (let k = 0, fit = 1; k < 4; k++) { // (letters that wrap, or a card that centres what it holds, need a second look)
+      const over = el.panel.scrollHeight - el.panel.clientHeight, h = parseFloat(getComputedStyle(pic).height);
+      if (over < 1 || !h) return;
+      if (pic.matches('svg')) pic.style.maxHeight = `${h - over}px`;
+      else el.visual.style.setProperty('--fit', fit = Math.max(0.7, fit * (1 - over / h) - 0.01));
+    }
+  }
+  const fitting = new ResizeObserver(fitPicture); // (the screen turned; the hint came up; the question took a second line)
+  for (const x of [el.play, el.prompt, el.context, el.hint]) fitting.observe(x);
+
   let resolvePick = null;
   const pick = (r) => { if (resolvePick) { const f = resolvePick; resolvePick = null; f(r); } };
   const nextPick = () => new Promise((r) => { resolvePick = r; });
@@ -125,12 +144,12 @@ export async function runRound(root, { player, players = null, subject, game, pl
   el.speakBtn.addEventListener('click', () => { if (current) waitHeard(speakItem(current, true)); });
 
   function drawDots() {
+    const n = team ? Math.max(turns.length + 1, seats.reduce((a, x) => a + Math.max(x.sess.length, x.sess.i), 0)) : Math.max(sess.length, sess.i);
+    el.dots.style.cssText = `--n:${n};--row:${n > 10 ? Math.ceil(n / 2) : n}`; // (--row: how many on a line on a phone)
     if (team) { // everyone's turns in one row, each answer in its child's colour
-      const n = Math.max(turns.length + 1, seats.reduce((a, x) => a + Math.max(x.sess.length, x.sess.i), 0));
       el.dots.innerHTML = Array.from({ length: n }, (_, k) => (k < turns.length ? `<i class="${turns[k].ok ? 'ok' : 'miss'}" style="--tc:${turns[k].color}"></i>` : `<i class="${k === turns.length ? 'now' : ''}"></i>`)).join('');
       return;
     }
-    const n = Math.max(sess.length, sess.i);
     el.dots.innerHTML = Array.from({ length: n }, (_, k) => `<i class="${k < sess.results.length ? (sess.placement ? 'done' : sess.results[k].correct ? 'ok' : 'miss') : k === sess.results.length ? 'now' : ''}"></i>`).join('');
   }
   // Playing together: the team goal's meter, in the top bar in place of the dots (v34)
@@ -246,13 +265,8 @@ export async function runRound(root, { player, players = null, subject, game, pl
     if (url) speakMix([{ url, before: () => b.classList.add('on'), after: () => b.classList.remove('on'), gap: 0 }]);
   });
 
-  function render(item) {
-    current = item;
-    counted = [];
-    el.play.classList.remove('listen-first', 'no-sound');
-    el.play.classList.toggle('prek', (player.grade ?? 0) < 0); // bigger buttons (at least 56px)
-    el.play.classList.remove('starting'); // the question card stays hidden while a game opens (its menus, a new egg...)
-    skin.ask?.(item);
+  // The question card: what is asked, with its passage or sentence and its picture.
+  function fillCard(item) {
     // a missed question coming back (review.js) says so
     el.prompt.innerHTML = (item.again ? `<span class="again-tag">🔁 ${item.again === 'round' ? 'One more time' : 'From before'}</span>` : '') + esc(item.prompt);
     el.prompt.classList.toggle('long', item.prompt.length > 70);
@@ -272,9 +286,21 @@ export async function runRound(root, { player, players = null, subject, game, pl
     el.visual.classList.toggle('empty', !item.visual);
     el.play.dataset.layout = item.layout;
     el.play.classList.toggle('has-passage', !!p && p.mode === 'read');
+    el.hint.classList.add('hidden');
+    fitPicture();
+  }
+  if (window.__BA_TEST) window.__BA_TEST.card = { fill: fillCard, hint: (item) => { showHint(item, { say: false }); fitPicture(); } }; // (ui-test.mjs pictures)
+
+  function render(item) {
+    current = item;
+    counted = [];
+    el.play.classList.remove('listen-first', 'no-sound');
+    el.play.classList.toggle('prek', (player.grade ?? 0) < 0); // bigger buttons (at least 56px)
+    el.play.classList.remove('starting'); // the question card stays hidden while a game opens (its menus, a new egg...)
+    skin.ask?.(item);
+    fillCard(item);
     el.cards.classList.add('hidden');
     el.spell.classList.add('hidden');
-    el.hint.classList.add('hidden');
     spellState?.destroy?.();
     spellState = null;
     // Answers the game doesn't draw itself (keys, letter tiles, cards) dock below it, and the game
@@ -853,7 +879,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
   stopSpeech();
   spellState?.destroy?.();
   covering.disconnect();
-  docking.disconnect();
+  docking.disconnect(); fitting.disconnect();
   el.play.classList.remove('covered', 'docked');
   if (exiting) {
     for (const st of seats) if (st.sess.results.length) { const r = E.finishRound(st.sess, STICKERS); familyAdd(store.family, r.stars); }
@@ -890,6 +916,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
   result.milestones = checkMilestones(player); // new play that learning opened (milestones.js)
   result.team = noteRound(store.data, player, { ...result, game });
   store.save();
+  await skin.encore?.(); // Royal Runway's show: the round is saved first, so leaving during it loses nothing
   skin.destroy();
   onDone?.({ ...result, placement: sess.placement, subject, game });
 }

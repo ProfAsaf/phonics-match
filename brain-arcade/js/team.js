@@ -15,6 +15,7 @@
 import { loadRecord } from './bubble-album.js';
 import { loadPet } from './monster-pet.js';
 import { loadTrip } from './space.js';
+import { homeGames } from './home-games.js';
 
 const DAY = 86400000;
 const pad = (n) => String(n).padStart(2, '0');
@@ -180,9 +181,9 @@ export function takeCheers(player) {
 }
 
 // ---- prizes
-const favouriteGames = (player) => {
-  const g = player.games || {};
-  return Object.keys(TEAM_ITEMS).sort((a, b) => (g[b]?.rounds || 0) - (g[a]?.rounds || 0));
+const favouriteGames = (player) => { // the games on this child's home screen first, the most played before the others
+  const g = player.games || {}, home = homeGames(player);
+  return Object.keys(TEAM_ITEMS).sort((a, b) => home.includes(b) - home.includes(a) || (g[b]?.rounds || 0) - (g[a]?.rounds || 0));
 };
 export function hasItem(player, game, id) {
   if (game === 'balloons') return !!player.balloons?.teamThemes?.includes(id);

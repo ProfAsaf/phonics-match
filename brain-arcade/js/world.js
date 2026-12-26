@@ -16,13 +16,15 @@
 // - the garden (things learned) and the books (read with a grown-up): the growth page. The
 //   signpost (the two scores, from kindergarten up, and skills mastered): the growth page at it
 // - the sticker book, open at the newest stickers (stars): the sticker book
+// - the model from Royal Runway, once picked, in the last look that walked: the lookbook
 // - the presents, while any wait; and the bubble friends from Balloon Pop, floating in the sky
 // The hills behind are Balloon Pop's, and grow with the level as Balloon Pop's do (hills.js GROW).
 // Every page opened here comes back here.
 import { speak, speakParts, stopSpeech } from './speech.js';
 import { sfx } from './sfx.js';
 import { $, $$, esc, toast } from './ui.js';
-import { WORLD } from './lines.js';
+import { WORLD, RUNWAY } from './lines.js';
+import { myModel, lookbook } from './runway-book.js';
 import { levelOf, loadMs, unlockOf, isOpen } from './milestones.js';
 import { growthSummary } from './growth.js';
 import { scoresShown, subjectScores } from './scores.js';
@@ -79,7 +81,7 @@ export function showWorld(root, player, { onBack, onGrowth, onStickers, onGifts,
       ${bubblesHTML(player)}${chessHTML(player)}${signHTML(player)}${gardenHTML(lv)}
       <div class="w-walk">${walk.html}</div>
       <button class="w-thing w-tree w-gifts${gifts ? '' : ' none'}" style="${at('tree', 6)}" aria-label="${gifts ? `Presents: ${gifts}` : 'The present tree'}">${presentTree(gifts)}${gifts ? `<b class="w-tag">🎁 ${gifts}</b>` : ''}</button>
-      ${petHTML(pet)}${booksHTML(player)}${stickerBookHTML(player)}
+      ${petHTML(pet)}${modelHTML(player)}${booksHTML(player)}${stickerBookHTML(player)}
     </div></div>`;
   const S = $('.w-scene', root), hills = $('.w-sky .hills', S);
   // the hills: what the level grew there, the castle (behind the trees in front of it) and the rocket
@@ -92,6 +94,7 @@ export function showWorld(root, player, { onBack, onGrowth, onStickers, onGifts,
   $('.back', root).addEventListener('click', tapThen(onBack));
   $('.w-sun', S).addEventListener('click', open(() => levelSheet(root, player, lv, { onGrowth, onStickers })));
   $('.w-pet', S).addEventListener('click', open(() => { hop($('.w-pet', S)); petSheet(root, pet); }));
+  $('.w-model', S)?.addEventListener('click', open(() => modelSheet(root, player, $('.w-model', S))));
   $('.w-castle', S).addEventListener('click', open(() => castleSheet(root, pet)));
   $('.w-rocket', S).addEventListener('click', open(() => rocketSheet(root, player)));
   $('.w-chess', S).addEventListener('click', open(() => chessSheet(root, player)));
@@ -110,7 +113,7 @@ export function showWorld(root, player, { onBack, onGrowth, onStickers, onGifts,
 // hundredths of the scene's shorter side], and its turn (i) as the things pop up one by one.
 const AT = {
   chess: [17, 27, 23], sign: [56, 28.5, 16], garden: [83, 25, 27],
-  tree: [13, 2.5, 24], pet: [40, 2.5, 26], books: [64, 3.5, 12], book: [85, 2.5, 24],
+  tree: [13, 2.5, 24], pet: [40, 2.5, 26], model: [65.5, 14.5, 15], books: [64, 3.5, 12], book: [85, 2.5, 24],
 };
 const at = (id, i) => { const [x, b, w] = AT[id]; return `--x:${x}%;--b:${b}%;--w:${w};--i:${i}`; };
 const hop = (el) => { el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); setTimeout(() => el.classList.remove('hop'), 700); };
@@ -181,6 +184,12 @@ function petHTML(pet) {
   return `<button class="w-thing w-pet" style="${at('pet', 7)};--sc:${stageOf(m).scale}" aria-label="${esc(m.name || 'My monster')}"><span class="w-mon">${monsterSVG(m, { big: true })}</span>${m.name ? `<b class="w-tag">${esc(m.name)}</b>` : ''}</button>`;
 }
 
+// 👗 The model from Royal Runway, in the last look that walked, and how many shows; none picked yet, none here.
+function modelHTML(player) {
+  const art = myModel(player, { pose: 'wave' }), n = player.runway?.shows || 0;
+  return art ? `<button class="w-thing w-model" style="${at('model', 7)}" aria-label="My model">${art}${n ? `<b class="w-tag">👗 ${n}</b>` : ''}</button>` : '';
+}
+
 // 📚 Books read with a grown-up (on the growth page's bookshelf); none yet, none here.
 function booksHTML(player) {
   const n = (player.books || []).length;
@@ -243,6 +252,13 @@ function petSheet(root, pet) {
   return sheet(root, 'ws-pet', `<div class="ws-art">${monsterSVG(m, { big: true })}</div><h2>${name}</h2>
     <p>${name} ${now}.${fav.length ? ` Loves ${fav.map((f) => f.emoji).join(' ')}` : ''}</p>
     <p class="muted">Feed it in Monster Munch to help it grow. When it grows up, it moves into the Monster Castle 🏰.</p>`, WORLD.pet);
+}
+
+// 👗 The lookbook: every look that walked, the rank, and the choice of model.
+function modelSheet(root, player, thing) {
+  const s = sheet(root, 'ws-model', '<div class="rw-pages"></div>', player.runway.looks?.length ? RUNWAY.world : '');
+  lookbook($('.rw-pages', s.el), player, { onModel: () => { $('.rw-doll', thing).outerHTML = myModel(player, { pose: 'wave' }); } });
+  return s;
 }
 
 // 🏰 The Monster Castle: who lives there, and how many more make it grow.

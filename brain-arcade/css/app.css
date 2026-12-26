@@ -88,6 +88,7 @@ input, select, textarea { font-family: inherit; font-size: 16px; -webkit-user-se
 .games { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; flex: 1; max-width: 900px; width: 100%; margin: 0 auto; }
 .game-tile { border: 0; border-radius: 30px; min-height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: clamp(20px, 3.2vw, 28px); color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.18); box-shadow: 0 8px 0 rgba(0,0,0,.15); transition: transform .1s; }
 .game-tile:active { transform: scale(.97); }
+.game-tile:first-child:nth-last-child(5) { grid-column: 1 / -1; } /* five games (home-games.js): the first across the top */
 .gt-balloons { background: linear-gradient(160deg, #74c0fc, #4dabf7); }
 .gt-chess { background: linear-gradient(160deg, #c08552, #8d5524); }
 .gt-monster { background: linear-gradient(160deg, #8ce99a, #40c057); }
@@ -156,6 +157,11 @@ input, select, textarea { font-family: inherit; font-size: 16px; -webkit-user-se
   .growth-moment b, .team-news b { font-size: 18px; } .growth-moment span, .team-news span { font-size: 15px; }
   .treasure { padding: 6px 12px; } .treasure .chest { font-size: 34px; } .treasure b { font-size: 17px; }
   .cheer-btn { font-size: 15px; padding: 5px 12px; min-height: 44px; }
+}
+@media (max-width: 600px) { /* a phone: the last two buttons side by side, so a full card (a score, time to read, cheers) ends above the foot of the screen */
+  .res-card .btn.big { font-size: 18px; padding: 12px 15px; border-radius: 18px; }
+  .res-card .row { gap: 10px; }
+  .results.prek .res-card .btn.big { min-height: 56px; padding-top: 16px; padding-bottom: 16px; }
 }
 .results .fx { position: fixed; inset: 0; pointer-events: none; }
 
@@ -316,6 +322,9 @@ button.sc-tile:active { transform: scale(.98); }
 .hud-btn { width: 46px; height: 46px; border-radius: 14px; border: 0; background: #fff; font-size: 22px; box-shadow: 0 3px 0 rgba(0,0,0,.12); }
 .dots { flex: 1; display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
 .dots i { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,.75); box-shadow: 0 0 0 1.5px rgba(0,0,0,.1) inset; transition: transform .2s; }
+/* v43: one line, the dots a little smaller where there's no room (a narrow phone); on a phone more than ten go on two even lines (--row, play.js) */
+.hud .dots { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 12px)); align-content: center; min-width: 0; gap: clamp(3px, 1.2vw, 6px); } .hud .dots i { width: auto; height: auto; aspect-ratio: 1; }
+@media (max-width: 520px) { .hud .dots { grid-template-columns: repeat(var(--row), minmax(0, 12px)); } }
 .dots i.ok { background: var(--green); } .dots i.miss { background: #ffa94d; } .dots i.done { background: #9775fa; } .dots i.now { background: var(--blue); transform: scale(1.35); }
 .hud-stars { display: flex; align-items: center; gap: 4px; font-size: 20px; font-weight: 700; background: #fff; border-radius: 20px; padding: 6px 12px; box-shadow: 0 3px 0 rgba(0,0,0,.12); transition: transform .2s; }
 .hud-stars.bump { transform: scale(1.25); }
@@ -346,7 +355,7 @@ button.sc-tile:active { transform: scale(.98); }
 .prompt { font-size: clamp(22px, 2.4vw + 12px, 34px); font-weight: 600; line-height: 1.2; padding-top: 6px; flex: 1; }
 .prompt.long { font-size: clamp(18px, 1.6vw + 11px, 26px); font-weight: 500; }
 .context { font-family: var(--read); font-size: clamp(20px, 2vw + 10px, 28px); background: #fff9db; border-radius: 12px; padding: 8px 12px; line-height: 1.35; }
-.visual { display: flex; justify-content: center; align-items: center; min-height: 0; }
+.visual { flex: none; display: flex; justify-content: center; align-items: center; container-type: inline-size; } /* never squeezed (its picture would lie over the words): fitPicture() in play.js draws the picture smaller instead, an svg by its height, the rest by --fit */
 .visual.empty { display: none; }
 .visual .qsvg { max-width: 100%; max-height: 24dvh; height: auto; width: auto; min-height: 90px; }
 .visual .qsvg.clock { height: 24dvh; max-height: 220px; }
@@ -356,32 +365,39 @@ button.sc-tile:active { transform: scale(.98); }
 .qtools { display: flex; justify-content: flex-end; margin-top: -4px; }
 .notsure { border: 0; background: #f8f9fa; color: #6c757d; border-radius: 14px; padding: 6px 14px; font-size: 17px; min-height: 44px; }
 .placing .notsure { background: #f3f0ff; color: #5f3dc4; }
-.bigtext { font-size: clamp(30px, 4vw + 14px, 56px); font-weight: 700; text-align: center; line-height: 1.25; }
+.bigtext { font-size: calc(var(--fit, 1) * clamp(30px, 4vw + 14px, 56px)); font-weight: 700; text-align: center; line-height: 1.25; }
 .bigtext.read { font-family: var(--read); letter-spacing: .5px; }
-.bigtext.read.sentence { font-size: clamp(24px, 2.5vw + 14px, 40px); font-weight: 400; }
+.bigtext.read.sentence { font-size: calc(var(--fit, 1) * clamp(24px, 2.5vw + 14px, 40px)); font-weight: 400; }
 .bigtext.letter { font-size: clamp(70px, 9vw, 110px); }
 .bigtext .blank { display: inline-block; min-width: 2.6em; border-bottom: 4px solid var(--ink); color: var(--blue); }
 .bigemoji { font-size: clamp(70px, 10vw, 120px); line-height: 1.1; text-align: center; }
 .bigemoji.small { font-size: 64px; }
 .deco { font-size: 44px; text-align: center; }
-.egroup { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 2px 4px; font-size: clamp(30px, 3.5vw + 12px, 46px); max-width: 100%; }
+.egroup { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 2px 4px; font-size: calc(var(--fit, 1) * clamp(30px, 3.5vw + 12px, 46px)); max-width: 100%; }
 .egroup.rows5 { display: inline-grid; grid-template-columns: repeat(5, auto); }
-.egroup.small { font-size: clamp(24px, 2.4vw + 10px, 34px); }
+.egroup.small { font-size: calc(var(--fit, 1) * clamp(24px, 2.4vw + 10px, 34px)); }
 .egroup .crossed { position: relative; opacity: .45; }
 .egroup .crossed::after { content: '✕'; position: absolute; inset: 0; color: #e03131; display: grid; place-items: center; font-size: 1.1em; font-weight: 700; }
 .esum { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .eop { font-size: 40px; font-weight: 700; color: var(--muted); }
-.seq { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-.seq-tile { min-width: 58px; height: 62px; padding: 0 10px; border-radius: 14px; background: #f1f3f5; display: grid; place-items: center; font-size: 32px; font-weight: 700; }
+.seq { display: flex; gap: .25em; flex-wrap: wrap; justify-content: center; font-size: calc(var(--fit, 1) * 32px); }
+.seq-tile { min-width: 1.8em; height: 1.94em; padding: 0 .3em; border-radius: .44em; background: #f1f3f5; display: grid; place-items: center; font-weight: 700; }
 .seq-tile.q { background: #fff3bf; color: #e67700; box-shadow: 0 0 0 3px #ffd43b inset; }
 .groups { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .grp { border: 3px dashed #adb5bd; border-radius: 50%; padding: 10px; display: grid; place-items: center; min-width: 70px; min-height: 70px; }
 .grp .egroup { font-size: 26px; max-width: 120px; }
-.vmath { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: clamp(34px, 4vw + 14px, 52px); font-weight: 700; text-align: right; line-height: 1.15; }
+/* the question card's equal groups (svg.js groupsHTML): --c things across a circle; the drawing is --w by --h ems, drawn as big as the card's width and a picture's height allow */
+.groups.fit { width: calc(var(--w) * 1em + 2px); max-width: 100%; gap: .4em; font-size: calc(var(--fit, 1) * min(30px, (100vw - 60px) / var(--w), 24dvh / var(--h))); font-size: calc(var(--fit, 1) * min(30px, (100cqw - 4px) / var(--w), 24dvh / var(--h))); }
+.groups.fit .grp { box-sizing: border-box; width: calc(var(--c) * 1.35em + 1.2em); min-width: 0; min-height: 0; padding: .35em 0; border-width: .1em; border-radius: 2em; }
+.groups.fit .egroup { font-size: 1em; max-width: none; width: calc(var(--c) * 1.35em + 1px); gap: 0; line-height: 1.25; }
+.groups.fit .e { width: 1.35em; text-align: center; }
+.groups.fit .e.counted::after { top: -.3em; right: -.3em; min-width: 1.5em; height: 1.5em; padding: 0; border-radius: 1em; font-size: .62em; line-height: 1.5em; }
+.vmath { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: calc(var(--fit, 1) * clamp(34px, 4vw + 14px, 52px)); font-weight: 700; text-align: right; line-height: 1.15; }
 .vmath .vline { border-top: 4px solid var(--ink); margin: 2px 0; }
-.picgraph { display: inline-flex; flex-direction: column; gap: 6px; background: #f8f9fa; border-radius: 14px; padding: 10px 14px; }
-.pg-row { display: flex; align-items: center; gap: 10px; } .pg-lab { font-size: 30px; border-right: 2px solid #ced4da; padding-right: 10px; } .pg-icons { font-size: 26px; letter-spacing: 2px; }
-.pg-key { font-size: 16px; color: var(--muted); text-align: right; }
+/* a picture graph (svg.js): --n pictures in its longest row, --r rows; small enough that a row never breaks onto a second line (rows are compared by their length) */
+.picgraph { display: inline-flex; flex-direction: column; gap: .2em; background: #f8f9fa; border-radius: 14px; padding: .4em .5em; font-size: calc(var(--fit, 1) * min(26px, (100vw - 60px) / (var(--n) * 1.5 + 3.6))); font-size: calc(var(--fit, 1) * min(26px, 100cqw / (var(--n) * 1.5 + 3.6), 26dvh / (var(--r) * 1.75 + 1.9))); }
+.pg-row { display: flex; align-items: center; gap: .4em; line-height: 1.35; } .pg-lab { font-size: 1.15em; border-right: 2px solid #ced4da; padding-right: .35em; } .pg-icons { letter-spacing: .08em; white-space: nowrap; }
+.pg-key { font-size: max(.62em, 13px); color: var(--muted); text-align: right; }
 .gridmult { display: flex; gap: 4px; justify-content: center; font-size: 18px; }
 .gm { background: #d0ebff; border-radius: 8px; padding: 18px 10px; min-width: calc(var(--c) * 6px + 60px); text-align: center; }
 .gm.o { background: #ffe8cc; min-width: calc(var(--c) * 8px + 40px); }
@@ -446,6 +462,7 @@ button.sc-tile:active { transform: scale(.98); }
 /* option contents */
 .o-label { display: inline-block; font-weight: 700; line-height: 1.05; text-align: center; white-space: nowrap; }
 .card .o-label, .why-ans .o-label { white-space: normal; overflow-wrap: break-word; }
+.card .o-label { text-align: inherit; } /* an answer on two lines starts at the left, as the one-line answers around it do (v43) */
 .o-label.read { font-family: var(--read); }
 .o-label.xl { font-size: 2.3em; } .o-label.l { font-size: 1.8em; } .o-label.m { font-size: 1.35em; } .o-label.s { font-size: 1em; } .o-label.xs { font-size: .85em; }
 .o-sub { display: block; font-size: .7em; letter-spacing: -2px; }
@@ -1639,7 +1656,7 @@ mark.look { background: #fff3a3; color: inherit; border-radius: 4px; padding: 0 
   /* the story keeps that room: the game's own buttons (map, garage, dress-up, food, castle, bubbles) wait
      behind it until the answer and are there for the turn. (v35 kept them a strip here, which left some
      stories two lines on a phone; with every other kind of question, and on bigger screens, they stay in view.) */
-  .play.has-passage.covered:not(.g-chess) .scene :is(.mbtn, .bub-theme-btn) { visibility: hidden; }
+  .play.has-passage.covered:not(.g-chess) .scene :is(.mbtn, .bub-theme-btn, .rw-wishes) { visibility: hidden; }
   /* a story's 🔊 sits on its picture: below it, the passage's height cut it off */
   .passage.listen { position: relative; }
   .passage.listen .story-scene + .story-card { position: absolute; right: 22px; bottom: 12px; padding: 0; }

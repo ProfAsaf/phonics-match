@@ -100,6 +100,21 @@ export const THEMES = {
     mix: { lead: { gain: 1, send: 0.3 }, pad: { gain: 0.32, send: 0.35, lp: 1300 }, bass: { gain: 0.25, send: 0.03 }, arp: { gain: 0.78, send: 0.3 } },
     level: 0.4,
   },
+  runway: { // a ballroom with a beat: a plucked tune, electric piano chords, a light shaker, G major
+    bpm: 106, meter: 4, swing: 0.08, tonic: 67, harmony: MAJOR, scale: PENTA,
+    progs: [[0, 4, 5, 3], [3, 4, 0, 5], [0, 5, 3, 4], [3, 0, 3, 4]], chordBars: 1,
+    motif: [[4, 1], [3, 1], [2, 2], [3, 1], [4, 1], [5, 2], [null, 2], [4, 2], [2, 4]],
+    lead: { inst: 'pluck', lo: 67, hi: 86, style: 'bouncy' },
+    pad: { lo: 55, hi: 74, attack: 0.8, release: 1.4, color: 0.35, w: 'air', detune: 6 },
+    bass: { inst: 'pluckBass', pattern: 'walk', lo: 38 },
+    arp: { inst: 'glock', pattern: 'sparkle', lo: 79, hi: 95, p: 0.18 },
+    comp: { inst: 'ep', lo: 58, hi: 74 },
+    perc: { p: 0.6 },
+    intro: 'pad bass',
+    textures: [[3, 'pad bass lead comp perc'], [2, 'pad bass lead arp'], [2, 'bass lead comp perc'], [1, 'pad bass comp arp']],
+    mix: { lead: { gain: 2.7, send: 0.3 }, pad: { gain: 0.24, send: 0.35, lp: 2200 }, bass: { gain: 0.6, send: 0.04 }, arp: { gain: 1.2, send: 0.5 }, comp: { gain: 0.42, send: 0.2, lp: 2400 }, perc: { gain: 1.1, send: 0.1 } },
+    level: 0.55,
+  },
 };
 
 // the rhythm of a phrase is made of these cells (lengths in eighths)

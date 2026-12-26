@@ -25,7 +25,7 @@ import { VERSION } from './version.js';
 export const DB_NAME = 'brain-arcade-answers';
 const STORE = 'answers';
 const STATE = 'brainArcade.answers';
-const GAME_NAMES = { balloons: 'Balloon Pop', chess: 'Chess', monster: 'Monster Munch', rocket: 'Rocket Ride' };
+const GAME_NAMES = { balloons: 'Balloon Pop', chess: 'Chess', monster: 'Monster Munch', rocket: 'Rocket Ride', runway: 'Royal Runway' };
 
 // ---------------------------------------------------------------- entries
 export const docOf = (e) => `${e.k}~${dayKey(e.t)}`;

@@ -64,8 +64,8 @@ export class Balloons extends Skin {
       big: (p.grade ?? 1) < 0, theme, look, onPop: (n) => this.counted(n),
       pickFriend: (gold) => pickFriend(this.rec.friends, { gold }), onFriend: (e) => this.freed(e),
     });
-    this.stage.querySelector('.bub-theme-btn')?.addEventListener('click', () => this.pickTheme());
-    if (window.__BA_TEST) window.__BA_TEST.bubbles = { spots: () => this.field.spots(), count: () => this.field.count(), sizes: () => this.field.sizes.slice(), popped: () => this.field.total, busy: () => this.busy, leaving: () => this.field.leaving(), hinting: () => this.field.hinting(), friends: () => ({ ...this.rec.friends }), goldens: () => this.goldens, look: () => this.field.looks() };
+    this.stage.querySelector('.bub-theme-btn')?.addEventListener('click', (e) => { if (!this.field.popUnder(e)) this.pickTheme(); }); // (a bubble under it pops: it used to open the picker over the game)
+    if (window.__BA_TEST) window.__BA_TEST.bubbles = { spots: () => this.field.spots(), count: () => this.field.count(), sizes: () => this.field.sizes.slice(), popped: () => this.field.total, busy: () => this.busy, leaving: () => this.field.leaving(), hinting: () => this.field.hinting(), idle: () => this.field.clock - this.field.lastTouch, friends: () => ({ ...this.rec.friends }), goldens: () => this.goldens, look: () => this.field.looks() };
   }
   show(item) {
     this.clear();

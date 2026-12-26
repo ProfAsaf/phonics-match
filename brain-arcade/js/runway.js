@@ -1,0 +1,370 @@
+// Royal Runway: a fairytale fashion school. Each round is one show. The child picks which (three are
+// offered), reads its invitation, and every right answer earns one new thing to wear, picked from four:
+// a tap tries a piece on, and "Wear it!" keeps it. The invitation makes three wishes, and what grants them
+// is reading it and choosing to fit it (runway-looks.js has the rules). At the end the model walks the
+// runway, the child picks the poses, and three judges fill in a report card, with gems that raise the
+// child's rank. Every look goes into the lookbook (📖, runway-book.js), and learning opens new
+// collections (gifts.js). During a level check every answer earns a turn.
+// The wardrobe takes the question card's place, so the model stays in view while it is being dressed.
+// The show itself comes after the round is saved (encore, play.js), so leaving during it loses nothing.
+import { sfx } from './sfx.js';
+import { speak, speakParts } from './speech.js';
+import { burst, centerIn, fitLabels, optionInner, esc, mark } from './ui.js';
+import { Skin, Waits, tapThrough } from './skin.js';
+import { store } from './store.js';
+import { autoSay } from './engine.js';
+import { RUNWAY } from './lines.js';
+import { SLOTS, MODELS, wishState, slotAt, offers, piecesFor, pieceOf, loadRunway, saveShow, themeChoices, themeOf, famFits } from './runway-looks.js';
+import { dollSVG, pieceSVG } from './runway-art.js';
+import { roomHTML, MIRROR, showHTML, showPic } from './runway-room.js';
+import { lookbook, rankHTML, modelsHTML, ownFriend } from './runway-book.js';
+import { loadPet } from './monster-pet.js';
+import { monsterSVG } from './monster-art.js';
+
+const TAGS = ['#ff9fc1', '#ffd05c', '#7fd6cf', '#b79bf5', '#8cc4ff', '#ffb079'];
+const POSE_ROW = [['wave', '👋', 'Wave', 'happy'], ['tada', '🙌', 'Ta-da', 'happy'], ['kiss', '😘', 'Blow a kiss', 'happy'], ['hips', '😎', 'Look cool', 'smile'], ['point', '☝️', 'Point up', 'wow']];
+const FANS = ['🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐵', '🐷', '🐮'];
+const POSES_WANTED = 3;
+const SETTLE = 400; // ms
+const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export class RunwayGame extends Skin {
+  maxWord = 7;
+  constructor(stage, opts) {
+    super(stage, opts);
+    this.turnEveryAnswer = true; // play.js: during a level check every answer earns a piece
+    this.w = new Waits();
+    this.phase = 'start';
+    this.playEl = opts.playEl;
+    this.look = {}; // what the model wears: { slot: piece id }
+    this.turns = 0;
+    this.pose = 'stand';
+    this.mood = 'smile';
+  }
+  get firstTry() { return 'adds to your look'; }
+  // read aloud by the app's own rule for questions, until the child reads well (after that they read it
+  // themselves: that is the point), or as Edit player says
+  say(text) { if (this.player && autoSay({}, this.player)) speakParts([].concat(text)); }
+
+  async start() {
+    this.rw = loadRunway(this.player);
+    this.playEl?.classList.toggle('prek', (this.player?.grade ?? 0) < 0); // (play.js sets it at the first question; the menus come before)
+    this.stage.innerHTML = `<div class="scene rw-scene"><div class="rw-back"></div>
+      <div class="rw-spot"><div class="rw-mirror">${MIRROR}</div><button class="rw-model" aria-label="Your model"></button></div>
+      <div class="rw-bar"></div><div class="layer"></div>
+      <button class="rw-wishes hidden"></button><button class="mbtn rw-book" aria-label="Lookbook">📖</button>
+      <div class="mbanner hidden"></div><div class="fx"></div></div>`;
+    const q = (s) => this.stage.querySelector(s);
+    this.scene = q('.scene');
+    this.layer = q('.layer');
+    this.model = q('.rw-model');
+    this.fx = q('.fx');
+    this.bannerEl = q('.mbanner');
+    this.wishes = q('.rw-wishes');
+    this.setRoom(['party.pink', 'starry.purple', 'gown.blue', 'petal.green']);
+    this.model.addEventListener('click', () => this.twirl());
+    this.wishes.addEventListener('click', () => { if (!this.busyNow('dress')) this.invite(true); });
+    q('.rw-book').addEventListener('click', () => { if (!this.busyNow()) this.book(); });
+    if (window.__BA_TEST) window.__BA_TEST.runway = { phase: () => this.phase, look: () => ({ ...this.look }), turns: () => this.turns, theme: () => this.theme?.id, wishes: () => (this.theme ? wishState(this.theme, this.look) : null) };
+    this.draw();
+    if (!this.rw.model) await this.pickModel();
+    if (!this.w.aborted) await this.pickTheme();
+    if (!this.w.aborted) await this.invite();
+    if (!this.w.aborted) { this.phase = 'play'; this.wishes.classList.remove('hidden'); }
+  }
+  // a tap on the room's own buttons counts only while a question (or, for some, the wardrobe) is up
+  busyNow(also = '') { return this.w.aborted || !!this.cover_ || !(this.phase === 'play' && !this.busy) && this.phase !== also; }
+
+  // ------------------------------------------------------------ drawing
+  friend() { return this.look.friend ? ownFriend(this.player) : ''; }
+  draw(w = this.look) { this.model.innerHTML = dollSVG({ model: this.rw.model || MODELS[0].id, w }, { pose: this.pose, mood: this.mood, friend: w.friend ? ownFriend(this.player) : '' }); }
+  strike(pose, mood) { if (pose === this.pose && mood === this.mood) return; this.pose = pose; this.mood = mood; this.draw(); }
+  setRoom(rail) { this.stage.querySelector('.rw-back').innerHTML = roomHTML(rail); }
+  drawWishes(before = null) {
+    const st = wishState(this.theme, this.look);
+    this.wishes.innerHTML = this.theme.wishes.map((x, i) => `<span class="rw-wish${st[i].ok ? ' ok' : ''}${before && st[i].have > before[i].have ? ' up' : ''}"><i>${x.icon}</i><b>${st[i].ok ? '✓' : `${st[i].have}<small>/${st[i].need}</small>`}</b></span>`).join('');
+    this.wishes.setAttribute('aria-label', `The invitation: ${this.theme.wishes.map((x, i) => `${x.want}, ${st[i].have} of ${st[i].need}`).join('; ')}`);
+    return st;
+  }
+  banner(text, ms = 1800) {
+    const b = this.bannerEl;
+    b.textContent = text;
+    b.classList.remove('hidden');
+    clearTimeout(this.bannerT);
+    this.bannerT = setTimeout(() => b.classList.add('hidden'), ms);
+  }
+  // a panel over the whole game (the question, or the wardrobe, steps aside for it)
+  cover(html, cls = '') {
+    const el = document.createElement('div');
+    el.className = `cover mcover rw-cover ${cls}`;
+    el.innerHTML = html;
+    this.scene.appendChild(el);
+    this.cover_ = el;
+    this.playEl?.classList.add('cover-open', 'rw-covered');
+    return el;
+  }
+  closeCover(el) {
+    el.remove();
+    if (this.cover_ === el) this.cover_ = null;
+    this.playEl?.classList.remove('rw-covered');
+    if (!this.ward) this.playEl?.classList.remove('cover-open');
+  }
+  tapIn(el, sel) { return this.w.until((done) => el.addEventListener('click', (e) => { const b = e.target.closest(sel); if (b && !b.disabled) { sfx.tap(); done(b); } })); }
+
+  // ------------------------------------------------------------ before the first question
+  async pickModel() {
+    this.phase = 'model';
+    const c = this.cover(`<div class="cpanel rw-panel"><h2>Pick your model!</h2>${modelsHTML(null)}</div>`);
+    this.say(RUNWAY.model);
+    const b = await this.tapIn(c, '.rw-mod');
+    this.closeCover(c);
+    if (b) { this.rw.model = b.dataset.m; store.saveSoon(); this.draw(); }
+  }
+  async pickTheme() {
+    this.phase = 'theme';
+    const list = themeChoices(this.player);
+    const c = this.cover(`<div class="cpanel rw-panel rw-shows"><h2>${RUNWAY.theme}</h2><div class="rw-themes">${list.map((t) => `<button class="rw-theme" data-id="${t.id}">${showPic(t.id)}<b>${t.icon} ${esc(t.name)}</b>${t.stars && !this.rw.last[t.id] ? '<em>New!</em>' : ''}</button>`).join('')}</div></div>`);
+    this.say(RUNWAY.theme);
+    const b = await this.tapIn(c, '.rw-theme');
+    this.closeCover(c);
+    this.theme = themeOf(b?.dataset.id);
+    // clothes in the show's colors hang in the room
+    const colors = this.theme.wishes.find((x) => x.c).c;
+    this.setRoom(shuffle(piecesFor('dress', { stars: this.player.stars }).filter((id) => famFits(id.split('.')[1], colors))).filter((id, i, a) => a.findIndex((x) => x.split('.')[0] === id.split('.')[0]) === i).slice(0, 4));
+    this.drawWishes();
+  }
+  async invite(again = false) {
+    const back = this.phase, t = this.theme, st = wishState(t, this.look);
+    this.phase = 'invite';
+    const c = this.cover(`<div class="cpanel rw-panel rw-invite">${showPic(t.id)}<h2>${t.icon} ${esc(t.name)}</h2><p class="rw-brief">${esc(t.brief)}</p>
+      <ul>${t.wishes.map((x, i) => `<li class="${st[i].ok ? 'ok' : ''}"><i>${x.icon}</i><span>${esc(x.want)}</span>${again ? `<b>${st[i].ok ? '✓' : `${st[i].have}/${st[i].need}`}</b>` : ''}</li>`).join('')}</ul>
+      <div class="row"><button class="btn rw-hear" aria-label="Read it to me">🔊</button><button class="btn primary big m-ok">${again ? 'Back' : "Let's go!"}</button></div></div>`);
+    c.querySelector('.rw-hear').addEventListener('click', () => speak(t.brief));
+    this.say(t.brief);
+    await tapThrough(this.w, c, '.m-ok');
+    this.closeCover(c);
+    this.phase = back;
+  }
+
+  // ------------------------------------------------------------ answers: tags on the rail above the model
+  // A tag drops in where the wish counters stood a moment before (they slide down below it): a finger that
+  // was on its way to them is not an answer.
+  bind(el, i) {
+    const from = performance.now();
+    el.addEventListener('click', () => { if (performance.now() - from > SETTLE && !el.disabled && !el.classList.contains('wrong')) this.onPick(i); });
+  }
+  show(item) {
+    super.clear();
+    this.bannerEl.classList.add('hidden');
+    this.strike('stand', 'smile');
+    const n = item.options.length, sz = this.size(n) * 0.95;
+    this.scene.style.setProperty('--tw', sz + 'px');
+    this.scene.classList.add('hung');
+    item.options.forEach((o, i) => {
+      const t = n === 1 ? 0.5 : i / (n - 1), b = document.createElement('button');
+      b.className = 'rw-tag';
+      b.style.left = `calc(${sz / 2 + 8}px + (100% - ${sz + 16}px) * ${t})`;
+      b.style.setProperty('--c', TAGS[(i + this.round) % TAGS.length]);
+      b.style.setProperty('--d', i * 0.07 + 's');
+      b.innerHTML = `<span class="rwt-in">${optionInner(o)}</span>`;
+      this.bind(b, i);
+      this.layer.appendChild(b);
+      this.els.push(b);
+    });
+    this.round++;
+    fitLabels(this.stage);
+  }
+  clear() { super.clear(); this.scene?.classList.remove('hung'); if (this.phase === 'play' && !this.busy) this.strike('stand', 'smile'); }
+  async taken(i) {
+    const el = this.els[i];
+    this.els.forEach((e) => { if (e !== el) e.classList.add('fade'); });
+    await this.w.sleep(420);
+    this.clear();
+  }
+  async markRight(i) { mark(this.els[i], 'right'); this.strike('stand', 'happy'); await this.taken(i); await this.turn(); }
+  async neutral(i) { this.els[i]?.classList.add('picked'); await this.taken(i); await this.turn(); }
+  async reward() { if (this.w.aborted) return; this.clear(); await this.turn(); }
+  // a wrong answer: the model wonders too
+  markWrong(i) {
+    super.markWrong(i);
+    this.strike('stand', 'hmm');
+    clearTimeout(this.hmmT);
+    this.hmmT = setTimeout(() => { if (this.phase === 'play' && this.mood === 'hmm') this.strike('stand', 'smile'); }, 1200);
+  }
+  async gotIt(i) { this.strike('stand', 'happy'); await super.gotIt(i); this.strike('stand', 'smile'); }
+  // while the answer is typed or picked from cards, the model thinks along, and nods at each key
+  thinking(on, how) {
+    if (on) this.strike('think', 'smile');
+    else this.strike('stand', how === 'miss' ? 'hmm' : 'happy');
+  }
+  typing() { this.move('nod'); }
+  move(cls, ms = 700) {
+    this.model.classList.remove(cls);
+    void this.model.offsetWidth;
+    this.model.classList.add(cls);
+    clearTimeout(this.moveT);
+    this.moveT = setTimeout(() => this.model.classList.remove(cls), ms);
+  }
+  twirl() { if (this.busyNow('dress')) return; sfx.soft(); this.move('twirl', 900); }
+
+  // ------------------------------------------------------------ an earned turn: the wardrobe
+  async turn() {
+    if (this.w.aborted) return;
+    this.busy = true;
+    const picks = this.special ? 2 : 1; // a learning moment (play.js) earns one more
+    this.special = false;
+    for (let k = 0; k < picks && !this.w.aborted; k++) {
+      const slot = slotAt(this.theme, this.turns);
+      const id = await this.dress(slot, k > 0);
+      if (id == null) break;
+      await this.wear(slot, id);
+      this.turns++;
+    }
+    this.busy = false;
+    if (!this.w.aborted) this.phase = 'play';
+    this.strike('stand', 'smile');
+  }
+  // The wardrobe, where the question was. A tap tries a piece on; the big button (or the same piece
+  // again) keeps it. The wishes count only what is kept, so trying on doesn't tell which one fits.
+  async dress(slot, bonus = false) {
+    this.phase = 'dress';
+    const kid = this.player || {}, had = this.look[slot] || null;
+    const ids = offers(this.theme, this.look, slot, { stars: kid.stars || 0, monster: !!ownFriend(kid) });
+    const small = (kid.grade ?? 1) < 2; // still learning to read: what a piece counts for shows as little pictures too
+    const icons = (id) => { const p = pieceOf(id); return this.theme.wishes.filter((x) => (x.c ? famFits(p.fam, x.c) : x.t ? p.tags.includes(x.t) : x.s === p.slot)).map((x) => x.icon).join(''); };
+    const el = document.createElement('div');
+    el.className = 'rw-ward';
+    el.innerHTML = `<h2>${bonus ? '✨ ' : ''}${SLOTS[slot]}</h2><div class="rw-picks">${ids.map((id, i) => `<button class="rw-pick" data-id="${id}" style="--d:${i * 0.06}s"><span class="rwp-pic">${pieceSVG(id, { model: this.rw.model, w: this.look, friend: ownFriend(kid) })}</span><b>${esc(pieceOf(id).name)}</b>${small && icons(id) ? `<small>${icons(id)}</small>` : ''}</button>`).join('')}</div>
+      <div class="rw-foot">${had ? '<button class="link rw-had">Keep mine</button>' : ''}<button class="btn primary big rw-keep" disabled>Wear it!</button></div>`;
+    this.playEl.appendChild(el);
+    this.ward = el;
+    this.playEl.classList.add('cover-open', 'rw-dressing');
+    if (bonus) this.banner(RUNWAY.bonus);
+    else if (!this.turns && !this.rw.shows) this.banner(RUNWAY.first, 2600);
+    this.say(bonus ? [RUNWAY.bonus, SLOTS[slot]] : !this.turns && !this.rw.shows ? [SLOTS[slot], RUNWAY.first] : SLOTS[slot]);
+    sfx.whoosh();
+    let on = null;
+    const keep = el.querySelector('.rw-keep');
+    const got = await this.w.until((done) => el.addEventListener('click', (e) => {
+      const b = e.target.closest('.rw-pick, .rw-keep, .rw-had');
+      if (!b || b.disabled) return;
+      if (b.matches('.rw-had')) { sfx.tap(); done(had); return; }
+      if (b.matches('.rw-keep') || b.dataset.id === on) { done(on); return; }
+      on = b.dataset.id;
+      el.querySelectorAll('.rw-pick').forEach((x) => x.classList.toggle('on', x === b));
+      keep.disabled = false;
+      sfx.pop();
+      this.mood = 'happy';
+      this.draw({ ...this.look, [slot]: on });
+      this.move('tryon', 420);
+    }));
+    el.remove();
+    this.ward = null;
+    this.playEl.classList.remove('rw-dressing');
+    if (!this.cover_) this.playEl.classList.remove('cover-open');
+    return got;
+  }
+  async wear(slot, id) {
+    const before = wishState(this.theme, this.look);
+    this.look[slot] = id;
+    this.pose = 'tada'; this.mood = 'happy';
+    this.draw();
+    this.move('worn', 700);
+    const c = centerIn(this.model, this.fx), st = this.drawWishes(before);
+    burst(this.fx, c.x, c.y, { n: 10, chars: ['✨', '💖', '⭐'], spread: 110 });
+    const k = st.findIndex((s, i) => s.ok && !before[i].ok);
+    if (k >= 0) { sfx.win(); this.banner(`${this.theme.wishes[k].icon} ${RUNWAY.granted}`, 1500); this.say(RUNWAY.granted); await this.w.sleep(1300); }
+    else { sfx.star(); await this.w.sleep(750); }
+  }
+
+  // ------------------------------------------------------------ the lookbook
+  async book() {
+    this.phase = 'book';
+    sfx.tap();
+    const c = this.cover('<div class="cpanel rw-panel"><div class="rw-pages"></div><button class="btn primary big m-ok">Back</button></div>');
+    lookbook(c.querySelector('.rw-pages'), this.player, { onModel: () => this.draw() });
+    await this.tapIn(c, '.m-ok');
+    this.closeCover(c);
+    this.phase = 'play';
+  }
+
+  // ------------------------------------------------------------ the end of the round
+  abort() { this.w.abort(); }
+  // the look is saved with the round; the show follows (encore), once everything is safe
+  async finish() {
+    this.clear();
+    if (this.w.aborted || !this.theme) return;
+    this.busy = true;
+    this.phase = 'show';
+    this.result = saveShow(this.player, this.theme, this.look);
+    store.saveSoon();
+  }
+  async encore() {
+    if (this.w.aborted || !this.result) return;
+    this.playEl?.classList.add('cover-open', 'rw-covered');
+    const fans = shuffle([...shuffle(loadPet(this.player).family || []).slice(0, 4).map((m) => monsterSVG(m)), ...shuffle(FANS)].slice(0, 8));
+    const seat = (f, i) => `<i style="--i:${i}">${f}</i>`;
+    const el = document.createElement('div');
+    el.className = 'rw-stage';
+    el.innerHTML = `${showHTML(this.theme.id)}<div class="rws-model"><div class="rws-in"></div></div>
+      <div class="rws-crowd l">${fans.slice(0, 4).map(seat).join('')}</div><div class="rws-crowd r">${fans.slice(4).map(seat).join('')}</div>
+      <div class="rws-title">${this.theme.icon} ${esc(this.theme.name)}</div>
+      <div class="rws-poses hidden"><p>Strike a pose! <span></span></p><div>${POSE_ROW.map(([p, e, name]) => `<button class="rws-pose" data-p="${p}" aria-label="${name}">${e}</button>`).join('')}</div></div><div class="fx"></div>`;
+    this.scene.appendChild(el);
+    const inn = el.querySelector('.rws-in'), fx = el.querySelector('.fx'), row = el.querySelector('.rws-poses');
+    const doll = (pose, mood) => { inn.innerHTML = dollSVG({ model: this.rw.model, w: this.look }, { pose, mood, friend: this.friend() }); };
+    doll('stand', 'smile');
+    sfx.whoosh();
+    this.say(RUNWAY.show);
+    // the walk to the front (a tap: there already)
+    if (!still()) { el.classList.add('walking'); await this.w.until((done) => { setTimeout(() => done(true), 2700); el.addEventListener('click', () => done(true), { once: true }); }); el.classList.remove('walking'); }
+    // three poses: the child's pick, or the model's own after a moment
+    row.classList.remove('hidden');
+    const auto = shuffle(POSE_ROW);
+    for (let k = 0; k < POSES_WANTED && !this.w.aborted; k++) {
+      row.querySelector('span').textContent = '📸'.repeat(POSES_WANTED - k);
+      const b = await this.w.until((done) => {
+        const t = setTimeout(() => done('auto'), 3200);
+        row.addEventListener('click', (e) => { const x = e.target.closest('.rws-pose'); if (x) { clearTimeout(t); done(x); } });
+      });
+      if (!b) break;
+      const [pose, , , mood] = b === 'auto' ? auto[k] : POSE_ROW.find((x) => x[0] === b.dataset.p);
+      doll(pose, mood);
+      sfx.snap();
+      el.classList.remove('snap');
+      void el.offsetWidth;
+      el.classList.add('snap');
+      const c = centerIn(inn, fx);
+      burst(fx, c.x, c.y - 20, { n: 8, chars: ['✨', '💖', '🌟'], spread: 130 });
+      await this.w.sleep(750);
+    }
+    row.classList.add('hidden');
+    if (!this.w.aborted) await this.report(el, doll);
+  }
+  async report(stage, doll) {
+    this.phase = 'report';
+    const r = this.result, gem = (ok) => `<b class="${ok ? '' : 'no'}">💎</b>`;
+    const card = document.createElement('div');
+    card.className = 'rws-card';
+    card.innerHTML = `<h2>Report card</h2><ul>
+      <li style="--i:0"><i>🎀</i><p>What a show!</p><b>💎💎</b></li>${r.rows.map((x, i) => `<li style="--i:${i + 1}"><i>${x.judge}</i><p>${esc(x.say)}</p>${gem(x.ok)}</li>`).join('')}</ul>
+      ${r.rankUp ? `<p class="rws-up">🎉 ${esc(RUNWAY.rank(r.rank.name))}</p>` : ''}${rankHTML(this.rw.gems)}<button class="btn primary big m-ok">${r.gems === 5 ? 'Hooray!' : 'Nice!'}</button>`;
+    stage.appendChild(card);
+    stage.style.setProperty('--card', card.offsetHeight + 'px');
+    stage.classList.add('reported');
+    doll('wave', 'happy');
+    sfx.win();
+    this.say([...r.rows.map((x) => x.say), ...(r.rankUp ? [RUNWAY.rank(r.rank.name)] : [])]);
+    (async () => { for (const x of r.rows) { if (!await this.w.sleep(520)) return; if (x.ok) sfx.star(); else sfx.soft(); } if (r.rankUp && await this.w.sleep(500)) { sfx.win(); const f = stage.querySelector('.fx'), c = centerIn(card, f); burst(f, c.x, c.y - 60, { n: 22, spread: 170 }); } })();
+    await tapThrough(this.w, stage, '.m-ok');
+  }
+  destroy() {
+    this.w.abort();
+    for (const t of [this.bannerT, this.hmmT, this.moveT]) clearTimeout(t);
+    this.ward?.remove();
+    this.playEl?.classList.remove('rw-dressing', 'rw-covered', 'cover-open');
+    if (window.__BA_TEST?.runway) delete window.__BA_TEST.runway;
+    super.destroy();
+  }
+}

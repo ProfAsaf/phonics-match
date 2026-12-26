@@ -5,6 +5,8 @@ import { CONTENT_FILES } from './content-files.js';
 import { setContent, setSoundCheck } from './gen/reading.js';
 import * as E from './engine.js';
 import { GAMES } from './games.js';
+import { homeGames } from './home-games.js';
+import { runwayTile } from './runway-book.js';
 import { monsterSVG, eggSVG } from './monster-art.js';
 import { isEgg, newEgg, loadPet, isGrown, moveOut, castleGrow, NAMES, traitOf } from './monster-pet.js';
 import { runRound } from './play.js';
@@ -63,6 +65,7 @@ const GAME_ART = {
     return `<span class="gt-pets">${fig(c, true)}${fig(a)}<span class="gt-pet">${isEgg(m) ? eggSVG(m) : monsterSVG(m, { big: true })}</span>${fig(b)}${fig(d, true)}</span>${p.pet?.family?.some((f) => f.newEx) ? '<i class="gt-new" aria-label="Something new in the Monster Castle">✨🏰</i>' : ''}`;
   },
   rocket: (p) => gameArt('rocket', p),
+  runway: (p) => runwayTile(p),
 };
 
 async function loadContent() {
@@ -190,7 +193,7 @@ export function showHome(player) {
       <div class="me"><span class="av">${player.avatar}</span><b>${esc(player.name)}</b></div>
     </header>
     ${statsBar(player)}
-    <div class="games">${Object.entries(GAMES).map(([id, g]) => `<button class="game-tile gt-${id}" data-g="${id}">${GAME_ART[id](player)}<b>${g.name}</b></button>`).join('')}</div>
+    <div class="games">${homeGames(player).map((id) => `<button class="game-tile gt-${id}" data-g="${id}">${GAME_ART[id](player)}<b>${GAMES[id].name}</b></button>`).join('')}</div>
     <div class="extra-tiles">${readAloudShown(player) ? `<button class="ra-tile"><span>${extraTileArt('read')}</span><b>Read to me</b><small>Read a story to a grown-up</small></button>` : ''}${speedShown(player) ? `<button class="sp-tile"><span>${extraTileArt('speed')}</span><b>Speed round</b><small>How many in one minute?</small></button>` : ''}<button class="bk-tile"><span>📚</span><b>We read a book</b><small>A real book, with a grown-up</small></button></div>
   </div>`;
   $('.back', root).addEventListener('click', showPicker);

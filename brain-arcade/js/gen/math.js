@@ -400,7 +400,7 @@ const oa = [
     gen(b, rng) {
       const t = lerpT(b, 1.8, 3.0);
       const g = int(rng, 2, t < 0.5 ? 4 : 5), k = int(rng, 2, 5), o = pick(rng, OBJS);
-      const vis = { html: `<div class="groups">${Array.from({ length: g }, () => `<span class="grp">${S.emojiGroupHTML(o.e, k)}</span>`).join('')}</div>` };
+      const vis = { html: S.groupsHTML(o.e, g, k) };
       if (t < 0.45) {
         return {
           prompt: `${g} groups of ${k}. How many in all?`, say: `There are ${g} groups with ${k} ${o.many} in each group. How many ${o.many} in all?`, autoSayLevel: 9,
@@ -454,7 +454,7 @@ const oa = [
       const d = f ? f.d : t < 0.3 ? int(rng, 2, 5) : t < 0.7 ? int(rng, 2, 9) : int(rng, 6, 12);
       const q = f ? f.q : t < 0.3 ? int(rng, 2, 5) : int(rng, 2, 10), n = d * q;
       const o = pick(rng, OBJS);
-      const vis = t < 0.3 ? { html: `<div class="groups">${Array.from({ length: d }, () => `<span class="grp">${S.emojiGroupHTML(o.e, q)}</span>`).join('')}</div>` } : null;
+      const vis = t < 0.3 && n <= 30 ? { html: S.groupsHTML(o.e, d, q) } : null; // (up to 30 things, as for times facts)
       return {
         prompt: `${n} ÷ ${d} = ?`, say: `What is ${n} divided by ${d}?`, autoSayLevel: 3.6, visual: vis,
         options: numItem(rng, q, [q + 1, q - 1, d, n - d, q + 2], 4, { min: 1 }),

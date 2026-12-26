@@ -270,6 +270,9 @@ export class BubbleField {
     }
   }
 
+  // a tap on a button over the field pops what has drifted there; true if anything did
+  popUnder(e) { const n = this.total, p = this.pt(e); this.sweep(p, p); return this.total > n; }
+
   pop(u) {
     const i = this.list.indexOf(u);
     if (i < 0) return;

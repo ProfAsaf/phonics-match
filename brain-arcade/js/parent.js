@@ -521,6 +521,11 @@ function editPlayer(player) {
         <option value="free" ${p.settings.chessMode === 'free' ? 'selected' : ''}>Free play: move any piece anywhere, nothing to lose</option>
         <option value="real" ${p.settings.chessMode === 'real' ? 'selected' : ''}>Real chess: beat each animal to unlock the next</option>
         <option value="open" ${p.settings.chessMode === 'open' ? 'selected' : ''}>Real chess, every animal open (for strong players)</option></select></label>
+      <label>👗 Royal Runway, the dress-up game <select name="dressUp">
+        <option value="auto" ${!['on', 'both', 'off'].includes(p.settings.dressUp) ? 'selected' : ''}>Automatic (from 3rd grade, in Balloon Pop's place)</option>
+        <option value="on" ${p.settings.dressUp === 'on' ? 'selected' : ''}>On at any grade, in Balloon Pop's place</option>
+        <option value="both" ${p.settings.dressUp === 'both' ? 'selected' : ''}>On, and keep Balloon Pop too</option>
+        <option value="off" ${p.settings.dressUp === 'off' ? 'selected' : ''}>Off: Balloon Pop instead</option></select></label>
       <label class="chk"><input type="checkbox" name="team" ${p.settings.team === false ? '' : 'checked'}> On the family team: team days, the weekly team quest and cheers (untick for a test player). A Pre-K child is a helper: they get the team prizes, but team days and quests don't wait for them.</label>
       <details ${isNew ? 'open' : ''}><summary>School scores (optional, makes the first level check faster and more accurate)</summary>
         <p class="muted small">From the IXL LevelUp Diagnostic and mCLASS DIBELS reports. Leave blank what you don't have.</p>
@@ -575,7 +580,7 @@ function editPlayer(player) {
       name, grade: +fd.get('grade'), avatar: $('.av-pick.on', f)?.dataset.a || p.avatar, color: $('.col-pick.on', f)?.dataset.c || p.color,
       school: { ...(anyIxl ? { ixl: ixlNew } : {}), ...(anyDib ? { dibels: dibNew } : {}) },
     };
-    const settings = { ...p.settings, subjectMode: fd.get('subjectMode'), readAloud: fd.get('readAloud'), code: fd.get('code') || 'auto', readToMe: fd.get('readToMe') || 'auto', readToMeAsk: fd.get('readToMeAsk') || 'on', sessionRounds: fd.get('sessionRounds') || 'auto', typeAnswers: fd.get('typeAnswers') || 'auto', teach: fd.get('teach') || 'on', speed: fd.get('speed') || 'auto', showScores: fd.get('showScores') || 'auto', chessMode: fd.get('chessMode') || 'auto', team: !!fd.get('team') };
+    const settings = { ...p.settings, subjectMode: fd.get('subjectMode'), readAloud: fd.get('readAloud'), code: fd.get('code') || 'auto', readToMe: fd.get('readToMe') || 'auto', readToMeAsk: fd.get('readToMeAsk') || 'on', sessionRounds: fd.get('sessionRounds') || 'auto', typeAnswers: fd.get('typeAnswers') || 'auto', teach: fd.get('teach') || 'on', speed: fd.get('speed') || 'auto', showScores: fd.get('showScores') || 'auto', chessMode: fd.get('chessMode') || 'auto', dressUp: fd.get('dressUp') || 'auto', team: !!fd.get('team') };
     if (!isNew) { settings.focus = {}; for (const id of Object.keys(STRANDS)) if (fd.get('focus_' + id)) settings.focus[id] = true; }
     let target;
     if (isNew) target = store.addPlayer({ ...fields, settings });

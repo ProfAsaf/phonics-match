@@ -1,0 +1,57 @@
+// The lookbook: the looks a child walked (the last ones kept, runway-looks.js LOOKS_KEPT), their gems
+// and rank, and the choice of model. Royal Runway opens it with 📖, and My World from the model
+// standing in the meadow. It fills an element and handles the taps inside it.
+import { esc } from './ui.js';
+import { sfx } from './sfx.js';
+import { store } from './store.js';
+import { MODELS, themeOf, rankOf, loadRunway } from './runway-looks.js';
+import { dollSVG } from './runway-art.js';
+import { showPic } from './runway-room.js';
+import { loadPet, isEgg } from './monster-pet.js';
+import { monsterSVG } from './monster-art.js';
+
+const PER = 6;
+// the child's model in the last look they walked ('' before they have picked one): on the home tile
+// and in My World
+export function myModel(player, opts = {}) {
+  const r = player?.runway, w = r?.looks?.at?.(-1)?.w;
+  return r?.model ? dollSVG({ model: r.model, w: w || { dress: 'party.pink' } }, { mood: 'happy', friend: w?.friend ? ownFriend(player) : '', ...opts }) : '';
+}
+const SAMPLE = { model: 'wren', w: { dress: 'gown.blue', crown: 'tiara.yellow', hand: 'wand.yellow' } };
+export const runwayTile = (player) => `<span class="gt-art gt-run">${myModel(player, { pose: 'wave' }) || dollSVG(SAMPLE, { pose: 'wave', mood: 'happy' })}</span>`;
+// the monster the child is raising, when it is one of the friends on the runway ('' while it is an egg)
+export const ownFriend = (player) => { if (!player?.pet) return ''; const m = loadPet(player).cur; return isEgg(m) ? '' : monsterSVG(m, { big: true }); };
+// the rank, and how far to the next one
+export function rankHTML(gems) {
+  const r = rankOf(gems), f = r.next ? (gems - r.from) / (r.next.from - r.from) : 1;
+  return `<div class="rw-rank"><b>💎 ${gems}</b><div><em>${r.name}</em><i><s style="width:${Math.round(Math.max(0.04, f) * 100)}%"></s></i>${r.next ? `<small>${r.next.from - gems} more to ${r.next.name}</small>` : ''}</div></div>`;
+}
+export const modelsHTML = (now) => `<div class="rw-models">${MODELS.map((m) => `<button class="rw-mod${m.id === now ? ' on' : ''}" data-m="${m.id}">${dollSVG({ model: m.id, w: { dress: 'party.pink' } }, { box: '28 24 184 178' })}<b>${m.name}</b></button>`).join('')}</div>`;
+
+export function lookbook(el, player, { onModel = null } = {}) {
+  const r = loadRunway(player), friend = ownFriend(player);
+  let page = 0;
+  const all = () => [...r.looks].reverse();
+  const grid = () => {
+    const looks = all(), pages = Math.max(1, Math.ceil(looks.length / PER));
+    page = Math.min(page, pages - 1);
+    el.innerHTML = `<h2>📖 My lookbook</h2>${rankHTML(r.gems)}
+      ${looks.length ? `<div class="rw-looks">${looks.slice(page * PER, (page + 1) * PER).map((l, i) => { const t = themeOf(l.th); return `<button class="rw-look" data-k="${page * PER + i}" aria-label="${esc(t.name)}">${dollSVG({ model: l.m, w: l.w }, { friend })}<span>${t.icon} 💎 ${l.g || 0}</span></button>`; }).join('')}</div>` : '<p>Every look you walk lands here!</p>'}
+      <div class="rw-turn">${pages > 1 ? `<button class="rw-pg" data-d="-1" aria-label="Newer"${page ? '' : ' disabled'}>‹</button><span>${page + 1} / ${pages}</span><button class="rw-pg" data-d="1" aria-label="Older"${page < pages - 1 ? '' : ' disabled'}>›</button>` : ''}<button class="link rw-change">Change model</button></div>`;
+  };
+  const one = (l) => {
+    const t = themeOf(l.th);
+    el.innerHTML = `<h2>${t.icon} ${esc(t.name)}</h2><div class="rw-big">${showPic(l.th)}${dollSVG({ model: l.m, w: l.w }, { pose: 'tada', mood: 'happy', friend })}</div><p>${'💎'.repeat(l.g || 0)}</p><button class="link rw-grid">‹ All my looks</button>`;
+  };
+  const models = () => { el.innerHTML = `<h2>Pick your model</h2>${modelsHTML(r.model)}<button class="link rw-grid">‹ My lookbook</button>`; };
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('.rw-look, .rw-pg, .rw-change, .rw-grid, .rw-mod');
+    if (!b || b.disabled) return;
+    sfx.tap();
+    if (b.matches('.rw-look')) one(all()[+b.dataset.k]);
+    else if (b.matches('.rw-pg')) { page += +b.dataset.d; grid(); }
+    else if (b.matches('.rw-change')) models();
+    else { if (b.matches('.rw-mod')) { r.model = b.dataset.m; store.saveSoon(); onModel?.(); } grid(); }
+  });
+  grid();
+}

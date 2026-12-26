@@ -1,0 +1,229 @@
+/* Royal Runway (js/runway.js): the dressing room, the answers on their rail, the wardrobe that takes the
+   question card's place, the show and its report card, the lookbook. The scene is a size container, so
+   everything in it is measured by the scene itself (cqh, cqw): a phone's short strip above the answer
+   keys and a whole iPad get the same picture at their own size. */
+.play.g-runway { background: #f6e2f5; }
+.play.g-runway.docked .stage { background: #dfae85; } /* the strip behind docked answers: the room's floor */
+
+/* ------------------------------------------------------------ the dressing room */
+.rw-scene { container-type: size; background: #f3dcf2; --h: min(calc((100cqh - var(--tags, 0px)) * .885), 122cqw, 660px); }
+.rw-scene.hung { --tags: calc(var(--tw, 110px) * 1.08 + 24px); }
+.rw-back, .rw-room { position: absolute; inset: 0; overflow: hidden; }
+.rw-room svg { display: block; width: 100%; height: 100%; }
+.rw-wall { position: absolute; inset: 0; background: radial-gradient(ellipse 60cqw 50cqh at 50% 40%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0)), repeating-linear-gradient(90deg, #f7e3f7 0 36px, #f1d6f2 36px 72px); }
+.rw-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 21cqh; border-top: max(7px, 1.6cqh) solid #fffafd; box-shadow: 0 -3px 0 #d9b3d6; background: repeating-linear-gradient(90deg, rgba(120, 66, 30, .16) 0 2px, rgba(120, 66, 30, 0) 2px 68px), linear-gradient(#ebbf96, #d6a176); }
+.rw-win { position: absolute; left: 2cqw; top: 4cqh; height: min(52cqh, 46cqw); aspect-ratio: 240 / 300; }
+.rw-boxes { position: absolute; left: 1.4cqw; bottom: 5cqh; height: min(33cqh, 30cqw); aspect-ratio: 200 / 220; }
+.rw-rail { position: absolute; right: 1cqw; bottom: 6cqh; height: min(60cqh, 48cqw); aspect-ratio: 230 / 280; }
+/* the model on the round step, in front of the mirror: both are drawn to one scale */
+.rw-spot { position: absolute; left: 50%; bottom: 4.2cqh; height: var(--h); aspect-ratio: 264 / 354; transform: translateX(-50%); transition: height .3s ease, left .3s ease; }
+.rw-mirror { position: absolute; left: -10.6%; top: -8.76%; width: 121.2%; }
+.rw-mirror svg { display: block; width: 100%; height: auto; }
+.rw-model { position: absolute; inset: 0; border: 0; background: none; padding: 0; }
+.rw-doll { display: block; width: 100%; height: 100%; overflow: visible; }
+.rw-model > .rw-doll { transform-origin: 50% 97%; }
+.rw-model.nod > .rw-doll { animation: rwNod .3s ease-out; }
+.rw-model.tryon > .rw-doll { animation: rwPop .4s cubic-bezier(.3, 1.6, .5, 1); }
+.rw-model.worn > .rw-doll { animation: rwHop .65s ease-out; }
+.rw-model.twirl > .rw-doll { animation: rwTwirl .85s ease-in-out; }
+@keyframes rwNod { 45% { transform: translateY(1.2%) scaleY(.985); } }
+@keyframes rwPop { from { transform: scale(.96, .95); } }
+@keyframes rwHop { 30% { transform: translateY(-5%) scale(.99, 1.02); } 62% { transform: translateY(0) scale(1.02, .975); } }
+@keyframes rwTwirl { 25% { transform: scaleX(.06); } 50% { transform: scaleX(-1); } 75% { transform: scaleX(.06); } }
+
+/* the wishes, down the left side: one button, the invitation again */
+.rw-wishes { position: absolute; left: 8px; top: calc(var(--tags, 0px) + 8px); z-index: 4; display: grid; gap: 10px; padding: 0; border: 0; background: none; transition: top .3s ease; }
+.rw-wish { display: flex; align-items: center; gap: 5px; min-width: 66px; min-height: 40px; padding: 3px 10px 3px 7px; border-radius: 16px; background: #fffaf2; box-shadow: 0 3px 0 rgba(0, 0, 0, .16); }
+.rw-wish i { font-style: normal; font-size: 23px; line-height: 1; }
+.rw-wish b { font-size: 21px; line-height: 1; }
+.rw-wish small { font-size: 15px; color: var(--muted); font-weight: 700; }
+.rw-wish.ok { background: #ebfbee; box-shadow: 0 0 0 3px #69db7c, 0 3px 0 3px rgba(0, 0, 0, .1); }
+.rw-wish.ok b { color: #2b8a3e; }
+.rw-wish.up { animation: rwUp .6s ease-out; }
+@keyframes rwUp { 35% { transform: scale(1.28); background: #fff3bf; } }
+/* what is happening, said over the mirror: beside the wishes on a phone, never on top of them */
+.rw-scene .mbanner { top: calc(var(--tags, 0px) + 10px); left: calc(50% + 46px); max-width: calc(100% - 114px); padding: 8px 14px; color: #8a3f7c; line-height: 1.2; }
+@container (min-width: 560px) { .rw-scene .mbanner { left: 50%; max-width: calc(100% - 250px); } }
+.mbtn.rw-book { right: 12px; }
+@container (min-width: 700px) and (min-height: 560px) {
+  .rw-wishes { left: 16px; gap: 13px; }
+  .rw-wish { min-width: 86px; min-height: 52px; } .rw-wish i { font-size: 30px; } .rw-wish b { font-size: 26px; } .rw-wish small { font-size: 18px; }
+}
+/* On a phone a tall question and the number pad leave a strip of the room (28 px to 230): the wishes get smaller, then stand
+   side by side with the mirror next to them; in the last few px they and the book wait for the answer (v43: two of the three
+   were behind the pad) */
+@container (max-height: 154px) {
+  .rw-wishes { top: calc(var(--tags, 0px) + 6px); gap: 6px; }
+  .rw-wish { min-width: 0; min-height: 32px; padding: 1px 8px 1px 6px; border-radius: 12px; }
+  .rw-wish i { font-size: 20px; } .rw-wish b { font-size: 19px; } .rw-wish small { font-size: 14px; }
+  .mbtn.rw-book { bottom: 6px; }
+}
+@container (max-height: 120px) { .rw-wishes { grid-auto-flow: column; } .rw-spot { left: calc(50% + 82px); } }
+@container (max-height: 63px) { .rw-wishes, .mbtn.rw-book { visibility: hidden; } }
+
+/* ------------------------------------------------------------ the answers: tags hanging from a rail */
+.rw-bar { position: absolute; left: -10px; right: -10px; top: 9px; height: 11px; border: 3px solid var(--ink); background: linear-gradient(#ffe68a, #f3b92b); opacity: 0; transition: opacity .2s; z-index: 2; }
+.hung .rw-bar { opacity: 1; }
+.rw-tag { position: absolute; top: 27px; width: var(--tw, 110px); transform: translateX(-50%); padding: 0; border: 0; background: none; z-index: 3; font-size: calc(var(--tw, 110px) * .2); transform-origin: 50% -10px; animation: rwHang .5s var(--d) cubic-bezier(.3, 1.4, .5, 1) both; }
+.rw-tag::before { content: ''; position: absolute; left: calc(50% - 9px); top: -17px; width: 18px; height: 30px; border: 3px solid var(--ink); border-radius: 10px 10px 0 0; border-bottom: 0; }
+.rwt-in { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1 / .94; padding: 6% 4% 2%; border: max(4px, calc(var(--tw, 110px) * .055)) solid var(--c); border-radius: calc(var(--tw, 110px) * .17); background: #fff; box-shadow: 0 5px 0 rgba(0, 0, 0, .14); }
+.rwt-in .o-emoji { font-size: calc(var(--tw, 110px) * .42); } .rwt-in .o-cluster { font-size: calc(var(--tw, 110px) * .135); }
+.rw-tag > .mk { top: -8px; right: -8px; }
+.rw-tag.wrong { animation: rwShake .45s; }
+.rw-tag.wrong > .rwt-in { border-color: #ff8787; }
+.rw-tag.wrong > .rwt-in > * { opacity: .4; filter: grayscale(.8); }
+.rw-tag:is(.right, .got, .reveal) > .rwt-in { border-color: #69db7c; box-shadow: 0 0 0 5px #fff, 0 0 24px 9px #8ce99a; }
+.rw-tag.picked > .rwt-in { border-color: #9775fa; }
+.rw-tag.fade { opacity: 0; transition: opacity .25s; }
+@keyframes rwHang { from { transform: translateX(-50%) translateY(-70%) rotate(-9deg); opacity: 0; } }
+@keyframes rwShake { 20%, 60% { transform: translateX(-50%) rotate(-7deg); } 40%, 80% { transform: translateX(-50%) rotate(7deg); } }
+
+/* ------------------------------------------------------------ the wardrobe, where the question was */
+.rw-ward { grid-area: q; z-index: 4; margin: 0 12px 10px; padding: 9px 12px 12px; background: #fffaf2; border-radius: 22px; box-shadow: 0 6px 0 rgba(0, 0, 0, .08); text-align: center; animation: rwOpen .3s ease-out; min-height: 0; overflow: auto; }
+.rw-ward h2 { margin: 0 0 8px; font-size: clamp(20px, 1.3vw + 14px, 28px); line-height: 1.15; color: #8a3f7c; }
+.rw-picks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.rw-pick { position: relative; display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 0; padding: 6px 6px 9px; border: 3px solid #f0d9ee; border-radius: 18px; background: #fff; box-shadow: 0 4px 0 #f0d9ee; animation: rwCard .35s var(--d) both; }
+.rw-pick:active { transform: translateY(2px); }
+.rw-pick.on { border-color: #e64980; box-shadow: 0 0 0 3px #ffc9de, 0 4px 0 3px #f3b1cb; background: #fff5f9; }
+.rwp-pic { display: block; width: 100%; height: clamp(84px, 15dvh, 150px); }
+.rwp-pic svg { display: block; width: 100%; height: 100%; overflow: hidden; }
+.rwp-pic .rw-crop { border-radius: 14px; background: linear-gradient(#ece3fd, #fdeaf4); } /* a close-up of the model: framed, like a photo */
+.rw-pick b { font-size: clamp(16px, .9vw + 11px, 20px); line-height: 1.15; }
+.rw-pick small { position: absolute; top: 4px; right: 6px; font-size: 18px; }
+.rw-foot { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 11px; }
+.rw-foot .btn.big { padding: 11px 30px; font-size: 21px; background: #e64980; box-shadow: 0 4px 0 #b02a5f; }
+.rw-foot .btn:disabled { opacity: .35; }
+@keyframes rwOpen { from { transform: translateY(-14px); opacity: 0; } }
+@keyframes rwCard { from { transform: scale(.8); opacity: 0; } }
+.play.rw-covered .rw-ward { display: none; }
+.play.rw-covered .pnote { visibility: hidden; } /* (the last answer's note, not on a panel's buttons) */
+@media (max-width: 520px) { /* a phone: two rows, each picture with its name beside it */
+  .rw-ward { padding: 7px 9px 10px; }
+  .rw-ward h2 { margin-bottom: 6px; }
+  .rw-picks { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .rw-pick { grid-template-columns: 70px minmax(0, 1fr); align-items: center; align-content: center; justify-items: start; gap: 5px; padding: 4px 6px 4px 4px; text-align: left; }
+  .rwp-pic { height: 74px; grid-row: 1 / 3; }
+  .rw-pick b { font-size: 16.5px; }
+  .rw-pick b:last-child { grid-row: 1 / 3; }
+  .rw-pick small { position: static; grid-column: 2; font-size: 17px; line-height: 1.1; }
+  .rw-foot { margin-top: 9px; } .rw-foot .btn.big { padding: 9px 26px; font-size: 19px; }
+}
+/* wide screens: the wardrobe on the left, the model on the right; panels and the show use both halves */
+@media (min-aspect-ratio: 5/4) and (min-width: 700px) {
+  .rw-ward { margin: 0 6px 14px 14px; padding: 14px; display: flex; flex-direction: column; justify-content: center; }
+  .rw-picks { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .rwp-pic { height: clamp(84px, 21dvh, 190px); }
+  .play.g-runway.rw-covered .stage { grid-column: 1 / -1; }
+}
+
+/* ------------------------------------------------------------ panels: the model, the shows, the invitation, the lookbook */
+.rw-cover { background: rgba(90, 40, 100, .42); }
+.rw-panel { background: #fffaf2; width: min(620px, 100%); }
+.rw-panel h2 { color: #8a3f7c; }
+.rw-panel p { margin: 6px 0; font-size: clamp(16px, 1vw + 12px, 20px); }
+.rw-models { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.rw-mod { min-width: 0; padding: 4px 4px 8px; border: 3px solid #f0d9ee; border-radius: 20px; background: linear-gradient(#fdf0fb, #fff); box-shadow: 0 4px 0 #f0d9ee; }
+.rw-mod.on { border-color: #e64980; }
+.rw-mod .rw-doll { height: clamp(96px, 19dvh, 170px); overflow: hidden; }
+.rw-mod b { font-size: clamp(16px, 1vw + 11px, 20px); }
+.rw-pic { position: relative; display: block; width: 100%; aspect-ratio: 2.2; border-radius: 16px; overflow: hidden; }
+.rw-pic svg { display: block; width: 100%; height: 100%; }
+.rw-themes { display: grid; gap: 11px; }
+.rw-theme { position: relative; display: grid; grid-template-rows: auto 1fr; align-items: center; padding: 0; border: 4px solid #fff; border-radius: 22px; overflow: hidden; background: #fff; box-shadow: 0 5px 0 #ecd2ea, 0 0 0 3px #f0d9ee; }
+.rw-theme .rw-pic { border-radius: 0; aspect-ratio: auto; height: clamp(88px, 17dvh, 190px); }
+.rw-theme b { display: block; padding: 7px 10px 9px; font-size: clamp(18px, 1.2vw + 13px, 24px); line-height: 1.15; }
+.rw-theme em { position: absolute; top: 8px; right: 8px; padding: 3px 11px; border-radius: 12px; background: #ffd43b; font-style: normal; font-weight: 700; font-size: 15px; box-shadow: 0 2px 0 rgba(0, 0, 0, .2); }
+.rw-theme:active, .rw-mod:active, .rw-look:active { transform: translateY(2px); }
+.rw-invite { padding: 0 0 16px; overflow: hidden; }
+.rw-invite .rw-pic { border-radius: 0; aspect-ratio: auto; height: clamp(84px, 17dvh, 190px); }
+.rw-invite h2 { margin: 12px 14px 6px; }
+.rw-brief { margin: 0 18px 10px !important; text-align: left; font-family: var(--read); font-size: clamp(18px, 1.1vw + 13.5px, 23px) !important; line-height: 1.42; }
+.rw-invite ul { list-style: none; display: grid; gap: 6px; margin: 0 16px 14px; padding: 0; text-align: left; }
+.rw-invite li { display: flex; align-items: center; gap: 10px; padding: 5px 12px; border-radius: 14px; background: #fbeefa; font-weight: 600; font-size: clamp(16px, .9vw + 12px, 20px); line-height: 1.2; }
+.rw-invite li i { font-style: normal; font-size: 25px; } .rw-invite li span { flex: 1; } .rw-invite li b { color: #8a3f7c; }
+.rw-invite li.ok { background: #e3f9e6; } .rw-invite li.ok b { color: #2b8a3e; }
+.rw-hear { min-width: 58px; font-size: 24px; }
+@media (min-aspect-ratio: 5/4) and (min-width: 700px) { /* wide: the shows side by side, the invitation beside its picture */
+  .rw-shows { width: min(1020px, 100%); }
+  .rw-themes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .rw-theme .rw-pic { height: clamp(150px, 40dvh, 330px); }
+  .rw-invite { width: min(900px, 100%); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); padding: 0; }
+  .rw-invite > .rw-pic { grid-row: 1 / 5; height: 100%; }
+  .rw-invite > h2 { margin-top: 20px; }
+  .rw-invite > .row { margin-bottom: 20px; }
+}
+.rw-rank { display: flex; align-items: center; gap: 12px; margin: 4px auto 12px; max-width: 420px; padding: 7px 14px; border-radius: 18px; background: #f6ebfb; text-align: left; }
+.rw-rank > b { font-size: 22px; white-space: nowrap; } .rw-rank > div { flex: 1; display: grid; gap: 3px; }
+.rw-rank em { font-style: normal; font-weight: 700; font-size: 18px; line-height: 1.1; } .rw-rank small { font-size: 14px; color: #735b80; line-height: 1.1; }
+.rw-rank i { display: block; height: 9px; border-radius: 5px; background: #e2cdec; overflow: hidden; } .rw-rank s { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, #e64980, #9775fa); text-decoration: none; }
+.rw-looks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.rw-look { min-width: 0; padding: 4px 2px 6px; border: 3px solid #f0d9ee; border-radius: 18px; background: linear-gradient(#fdf0fb, #fff); }
+.rw-look .rw-doll { height: clamp(104px, 18dvh, 170px); } .rw-look span { display: block; font-size: 16px; font-weight: 700; white-space: nowrap; }
+.rw-turn { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin: 11px 0; font-weight: 700; }
+.rw-pg { width: 46px; height: 46px; border: 0; border-radius: 50%; background: #f3e3f5; font-size: 28px; line-height: 1; padding-bottom: 4px; } .rw-pg:disabled { opacity: .35; }
+.rw-big { position: relative; margin: 0 auto; height: min(52dvh, 460px); border-radius: 20px; overflow: hidden; }
+.rw-big .rw-pic { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; } .rw-big .rw-doll { position: relative; height: 96%; margin-top: 2%; }
+.rw-pages .link { margin: 4px 0 10px; }
+
+/* ------------------------------------------------------------ the show */
+.rw-stage { position: absolute; inset: 0; z-index: 9; overflow: hidden; background: #2b3a86; animation: fadeIn .35s; }
+.rw-stage svg { display: block; }
+.rws-sky { position: absolute; left: 0; right: 0; top: 0; height: 62.4%; } .rws-sky svg { width: 100%; height: 100%; }
+.rws-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 38%; } .rws-ground svg { width: 100%; height: 100%; }
+.rws-side { position: absolute; bottom: 21cqh; height: min(48cqh, 58cqw); aspect-ratio: 220 / 420; } .rws-side svg { width: 100%; height: 100%; overflow: visible; } /* (a treetop reaches past its frame) */
+.rws-side.l { left: -2.5cqw; } .rws-side.r { right: -2.5cqw; transform: scaleX(-1); }
+.rws-bits i { position: absolute; width: calc(min(9cqw, 7cqh) * var(--k)); animation: rwDrift calc(4s + var(--i) * .3s) ease-in-out calc(var(--i) * -.7s) infinite alternate; } .rws-bits svg { width: 100%; height: auto; overflow: visible; }
+@keyframes rwDrift { from { transform: translateY(-16%) rotate(-8deg); } to { transform: translateY(22%) rotate(9deg); } }
+.rws-title { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); max-width: 94%; padding: 7px 18px; border-radius: 18px; background: #fffaf2; color: #8a3f7c; font-weight: 700; font-size: clamp(18px, 2.6cqw + 9px, 28px); line-height: 1.15; text-align: center; box-shadow: 0 4px 0 rgba(0, 0, 0, .2); width: max-content; }
+.rws-model { position: absolute; left: 50%; bottom: max(13cqh, 132px + var(--safe-b)); height: min(62cqh, 118cqw); aspect-ratio: 264 / 354; transform: translateX(-50%); transform-origin: 50% 97%; transition: height .45s ease, bottom .45s ease, left .45s ease; }
+.rws-in { width: 100%; height: 100%; transform-origin: 50% 97%; }
+.walking .rws-model { animation: rwWalk 2.7s cubic-bezier(.45, .1, .6, 1) both; }
+.walking .rws-in { animation: rwStep .45s ease-in-out infinite alternate; }
+@keyframes rwWalk { from { transform: translate(-50%, -25cqh) scale(.3); } }
+@keyframes rwStep { from { transform: rotate(-2.4deg); } 50% { transform: translateY(-1.6%); } to { transform: rotate(2.4deg); } }
+.snap .rws-in { animation: rwHop .6s ease-out; }
+.snap::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 12% 88%, rgba(255, 255, 255, .85), transparent 24%), radial-gradient(circle at 88% 88%, rgba(255, 255, 255, .85), transparent 24%); animation: rwSnap .6s ease-out both; } /* the crowd's cameras: soft, at the sides, never the whole screen */
+@keyframes rwSnap { to { opacity: 0; } }
+.rws-crowd { position: absolute; bottom: 0; z-index: 2; display: flex; pointer-events: none; } .rws-crowd.l { left: -1cqw; } .rws-crowd.r { right: -1cqw; flex-direction: row-reverse; }
+.rws-crowd i { width: min(17cqw, 13cqh); margin-right: -4cqw; font-style: normal; font-size: min(14cqw, 11cqh); line-height: 1; text-align: center; transform: translateY(calc(18% + var(--i) * 7%)); }
+.rws-crowd.r i { margin-right: 0; margin-left: -4cqw; } .rws-crowd svg { width: 100%; height: auto; }
+.snap .rws-crowd i { animation: rwCheer .5s ease-out calc(var(--i) * 50ms); }
+@keyframes rwCheer { 45% { transform: translateY(-14%); } }
+.rws-poses { position: absolute; left: 0; right: 0; bottom: calc(8px + var(--safe-b)); z-index: 4; text-align: center; animation: up .3s ease-out; }
+.rws-poses p { display: inline-block; margin: 0 0 7px; padding: 4px 16px; border-radius: 14px; background: #fffaf2; color: #8a3f7c; font-weight: 700; font-size: clamp(17px, 1.6cqw + 11px, 24px); }
+.rws-poses > div { display: flex; justify-content: center; gap: min(2.6cqw, 14px); }
+.rws-pose { width: clamp(58px, 15cqw, 78px); height: clamp(58px, 15cqw, 78px); padding: 0; border: 0; border-radius: 50%; background: #fff; font-size: clamp(30px, 8cqw, 42px); line-height: 1; box-shadow: 0 5px 0 rgba(0, 0, 0, .22); }
+.rws-pose:active { transform: translateY(3px); }
+/* the report card, with the model still in view above it (beside it on a wide screen) */
+.rws-card { position: absolute; left: 0; right: 0; bottom: calc(10px + var(--safe-b)); z-index: 5; width: min(560px, calc(100% - 20px)); max-height: calc(100% - 24px); margin: 0 auto; padding: 11px 14px 14px; overflow: auto; border-radius: 26px; background: #fffaf2; text-align: center; box-shadow: 0 14px 44px rgba(0, 0, 0, .35); animation: up .4s ease-out; }
+.rws-card h2 { margin: 0 0 6px; font-size: clamp(21px, 2.4cqw + 11px, 28px); color: #8a3f7c; }
+.rws-card ul { list-style: none; display: grid; gap: 6px; margin: 0 0 9px; padding: 0; text-align: left; }
+.rws-card li { display: flex; align-items: center; gap: 10px; padding: 4px 11px 4px 7px; border-radius: 16px; background: #fbeefa; animation: rwCard .4s calc(.15s + var(--i) * .52s) both; }
+.rws-card li i { font-style: normal; font-size: 30px; line-height: 1.1; }
+.rws-card li p { flex: 1; margin: 0; font-size: clamp(16px, 1.3cqw + 11px, 20px); line-height: 1.22; font-weight: 600; }
+.rws-card li b { font-size: 23px; } .rws-card li b.no { filter: grayscale(1); opacity: .28; }
+.rws-up { margin: 0 0 8px; font-weight: 700; font-size: clamp(19px, 1.6cqw + 12px, 25px); color: #c2255c; animation: rwCard .5s 2.1s cubic-bezier(.3, 1.6, .5, 1) both; }
+.rws-card .rw-rank { margin-bottom: 11px; }
+.reported .rws-model { bottom: calc(var(--card, 0px) + 14px); height: min(calc(100cqh - var(--card, 0px) - 76px), 118cqw); }
+.reported .rws-crowd { opacity: 0; transition: opacity .3s; }
+@media (min-aspect-ratio: 5/4) and (min-width: 700px) {
+  .rws-card { left: auto; right: 4%; top: 50%; bottom: auto; width: min(500px, 47%); transform: translateY(-50%); animation: fadeIn .4s; }
+  .reported .rws-model { left: 27%; bottom: 13cqh; height: min(66cqh, 118cqw); }
+}
+
+/* ------------------------------------------------------------ in My World: the model in the meadow, the lookbook on a sheet */
+.w-model .rw-doll { height: auto; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .14)); transform-origin: 50% 97%; animation: gtBreathe 2.8s ease-in-out infinite alternate; }
+.w-model .w-tag { bottom: -12px; }
+.w-scene .ws-model .sheet, .ws-model .sheet { text-align: center; background: #fffaf2; }
+.ws-model h2 { margin: 0 0 8px; color: #8a3f7c; }
+
+/* ------------------------------------------------------------ the home tile */
+.game-tile.gt-runway { background: radial-gradient(ellipse 46% 88% at 50% 0%, rgba(255, 246, 200, .85), rgba(255, 246, 200, 0) 72%), linear-gradient(#b083e6 0 70%, #2b2d42 70% 71%, #ff9fc1 71% 100%); }
+.game-tile.gt-runway > b { text-shadow: 0 2px 0 rgba(0, 0, 0, .28), 0 0 6px rgba(0, 0, 0, .25); }
+.gt-run { width: clamp(84px, 13.5vw, 138px); }
+.gt-run .rw-doll { height: auto; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .2)); }
+.gt-run .rw-doll { transform-origin: 50% 97%; animation: gtBreathe 2.8s ease-in-out infinite alternate; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rws-bits i, .rw-model > .rw-doll, .walking .rws-model, .walking .rws-in, .snap .rws-in, .snap .rws-crowd i, .snap::after, .gt-run .rw-doll, .w-model .rw-doll, .rw-tag { animation: none !important; }
+}

@@ -269,3 +269,17 @@ export const ROCKET = {
   intro: (stop) => `Let's fly to ${stop}! Every answer fills your rocket with fuel. Then steer: grab the stars, and dodge the rocks!`,
   arrive: (friend, fact) => `Hi! I'm ${friend}! ${fact}`,
 };
+
+// ---- Royal Runway (runway.js). The invitations, the judges' lines and what each rail asks are with
+// the rules, in runway-looks.js.
+export const RUNWAY = {
+  model: 'Welcome to Royal Runway! Pick your model.',
+  theme: 'Which show today?',
+  first: 'Pick what fits the invitation!',
+  bonus: 'You learned something! Pick one more!',
+  granted: 'A wish came true!',
+  show: 'Show time!',
+  rank: (name) => `You are a ${name} now!`,
+  clothes: 'New clothes for Royal Runway!',
+  world: 'Here is every look you made! Tap one to see it big.',
+};
