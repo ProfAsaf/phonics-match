@@ -1,6 +1,7 @@
 // Math question generators. Each skill makes a question at any difficulty b inside [lo, hi]
 // (grade scale, see scale.js). Grade placements follow the Common Core and IXL's grade labels
 // for each skill. A generator returns the right option first; the engine shuffles.
+// d, on some questions: the numbers it was made from, for telling it again about clothes (dressup.js); the engine drops it.
 import { int, pick, shuffle, chance, lerpT, sample } from '../rng.js';
 import * as S from '../svg.js';
 
@@ -214,7 +215,7 @@ const WORD_HINT = {
 function wordAddSub(rng, max, kind) {
   const o = pick(rng, OBJS.filter((x) => x.one !== 'fish'));
   const pp = person(rng);
-  let a, b, ans, text, why;
+  let a, b, ans, text, why, n;
   if (kind === 'join') {
     a = int(rng, 1, max - 1); b = int(rng, 1, max - a); ans = a + b;
     text = `${pp.name} has ${a} ${plural(o, a)}. ${pp.P} gets ${b} more. How many ${o.many} does ${pp.name} have now?`;
@@ -235,14 +236,14 @@ function wordAddSub(rng, max, kind) {
   } else if (kind === 'change') {
     a = int(rng, 1, max - 2); const c = int(rng, a + 1, max); ans = c - a;
     text = `${pp.name} had ${a} ${plural(o, a)}. Then ${pp.p} found some more. Now ${pp.p} has ${c}. How many did ${pp.p} find?`;
-    why = `${a} + ? = ${c}, so ? = ${c} ${MINUS} ${a} = ${ans}`; a = c; b = a;
+    why = `${a} + ? = ${c}, so ? = ${c} ${MINUS} ${a} = ${ans}`; n = [a, c]; a = c; b = a;
   } else { // two-step
     a = int(rng, Math.floor(max / 3), Math.floor(max * 0.6)); b = int(rng, 5, Math.floor(max * 0.4)); const c = int(rng, 2, a + b - 1);
     ans = a + b - c;
     text = `${pp.name} had ${a} ${o.many}. ${pp.P} got ${b} more, then gave away ${c}. How many ${o.many} does ${pp.name} have now?`;
-    why = `${a} + ${b} = ${a + b}, then ${a + b} ${MINUS} ${c} = ${ans}`;
+    why = `${a} + ${b} = ${a + b}, then ${a + b} ${MINUS} ${c} = ${ans}`; n = [a, b, c];
   }
-  return { o, text, ans, why, a, b };
+  return { o, text, ans, why, a, b, d: { kind, n: n || [a, b] } };
 }
 
 // Ways to work out a fact, for the hints: make a ten, count on, think addition, skip count, break apart.
@@ -376,7 +377,7 @@ const oa = [
       return {
         prompt: w.text, say: w.text, autoSayLevel: 9, visual: { html: deco(w.o.e) },
         options: numItem(rng, w.ans, [w.ans + 1, w.ans - 1, w.ans + 10, w.a + w.b, Math.abs(w.a - w.b), w.ans - 10], 4, { min: 0 }),
-        why: w.why, key: `wp${w.text}`, ...hint(WORD_HINT[kind]),
+        why: w.why, key: `wp${w.text}`, d: w.d, ...hint(WORD_HINT[kind]),
       };
     },
   },
@@ -405,7 +406,7 @@ const oa = [
         return {
           prompt: `${g} groups of ${k}. How many in all?`, say: `There are ${g} groups with ${k} ${o.many} in each group. How many ${o.many} in all?`, autoSayLevel: 9,
           visual: vis, options: numItem(rng, g * k, [g + k, g * k + k, g * k - k, g * k + 1], 4, { min: 1 }),
-          why: `${Array(g).fill(k).join(' + ')} = ${g * k}`, key: `eg${g}x${k}`, ...hint(`Count by ${k}s, one group at a time: ${k}, ${2 * k}...`),
+          why: `${Array(g).fill(k).join(' + ')} = ${g * k}`, key: `eg${g}x${k}`, d: { kind: 'groups', g, k }, ...hint(`Count by ${k}s, one group at a time: ${k}, ${2 * k}...`),
         };
       }
       if (t > 0.75) {
@@ -413,7 +414,7 @@ const oa = [
         return {
           prompt: `How many in ${r} rows of ${c}?`, say: `This array has ${r} rows with ${c} in each row. How many in all?`, autoSayLevel: 9,
           visual: { svg: S.arraySVG(r, c) }, options: numItem(rng, r * c, [r + c, r * c + c, r * c - r, r * c + 1], 4, { min: 1 }),
-          why: `${Array(r).fill(c).join(' + ')} = ${r * c}`, key: `ar${r}x${c}`, ...hint(`Count by ${c}s, one row at a time: ${c}, ${2 * c}...`),
+          why: `${Array(r).fill(c).join(' + ')} = ${r * c}`, key: `ar${r}x${c}`, d: { kind: 'rows', g: r, k: c }, ...hint(`Count by ${c}s, one row at a time: ${c}, ${2 * c}...`),
         };
       }
       const right = Array(g).fill(k).join(' + ');
@@ -421,7 +422,7 @@ const oa = [
       return {
         prompt: 'Which addition sentence matches the groups?', say: `${g} groups of ${k}. Which addition sentence matches?`, autoSayLevel: 9,
         visual: vis, options: [{ label: right }, ...[...new Set(wrong)].filter((w) => w !== right).slice(0, 3).map((l) => ({ label: l }))],
-        why: `There are ${g} groups of ${k}, so add ${k} ${g} times: ${right} = ${g * k}.`, key: `es${g}x${k}`, ...hint(`Count the groups: ${g}. Each group has ${k}. Find the sentence that adds ${k}, ${g} times.`),
+        why: `There are ${g} groups of ${k}, so add ${k} ${g} times: ${right} = ${g * k}.`, key: `es${g}x${k}`, d: { kind: 'sums', g, k }, ...hint(`Count the groups: ${g}. Each group has ${k}. Find the sentence that adds ${k}, ${g} times.`),
       };
     },
   },
@@ -442,7 +443,7 @@ const oa = [
         prompt: `${x} × ${y} = ?`, say: `What is ${x} times ${y}?`, autoSayLevel: 3.5,
         visual: t < 0.3 && x * y <= 30 && x > 0 && y > 0 ? { svg: S.arraySVG(x, y) } : null,
         options: numItem(rng, p, [x * (y + 1), x * (y - 1), x + y, (x + 1) * y, p + 1, p + 10], 4, { min: 0 }),
-        why: x === 0 || y === 0 ? 'Anything times 0 is 0.' : `${x} × ${y} means ${x} groups of ${y}: ${p}.`, key: `mu${Math.min(x, y)}x${Math.max(x, y)}`, ...hint(multHint(x, y)), ...(f ? { b: f.b } : {}),
+        why: x === 0 || y === 0 ? 'Anything times 0 is 0.' : `${x} × ${y} means ${x} groups of ${y}: ${p}.`, key: `mu${Math.min(x, y)}x${Math.max(x, y)}`, d: { g: x, k: y }, ...hint(multHint(x, y)), ...(f ? { b: f.b } : {}),
       };
     },
   },
@@ -458,7 +459,7 @@ const oa = [
       return {
         prompt: `${n} ÷ ${d} = ?`, say: `What is ${n} divided by ${d}?`, autoSayLevel: 3.6, visual: vis,
         options: numItem(rng, q, [q + 1, q - 1, d, n - d, q + 2], 4, { min: 1 }),
-        why: `${d} × ${q} = ${n}, so ${n} ÷ ${d} = ${q}.`, key: `dv${n}/${d}`, ...hint(`Think multiplication: ${d} × what makes ${n}?`), ...(f ? { b: f.b } : {}),
+        why: `${d} × ${q} = ${n}, so ${n} ÷ ${d} = ${q}.`, key: `dv${n}/${d}`, d: { g: d, k: q }, ...hint(`Think multiplication: ${d} × what makes ${n}?`), ...(f ? { b: f.b } : {}),
       };
     },
   },
@@ -484,7 +485,7 @@ const oa = [
         ans = g * k - extra; why = `${g} × ${k} = ${g * k}, then ${g * k} ${MINUS} ${extra} = ${ans}`; cands = [g * k, g * k + extra, g + k - extra, ans - 1];
       }
       const h = kind === 'mul' ? 'Equal groups: how many groups, and how many in each? Multiply.' : kind === 'div' ? 'They are shared into equal groups. Divide.' : 'Two steps. First multiply to find how many in all. Then take away.';
-      return { prompt: text, say: text, autoSayLevel: 9, visual: { html: deco(o.e) }, options: numItem(rng, ans, cands, 4, { min: 0 }), why, key: `mw${text}`, ...hint(h) };
+      return { prompt: text, say: text, autoSayLevel: 9, visual: { html: deco(o.e) }, options: numItem(rng, ans, cands, 4, { min: 0 }), why, key: `mw${text}`, d: { kind, g, k, left: ans }, ...hint(h) };
     },
   },
   {
@@ -786,7 +787,7 @@ const nf = [
         return {
           prompt: 'Are the parts equal?', say: 'Is this shape cut into equal parts?', visual: { svg: pic(eq ? n : unequal).svg },
           options: eq ? [yes, no] : [no, yes], fixedOrder: true, rightAt: eq ? 0 : 1,
-          why: eq ? `All ${n} parts are the same size, so they are equal parts.` : 'The parts are not all the same size, so they are not equal parts.', key: `eqe${eq ? n : unequal.join('')}${shape}`, ...hint('Equal parts are all exactly the same size. Look at each part.'),
+          why: eq ? `All ${n} parts are the same size, so they are equal parts.` : 'The parts are not all the same size, so they are not equal parts.', key: `eqe${eq ? n : unequal.join('')}${shape}`, d: { kind, shape }, ...hint('Equal parts are all exactly the same size. Look at each part.'),
         };
       }
       if (kind === 'count') {
@@ -794,7 +795,7 @@ const nf = [
         return {
           prompt: 'How many equal parts?', say: 'How many equal parts is the shape cut into?', visual: { svg: pic(m).svg },
           options: numItem(rng, m, [m - 1, m + 1, m + 2, m * 2], 3, { min: 2 }), sortOptions: true,
-          why: `Count the parts: there are ${m}.`, key: `eqc${m}${shape}`, ...hint('Touch each part as you count it.'),
+          why: `Count the parts: there are ${m}.`, key: `eqc${m}${shape}`, d: { kind, shape }, ...hint('Touch each part as you count it.'),
         };
       }
       if (kind === 'name') {
@@ -802,7 +803,7 @@ const nf = [
         return {
           prompt: 'What is the shaded part called?', say: 'The shape is cut into equal parts. What is the shaded part called?', visual: { svg: pic(n, 1).svg },
           options: [one, ...names.filter((x) => x !== one)].map((l) => ({ label: l })),
-          why: `The shape has ${n} equal parts, and one is shaded: ${one}.`, key: `eqn${n}${shape}`, ...hint('Count the equal parts. Two parts are halves, three are thirds, four are fourths.'),
+          why: `The shape has ${n} equal parts, and one is shaded: ${one}.`, key: `eqn${n}${shape}`, d: { kind, shape }, ...hint('Count the equal parts. Two parts are halves, three are thirds, four are fourths.'),
         };
       }
       if (kind === 'shaded') {
@@ -810,14 +811,14 @@ const nf = [
         return {
           prompt: `Which shows ${one} shaded?`, say: `Which shape has ${one} shaded?`,
           options: [pic(n, 1), pic(m, 1), pic(unequal, 1)],
-          why: `${one[0].toUpperCase() + one.slice(1)} means one of ${n} equal parts.`, key: `eqs${n}${shape}${unequal.join('')}`, ...hint(`Find a shape with ${n} parts that are all the same size, and one part shaded.`),
+          why: `${one[0].toUpperCase() + one.slice(1)} means one of ${n} equal parts.`, key: `eqs${n}${shape}${unequal.join('')}`, d: { kind, shape, one }, ...hint(`Find a shape with ${n} parts that are all the same size, and one part shaded.`),
         };
       }
       const others = [unequal, n === 2 ? 3 : n === 3 ? 4 : 3, n === 2 ? 4 : 2];
       return {
         prompt: `Which shape shows ${word}?`, say: `Which shape is cut into ${word}, ${n} equal parts?`,
         options: [pic(n), ...others.map((p) => pic(p))],
-        why: `${word[0].toUpperCase() + word.slice(1)} means ${n} parts that are all the same size.`, key: `eqw${n}${shape}${unequal.join('')}`, ...hint(`Count the parts in each shape. Are they all the same size?`),
+        why: `${word[0].toUpperCase() + word.slice(1)} means ${n} parts that are all the same size.`, key: `eqw${n}${shape}${unequal.join('')}`, d: { kind, shape, word, n }, ...hint(`Count the parts in each shape. Are they all the same size?`),
       };
     },
   },
@@ -835,7 +836,7 @@ const nf = [
         if (opts.length >= 2) {
           return {
             prompt: `Which shows ${k}/${n}?`, say: `Which shape has ${fracSay(k, n)} shaded?`,
-            options: opts, why: `${k}/${n} means ${k} of ${n} equal parts are shaded.`, key: `fnp${k}/${n}${shape}`, ...hint(`The bottom number, ${n}, is how many equal parts. The top number, ${k}, is how many are shaded.`),
+            options: opts, why: `${k}/${n} means ${k} of ${n} equal parts are shaded.`, key: `fnp${k}/${n}${shape}`, d: { kind: 'which', shape, k, n }, ...hint(`The bottom number, ${n}, is how many equal parts. The top number, ${k}, is how many are shaded.`),
           };
         }
       }
@@ -844,7 +845,7 @@ const nf = [
       const seen = new Set(); const uniq = opts.filter((o) => (seen.has(o.label) ? false : seen.add(o.label)));
       return {
         prompt: 'What fraction is shaded?', say: 'What fraction of the shape is shaded?', visual: { svg: S.fractionSVG({ shape, parts: n, shaded: k, color: col }) },
-        options: uniq.slice(0, 4), why: `${k} of the ${n} equal parts ${k === 1 ? 'is' : 'are'} shaded: ${k}/${n}.`, key: `fn${k}/${n}${shape}`, ...hint('Count all the equal parts: that is the bottom number. Count the shaded parts: that is the top number.'),
+        options: uniq.slice(0, 4), why: `${k} of the ${n} equal parts ${k === 1 ? 'is' : 'are'} shaded: ${k}/${n}.`, key: `fn${k}/${n}${shape}`, d: { kind: 'what', shape }, ...hint('Count all the equal parts: that is the bottom number. Count the shaded parts: that is the top number.'),
       };
     },
   },
@@ -1010,7 +1011,7 @@ const md = [
       const kind = pick(rng, ['pencil', 'crayon', 'ribbon', 'straw']);
       if (t < 0.35) {
         const n = int(rng, 2, 8);
-        return { prompt: `How many cubes long is the ${kind}?`, say: `How many cubes long is the ${kind}?`, visual: { svg: S.cubesMeasureSVG({ n, len: n, kind }) }, options: numItem(rng, n, [n + 1, n - 1, n + 2], 4, { min: 1 }), sortOptions: true, why: `Count the cubes under the ${kind}: ${n}.`, key: `mc${n}${kind}` };
+        return { prompt: `How many cubes long is the ${kind}?`, say: `How many cubes long is the ${kind}?`, visual: { svg: S.cubesMeasureSVG({ n, len: n, kind }) }, options: numItem(rng, n, [n + 1, n - 1, n + 2], 4, { min: 1 }), sortOptions: true, why: `Count the cubes under the ${kind}: ${n}.`, key: `mc${n}${kind}`, d: { kind, cubes: n } };
       }
       const unit = t < 0.8 ? 'in' : pick(rng, ['in', 'cm']);
       const units = unit === 'in' ? 6 : 10;
@@ -1022,7 +1023,7 @@ const md = [
       return {
         prompt: `How long is the ${kind}?`, say: `Use the ruler. How many ${name}${unit === 'in' ? 'es' : 's'} long is the ${kind}?`, visual: { svg: S.rulerSVG({ units, unit, start: offset, end: offset + len, kind }) },
         options: opts.map(L), sortOptions: true,
-        why: offset ? `It starts at ${offset} and ends at ${offset + len}: ${offset + len} ${MINUS} ${offset} = ${len}.` : `It starts at 0 and ends at ${len}.`, key: `mr${unit}${offset}-${len}`,
+        why: offset ? `It starts at ${offset} and ends at ${offset + len}: ${offset + len} ${MINUS} ${offset} = ${len}.` : `It starts at 0 and ends at ${len}.`, key: `mr${unit}${offset}-${len}`, d: { kind, ruler: { units, unit, start: offset, end: offset + len } },
       };
     },
   },
@@ -1063,7 +1064,7 @@ const md = [
       return {
         prompt: `${act} starts at ${time(h, m)} and lasts ${dur} minutes. When does it end?`, say: `${act} starts at ${time(h, m)} and lasts ${dur} minutes. What time does it end?`, autoSayLevel: 9,
         visual: { svg: S.clockSVG(h, m) }, options: [ans, ...[...new Set(cands)].filter((c) => c !== ans).slice(0, 3)].map((s) => ({ label: s })),
-        why: `${time(h, m)} plus ${dur} minutes is ${ans}.`, key: `el${h}${m}${dur}`, ...hint('Count on from the start time: first to the next hour, then the minutes that are left.'),
+        why: `${time(h, m)} plus ${dur} minutes is ${ans}.`, key: `el${h}${m}${dur}`, d: { act }, ...hint('Count on from the start time: first to the next hour, then the minutes that are left.'),
       };
     },
   },
@@ -1095,7 +1096,7 @@ const md = [
       }
       const price = int(rng, 11, 95), paid = 100, ch = paid - price;
       const item = pick(rng, ['a toy car', 'a snack', 'a pencil', 'a sticker book', 'a bouncy ball']);
-      return { prompt: `You buy ${item} for ${cents(price)}. You pay $1.00. How much change do you get?`, say: `You buy ${item} for ${price} cents. You pay one dollar. How much change do you get?`, autoSayLevel: 9, options: numOpts(rng, ch, [ch + 10, ch - 10, price, ch + 5], 4, { min: 1 }).map(C), why: `Count up from ${cents(price)} to $1.00: ${ch}¢.`, key: `ch${price}` };
+      return { prompt: `You buy ${item} for ${cents(price)}. You pay $1.00. How much change do you get?`, say: `You buy ${item} for ${price} cents. You pay one dollar. How much change do you get?`, autoSayLevel: 9, options: numOpts(rng, ch, [ch + 10, ch - 10, price, ch + 5], 4, { min: 1 }).map(C), why: `Count up from ${cents(price)} to $1.00: ${ch}¢.`, key: `ch${price}`, d: { item } };
     },
   },
   {
@@ -1122,18 +1123,18 @@ const md = [
       let i = int(rng, 0, k - 1);
       let j = (i + int(rng, 1, k - 1)) % k;
       const q = t < 0.2 ? pick(rng, ['count', 'most']) : t < 0.45 ? pick(rng, ['count', 'most', 'least', 'more']) : pick(rng, ['more', 'total', 'count', 'more']);
-      if (q === 'count') return { prompt: `How many ${cats[i][1]}?`, say: `Look at the graph. How many ${cats[i][1]} are there?`, autoSayLevel: 9, visual, options: numItem(rng, vals[i], [...vals.filter((v, x) => x !== i), vals[i] + scale, vals[i] - scale], 4, { min: 0 }), sortOptions: true, why: `The ${cats[i][0]} row shows ${vals[i]}.`, whySay: `The ${cats[i][1]} row shows ${vals[i]}.`, key: `gc${th.title}${vals}${i}` };
+      if (q === 'count') return { prompt: `How many ${cats[i][1]}?`, say: `Look at the graph. How many ${cats[i][1]} are there?`, autoSayLevel: 9, visual, options: numItem(rng, vals[i], [...vals.filter((v, x) => x !== i), vals[i] + scale, vals[i] - scale], 4, { min: 0 }), sortOptions: true, why: `The ${cats[i][0]} row shows ${vals[i]}.`, whySay: `The ${cats[i][1]} row shows ${vals[i]}.`, key: `gc${th.title}${vals}${i}`, d: th };
       if (q === 'most' || q === 'least') {
         const target = q === 'most' ? Math.max(...vals) : Math.min(...vals), ti = vals.indexOf(target);
-        return { prompt: `Which has the ${q}?`, say: `Look at the graph. Which one has the ${q}?`, visual, options: [cats[ti], ...cats.filter((_, x) => x !== ti)].map(([e]) => ({ label: '', emoji: e })), why: `${cats[ti][1][0].toUpperCase() + cats[ti][1].slice(1)}: ${target}. That is the ${q === 'most' ? 'biggest' : 'smallest'} number.`, key: `gm${th.title}${vals}${q}` };
+        return { prompt: `Which has the ${q}?`, say: `Look at the graph. Which one has the ${q}?`, visual, options: [cats[ti], ...cats.filter((_, x) => x !== ti)].map(([e]) => ({ label: '', emoji: e })), why: `${cats[ti][1][0].toUpperCase() + cats[ti][1].slice(1)}: ${target}. That is the ${q === 'most' ? 'biggest' : 'smallest'} number.`, key: `gm${th.title}${vals}${q}`, d: th };
       }
       if (q === 'more') {
         if (vals[i] < vals[j]) [i, j] = [j, i];
         const d = vals[i] - vals[j];
-        return { prompt: `How many more ${cats[i][1]} than ${cats[j][1]}?`, say: `How many more ${cats[i][1]} than ${cats[j][1]}?`, autoSayLevel: 9, visual, options: numItem(rng, d, [vals[i], vals[j], vals[i] + vals[j], d + scale, d - scale], 4, { min: 0 }), why: `${vals[i]} ${MINUS} ${vals[j]} = ${d}.`, key: `gd${th.title}${vals}${i}${j}` };
+        return { prompt: `How many more ${cats[i][1]} than ${cats[j][1]}?`, say: `How many more ${cats[i][1]} than ${cats[j][1]}?`, autoSayLevel: 9, visual, options: numItem(rng, d, [vals[i], vals[j], vals[i] + vals[j], d + scale, d - scale], 4, { min: 0 }), why: `${vals[i]} ${MINUS} ${vals[j]} = ${d}.`, key: `gd${th.title}${vals}${i}${j}`, d: th };
       }
       const s = vals[i] + vals[j];
-      return { prompt: `How many ${cats[i][1]} and ${cats[j][1]} in all?`, say: `How many ${cats[i][1]} and ${cats[j][1]} are there in all?`, autoSayLevel: 9, visual, options: numItem(rng, s, [Math.abs(vals[i] - vals[j]), s + scale, s - scale, vals[i]], 4, { min: 0 }), why: `${vals[i]} + ${vals[j]} = ${s}.`, key: `gt${th.title}${vals}${i}${j}` };
+      return { prompt: `How many ${cats[i][1]} and ${cats[j][1]} in all?`, say: `How many ${cats[i][1]} and ${cats[j][1]} are there in all?`, autoSayLevel: 9, visual, options: numItem(rng, s, [Math.abs(vals[i] - vals[j]), s + scale, s - scale, vals[i]], 4, { min: 0 }), why: `${vals[i]} + ${vals[j]} = ${s}.`, key: `gt${th.title}${vals}${i}${j}`, d: th };
     },
   },
   {
@@ -1145,21 +1146,21 @@ const md = [
         const cells = []; for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) cells.push([i, j]);
         if (chance(rng, 0.4)) { const extra = int(rng, 1, 3); for (let j = 0; j < extra; j++) cells.push([r, j]); }
         const a = cells.length;
-        return { prompt: 'What is the area?', say: 'Each square is one square unit. What is the area of the shape?', visual: { svg: S.gridAreaSVG(cells, { color: randColor(rng) }) }, options: numItem(rng, a, [a + 1, a - 1, a + 2, r + c], 4, { min: 1 }).map((o) => ({ ...o, label: `${o.value} sq units`, say: `${o.value} square units` })), sortOptions: true, why: `Count the squares: ${a}.`, key: `ag${cells.length}${r}${c}`, ...hint('Count the squares, one row at a time.') };
+        return { prompt: 'What is the area?', say: 'Each square is one square unit. What is the area of the shape?', visual: { svg: S.gridAreaSVG(cells, { color: randColor(rng) }) }, options: numItem(rng, a, [a + 1, a - 1, a + 2, r + c], 4, { min: 1 }).map((o) => ({ ...o, label: `${o.value} sq units`, say: `${o.value} square units` })), sortOptions: true, why: `Count the squares: ${a}.`, key: `ag${cells.length}${r}${c}`, d: { kind: 'grid', cells }, ...hint('Count the squares, one row at a time.') };
       }
       const w = int(rng, 3, 12), h = int(rng, 2, 9);
       if (w === h) return this.gen(b, rng);
       const unit = pick(rng, ['cm', 'm', 'in', 'ft']);
       if (t < 0.62) {
         const a = w * h;
-        return { prompt: `What is the area of the rectangle?`, say: `What is the area of a rectangle that is ${w} ${unit} long and ${h} ${unit} wide?`, visual: { svg: S.rectDimSVG(w, h, unit) }, options: numItem(rng, a, [2 * (w + h), w + h, a + w, a - h], 4, { min: 1 }).map((o) => ({ ...o, label: `${o.value} sq ${unit}` })), why: `Area = length × width = ${w} × ${h} = ${a} square ${unit}.`, key: `ar${w}x${h}`, ...hint('Area is how many squares cover it: multiply the length by the width.') };
+        return { prompt: `What is the area of the rectangle?`, say: `What is the area of a rectangle that is ${w} ${unit} long and ${h} ${unit} wide?`, visual: { svg: S.rectDimSVG(w, h, unit) }, options: numItem(rng, a, [2 * (w + h), w + h, a + w, a - h], 4, { min: 1 }).map((o) => ({ ...o, label: `${o.value} sq ${unit}` })), why: `Area = length × width = ${w} × ${h} = ${a} square ${unit}.`, key: `ar${w}x${h}`, d: { kind: 'area', w, h, unit }, ...hint('Area is how many squares cover it: multiply the length by the width.') };
       }
       if (t < 0.85) {
         const p = 2 * (w + h);
-        return { prompt: `What is the perimeter of the rectangle?`, say: `What is the perimeter of a rectangle that is ${w} ${unit} long and ${h} ${unit} wide?`, visual: { svg: S.rectDimSVG(w, h, unit) }, options: numItem(rng, p, [w * h, w + h, 2 * w + h, p + 2], 4, { min: 1 }).map((o) => ({ ...o, label: `${o.value} ${unit}` })), why: `Add all four sides: ${w} + ${h} + ${w} + ${h} = ${p} ${unit}.`, key: `pr${w}x${h}`, ...hint('Perimeter is the distance all the way around. Add all four sides.') };
+        return { prompt: `What is the perimeter of the rectangle?`, say: `What is the perimeter of a rectangle that is ${w} ${unit} long and ${h} ${unit} wide?`, visual: { svg: S.rectDimSVG(w, h, unit) }, options: numItem(rng, p, [w * h, w + h, 2 * w + h, p + 2], 4, { min: 1 }).map((o) => ({ ...o, label: `${o.value} ${unit}` })), why: `Add all four sides: ${w} + ${h} + ${w} + ${h} = ${p} ${unit}.`, key: `pr${w}x${h}`, d: { kind: 'perimeter', w, h, unit }, ...hint('Perimeter is the distance all the way around. Add all four sides.') };
       }
       const a = w * h;
-      return { prompt: `A rectangle has an area of ${a} sq ${unit}. One side is ${w} ${unit}. How long is the other side?`, say: `A rectangle has an area of ${a} square ${unit}. One side is ${w} ${unit}. How long is the other side?`, autoSayLevel: 9, options: numItem(rng, h, [a - w, h + 1, h - 1, w], 4, { min: 1 }).map((o) => ({ ...o, label: `${o.value} ${unit}` })), why: `${w} × ? = ${a}, so the other side is ${h} ${unit}.`, key: `ms${w}x${h}`, ...hint(`Area is one side times the other: ${w} × what makes ${a}?`) };
+      return { prompt: `A rectangle has an area of ${a} sq ${unit}. One side is ${w} ${unit}. How long is the other side?`, say: `A rectangle has an area of ${a} square ${unit}. One side is ${w} ${unit}. How long is the other side?`, autoSayLevel: 9, options: numItem(rng, h, [a - w, h + 1, h - 1, w], 4, { min: 1 }).map((o) => ({ ...o, label: `${o.value} ${unit}` })), why: `${w} × ? = ${a}, so the other side is ${h} ${unit}.`, key: `ms${w}x${h}`, d: { kind: 'side', w, h, unit }, ...hint(`Area is one side times the other: ${w} × what makes ${a}?`) };
     },
   },
   {

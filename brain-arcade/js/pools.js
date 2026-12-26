@@ -7,10 +7,16 @@
 //
 // POOLED is the math that tools/speech-catalog.mjs records only in part (its "common" skills) and
 // that starts below POOL_TOP; the catalog warns if a new skill like that is missing here.
+//
+// In a game about clothes some of the sets are told about clothes too (gen/dressup.js): the first
+// CLOTHES_K questions of each tenth from CLOTHES_FROM up, recorded as well.
 import { seeded, shuffle } from './rng.js';
+import { dress, DRESSED } from './gen/dressup.js';
 
 export const POOL_K = 24;
 export const POOL_TOP = 4.0;
+export const CLOTHES_K = 8, CLOTHES_FROM = 1.8;
+export const inClothes = (id, step) => DRESSED.includes(id) && step >= CLOTHES_FROM;
 export const POOLED = new Set([
   'oa.missing', 'oa.word', 'oa.multword',
   'nbt.place', 'nbt.compare', 'nbt.add', 'nbt.sub', 'nbt.tenmore', 'nbt.expanded', 'nbt.round', 'nbt.mult',
@@ -32,12 +38,15 @@ function seedOf(id, step, k) { // FNV-1a of the skill, the step and the question
 export const poolQuestion = (skill, step, k) => skill.gen(step, seeded(seedOf(skill.id, step, k)), { recent: new Set() });
 
 // A question from the set nearest difficulty b, one not seen lately if it can; null when the skill
-// has no set or b is past it.
-export function fromPool(skill, b, rng, seen = new Set()) {
+// has no set or b is past it. clothes: told about clothes, while there is one she hasn't seen.
+export function fromPool(skill, b, rng, seen = new Set(), clothes = false) {
   if (!POOLED.has(skill.id)) return null;
   const steps = poolSteps(skill);
   if (!steps.length || b > steps[steps.length - 1] + 0.05) return null;
   const step = steps.reduce((best, s) => (Math.abs(s - b) < Math.abs(best - b) ? s : best), steps[0]);
+  if (clothes && inClothes(skill.id, step)) {
+    for (const k of shuffle(rng, [...Array(CLOTHES_K).keys()])) { const it = dress(skill.id, poolQuestion(skill, step, k)); if (it && !seen.has(it.key)) return { ...it, pooled: true }; }
+  }
   let first = null;
   for (const k of shuffle(rng, [...Array(POOL_K).keys()])) {
     const it = poolQuestion(skill, step, k);

@@ -6,6 +6,7 @@
 // Monster Munch (monster.js): a pet monster to raise, fed by right answers.
 // Rocket Ride (rocket.js): a trip across a star map, fuelled by right answers.
 // Royal Runway (runway.js): a fashion school; each right answer earns something to wear to the show.
+// clothes: some of its math is told about clothes (gen/dressup.js).
 
 import { Balloons } from './balloons.js';
 import { ChessGame } from './chess-ui.js';
@@ -18,5 +19,5 @@ export const GAMES = {
   chess: { name: 'Chess', icon: '♞', make: (stage, o) => new ChessGame(stage, o) },
   monster: { name: 'Monster Munch', icon: '🍪', make: (stage, o) => new MonsterGame(stage, o) },
   rocket: { name: 'Rocket Ride', icon: '🚀', make: (stage, o) => new RocketGame(stage, o) },
-  runway: { name: 'Royal Runway', icon: '👗', make: (stage, o) => new RunwayGame(stage, o) },
+  runway: { name: 'Royal Runway', icon: '👗', clothes: true, make: (stage, o) => new RunwayGame(stage, o) },
 };

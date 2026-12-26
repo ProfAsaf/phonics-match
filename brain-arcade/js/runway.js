@@ -14,7 +14,7 @@ import { speak, speakParts } from './speech.js';
 import { burst, centerIn, fitLabels, optionInner, esc, mark } from './ui.js';
 import { Skin, Waits, tapThrough } from './skin.js';
 import { store } from './store.js';
-import { autoSay } from './engine.js';
+import { autoSay, strandInfo } from './engine.js';
 import { RUNWAY } from './lines.js';
 import { SLOTS, MODELS, JUDGES, wishState, slotAt, offers, piecesFor, pieceOf, loadRunway, saveShow, addAward, joinClub, themeChoices, themeOf, modelOf, famFits, hueOf, worn, dayOf, ballOpen } from './runway-looks.js';
 import { DAYS, MATES, STAR_GEMS, clubOf, favorites, hatOf, holdDay, lookName, matesFor, weekGems, weekLooks } from './runway-judge.js';
@@ -375,7 +375,7 @@ export class RunwayGame extends Skin {
     el.querySelector('.rws-card')?.remove();
     el.classList.remove('reported');
     el.classList.add('event');
-    await showEvent({ w: this.w, stage: el, event: this.event, player: this.player, say: (t) => this.say(t), me: { model: this.rw.model, name: this.player.name || 'You', friend: this.friend() }, join: (id) => { joinClub(this.player, id); store.saveSoon(); } });
+    await showEvent({ w: this.w, stage: el, event: this.event, player: this.player, say: (t) => this.say(t), me: { model: this.rw.model, name: this.player.name || 'You', friend: this.friend(), level: strandInfo(this.player, 'oa').mean }, join: (id) => { joinClub(this.player, id); store.saveSoon(); } });
   }
   async report(stage, doll) {
     this.phase = 'report';

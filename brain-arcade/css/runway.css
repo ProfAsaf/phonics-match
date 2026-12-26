@@ -276,6 +276,20 @@
 .rwc-marks { list-style: none; display: grid; gap: 6px; width: 100%; margin: 0; padding: 0; text-align: left; } .rwc-marks li { display: flex; align-items: center; gap: 10px; padding: 5px 7px 5px 9px; border-radius: 16px; background: #fbeefa; } .rwc-marks > li > i { font-style: normal; font-size: 32px; line-height: 1; } .rwc-marks p { flex: 1; } .rwc-marks small { display: block; font-size: .88em; color: #735b80; }
 .rwc-marks em { min-width: 54px; padding: 5px 4px; border: 3px solid var(--ink); border-radius: 12px; background: #fff; font-style: normal; font-weight: 800; font-size: 27px; line-height: 1; text-align: center; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1), opacity .1s .1s; } .rwc-marks .off em { transform: rotateY(90deg); opacity: 0; } .rwc-marks .off small { visibility: hidden; }
 .rwc-total { font-size: clamp(21px, 1.6cqw + 14px, 30px) !important; font-weight: 700; } .rwc-total b { color: #e8590c; font-size: 1.3em; } .rwc-total.off { visibility: hidden; }
+/* the judges' math, which she does (v45): tap a student or a number */
+.rwc-ask { font-weight: 700; color: #4a2c5a; } .rwc-ask i { font-style: normal; font-size: 1.5em; line-height: 1; vertical-align: -.2em; }
+.rwc-hint { color: #735b80; font-weight: 600; text-wrap: balance; } .rwc-hint.on { padding: 4px 12px; border-radius: 12px; background: #fff3bf; color: #7a4b00; animation: rwCard .35s both; }
+.rwc.pick .rwc-one { border-color: #b197fc; } .rwc.pick .rwc-one .rwc-tag em { animation: rwCard .4s var(--d, 0s) cubic-bezier(.3, 1.6, .5, 1) both, rwAsk 1.5s 1s ease-in-out infinite; }
+.rwc-one.nope, .rwc-opt.nope, .rwc-tie.nope { animation: shake .45s; }
+@keyframes rwAsk { 50% { scale: 1.14; } }
+.rwc-tie { min-height: 56px; padding: 8px 22px; background: #fff; border: 3px solid #d0bfff; box-shadow: 0 4px 0 #d0bfff; }
+.rwc-opts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: min(400px, 100%); }
+.rwc-opt { min-height: 56px; border: 3px solid #d0bfff; border-radius: 16px; background: #fff; box-shadow: 0 4px 0 #d0bfff; font-size: clamp(24px, 1.6cqw + 17px, 32px); font-weight: 700; }
+.rwc-opt.wrong { opacity: .4; box-shadow: none; } .rwc-opt.right { border-color: #40c057; background: #d3f9d8; box-shadow: 0 4px 0 #8ce99a; }
+.rwc-marks .now { box-shadow: 0 0 0 3px #b197fc; } .rwc-marks .now em { border-style: dashed; color: #e8590c; }
+.rwc-adding { display: grid; justify-items: center; gap: 6px; width: 100%; }
+.rwc-card .rwc-sum { font-size: clamp(22px, 1.6cqw + 15px, 30px); font-weight: 700; } .rwc-sum i { margin: 0 7px; font-style: normal; color: #735b80; } .rwc-sum .q { color: #e8590c; }
+.rwc-gems { display: flex; align-items: flex-end; justify-content: center; gap: 5px; } .rwc-gems span { display: grid; justify-items: center; gap: 2px; min-width: 48px; } .rwc-gems small { color: #735b80; font-size: 15px; font-weight: 600; } .rwc-gems b { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(#d0ebff, #e5dbff); font-size: 25px; } .rwc-gems i { font-style: normal; font-weight: 700; font-size: 20px; line-height: 46px; color: #735b80; }
 .rwc.star .rwc-one:not(.rwc-me) { display: none; } .rwc.star .rwc-line { --c: 1; grid-template-columns: minmax(0, 480px); }
 .rwc.star::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle at 50% 34%, rgba(255, 244, 180, .95), rgba(60, 40, 110, .55) 62%); }
 .rwc.dance .rwc-doll { animation: rwSway 1.1s ease-in-out calc(var(--i) * -.23s) infinite alternate; transform-origin: 50% 92%; }
@@ -303,5 +317,5 @@
 .gt-run .rw-doll { transform-origin: 50% 97%; animation: gtBreathe 2.8s ease-in-out infinite alternate; }
 
 @media (prefers-reduced-motion: reduce) {
-  .rws-bits i, .rw-model > .rw-doll, .walking .rws-model, .walking .rws-in, .snap .rws-in, .snap .rws-crowd i, .snap::after, .gt-run .rw-doll, .w-model .rw-doll, .rw-tag, .rwc-doll, .rwc-doll.twirl { animation: none !important; }
+  .rws-bits i, .rw-model > .rw-doll, .walking .rws-model, .walking .rws-in, .snap .rws-in, .snap .rws-crowd i, .snap::after, .gt-run .rw-doll, .w-model .rw-doll, .rw-tag, .rwc-doll, .rwc-doll.twirl, .rwc.pick .rwc-one .rwc-tag em { animation: none !important; }
 }

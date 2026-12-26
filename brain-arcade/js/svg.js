@@ -165,6 +165,16 @@ export function fractionSVG({ shape = 'rect', parts = 4, shaded = 1, color = PAL
   return wrap(W, H, b, 'qsvg frac');
 }
 
+// A fraction picture (fractionSVG) as something to wear or carry: a strip gets fringes and is a scarf, a rectangle a handle
+// and is a bag, a circle a frill and two ribbons and is a prize badge. The parts stay as they were.
+export function wearSVG(svg, shape) {
+  const [, W, H] = svg.match(/viewBox="0 0 (\S+) (\S+)"/).map(Number), line = (d, w = 3) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const [box, under] = shape === 'bar' ? [`-10 0 ${W + 20} ${H}`, line([10, 16.5, 23, 29.5].map((y) => `M6 ${y}h-11M${W - 6} ${y}h11`).join(''))]
+    : shape === 'rect' ? [`0 -13 ${W} ${H + 13}`, line(`M30 8C30 -14 ${W - 30} -14 ${W - 30} 8`, 5)]
+      : [`0 0 ${W} ${H + 10}`, `<path d="M32 78L20 105L32 102L39 109L48 84ZM68 78L80 105L68 102L61 109L52 84Z" fill="#ffd43b" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="50" cy="50" r="45" fill="#fff3bf" stroke="#f08c00" stroke-width="7" stroke-dasharray="7.07 4.71"/>`];
+  return svg.replace(/viewBox="[^"]*"/, `viewBox="${box}"`).replace(/>/, `>${under}`);
+}
+
 // Fraction strips: rows of a whole cut into n parts, first k shaded.
 export function stripsSVG(rows) {
   const W = 240, rowH = 34;
@@ -280,6 +290,10 @@ function objectBar(kind, x0, x1, y) {
     return `<rect x="${x0}" y="${y - 8}" width="${x1 - x0 - tip}" height="16" fill="${col}" stroke="${INK}" stroke-width="2"/>` +
       `<polygon points="${x1 - tip},${y - 8} ${x1},${y} ${x1 - tip},${y + 8}" fill="${kind === 'pencil' ? '#f3d9b1' : col}" stroke="${INK}" stroke-width="2"/>`;
   }
+  if (kind === 'belt') { // its buckle in the middle, so both ends are plain to see
+    const m = (x0 + x1) / 2;
+    return `<rect x="${x0}" y="${y - 7}" width="${x1 - x0}" height="14" fill="${col}" stroke="${INK}" stroke-width="2"/><rect x="${m - 8}" y="${y - 10}" width="16" height="20" rx="3" fill="#ffd43b" stroke="${INK}" stroke-width="2"/><rect x="${m - 3}" y="${y - 5}" width="6" height="10" fill="${col}" stroke="${INK}" stroke-width="1.5"/>`;
+  }
   return `<rect x="${x0}" y="${y - 7}" width="${x1 - x0}" height="14" rx="7" fill="${col}" stroke="${INK}" stroke-width="2"/>`;
 }
 // unit: 'in' | 'cm'; ticks per unit: 4 (in) or 1 (cm); object from start to end (in units)
@@ -361,21 +375,37 @@ export function arraySVG(rows, cols, color = PAL[5]) {
   return wrap(cols * u + 16, rows * u + 16, b, 'qsvg array');
 }
 
+// The same rows as stars on a cape, laid out flat (questions about clothes: gen/dressup.js). The stars are one path.
+export function capeSVG(rows, cols) {
+  const u = Math.min(30, 220 / Math.max(rows, cols)), W = cols * u, H = rows * u, f = 12 + H * 0.16;
+  const l = f + 14, r = l + W + 16, t = 24, b = t + H + 20, mid = (l + r) / 2, n = Math.max(4, Math.round((r - l + 2 * f) / 26)), q = (r - l + 2 * f) / n;
+  const color = ['#7048e8', '#1c7ed6', '#c2255c', '#087f5b'][(rows * 3 + cols) % 4], F = (v) => +v.toFixed(1);
+  let o = `<path d="M${F(mid)} ${t} L${F(l + 10)} ${t} Q${F(l)} ${t} ${F(l - 2)} ${t + 10} L${F(l - f)} ${F(b)}${` q${F(q / 2)} 9 ${F(q)} 0`.repeat(n)} L${F(r + 2)} ${t + 10} Q${F(r)} ${t} ${F(r - 10)} ${t} Z" fill="${color}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+  const s = u * 0.36, pts = regPoints(0, 0, s, 10, -90, Array.from({ length: 10 }, (_, i) => (i % 2 ? 0.48 : 1)));
+  const star = pts.map(([x, y], i) => (i ? `l${F(x - pts[i - 1][0])} ${F(y - pts[i - 1][1])}` : '')).join('');
+  let d = '';
+  for (let i = 0; i < rows; i++) for (let c = 0; c < cols; c++) d += `M${F(l + 8 + (c + 0.5) * u + pts[0][0])} ${F(t + 10 + (i + 0.5) * u + pts[0][1])}${star}z`;
+  o += `<path d="${d}" fill="#ffe066" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/>`;
+  o += `<path d="M${F(mid)} ${t + 3} L${F(mid - 12)} 5 Q${F(mid - 32)} 6 ${F(mid - 26)} ${t + 3} Z M${F(mid)} ${t + 3} L${F(mid + 12)} 5 Q${F(mid + 32)} 6 ${F(mid + 26)} ${t + 3} Z" fill="#fff" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${F(mid)}" cy="${t + 2}" r="5" fill="#ffd43b" stroke="${INK}" stroke-width="2"/>`;
+  return wrap(F(r + f + 14), F(b + 8), o, 'qsvg array cape');
+}
+
 // Area figure: list of [row, col] unit squares.
-export function gridAreaSVG(cells, { color = PAL[4], showGrid = true } = {}) {
+export function gridAreaSVG(cells, { color = PAL[4], color2 = color, showGrid = true } = {}) {
   const rows = Math.max(...cells.map((c) => c[0])) + 1, cols = Math.max(...cells.map((c) => c[1])) + 1;
   const u = Math.min(30, 230 / Math.max(rows, cols));
   let b = '';
   if (showGrid) for (let r = 0; r <= rows; r++) for (let c = 0; c <= cols; c++) b += `<circle cx="${6 + c * u}" cy="${6 + r * u}" r="1.3" fill="#9aa3b5"/>`;
-  for (const [r, c] of cells) b += `<rect x="${6 + c * u}" y="${6 + r * u}" width="${u}" height="${u}" fill="${color}" stroke="${INK}" stroke-width="1.5"/>`;
+  for (const [r, c] of cells) b += `<rect x="${6 + c * u}" y="${6 + r * u}" width="${u}" height="${u}" fill="${(r + c) % 2 ? color2 : color}" stroke="${INK}" stroke-width="1.5"/>`;
   return wrap(cols * u + 12, rows * u + 12, b, 'qsvg grid');
 }
 
 // Rectangle with side labels (not to scale beyond a rough ratio).
-export function rectDimSVG(w, h, unit = 'cm') {
+export function rectDimSVG(w, h, unit = 'cm', { color = `${PAL[3]}55`, stitched = false } = {}) {
   const s = Math.min(150 / w, 90 / h, 18);
   const W = Math.max(60, w * s), H = Math.max(36, h * s);
-  let b = `<rect x="40" y="18" width="${W}" height="${H}" fill="${PAL[3]}55" stroke="${INK}" stroke-width="3"/>`;
+  let b = `<rect x="40" y="18" width="${W}" height="${H}" fill="${color}" stroke="${INK}" stroke-width="3"/>`;
+  if (stitched) b += `<rect x="45" y="23" width="${W - 10}" height="${H - 10}" rx="2" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 4"/>`;
   b += txt(40 + W / 2, 9, `${w} ${unit}`, 13) + txt(20, 18 + H / 2, `${h} ${unit}`, 13, `transform="rotate(-90 20 ${18 + H / 2})"`);
   return wrap(W + 60, H + 30, b, 'qsvg rectdim');
 }
@@ -409,19 +439,19 @@ export function emojiGroupHTML(e, n, { cross = 0, cls = '' } = {}) {
 // how many things in a row of a circle, is whatever draws the things biggest in a phone's card (350 px wide, about 165 px
 // left for a picture under a question and its hint), with a leaning to even rows and a flat picture; the size itself comes
 // from the card it lands in (.groups.fit in app.css: --w and --h are this drawing's width and height in ems).
-export function groupsLayout(g, k) {
+export function groupsLayout(g, k, top = 0) { // (top: a line above the things, in ems)
   const inRow = k < 3 ? [k, 1] : k === 3 ? [2, 3] : k === 9 ? [3, 5] : [Math.ceil(k / 2)];
   let best = null;
   for (const c of inRow) for (let a = g; a > 0; a--) {
-    const rows = Math.ceil(g / a), w = a * (c * 1.35 + 1.2) + (a - 1) * 0.4, h = rows * (Math.ceil(k / c) * 1.25 + 0.9) + (rows - 1) * 0.4;
+    const rows = Math.ceil(g / a), w = a * (c * 1.35 + 1.2) + (a - 1) * 0.4, h = rows * (Math.ceil(k / c) * 1.25 + 0.9 + top) + (rows - 1) * 0.4;
     const em = Math.min(26, 350 / w, 165 / h), score = em - h * 0.8 - (g % a ? 2 : 0);
     if (!best || score > best.score + 0.5) best = { score, em, across: a, inRow: c, w, h };
   }
   return best;
 }
-export function groupsHTML(e, g, k) {
-  const { inRow, w, h } = groupsLayout(g, k);
-  return `<div class="groups fit" style="--c:${inRow};--w:${w.toFixed(2)};--h:${h.toFixed(2)}">${`<span class="grp">${emojiGroupHTML(e, k)}</span>`.repeat(g)}</div>`;
+export function groupsHTML(e, g, k, on = '') { // on: what each group is on (a crown, for its gems)
+  const { inRow, w, h } = groupsLayout(g, k, on ? 1.2 : 0);
+  return `<div class="groups fit" style="--c:${inRow};--w:${w.toFixed(2)};--h:${h.toFixed(2)}">${`<span class="grp">${on ? `<i class="on">${on}</i>` : ''}${emojiGroupHTML(e, k)}</span>`.repeat(g)}</div>`;
 }
 export function emojiSumHTML(parts) {
   // parts: [{e, n, cross}, '+', {e, n}] -> joined

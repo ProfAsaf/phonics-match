@@ -46,7 +46,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
   const team = players?.length > 1 ? players : null; // [{ player, subject }]: playing together
   const seats = (team || [{ player, subject }]).map((x) => ({
     player: x.player, subject: x.subject,
-    sess: E.newSession(x.player, x.subject, { settings: { ...settings, focus: { [x.player.id]: x.player.settings?.focus || {} } }, placement: team ? false : placement }),
+    sess: E.newSession(x.player, x.subject, { settings: { ...settings, focus: { [x.player.id]: x.player.settings?.focus || {} } }, placement: team ? false : placement, clothes: GAMES[game].clothes }),
   }));
   for (const st of seats) { st.sess.game = game; if (team) { st.sess.length = PER_TURNS[seats.length] || 4; st.sess.together = true; } }
   let seat = seats[0], sess = seat.sess;

@@ -10,6 +10,7 @@ import { typingFor, asDigits } from './typing.js';
 import { noteMiss, noteReview, takeReview, fromSnapshot } from './review.js';
 import { FACT_SKILLS, chooseFact, isCurrent } from './facts.js';
 import { POOLED, fromPool } from './pools.js';
+import { dress } from './gen/dressup.js';
 
 const DAY = 86400000;
 const STATUS_OFFSET = { above: 0.5, at: 0.1, below: -0.4, wellbelow: -0.9 };
@@ -193,7 +194,8 @@ function borrowPrior(player, subject, strandId) {
 }
 
 // ---------------------------------------------------------------- sessions
-export function newSession(player, subject, { rng = Math.random, settings = {}, now = Date.now(), placement = null } = {}) {
+// clothes: the round is for a game about clothes, so some math is told about capes and crowns (gen/dressup.js); a level check never is.
+export function newSession(player, subject, { rng = Math.random, settings = {}, now = Date.now(), placement = null, clothes = false } = {}) {
   const sub = ensureSubject(player, subject, now);
   if (!player.mastered) seedMastered(player, now);
   // Learning (and forgetting) since the last visit: blur each strand a little.
@@ -204,7 +206,7 @@ export function newSession(player, subject, { rng = Math.random, settings = {}, 
   }
   const isPlacement = placement ?? !placementDone(player, subject);
   return {
-    player, subject, rng, settings, placement: isPlacement, started: now,
+    player, subject, rng, settings, placement: isPlacement, clothes: clothes && !isPlacement, started: now,
     length: isPlacement ? Math.min(10, Math.max(4, PLACEMENT_MAX(player, subject) - sub.placement.n)) : roundLength(player, settings),
     i: 0, queue: [], keys: new Set(), factIds: new Set(), closed: new Set(), results: [], strandsUsed: [], skillsUsed: {}, stars: 0,
   };
@@ -493,6 +495,7 @@ function layoutOf(options) {
 
 let itemSeq = 0;
 function finishItem(sess, skill, item, b) {
+  delete item.d; // (the numbers it was made from: only for dress())
   item.skill = skill.id;
   item.strand = skill.strand;
   item.subject = sess.subject;
@@ -546,13 +549,14 @@ export function nextItem(sess) {
         : null;
       let made = null;
       for (let k = 0; k < 4 && !made; k++) {
-        const it = skill.gen(fact ? fact.b : bb, sess.rng, { recent: seen, player: sess.player, fact, level: strandInfo(sess.player, strandId).mean });
+        let it = skill.gen(fact ? fact.b : bb, sess.rng, { recent: seen, player: sess.player, fact, level: strandInfo(sess.player, strandId).mean });
+        if (sess.clothes) it = dress(skill.id, it);
         if (it && !(sess.keys.has(it.key) && k < 3)) made = it;
       }
       // big-number math the child will hear read aloud: from the recorded set instead (pools.js)
       if (made && !fact && POOLED.has(skill.id) && sess.settings?.natural !== false) {
         ensureSubject(sess.player, 'reading', sess.started); // (dated by the round, as simulations need)
-        if (autoSay(made, sess.player)) made = fromPool(skill, bb, seeded((sess.started + 7919 * sess.i + attempt) >>> 0), seen) || made; // its own luck, so the round's stays as it was
+        if (autoSay(made, sess.player)) made = fromPool(skill, bb, seeded((sess.started + 7919 * sess.i + attempt) >>> 0), seen, sess.clothes) || made; // its own luck, so the round's stays as it was
       }
       if (made && typed) made = asDigits(made);
       if (made) {

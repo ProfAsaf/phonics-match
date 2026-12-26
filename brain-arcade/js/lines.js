@@ -299,4 +299,14 @@ export const RUNWAY = {
   star: 'You are the Star of the Ball!',
   nextBall: 'Read the invitations well, and next week it could be you!',
   dance: 'Everybody dance!',
+  // the judges' math, which she does (v45; the question about each award is askOf() in runway-judge.js)
+  tapWinner: 'Tap the winner!',
+  biggest: 'Not quite. Which number is the biggest?',
+  smallest: 'Not quite. Which number is the smallest?',
+  sameNumbers: 'Not quite. Are the numbers the same?',
+  whoWon: 'Who won the match?',
+  points: 'You get 4 points, and 2 more for each wish. How many is that?',
+  addScores: 'Add up your three scores!',
+  bestLook: 'Which look has the most points?',
+  countGems: 'How many gems did you win this week?',
 };

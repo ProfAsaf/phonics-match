@@ -4,6 +4,7 @@
 //   factsOf(w)     what a look has: its pieces with their kinds, moods and colors
 //   AWARDS         40 ways to shine, four for each of the ten CLUBS
 //   MATES          the classmates (the models the child didn't pick), each with a taste of their own
+//   askOf, sumOf   the judges' math, which the child does herself (v45): who wins by the numbers, and her totals
 //   holdDay(...)   the day's event. Five shows are a school week, and each day judges in its own way:
 //     Mon awards   six or seven awards among four students
 //     Tue match    one classmate, up to five rounds; the last is the invitation, so reading decides it
@@ -42,14 +43,15 @@ export function factsOf(w) {
   return { w, on, shapes: on.map((p) => p.shape), count: on.length }; // (a dress and its fabric are one thing to look at)
 }
 
-// ---- ways to count. Each gives { n, with: [the slots counted] }, and what its words need.
+// ---- ways to count. Each gives { n, with: [the slots counted] }, and what its words need (ok: false: it can't win).
 const those = (f, test) => { const l = f.on.filter(test); return { n: l.length, with: l.map((p) => p.slot) }; };
 const kind = (t) => (f) => those(f, (p) => p.tags.includes(t));
 const mood = (m) => (f) => those(f, (p) => p.moods.includes(m));
 const hues = (list) => (f) => those(f, (p) => list.includes(p.hue));
 const top = (list) => list.reduce((a, b) => (b.n > a.n ? b : a), { n: 0, with: [] });
-// (a look in one color: most of what has a color has that one, natural hair and friends aside)
-const oneColor = (f) => top([...new Set(f.on.map((p) => p.hue))].filter((h) => h && h !== 'rainbow').map((h) => ({ ...those(f, (p) => p.hue === h), hue: h })).filter((x) => x.n >= 0.6 * f.on.filter((p) => p.hue).length));
+// (the color most things have; ok: a look in one color, where most of what has a color has that one, natural hair and
+// friends aside. The number is the true one either way, since the child goes by it, but only such a look can win)
+const oneColor = (f) => { const r = top([...new Set(f.on.map((p) => p.hue))].filter((h) => h && h !== 'rainbow').map((h) => ({ ...those(f, (p) => p.hue === h), hue: h }))); return { ...r, ok: r.n >= 0.6 * f.on.filter((p) => p.hue).length }; };
 const allColors = (f) => { const seen = new Map(); for (const p of f.on) if (p.hue && !seen.has(p.hue)) seen.set(p.hue, p.slot); return { n: seen.size, with: [...seen.values()] }; };
 const opposite = (f) => top(OPPOSITES.map(([a, b]) => ({ ...those(f, (p) => p.hue === a || p.hue === b), pair: [a, b], ok: f.on.some((p) => p.hue === a) && f.on.some((p) => p.hue === b) })).filter((x) => x.ok));
 const shiny = (f) => those(f, (p) => p.fam === 'silver' || (p.fam === 'yellow' && SHAPES[p.shape].metal));
@@ -183,7 +185,7 @@ export function standings(all, theme, easy = false) {
     const r = F.map((f, i) => a.get(f, F.filter((_, j) => j !== i), theme));
     const less = a.id === 'simple', best = less ? Math.min(...r.map((x) => x.n)) : Math.max(...r.map((x) => x.n));
     const lead = r.map((x, i) => (x.n === best ? i : -1)).filter((i) => i >= 0);
-    const ok = (less ? best <= 4 : best >= (easy ? Math.min(2, a.min) : a.min)) && (lead.length === 1 || !ALONE.includes(a.id));
+    const ok = (less ? best <= 4 : best >= (easy ? Math.min(2, a.min) : a.min)) && (lead.length === 1 || !ALONE.includes(a.id)) && lead.every((i) => r[i].ok !== false);
     const next = r.map((x) => x.n).filter((_, i) => !lead.includes(i)), gap = lead.length > 1 ? 0 : Math.abs(best - (less ? Math.min(...next) : Math.max(0, ...next)));
     out.set(a.id, { id: a.id, r, best, lead: ok ? lead : [], gap });
   }
@@ -199,7 +201,7 @@ export function ownAwards(w, { theme, past = [], round = null, mates = [] } = {}
     const P = past.map((l) => factsOf(l.w || {})), worn_ = new Set(P.flatMap((x) => x.shapes));
     const fresh = f.shapes.filter((s) => !worn_.has(s));
     if (fresh.length >= 3) out.push({ id: 'newthing', r: { n: fresh.length, with: fresh.map((s) => slotOf(f, s)) } });
-    const beats = CONTESTS.filter((a) => a.g === 'kind' || a.g === 'mood' || a.id === 'colors' || a.id === 'match').map((a) => { const r = a.get(f, [], theme), was = Math.max(0, ...P.map((x) => a.get(x, [], theme).n)); return { a, r, was }; }).filter((x) => x.r.n >= 3 && x.r.n > x.was);
+    const beats = CONTESTS.filter((a) => a.g === 'kind' || a.g === 'mood' || a.id === 'colors' || a.id === 'match').map((a) => { const r = a.get(f, [], theme), was = Math.max(0, ...P.map((x) => a.get(x, [], theme).n)); return { a, r, was }; }).filter((x) => x.r.ok !== false && x.r.n >= 3 && x.r.n > x.was);
     if (beats.length) { const b = beats.reduce((x, y) => (y.r.n / y.a.par > x.r.n / x.a.par ? y : x)); out.push({ id: 'mybest', r: { ...b.r, of: b.a.id, words: b.a.what(b.r) } }); }
   }
   if (round && round.asked >= 6 && round.right / round.asked >= 0.8) out.push({ id: 'mind', r: { n: 1, with: [], right: round.right, asked: round.asked } });
@@ -341,11 +343,11 @@ function holdClubs(o) {
 // (the best thing about them, 5 to 10) and the wow (the strongest kind or mood, 5 to 10; after a hard round, the
 // heart it took). So any look can be scored: the week's looks so far stand side by side, and the best is always hers.
 const marks = (v) => (v >= 1.2 ? 10 : v >= 1 ? 9 : v >= 0.75 ? 8 : v >= 0.5 ? 7 : v > 0.25 ? 6 : 5);
-const strongest = (f, ids, theme) => ids.map((id) => { const a = awardOf(id), r = a.get(f, [], theme); return { id, r, v: r.n / a.par }; }).reduce((a, b) => (b.v > a.v ? b : a));
+const strongest = (f, ids, theme) => ids.map((id) => { const a = awardOf(id), r = a.get(f, [], theme); return { id, r, v: r.ok === false ? 0 : r.n / a.par }; }).reduce((a, b) => (b.v > a.v ? b : a));
 export function scoresOf(w, theme) {
   const f = factsOf(w), wishes = wishState(theme, w).filter((s) => s.ok).length;
   const col = strongest(f, COLOR_WAYS, theme), wow = strongest(f, AWARDS.filter((a) => a.g === 'kind' || a.g === 'mood').map((a) => a.id), theme);
-  const cards = [{ for: 'The invitation', n: 4 + 2 * wishes, id: 'wish', r: { n: wishes, with: [] } }, { for: 'Your colors', n: marks(col.v), id: col.id, r: col.r },
+  const cards = [{ for: 'The invitation', n: FIRST + EACH * wishes, id: 'wish', r: { n: wishes, with: [] } }, { for: 'Your colors', n: marks(col.v), id: col.id, r: col.r },
     hard(w) ? { for: 'Your heart', n: 10, id: 'grit', r: { n: 1, with: [] } } : { for: 'The wow', n: marks(wow.v), id: wow.id, r: wow.r }];
   return { cards, total: cards.reduce((a, c) => a + c.n, 0) };
 }
@@ -372,7 +374,52 @@ function holdBall(o) {
   const got = crowns(cast, o.theme, o.won), gems = o.weekGems + 2 + wishState(o.theme, o.w).filter((s) => s.ok).length;
   const crown = (i) => got[i] || { club: i ? 'kind' : 'heart', who: i, r: { n: 0, with: [] } }; // no club's crown tonight: the Kindness Crown for a classmate (who cheered for all), the Heart Crown for her (she came after a hard round)
   const beats = [...cast.keys()].slice(1).map(crown).concat([crown(0)]);
-  return { cast, beats, crown: beats.at(-1).club, star: gems >= STAR_GEMS, gems, won: [] };
+  return { cast, beats, crown: beats.at(-1).club, star: gems >= STAR_GEMS, gems, days: [...o.week.map((l) => l.g || 0), gems - o.weekGems], won: [] };
+}
+
+// ---- the judges' math is the child's to do (v45; runway-show.js asks). When an award's numbers are up, she
+// finds who wins; on Score Day she adds her three scores and finds the week's best look, and at the ball she counts
+// the week's gems. The answer is always the event's own, so nothing she taps can change who wins.
+const ASKS = {
+  match: 'Who has the most things in one color?', pop: 'Who has the most things in opposite colors?', simple: 'Who wears the fewest things?', full: 'Who wears the most things?',
+  mash: 'Who mixed the most things from two ideas?', wish: 'Who made the most wishes come true?', colors: 'Who wears the most different colors?',
+  fabric: 'Whose pattern goes with the most other things?', friend: 'Whose friend goes with the most other things?', hand: 'Who holds something that goes with the most other things?',
+  shoes: 'Whose shoes go with the most other things?', neck: 'Whose finishing touch goes with the most other things?', crown: 'Whose hat or crown goes with the most other things?',
+  back: 'Whose wings or cape go with the most other things?', hair: 'Whose hair goes with the most other things?',
+};
+export const askOf = (id) => ASKS[id] || `Who has the most ${awardOf(id).what({ n: 2 }).slice(2)}?`; // ("2 flowery things")
+export const ASKED = CONTESTS.map((a) => a.id);
+// who the numbers point to: whoever has the most, or for Simple and Sweet the fewest
+export const FEWEST = 'simple';
+export function winnersOf(counts, fewest = false) {
+  const best = Math[fewest ? 'min' : 'max'](...counts);
+  return counts.map((n, i) => (n === best ? i : -1)).filter((i) => i >= 0);
+}
+// From which level (in facts and word problems) each is hers: finding the most, comparing two-digit totals, adding up,
+// and working out the invitation's points by the judges' own rule
+export const MATH_FROM = { most: 0, totals: 1, sums: 1.7, points: 2.6 };
+const FIRST = 4, EACH = 2; // the invitation's score: 4 points, and 2 for each wish that came true
+// Four answers in order, the right one as often first as last: some of what a child might get instead from below, the rest from above
+function among(total, below, above, rng) {
+  const some = (l, n) => [...new Set(l)].filter((x) => x > 0 && x !== total).map((x) => [x, rng()]).sort((a, b) => a[1] - b[1]).slice(0, n).map((x) => x[0]);
+  const low = some(below, Math.floor(rng() * 4));
+  return [...low, total, ...some(above, 3 - low.length)].sort((a, b) => a - b);
+}
+// The invitation's points for so many wishes: the sum, four answers (the others: the wishes counted once, the 4 left out,
+// 4 and 2 taken together for each, a wish too many), and how to start.
+export function pointsOf(wishes, rng = Math.random) {
+  const total = FIRST + EACH * wishes;
+  return { total, options: among(total, [FIRST + wishes, EACH * wishes, total - 1, total - EACH], [(FIRST + EACH) * wishes, total + EACH, total + 1, total + 2 * EACH], rng), start: `${wishes === 1 ? `1 wish is ${EACH} points` : `${Array(wishes).fill(EACH).join(' + ')} = ${EACH * wishes}`}. Now add the ${FIRST}.`, all: `${FIRST} + ${EACH * wishes} = ${total}` };
+}
+// A sum to work out: its total, four answers (the others are near misses: one off, ten off, a number left out), and for
+// after a miss how to start.
+export function sumOf(parts, rng = Math.random) {
+  const add = (l) => l.reduce((a, b) => a + b, 0), total = add(parts), list = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l.at(-1)}` : `${l[0]}`);
+  const options = among(total, [total - 1, total - 10, total - Math.min(...parts), total - 2], [total + 1, total + 10, total + 2], rng);
+  // three numbers: the two biggest first. More: three that are the same, or else the first three
+  const at = [...parts.keys()], same = at.map((i) => at.filter((j) => parts[j] === parts[i])).find((l) => l.length > 2);
+  const first = parts.length < 4 ? at.sort((a, b) => parts[b] - parts[a] || a - b).slice(0, 2) : (same || at).slice(0, 3), rest = [...parts.keys()].filter((i) => !first.includes(i)).map((i) => parts[i]);
+  return { parts, total, options, all: `${parts.join(' + ')} = ${total}`, start: `${first.map((i) => parts[i]).join(' + ')} = ${add(first.map((i) => parts[i]))}. Now add ${list(rest)}.` };
 }
 
 // Today's event for this look: what is shown, and what she won (won: award ids). The same look on the same
