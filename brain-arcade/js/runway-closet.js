@@ -22,6 +22,8 @@ const LEAF = { outfit: ['#ff8fb8', '#dc5a8c'], hair: ['#ffb079', '#dd7a34'], hat
 const WINDOW = { outfit: 'gown.pink', hair: 'hr-hollywood.natural', hats: 'crown.yellow', back: 'butterfly.purple', shoes: 'glass.sky', hand: 'wand.pink', face: 'gl-heartspecs.hotpink', friend: 'bunny.natural', jewels: 'jewels.teal', magic: 'sparkles.yellow' };
 const CHANGES = { trim: 'Second color', pattern: 'Pattern', style: 'Sleeves' };
 const HISTORY = 40; // looks to go back to
+// where a tap on the model looks for a thing: right there, then around it, up to 16 px away (on a phone a bracelet is 12 px wide, and a fingertip 44)
+const NEAR = [[0, 0], ...[4, 8, 12, 16].flatMap((r) => Array.from({ length: 12 }, (_, i) => [r * Math.cos((i * Math.PI) / 6), r * Math.sin((i * Math.PI) / 6)]))];
 const dyed = (slot) => (['hair', 'eyes', 'body', 'paint'].includes(slot) ? slot : 'cloth'); // (blue clothes on the rack don't make the hair blue)
 const styles = (slot) => (slot === 'hair' ? Object.fromEntries(Object.entries(FRONTS).map(([k, f]) => [k, f[0]])) : SLEEVES);
 const lower = (s) => s[0].toLowerCase() + s.slice(1);
@@ -252,15 +254,19 @@ export async function visit(g, { all = false, last = false, early = false } = {}
   }
 
   // ------------------------------------------------------------ in and out
-  // a tap on something the model has on finds it on its rack
+  // a tap on something the model has on finds it on its rack; beside it, too, when there is nothing of hers right under the finger (v51)
+  function wornAt(x, y) {
+    const t = document.elementFromPoint(x, y), s = g.model.contains(t) && t.closest('[data-s]')?.dataset.s, p = SLOT_IDS.includes(s) && g.look[s] ? pieceOf(g.look[s]) : null;
+    return p?.aisle && AISLES[p.aisle].includes(p.shape) && st.doors.includes(DOORS.find((d) => d.aisles.some((a) => a.id === p.aisle)).id) ? p : null;
+  }
   const find = (e) => {
-    const s = e.target.closest?.('[data-s]')?.dataset.s, id = s && g.look[s];
-    if (!id || !SLOT_IDS.includes(s) || el.classList.contains('busy')) return;
-    const { shape, aisle } = pieceOf(id);
-    if (!aisle || !AISLES[aisle].includes(shape) || !st.doors.includes(DOORS.find((d) => d.aisles.some((a) => a.id === aisle)).id)) return;
+    if (el.classList.contains('busy')) return;
+    let p = null;
+    for (const [x, y] of NEAR) if ((p = wornAt(e.clientX + x, e.clientY + y))) break;
+    if (!p) return;
     e.stopImmediatePropagation();
     sfx.tap();
-    showRack(aisle, shape);
+    showRack(p.aisle, p.shape);
   };
   g.model.addEventListener('click', find, true);
   back.addEventListener('click', () => {

@@ -38,8 +38,9 @@ function paint(x, m, defs) {
   c.m = `url(#${id})`;
   return c;
 }
-// (a thing on the model says which slot it is in: a tap on it finds it in the closet)
-const on_ = (slot, art) => (art ? `<g data-s="${slot}">${art}</g>` : '');
+// Everything on the model says which slot it is from: a tap on it finds it in the closet. The innermost one counts (a shirt tucked into a
+// skirt is drawn with the skirt, face paint with the face). No slot: the model's own, or plain
+const on_ = (slot, art) => (art && slot ? `<g data-s="${slot}">${art}</g>` : art || '');
 const withDefs = (defs) => (defs.length ? `<defs>${defs.join('')}</defs>` : '');
 
 // ---- which drawing a thing has: by its set, or for the first collection by its name
@@ -69,10 +70,10 @@ const UNDER = new Set('puppy pandaface stareye hearteye bolteye flowereye flyeye
 function head(m, mood, g = {}) {
   const laugh = mood === 'happy' && !g.eye; // (eyes she picked stay open)
   const eye = (x) => (laugh ? ln(`M${x - 7.5} 93 Q${x} 82 ${x + 7.5} 93`, INK, 3.4)
-    : `<g class="rw-eye">${g.eye ? g.eye(x) : el(x, 91.5, 6.9, 9, INK) + el(x, 94.6, 5, 5.2, m.eye) + ci(x - 2.2, 87.4, 2.8, '#fff') + ci(x + 2.4, 95.6, 1.5, '#fff', 0, 0.85)}</g>`);
+    : `<g class="rw-eye"${g.eye ? ' data-s="eyes"' : ''}>${g.eye ? g.eye(x) : el(x, 91.5, 6.9, 9, INK) + el(x, 94.6, 5, 5.2, m.eye) + ci(x - 2.2, 87.4, 2.8, '#fff') + ci(x + 2.4, 95.6, 1.5, '#fff', 0, 0.85)}</g>`);
   const lash = laugh ? '' : ln('M128.5 85.5 C133 79 144 79.5 146.4 88', INK, 3.2) + ln('M146.2 87 L150.8 84 M143.6 82.4 L147.2 78.6', INK, 2.4);
   return both(el(158, 90, 6, 8, m.skin, 3)) + p(FACE, m.skin, 3.4) + fl('M84 96 C90 114 106 119.5 120 120 C134 119.5 150 114 156 96 C152 122 88 122 84 96 Z', m.shade, 0.55)
-    + both(el(147, 104, 6.6, 4.2, '#ff7d96', 0, 0, 0.42)) + (g.under ? g.paint : '') + eye(103.5) + eye(136.5) + both(lash)
+    + both(el(147, 104, 6.6, 4.2, '#ff7d96', 0, 0, 0.42)) + (g.under ? g.paint : '') + eye(103.5) + eye(136.5) + on_(g.eye && 'eyes', both(lash))
     + (mood === 'hmm' ? ln('M95 73 Q102 69 109 74 M131 70 Q138 66 145 71', m.hair.d, 2.8) : both(ln('M131 73.5 Q138 69.5 145 73.5', m.hair.d, 2.8)))
     + ln('M118.4 101.6 Q120.4 103.6 122.6 101.6', m.shade, 2.8) + (MOUTH[mood] || MOUTH.smile) + (g.under ? '' : g.paint || '');
 }
@@ -96,14 +97,14 @@ function part(a, t) { // the arm's first part, up to t
   return [a[0], a[1], x01, y01, mix(x01, x12, t), mix(y01, y12, t)];
 }
 const heading = (a) => (Math.atan2(a[5] - a[3], a[4] - a[2]) * 180) / Math.PI;
-// m: null for the sleeve alone (a dress's own picture). s: the sleeve { k, c, l, d, fur }. g: the glove or bracelet, drawn, with its color g.c
+// m: null for the sleeve alone (a dress's own picture). s: the sleeve { k, c, l, d, fur }. g: the glove or bracelet, drawn, with its color g.c.
+// (m.of, s.of: the slot the skin and the sleeve are from)
 function arm(a, m, s = {}, g = null) {
-  const [hx, hy] = [a[4], a[5]], side = a[0] < 120 ? -1 : 1, bare = g?.cover && !g.skin ? g.c : m?.skin;
-  let out = m ? ln(curve(a), INK, 16.5) + ci(hx, hy, 8.4, INK) + ln(curve(a), m.skin, 11) + ci(hx, hy, 5.7, bare) : '';
+  const [hx, hy] = [a[4], a[5]], side = a[0] < 120 ? -1 : 1, skin = m ? ln(curve(a), INK, 16.5) + ci(hx, hy, 8.4, INK) + ln(curve(a), m.skin, 11) + ci(hx, hy, 5.7, m.skin) : '';
+  let out = '';
   const tube = (t, w, c, o = 1) => { const d = curve(part(a, t)); return ln(d, INK, w + 5.5) + (o < 1 ? ln(d, m?.skin || '#fff', w) : '') + ln(d, c, w, o); };
   const glove = (len, f, hand = true) => { const d = curve(part([a[4], a[5], a[2], a[3], a[0], a[1]], len)); return ln(d, INK, 17.5) + (hand ? ci(hx, hy, 8.8, INK) : '') + ln(d, f, 12) + (hand ? ci(hx, hy, 6, f) : ci(hx, hy, 5.7, m?.skin || f)); };
   const spot = (t) => { const q = part(a, t); return (body, scale = 1) => at(q[4], q[5], scale, body, n1(heading(q))); };
-  if (g?.cover) out += glove(g.cover, g.c, !g.skin);
   const end = spot(0.84), cuff = (f) => end(ln('M-2 -7 V7', f, 4));
   if (s.k === 'cap') out += tube(0.26, 14, s.c);
   if (s.k === 'short') out += tube(0.36, 17, s.c) + spot(0.36)(ln('M-2 -8 V8', s.l === s.c ? s.d : s.l, 3.2));
@@ -117,9 +118,8 @@ function arm(a, m, s = {}, g = null) {
   if (s.k === 'ruffle') out += tube(0.76, 14, s.c) + spot(0.76)(p('M-3 -8 C4 -15 10 -17 15 -14 Q20 -9 15 -5 Q21 0 15 5 Q20 10 15 14 C10 17 4 15 -3 8 Z', s.l || s.c, 2.6));
   if (s.k === 'sheer') out += tube(0.84, 14, s.c, 0.5) + cuff(s.c);
   if (s.k === 'glove') out += glove(0.56, s.c);
-  if (g?.wrist) out += spot(g.cover ? 1 - g.cover * 0.92 : 0.88)(g.wrist);
-  if (g?.hand) out += at(hx, hy, 0.86, g.hand, n1(heading(a) - 90));
-  return out;
+  const wrist = (g?.wrist ? spot(g.cover ? 1 - g.cover * 0.92 : 0.88)(g.wrist) : '') + (g?.hand ? at(hx, hy, 0.86, g.hand, n1(heading(a) - 90)) : '');
+  return on_(m?.of, skin) + on_('wrist', g?.cover ? glove(g.cover, g.c, !g.skin) : '') + on_(s.of, out) + on_('wrist', wrist);
 }
 const TORSO = 'M110 114 L110 133 C109 140 101 141 95 145 C91 148 92 152 94 158 L103 182 C102 192 98 200 97 210 L143 210 C142 200 138 192 137 182 L146 158 C148 152 149 148 145 145 C139 141 131 140 130 133 L130 114 Z';
 const LEG = 'M131 206 C133 236 132 270 132 303';
@@ -134,8 +134,8 @@ const START = { m: '#eef1f8', l: '#ffffff', d: '#b7c3da' }; // the plain things 
 const dressed = (x, c) => (x.art[0] === 'dr' ? dressFrom(x.art[1], c, x.style) : x.art[0] === 'su' ? suitFrom(x.art[1], c, x.style)
   : (() => { const d = (DRESSES[x.shape] || DRESSES.starter)(c, () => ''); return x.style ? { ...d, sleeve: sleeveOf(x.style, c) } : d; })());
 const topped = (x, c) => (x.art[0] === 'tee' ? topFrom('crew hip short noline', c, x.style, [x.art[1], x.trim ? { ...FAM[x.trim], k: x.trim } : trueColor(x.art[1])]) : topFrom(x.art[1], c, x.style));
-// What is worn from the neck down: { skirt, top, sleeve, straps, bib, legs }. A dress; or else a top and what goes with it, and
-// whichever of the two is missing is plain
+// What is worn from the neck down: { tucked, skirt, top, sleeve, straps, bib, legs } (tucked: a top that goes into the skirt). A dress; or
+// else a top and what goes with it, and whichever of the two is missing is plain
 function clothesOf(w, m, defs) {
   const old = pieceOf(w.fabric), d = pieceOf(w.dress);
   if (d || !(w.top || w.bottom)) {
@@ -143,14 +143,14 @@ function clothesOf(w, m, defs) {
     return x ? dressed(x, paint(x, m, defs)) : { ...DRESSES.starter(START, () => '') };
   }
   const t = pieceOf(w.top), b = pieceOf(w.bottom), T = t ? topped(t, paint(t, m, defs)) : topFrom('crew hip short noline', START), B = b ? bottomFrom(b.art[1], paint(b, m, defs)) : bottomFrom('skater nowaist', START);
-  return B.tuck && !T.loose ? { skirt: T.top + B.skirt, top: '', sleeve: T.sleeve, straps: T.straps, bib: B.bib } : { skirt: B.skirt, top: T.top, sleeve: T.sleeve, straps: T.straps, bib: B.bib };
+  return B.tuck && !T.loose ? { tucked: T.top, skirt: B.skirt, top: '', sleeve: T.sleeve, straps: T.straps, bib: B.bib } : { skirt: B.skirt, top: T.top, sleeve: T.sleeve, straps: T.straps, bib: B.bib };
 }
 export const DOLL_BOX = '-12 -24 264 354';
 // The model in a look. w: { slot: piece id }. only: 'head' (hair and what is on it) or 'dress', for a piece's own picture.
 // friend: a picture (SVG) for the child's own monster, when it walks along.
 export function dollSVG({ model, w = {} }, { pose = 'stand', mood = 'smile', cls = '', box = DOLL_BOX, only = '', friend = '' } = {}) {
   const own = modelOf(model), P = POSES[pose] || POSES.stand, defs = [], bx = pieceOf(w.body), bc = bx && paint(bx, own, defs);
-  const m = bc ? { ...own, skin: bc.m, shade: bc.d } : own; // (magic skin)
+  const m = bc ? { ...own, skin: bc.m, shade: bc.d, of: 'body' } : own; // (magic skin)
   const pc = (slot) => pieceOf(w[slot]);
   const draw = (slot, ...more) => { const x = pc(slot), f = x && drawing(x); return f ? f(paint(x, m, defs), ...more) : null; };
   const wrap = (body) => `<svg class="rw-doll ${cls}" viewBox="${box}" aria-hidden="true">${withDefs(defs)}${body}</svg>`;
@@ -160,27 +160,27 @@ export function dollSVG({ model, w = {} }, { pose = 'stand', mood = 'smile', cls
   const hs = (hx && drawing(hx) ? drawing(hx) : HAIRS[m.style])(hc, front);
   const pt = pc('paint'), ey = pc('eyes'), eyeArt = ey && drawing(ey), eyeC = ey && paint(ey, m, defs);
   const er = draw('ears'), earrings = er ? at(82, 99, 1, er) + at(158, 99, 1, er) : '';
-  const painted = draw('paint') || '', over = OVER.has(pt?.art[1]), face = head(m, mood, { eye: eyeArt ? (x) => eyeArt(x, eyeC, m) : null, paint: over ? '' : painted, under: UNDER.has(pt?.art[1]) });
-  const headArt = `<g class="rw-head">${face}${on_('hair', hs.front + (hs.low || ''))}${over ? painted : ''}${on_('clip', draw('clip'))}${on_('glasses', draw('glasses'))}${on_('ears', earrings)}${on_('crown', draw('crown', m))}</g>`;
+  const painted = on_('paint', draw('paint')), over = OVER.has(pt?.art[1]), face = head(m, mood, { eye: eyeArt ? (x) => eyeArt(x, eyeC, m) : null, paint: over ? '' : painted, under: UNDER.has(pt?.art[1]) });
+  const headArt = `<g class="rw-head">${on_(m.of, face)}${on_('hair', hs.front + (hs.low || ''))}${over ? painted : ''}${on_('clip', draw('clip'))}${on_('glasses', draw('glasses'))}${on_('ears', earrings)}${on_('crown', draw('crown', m))}</g>`;
   if (only === 'head') return wrap(`${hs.back}${fl('M110 112 V136 H130 V112 Z', m.skin)}${headArt}`);
 
   // ---- from the neck down
-  const on = clothesOf(w, m, defs), jx = pc('jacket'), jk = jx ? jacketFrom(jx.art[1], paint(jx, m, defs), jx.style) : null, sl = jk?.sleeve || on.sleeve;
-  const low = w.dress || !w.bottom ? 'dress' : 'bottom', high = w.dress || !w.top ? 'dress' : 'top';
-  const clothes = `<g class="rw-skirt" data-s="${low}">${on.skirt}</g>${on_(high, (on.straps ? straps(on.straps) : '') + on.top)}${on_(low, on.bib)}`;
+  const on = clothesOf(w, m, defs), jx = pc('jacket'), jk = jx ? jacketFrom(jx.art[1], paint(jx, m, defs), jx.style) : null;
+  const low = w.dress || !w.bottom ? 'dress' : 'bottom', high = w.dress || !w.top ? 'dress' : 'top', sl = { ...(jk?.sleeve || on.sleeve), of: jk?.sleeve ? 'jacket' : high };
+  const clothes = `<g class="rw-skirt" data-s="${low}">${on_(high, on.tucked)}${on.skirt}</g>${on_(high, (on.straps ? straps(on.straps) : '') + on.top)}${on_(low, on.bib)}`;
   if (only === 'dress') return wrap(`${clothes}${arm(POSES.stand.L, null, sl)}${arm(POSES.stand.free, null, sl)}`);
   const back = draw('back', m) || {}, shoe = draw('shoes', m) || SHOES.starter();
   const sx = pc('socks'), sc = sx && paint(sx, m, defs), sock = sx ? drawing(sx) : null; // (two-color tights: the other leg in the second color)
-  const legs = both(ln(LEG, INK, 19) + ln(LEG, on.legs || m.skin, 13.4)) + (sock ? mir(sock(sx.art[1] === 'twotone' ? { ...sc, m: sc.l, l: sc.m } : sc)) + sock(sc) : '');
+  const legs = on_(on.legs ? high : m.of, both(ln(LEG, INK, 19) + ln(LEG, on.legs || m.skin, 13.4))) + (sock ? mir(sock(sx.art[1] === 'twotone' ? { ...sc, m: sc.l, l: sc.m } : sc)) + sock(sc) : '');
   const gx = pc('wrist'), gc = gx && paint(gx, m, defs), g = gx ? { ...drawing(gx)(gc), c: gc.m } : null;
-  const hand = pc('hand'), item = draw('hand', m), R = item ? P.R : P.free, skin = g?.cover && !g.skin ? g.c : sl.k === 'glove' ? sl.c : m.skin;
-  const held = item ? at(R[4], R[5], 1, item, P.item) + ci(R[4], R[5], 7, skin, 2.8) + (g?.hand ? at(R[4], R[5], 0.72, g.hand, 200) : '') : '';
+  const hand = pc('hand'), item = draw('hand', m), R = item ? P.R : P.free, [skin, of] = g?.cover && !g.skin ? [g.c, 'wrist'] : sl.k === 'glove' ? [sl.c, sl.of] : [m.skin, m.of];
+  const held = item ? at(R[4], R[5], 1, item, P.item) + on_(of, ci(R[4], R[5], 7, skin, 2.8)) + on_('wrist', g?.hand && at(R[4], R[5], 0.72, g.hand, 200)) : '';
   const bagC = pc('bag') && paint(pc('bag'), m, defs), STRAP = 'M139 146 C128 172 110 194 91 214';
   const bag = bagC ? on_('bag', ln(STRAP, INK, 6.6) + ln(STRAP, bagC.d, 3) + at(86, 230, 0.94, drawing(pc('bag'))(bagC), 6)) : '';
   const left = `<g class="rw-arm">${arm(P.L, m, sl, g)}</g>`;
   const f = pc('friend'), pal = !f ? '' : f.own ? (friend ? `<g class="rw-pal">${friend.replace('<svg', '<svg x="-14" y="246" width="76" height="80"')}</g>` : '') : `<g class="rw-pal"><g transform="translate(-13 260.5) scale(0.737)">${palArt(f)}</g></g>`;
   return wrap(`<ellipse class="rw-shadow" cx="120" cy="319" rx="62" ry="8" fill="${INK}" opacity=".15"/>${on_('magic', draw('magic', m))}<g class="rw-back" data-s="back">${back.back || ''}</g>${on_('hair', hs.back)}${on_('jacket', jk?.under)}${sx ? on_('socks', legs) : legs}${on_('shoes', both(shoe))}
-    ${p(TORSO, m.skin)}${fl('M110.5 121 C114 131 126 131 129.5 121 V129 C126 137 114 137 110.5 129 Z', m.shade, 0.75)}${clothes}${on_('belt', draw('belt'))}${on_('jacket', jk?.front)}${on_('back', back.front)}${on_('neck', draw('neck', m))}${bag}
+    ${on_(m.of, p(TORSO, m.skin) + fl('M110.5 121 C114 131 126 131 129.5 121 V129 C126 137 114 137 110.5 129 Z', m.shade, 0.75))}${clothes}${on_('belt', draw('belt'))}${on_('jacket', jk?.front)}${on_('back', back.front)}${on_('neck', draw('neck', m))}${bag}
     ${P.near ? '' : left}<g class="rw-arm">${arm(R, m, sl, hand && item ? (g ? { ...g, hand: '' } : null) : g)}</g>${headArt}${P.near ? left : ''}${on_('hand', held)}${on_('friend', pal)}`);
 }
 // The littlest children's hearts (runway-sizes.js), in the color a show asks for: an empty one waits, a full one smiles
