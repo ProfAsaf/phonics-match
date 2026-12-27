@@ -310,3 +310,16 @@ export const RUNWAY = {
   bestLook: 'Which look has the most points?',
   countGems: 'How many gems did you win this week?',
 };
+// Its version for the littlest (v46; runway-sizes.js has the invitations): all they hear, since they don't read yet
+export const RUNWAY_LITTLE = {
+  goal: (color) => `Find three ${color} things, and everybody will dance!`,
+  find: (color) => `Can you find something ${color}?`,
+  yes: (color) => `Yes! That is ${color}!`,
+  again: 'Tap it again to wear it!',
+  pose: 'Strike a pose!',
+  hearts: ['I love your look!', 'One heart! Next time, find three!', 'Two hearts! Next time, find three!', 'Three hearts! You found them all!'],
+  more: (color) => `Who has more ${color} things?`,
+  count: (color) => `Count the ${color} things!`,
+  so: (n, color) => `${n} ${color} ${n === 1 ? 'thing' : 'things'}!`,
+  twirl: 'Tap a dancer to twirl!',
+};

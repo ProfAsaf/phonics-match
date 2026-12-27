@@ -7,8 +7,9 @@
 // choosing to fit it, never luck, and no choice is wrong: a judge who missed something says what
 // to try next time. Gems raise the rank; learning (stars) opens new collections, each a theme with its
 // own clothes. Every fifth show is a ball (v44): the day's event, its judging and the awards are in runway-judge.js.
-//   player.runway = { model, shows, gems, looks: [{ t, th, m, w, g, a: [awards] }], last: { theme: time }, seen: [theme],
+//   player.runway = { model, shows, gems, looks: [{ t, th, m, w, g, a: [awards], z, c }], last: { theme: time }, seen: [theme],
 //                     aw: { what was won: how many times }, club }
+//   (z: walked in an easier version, 'easy' or 'little', and c the color that one asked for: runway-sizes.js)
 //   (aw: an award's id, club-<id> a club joined, crown-<id> a crown from a ball, grand: Star of the Ball)
 
 // ---- colors. m: main, l: light, d: dark. word: what the piece's name says.
@@ -120,9 +121,9 @@ export const SHAPES = {
   // in the hand
   wand: S('hand', 'star wand', 'star sparkle magic', 'yellow pink blue purple', { metal: true }),
   bouquet: S('hand', 'bouquet', 'flower', 'pink red yellow purple white'),
-  fan: S('hand', 'lace fan', 'royal', 'pink red blue white purple'),
-  parasol: S('hand', 'parasol', 'royal', 'pink white red yellow teal purple'),
-  teacup: S('hand', 'teacup', '', 'pink white blue red'),
+  fan: S('hand', 'lace fan', 'royal', 'pink red blue white purple green'),
+  parasol: S('hand', 'parasol', 'royal', 'pink white red yellow teal purple green'),
+  teacup: S('hand', 'teacup', 'warm', 'pink white blue red'),
   lantern: S('hand', 'star lantern', 'star', 'yellow blue purple', { metal: true }),
   cocoa: S('hand', 'hot cocoa', 'warm sweet', 'white red blue'),
   shellwand: S('hand', 'shell wand', 'sea magic', 'teal pink blue', { set: 'mermaid' }),
@@ -155,7 +156,7 @@ export const SHAPES = {
   ripples: S('fabric', 'waves', 'sea', 'teal blue purple', { set: 'mermaid' }),
   sprinkles: S('fabric', 'sprinkles', 'sweet', 'pink white yellow teal', { set: 'candy' }),
   scales: S('fabric', 'dragon scales', 'fire', 'red orange green purple', { set: 'dragon' }),
-  moons: S('fabric', 'moons', 'magic', 'purple green night blue', { set: 'magic' }),
+  moons: S('fabric', 'moons', 'magic star', 'purple green night blue', { set: 'magic' }),
   tunes: S('fabric', 'music notes', 'music', 'pink purple night silver', { set: 'pop' }),
   lace: S('fabric', 'swirly lace', 'royal', 'white pink blue purple red green night', { set: 'ball' }),
   // a friend (e: its picture, an emoji: its colors differ between devices, so a friend never counts as a color)
@@ -173,7 +174,7 @@ export const SHAPES = {
   unicorn: S('friend', 'unicorn', 'magic', 'natural', { e: '🦄' }),
   turtle: S('friend', 'sea turtle', 'sea', 'natural', { e: '🐢', set: 'mermaid' }),
   octopus: S('friend', 'octopus', 'sea', 'natural', { e: '🐙', set: 'mermaid' }),
-  bee: S('friend', 'honey bee', 'sweet', 'natural', { e: '🐝', set: 'candy' }),
+  bee: S('friend', 'honey bee', '', 'natural', { e: '🐝', set: 'candy' }),
   dragon: S('friend', 'baby dragon', 'fire', 'natural', { e: '🐲', set: 'dragon' }),
   bat: S('friend', 'little bat', 'magic', 'natural', { e: '🦇', set: 'magic' }),
   parrot: S('friend', 'singing parrot', 'music', 'natural', { e: '🦜', set: 'pop' }),
@@ -345,15 +346,16 @@ export const helps = (theme, w, id) => progress(theme, { ...w, [pieceOf(id).slot
 // short round can grant them all), then the rest; later turns go back to the slots that can still help.
 const NEEDS = { wings: 'back', cape: 'back', long: 'hair' };
 export function slotOrder(theme) {
+  if (theme.order) return theme.order; // (the littlest children's shows have their own)
   const must = theme.wishes.map((x) => x.s || NEEDS[x.t]).filter(Boolean);
   return [...new Set(['dress', 'hair', ...must, 'crown', 'back', 'shoes', 'hand', 'fabric', 'friend', 'neck', 'magic'])];
 }
 export const slotAt = (theme, turn) => { const o = slotOrder(theme); return o[turn % o.length]; };
 
-// ---- the four pieces to pick from. One helps most with what is still missing, one more is in the
-// theme's colors, and the other two look just as good but bring the wishes no closer (when there are
+// ---- the four pieces to pick from (three in the easy version). One helps most with what is still missing, one more is in
+// the theme's colors (of four), and the others look just as good but bring the wishes no closer (when there are
 // such pieces): so it is the invitation that tells which, and guessing does not do as well.
-const shuffled = (a, rng) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+export const shuffled = (a, rng) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 export const openSets = (stars) => THEMES.filter((t) => (stars || 0) >= t.stars).map((t) => t.id);
 // ball: the ball's clothes are open (ballOpen); grand: the child was a Star of the Ball
 export function piecesFor(slot, { stars = 0, monster = false, ball = false, grand = false } = {}) {
@@ -381,7 +383,7 @@ export function offers(theme, w, slot, { stars = 0, monster = false, ball = fals
     const own = pool.filter((id) => shapeOf(id) === 'starcrown');
     take(own.find((id) => famFits(famOf(id), colors)) || own[0]);
   }
-  take(fresh(pool.filter((id) => famFits(famOf(id), colors))));
+  if (n > 3) take(fresh(pool.filter((id) => famFits(famOf(id), colors))));
   // the rest: no closer to the wishes, other shapes first, and colors not on the rail yet
   while (picked.length < Math.min(n, pool.length)) {
     const fams = picked.map(famOf), left = pool.filter((id) => !picked.includes(id)), plain = left.filter((id) => gain.get(id) <= 0);
@@ -394,8 +396,9 @@ export function offers(theme, w, slot, { stars = 0, monster = false, ball = fals
 // ---- the show
 export const SHOW_GEMS = 2;
 export function judge(theme, w) {
-  const state = wishState(theme, w);
-  return { rows: state.map((s, i) => ({ ok: s.ok, judge: JUDGES[i], say: s.ok ? theme.wishes[i].yes : theme.wishes[i].next })), gems: SHOW_GEMS + state.filter((s) => s.ok).length };
+  const state = wishState(theme, w), rows = state.map((s, i) => ({ ok: s.ok, judge: JUDGES[i], say: s.ok ? theme.wishes[i].yes : theme.wishes[i].next }));
+  if (theme.both) { const ok = state.every((s) => s.ok); rows.push({ ok, judge: JUDGES[2], say: ok ? theme.both.yes : theme.both.next }); } // (an easy show has two wishes: the third judge wants them both)
+  return { rows, gems: SHOW_GEMS + rows.filter((x) => x.ok).length };
 }
 export const RANKS = [
   { from: 0, name: 'New Student' }, { from: 8, name: 'Style Helper' }, { from: 20, name: 'Stylist' }, { from: 38, name: 'Star Stylist' },
@@ -433,7 +436,7 @@ export function saveShow(player, theme, w, now = Date.now(), day = null) {
   r.gems += res.gems;
   r.shows++;
   r.last[theme.id] = now;
-  r.looks.push({ t: now, th: theme.id, m: r.model || MODELS[0].id, w: { ...w }, g: res.gems, ...(day?.won?.length ? { a: [...day.won] } : {}) });
+  r.looks.push({ t: now, th: theme.id, m: r.model || MODELS[0].id, w: { ...w }, g: res.gems, ...(theme.size ? { z: theme.size } : {}), ...(theme.color ? { c: theme.color } : {}), ...(day?.won?.length ? { a: [...day.won] } : {}) });
   for (const id of day?.won || []) won(r, id);
   if (day?.crown) won(r, `crown-${day.crown}`);
   if (day?.star) won(r, 'grand');
@@ -449,9 +452,9 @@ export function addAward(player, id) {
 }
 export function joinClub(player, id) { const r = loadRunway(player); r.club = id; won(r, `club-${id}`); }
 // The three shows to pick from: one never played first (the newest collection before the others),
-// then the ones played longest ago. On the week's last day: the ball.
-export function themeChoices(player, { rng = Math.random, n = 3 } = {}) {
-  if (dayOf(player.runway) === WEEK - 1) return [ballOf(player.runway)];
+// then the ones played longest ago. On the week's last day: the ball (week: false: there is no school week).
+export function themeChoices(player, { rng = Math.random, n = 3, week = true } = {}) {
+  if (week && dayOf(player.runway) === WEEK - 1) return [ballOf(player.runway)];
   const last = player.runway?.last || {}, open = THEMES.filter((t) => (player.stars || 0) >= t.stars);
   const never = open.filter((t) => !last[t.id]).sort((a, b) => b.stars - a.stars || rng() - 0.5);
   const played = open.filter((t) => last[t.id]).sort((a, b) => last[a.id] - last[b.id]);

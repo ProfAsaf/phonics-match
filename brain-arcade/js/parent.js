@@ -25,6 +25,7 @@ import { hasCode, codeText } from './signin.js';
 import { sync } from './family-sync.js';
 import { answerLog, answersCSV, readsCSV, within } from './answers.js';
 import { digest, monthDay } from './dashboard.js';
+import { RUNWAY_SIZES, dressUpNow, pickDressUp, pickSize, runwaySize, sizeForGrade } from './home-games.js';
 
 const AVATARS = ['🦊', '🐼', '🐯', '🦁', '🐸', '🐵', '🐨', '🐧', '🦄', '🐙', '🦖', '🐶', '🐱', '🐰', '🐻', '🐲'];
 const COLORS = ['#ff6b6b', '#ffa94d', '#f7c531', '#51cf66', '#4dabf7', '#9775fa', '#f783ac', '#20c997'];
@@ -64,6 +65,7 @@ function parentHome() {
       };
       return `<button class="p-kid" data-id="${p.id}" style="--c:${p.color}"><span class="av">${p.avatar}</span><span class="info"><b>${esc(p.name)}</b><small>${gradeName(p.grade)} · typical level now: ${gradeLabel(ex)}</small>${sub('math')}${sub('reading')}</span><span class="chev">›</span></button>`;
     }).join('')}</div>
+    ${ps.length ? '<section class="p-dress"></section>' : ''}
     <div class="p-actions">
       <button class="btn primary add">+ Add a player</button>
       <button class="btn setupcode">📋 Paste a setup code</button>
@@ -75,6 +77,7 @@ function parentHome() {
     </div>
     <p class="fine">Levels use a grade scale like IXL's diagnostic: 270 means "ready for late-2nd-grade skills". They are estimates from the questions answered here, not a standardized test; the band on each bar shows how sure the estimate is. From kindergarten up, each child also sees their own numbers on their 🌱 My growth page (Edit player can turn that off).</p>`, { back: () => { store.save(); onClose?.(); } });
   $$('.p-kid', body).forEach((b) => b.addEventListener('click', () => report(store.player(b.dataset.id))));
+  if (ps.length) dressUpRows($('.p-dress', body));
   $('.p-dash', body)?.addEventListener('click', dashboardScreen);
   $('.add', body).addEventListener('click', () => editPlayer(null));
   $('.setupcode', body).addEventListener('click', () => setupCodeScreen(parentHome));
@@ -83,6 +86,36 @@ function parentHome() {
   $('.answers', body).addEventListener('click', answersScreen);
   $('.backup', body).addEventListener('click', backupScreen);
   $('.famsync', body)?.addEventListener('click', () => syncScreen(parentHome));
+}
+
+// Dress-up or Balloon Pop (v46): a row for each child, and one tap changes their home screen (home-games.js), with family
+// sync on their own tablet too. With dress-up on, a second row says which version of Royal Runway they play.
+const DRESS = [['off', '🎈', 'Balloon Pop'], ['on', '👗', 'Dress-up'], ['both', '🎈👗', 'Both']];
+const SIZE = {
+  little: ['Littlest', 'Nothing to read: listen for a color, find three things in it, then see who has more.'],
+  easy: ['Easy', 'A short invitation with two wishes, three things to pick from, and shorter days.'],
+  full: ['Full', 'The whole game: longer invitations with three wishes, more classmates, and more math.'],
+};
+function dressUpRows(el) {
+  const seg = (k, p, list, now) => `<div class="p-seg" role="group">${list.map(([v, label]) => `<button data-k="${k}" data-id="${p.id}" data-v="${v}" class="${v === now ? 'on' : ''}" aria-pressed="${v === now}">${label}</button>`).join('')}</div>`;
+  const draw = () => {
+    el.innerHTML = `<h3>👗 Dress-up or 🎈 Balloon Pop?</h3><p class="p-sub">Tap to switch a child's home screen${sync.on() ? ', on every device' : ''}.</p>
+      ${store.players.map((p) => {
+        const now = dressUpNow(p), size = runwaySize(p);
+        return `<div class="pd-kid" data-id="${p.id}"><b><i>${p.avatar}</i>${esc(p.name)} <small>${gradeName(p.grade)}</small></b>${seg('dressUp', p, DRESS.map(([v, icon, name]) => [v, `<i>${icon}</i>${name}`]), now)}
+          ${now === 'off' ? '' : `<div class="pd-size"><span>Version</span>${seg('dressSize', p, RUNWAY_SIZES.map((v) => [v, SIZE[v][0]]), size)}</div><small class="pd-what">${SIZE[size][1]}${size === sizeForGrade(p.grade) ? ' <em>Fits their grade.</em>' : ''}</small>`}</div>`;
+      }).join('')}`;
+  };
+  draw();
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('.p-seg button'), p = b && store.player(b.dataset.id);
+    if (!p || b.classList.contains('on')) return;
+    p.settings = (b.dataset.k === 'dressUp' ? pickDressUp : pickSize)(p, b.dataset.v);
+    store.save();
+    draw();
+    $(`.pd-kid[data-id="${p.id}"] button[data-k="${b.dataset.k}"].on`, el)?.focus({ preventScroll: true }); // (the row is drawn again: whoever uses a keyboard or VoiceOver stays where they were)
+    toast(b.dataset.k === 'dressUp' ? { off: `${p.name} has Balloon Pop now`, on: `${p.name} has the dress-up game now`, both: `${p.name} has both games now` }[b.dataset.v] : `${p.name} plays the ${SIZE[b.dataset.v][0].toLowerCase()} version now`);
+  });
 }
 
 // ---------------------------------------------------------------- parents' dashboard (dashboard.js)
@@ -526,6 +559,9 @@ function editPlayer(player) {
         <option value="on" ${p.settings.dressUp === 'on' ? 'selected' : ''}>On at any grade, in Balloon Pop's place</option>
         <option value="both" ${p.settings.dressUp === 'both' ? 'selected' : ''}>On, and keep Balloon Pop too</option>
         <option value="off" ${p.settings.dressUp === 'off' ? 'selected' : ''}>Off: Balloon Pop instead</option></select></label>
+      <label>👗 Royal Runway: which version <select name="dressSize">
+        <option value="auto" ${!RUNWAY_SIZES.includes(p.settings.dressSize) ? 'selected' : ''}>Automatic (littlest up to Kindergarten, easy in 1st and 2nd grade, full from 3rd)</option>
+        ${RUNWAY_SIZES.map((v) => `<option value="${v}" ${p.settings.dressSize === v ? 'selected' : ''}>${SIZE[v][0]} (${SIZE[v][1][0].toLowerCase()}${SIZE[v][1].slice(1, -1)})</option>`).join('')}</select></label>
       <label class="chk"><input type="checkbox" name="team" ${p.settings.team === false ? '' : 'checked'}> On the family team: team days, the weekly team quest and cheers (untick for a test player). A Pre-K child is a helper: they get the team prizes, but team days and quests don't wait for them.</label>
       <details ${isNew ? 'open' : ''}><summary>School scores (optional, makes the first level check faster and more accurate)</summary>
         <p class="muted small">From the IXL LevelUp Diagnostic and mCLASS DIBELS reports. Leave blank what you don't have.</p>
@@ -580,7 +616,7 @@ function editPlayer(player) {
       name, grade: +fd.get('grade'), avatar: $('.av-pick.on', f)?.dataset.a || p.avatar, color: $('.col-pick.on', f)?.dataset.c || p.color,
       school: { ...(anyIxl ? { ixl: ixlNew } : {}), ...(anyDib ? { dibels: dibNew } : {}) },
     };
-    const settings = { ...p.settings, subjectMode: fd.get('subjectMode'), readAloud: fd.get('readAloud'), code: fd.get('code') || 'auto', readToMe: fd.get('readToMe') || 'auto', readToMeAsk: fd.get('readToMeAsk') || 'on', sessionRounds: fd.get('sessionRounds') || 'auto', typeAnswers: fd.get('typeAnswers') || 'auto', teach: fd.get('teach') || 'on', speed: fd.get('speed') || 'auto', showScores: fd.get('showScores') || 'auto', chessMode: fd.get('chessMode') || 'auto', dressUp: fd.get('dressUp') || 'auto', team: !!fd.get('team') };
+    const settings = { ...p.settings, subjectMode: fd.get('subjectMode'), readAloud: fd.get('readAloud'), code: fd.get('code') || 'auto', readToMe: fd.get('readToMe') || 'auto', readToMeAsk: fd.get('readToMeAsk') || 'on', sessionRounds: fd.get('sessionRounds') || 'auto', typeAnswers: fd.get('typeAnswers') || 'auto', teach: fd.get('teach') || 'on', speed: fd.get('speed') || 'auto', showScores: fd.get('showScores') || 'auto', chessMode: fd.get('chessMode') || 'auto', dressUp: fd.get('dressUp') || 'auto', dressSize: fd.get('dressSize') || 'auto', team: !!fd.get('team') };
     if (!isNew) { settings.focus = {}; for (const id of Object.keys(STRANDS)) if (fd.get('focus_' + id)) settings.focus[id] = true; }
     let target;
     if (isNew) target = store.addPlayer({ ...fields, settings });

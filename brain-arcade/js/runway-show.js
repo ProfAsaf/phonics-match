@@ -5,13 +5,14 @@
 // pieces that were counted, so that a child can check the judges. Since v45 she does the judges' math herself:
 // who wins by the numbers, her three scores added up, the week's best look, the gems. After one miss there is a
 // hint, after a second the answer is shown; nothing is counted against her, and nothing she taps changes who wins.
+// The littlest children (v46, runway-sizes.js) have an event of their own, little(): who has more of a color?
 import { sfx } from './sfx.js';
 import { burst, centerIn, esc } from './ui.js';
 import { tapThrough } from './skin.js';
 import { JUDGES, modelOf, themeOf } from './runway-looks.js';
 import { AWARDS, CLUBS, DAYS, FEWEST, MATH_FROM, STAR_GEMS, askOf, awardOf, clubOf, compliment, lookName, pointsOf, sumOf, winnersOf } from './runway-judge.js';
-import { dollSVG, pieceSVG } from './runway-art.js';
-import { RUNWAY, TRY_AGAIN } from './lines.js';
+import { dollSVG, heartSVG, pieceSVG } from './runway-art.js';
+import { RUNWAY, RUNWAY_LITTLE, TRY_AGAIN } from './lines.js';
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const KEPT = { kind: ['💗', 'Kindness', 'cheered for everyone'], heart: ['💪', 'Brave Heart', 'came after a hard day'] }; // the ball's two crowns that aren't a club's
@@ -22,7 +23,7 @@ const pics = (p, slots, friend) => { const l = [...new Set(slots || [])]; return
 // me: { model, name, friend (her monster's picture), level (in facts and word problems: how much of the judges' math
 // is hers) }; say: read aloud when the app does; join(id): she picked a club
 export async function showEvent({ w, stage, event, player, me, say, join }) {
-  const people = event.cast.map((c) => (c.me ? { ...c, model: me.model, name: me.name } : { ...c, model: c.id, name: modelOf(c.id).name })), day = DAYS[event.day];
+  const people = event.cast.map((c) => (c.me ? { ...c, model: me.model, name: me.name } : { ...c, model: c.id, name: modelOf(c.id).name })), day = event.kind === 'little' ? { icon: '🎉', name: 'After the show' } : DAYS[event.day];
   const doll = (p, pose = 'stand', mood = 'smile') => dollSVG({ model: p.model, w: p.w }, { pose, mood, friend: p.me ? me.friend : '' });
   const root = document.createElement('div');
   root.className = `rwc rwc-${event.kind}`;
@@ -68,9 +69,10 @@ export async function showEvent({ w, stage, event, player, me, say, join }) {
   // One question: the card is up, a tap on one of these answers it, and right(what was tapped) tells. A first miss gets the hint
   // (and aloud, what is read out then: a line that is recorded), a second one ends it. Resolves with what she found, or
   // null: it is shown then.
-  const STUDENTS = '.rwc-one, .rwc-tie';
+  const STUDENTS = '.rwc-one, .rwc-tie', PAIR = '.rwc-one, .rwc-col'; // (a student, or what is counted for them)
   async function find(of, right, hint, aloud = hint) {
-    root.classList.add('asking'); root.classList.toggle('pick', of === STUDENTS);
+    const people_ = of === STUDENTS || of === PAIR;
+    root.classList.add('asking'); root.classList.toggle('pick', people_);
     let got = null;
     for (let miss = 0; miss < 2 && !got && !w.aborted;) {
       const since = performance.now(), el = await w.until((done) => { asked = { of, since, done }; });
@@ -79,7 +81,7 @@ export async function showEvent({ w, stage, event, player, me, say, join }) {
       if (right(el)) { got = el; break; }
       miss++; sfx.soft();
       el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope');
-      if (of !== STUDENTS) el.classList.add('wrong');
+      if (!people_) el.classList.add('wrong');
       const p = card.querySelector('.rwc-hint');
       if (miss < 2) { p.textContent = hint; p.classList.add('on'); say(aloud); } else await pause(500);
     }
@@ -218,17 +220,17 @@ export async function showEvent({ w, stage, event, player, me, say, join }) {
   async function scores() {
     const list = event.beats;
     dots(0, 2);
-    card.innerHTML = `<ul class="rwc-marks">${list.map((b, i) => `<li class="off"><i>${JUDGES[i]}</i><p><b>${esc(b.for)}</b><small>${esc(awardOf(b.id).what(b.r))}</small></p><em>${b.n}</em></li>`).join('')}</ul><p class="rwc-total off">Total: <b>${event.total}</b> <small>of 30</small></p>`;
+    card.innerHTML = `<ul class="rwc-marks">${list.map((b, i) => `<li class="off"><i>${JUDGES[i]}</i><p><b>${esc(b.for)}</b><small>${esc(b.what)}</small></p><em>${b.n}</em></li>`).join('')}</ul><p class="rwc-total off">Total: <b>${event.total}</b> <small>of 30</small></p>`;
     const rows = [...card.querySelectorAll('li')], total = card.querySelector('.rwc-total');
     // what she works out goes where the total will be
     const adding = async (html, s) => { total.insertAdjacentHTML('beforebegin', `<div class="rwc-adding">${html}</div>`); total.remove(); await workOut(s); if (!w.aborted) card.querySelector('.rwc-adding').replaceWith(total); };
     for (let k = 0; k < rows.length && !w.aborted; k++) {
       await pause(k ? 1500 : 700);
       if (w.aborted) return;
-      if (k === 0 && list[0].r.n && can('points')) { // the first judge's rule: the points for the wishes are hers to work out
+      if (k === 0 && list[0].wishes && list[0].of > 2 && can('points')) { // the first judge's rule: the points for the wishes are hers to work out (RUNWAY.points: a show with three)
         const em = rows[0].querySelector('em');
         em.textContent = '?'; rows[0].classList.replace('off', 'now');
-        await adding(working(RUNWAY.points), pointsOf(list[0].r.n));
+        await adding(working(RUNWAY.points), pointsOf(list[0].wishes));
         if (w.aborted) return;
         em.textContent = list[0].n;
       }
@@ -266,7 +268,7 @@ export async function showEvent({ w, stage, event, player, me, say, join }) {
     }
     line(at);
     const best = wk[at], t = themeOf(best.th);
-    card.innerHTML = `<h2>${esc(best.today ? RUNWAY.bestToday : RUNWAY.bestWeek)}</h2><p class="rwc-why"><b>${best.n}</b> of 30 at ${t.icon} ${esc(t.name)}</p>${ok('Hooray!')}`;
+    card.innerHTML = `<h2>${esc(best.today ? RUNWAY.bestToday : RUNWAY.bestWeek)}</h2><p class="rwc-why"><b>${best.n}</b> of 30 at ${t.icon} ${esc(t.name)}</p>${event.won.length ? `<p class="rwc-wait">And today you won:</p><ul class="rwc-mine">${event.won.map(awardOf).map((a) => `<li><i>${a.icon}</i><b>${esc(a.name)}</b>${player.runway.aw[a.id] === 1 ? '<em>New!</em>' : ''}</li>`).join('')}</ul>` : ''}${ok('Hooray!')}`;
     sfx.win();
     const c = centerIn(one(at), fx); burst(fx, c.x, c.y, { n: 22, spread: 150 });
     say(best.today ? RUNWAY.bestToday : RUNWAY.bestWeek);
@@ -307,19 +309,60 @@ export async function showEvent({ w, stage, event, player, me, say, join }) {
     }
     await next();
     if (w.aborted) return;
-    // the dance: everyone sways, and a tap makes a student twirl and strike a new pose
-    root.classList.remove('star'); root.classList.add('dance');
+    root.classList.remove('star');
+    await dance('What a night!');
+  }
+  // the dance: everyone sways, and a tap makes a student twirl and strike a new pose
+  async function dance(bye) {
+    root.classList.add('dance');
     const STEPS = ['wave', 'tada', 'kiss', 'hips', 'point'], now = [1, 0, 3, 4, 1, 0];
     people.forEach((_, i) => { one(i).classList.remove('lead'); one(i).style.setProperty('--i', i); pose(i, STEPS[now[i]], 'happy'); });
     let turn = 0;
     step = (i) => { now[i] = (now[i] + 1 + (turn++ % 4)) % 5; sfx.pop(); pose(i, STEPS[now[i]], 'happy'); sparks(i, ['🎵', '✨', '💃'], 6); }; // (never the pose they are in)
-    card.innerHTML = `<h2>${esc(RUNWAY.dance)}</h2><p class="rwc-wait">Tap a dancer to twirl!</p>${ok('What a night!')}`;
-    sfx.win(); say(RUNWAY.dance);
+    card.innerHTML = `<h2>${esc(RUNWAY.dance)}</h2><p class="rwc-wait">${esc(RUNWAY_LITTLE.twirl)}</p>${ok(bye)}`;
+    sfx.win(); say(event.kind === 'little' ? [RUNWAY.dance, RUNWAY_LITTLE.twirl] : RUNWAY.dance);
     // (only the button ends the dance: taps are for the dancers)
     await w.until((done) => q('.m-ok').addEventListener('click', () => { sfx.tap(); done(true); }));
   }
 
+  // -------------------------------------------------------------- the littlest: who has more of a color, an award each, and a dance for three hearts
+  async function little() {
+    const { asks, beats } = event, steps = asks.length + beats.length;
+    const thing = (p, s) => pieceSVG(p.w[s], { model: p.model, w: p.w, friend: p.me ? me.friend : '', alone: true });
+    const face = (p) => dollSVG({ model: p.model, w: { hair: p.w.hair, crown: p.w.crown } }, { only: 'head', box: '52 -26 136 156' });
+    for (let k = 0; k < asks.length && !w.aborted; k++) {
+      const q = asks[k], c = q.color, line = RUNWAY_LITTLE.more(c);
+      quiet(); dots(k, steps);
+      // what each of them has in that color, in two groups to count
+      card.innerHTML = `<h2>${esc(line)}</h2><div class="rwc-two">${people.map((p, i) => `<button class="rwc-col" data-i="${i}" aria-label="${esc(p.name)}: ${q.counts[i]}"><i class="rwc-face">${face(p)}</i><span class="rwc-things">${q.with[i].map((s, j) => `<span>${thing(p, s)}<b>${j + 1}</b></span>`).join('') || '<em>0</em>'}</span></button>`).join('')}</div><p class="rwc-hint"></p>`;
+      sfx.pop(); say(line);
+      const got = await find(PAIR, (el) => +el.dataset.i === q.who, RUNWAY_LITTLE.count(c)), n = q.counts[q.who];
+      if (w.aborted) return;
+      root.classList.add('told');
+      numbers(q.counts, q.who); pose(q.who, 'tada', 'happy');
+      card.querySelector(`.rwc-col[data-i="${q.who}"]`).classList.add('lead');
+      card.querySelector('.rwc-hint').className = 'rwc-so';
+      card.querySelector('.rwc-so').innerHTML = `${heartSVG(c)} ${esc(RUNWAY_LITTLE.so(n, c))}`;
+      if (got) { sfx.good(); sparks(q.who); } else sfx.star();
+      say(RUNWAY_LITTLE.so(n, c));
+      await pause(3000);
+      root.classList.remove('told');
+    }
+    for (let k = 0; k < beats.length && !w.aborted; k++) {
+      const b = beats[k], a = awardOf(b.id), mine = isMe(b.who), p = people[b.who];
+      quiet(); dots(asks.length + k, steps);
+      one(b.who).classList.add('lead'); pose(b.who, 'tada', 'happy'); pin(b.who, a.icon);
+      card.innerHTML = `<div class="rwc-join">${a.icon}</div><h2>${esc(a.name)}</h2>${pics(p, b.r.with, me.friend)}<p class="rwc-yes">${esc(mine ? a.yes : RUNWAY.to(p.name))}</p>${ok(mine ? 'Thank you!' : '👏 Yay!')}`;
+      if (mine) { sfx.win(); sparks(b.who, [a.icon, '💖', '✨'], 24); } else { sfx.star(); sparks(b.who, [a.icon, '✨'], 9); }
+      say(mine ? [a.name, a.yes] : [a.name, RUNWAY.to(p.name)]);
+      await next();
+    }
+    if (w.aborted || !event.dance) return;
+    quiet(); dots(steps, steps);
+    await dance('Hooray!');
+  }
+
   sfx.whoosh();
-  await ({ awards, match, clubs, scores, ball })[event.kind]();
+  await ({ awards, match, clubs, scores, ball, little })[event.kind]();
   root.remove();
 }

@@ -73,6 +73,7 @@ export function holdToOpen(el, ms, onOpen) {
 }
 
 export function toast(msg, ms = 2200) {
+  document.querySelectorAll('.toast').forEach((x) => x.remove()); // (they share one place: the newest is the one to read)
   const el = document.createElement('div');
   el.className = 'toast';
   el.textContent = msg;

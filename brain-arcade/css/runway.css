@@ -106,7 +106,7 @@
   .rw-pick b { font-size: 16.5px; }
   .rw-pick b:last-child { grid-row: 1 / 3; }
   .rw-pick small { position: static; grid-column: 2; font-size: 17px; line-height: 1.1; }
-  .rw-foot { margin-top: 9px; } .rw-foot .btn.big { padding: 9px 26px; font-size: 19px; }
+  .rw-foot { margin-top: 9px; } .rw-foot .btn.big { min-height: 46px; padding: 9px 26px; font-size: 19px; }
 }
 /* wide screens: the wardrobe on the left, the model on the right; panels and the show use both halves */
 @media (min-aspect-ratio: 5/4) and (min-width: 700px) {
@@ -115,6 +115,31 @@
   .rwp-pic { height: clamp(84px, 21dvh, 190px); }
   .play.g-runway.rw-covered .stage { grid-column: 1 / -1; }
 }
+
+/* ------------------------------------------------------------ the easier versions (v46): three things to pick from, side by side,
+   and for the littlest three hearts in the show's color */
+.rw-picks.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rw-little .rw-pick { padding-bottom: 7px; } .rw-little .rwp-pic { height: clamp(104px, 18dvh, 180px); }
+.rw-little .rw-pick b { font-size: clamp(14px, .7vw + 11px, 18px); color: #735b80; } /* (for whoever sits beside them) */
+.rw-little .rw-foot .btn.big { min-height: 60px; padding-inline: 38px; } .rw-little .rw-keep:not(:disabled) { animation: rwAsk 1.3s .5s ease-in-out infinite; }
+.rw-little .rw-foot .link { min-height: 56px; }
+.rw-hearts { display: grid; gap: 3px; padding: 7px 8px; border-radius: 20px; background: rgba(255, 250, 242, .92); box-shadow: 0 3px 0 rgba(0, 0, 0, .16); }
+.rw-heart { display: block; width: 44px; height: auto; } .rw-hearts.up .rw-heart.full { animation: rwUpH .6s ease-out; }
+@keyframes rwUpH { 35% { transform: scale(1.28); } }
+.rw-hearts.big { display: flex; justify-content: center; gap: 12px; margin: 2px auto 12px; background: none; box-shadow: none; } .rw-hearts.big .rw-heart { width: clamp(62px, 9dvh, 92px); }
+.rw-little .rw-invite { text-align: center; } .rw-little .rw-brief { text-align: center; }
+.rw-little .rw-panel .btn { min-height: 60px; } .rw-little .rw-hear { min-width: 74px; font-size: 30px; }
+.rws-line { margin: 0 0 10px; font-weight: 700; font-size: clamp(19px, 1.7cqw + 13px, 27px); line-height: 1.2; color: #8a3f7c; }
+@media (max-width: 520px) {
+  .rw-picks.n3 .rw-pick { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; justify-items: center; align-content: start; padding: 5px 5px 8px; text-align: center; }
+  .rw-picks.n3 .rwp-pic { grid-row: auto; height: 92px; } .rw-picks.n3 .rw-pick b, .rw-picks.n3 .rw-pick b:last-child { grid-row: auto; font-size: 16px; }
+  .rw-picks.n3 .rw-pick small { position: absolute; grid-column: auto; top: 3px; right: 5px; }
+  .rw-little .rw-picks.n3 .rwp-pic { height: 108px; } .rw-little .rw-picks.n3 .rw-pick b { font-size: 14px; }
+  .rw-little .rw-themes.n3 .rw-theme .rw-pic { height: clamp(92px, 15.5dvh, 130px); }
+}
+@media (min-aspect-ratio: 5/4) and (min-width: 700px) { .rw-invite > .rw-hearts { align-self: center; } .rw-little .rwp-pic { height: clamp(104px, 23dvh, 200px); } }
+@container (max-height: 330px) { .rw-hearts:not(.big) { padding-inline: 12px; } .rw-hearts:not(.big) .rw-heart { width: 34px; } }
+@container (max-height: 154px) { .rw-hearts:not(.big) { grid-auto-flow: column; padding: 11px 8px; } .rw-hearts:not(.big) .rw-heart { width: 25px; } }
 
 /* ------------------------------------------------------------ panels: the model, the shows, the invitation, the lookbook */
 .rw-cover { background: rgba(90, 40, 100, .42); }
@@ -287,6 +312,16 @@
 .rwc-opt { min-height: 56px; border: 3px solid #d0bfff; border-radius: 16px; background: #fff; box-shadow: 0 4px 0 #d0bfff; font-size: clamp(24px, 1.6cqw + 17px, 32px); font-weight: 700; }
 .rwc-opt.wrong { opacity: .4; box-shadow: none; } .rwc-opt.right { border-color: #40c057; background: #d3f9d8; box-shadow: 0 4px 0 #8ce99a; }
 .rwc-marks .now { box-shadow: 0 0 0 3px #b197fc; } .rwc-marks .now em { border-style: dashed; color: #e8590c; }
+/* the littlest: what each of the two has in a color, in two groups to count; the numbers come with the answer, or as a help */
+.rwc-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; width: 100%; }
+.rwc-col { display: grid; grid-template-rows: auto 1fr; justify-items: center; gap: 2px; min-width: 0; min-height: 118px; padding: 4px 5px 8px; border: 3px solid #d0bfff; border-radius: 18px; background: #fff; box-shadow: 0 4px 0 #d0bfff; }
+.rwc-col.lead { border-color: #ffd43b; background: #fff9db; box-shadow: 0 0 0 3px #ffd43b, 0 4px 0 3px #e9b112; } .rwc-col.nope { animation: shake .45s; }
+.rwc-face { width: 42px; height: 46px; } .rwc-face svg { width: 100%; height: 100%; overflow: hidden; }
+.rwc-things { display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 5px; } .rwc-things > span { position: relative; width: clamp(44px, 6.6cqh, 74px); aspect-ratio: 1; border-radius: 12px; background: linear-gradient(#ece3fd, #fdeaf4); } .rwc-things svg { width: 100%; height: 100%; border-radius: 12px; overflow: hidden; }
+.rwc-things b { position: absolute; right: -4px; bottom: -5px; min-width: 22px; padding: 1px 4px; border-radius: 9px; background: #9775fa; color: #fff; font-size: 16px; line-height: 1.2; visibility: hidden; } .rwc-card:has(.rwc-hint.on) .rwc-things b, .told .rwc-things b { visibility: visible; animation: rwCard .35s both; }
+.rwc-things em { display: grid; place-items: center; width: 52px; height: 52px; border: 3px dashed #d9c6e6; border-radius: 12px; font-style: normal; font-weight: 700; font-size: 26px; color: #a98fb3; }
+.rwc-little .rwc-hint:empty { display: none; } .rwc-so { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: clamp(22px, 1.6cqw + 15px, 30px) !important; color: #c2255c; } .rwc-so .rw-heart { width: 34px; }
+.rwc-little .rwc-card .btn.big { min-height: 60px; }
 .rwc-adding { display: grid; justify-items: center; gap: 6px; width: 100%; }
 .rwc-card .rwc-sum { font-size: clamp(22px, 1.6cqw + 15px, 30px); font-weight: 700; } .rwc-sum i { margin: 0 7px; font-style: normal; color: #735b80; } .rwc-sum .q { color: #e8590c; }
 .rwc-gems { display: flex; align-items: flex-end; justify-content: center; gap: 5px; } .rwc-gems span { display: grid; justify-items: center; gap: 2px; min-width: 48px; } .rwc-gems small { color: #735b80; font-size: 15px; font-weight: 600; } .rwc-gems b { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(#d0ebff, #e5dbff); font-size: 25px; } .rwc-gems i { font-style: normal; font-weight: 700; font-size: 20px; line-height: 46px; color: #735b80; }
@@ -301,6 +336,7 @@
 @media (min-aspect-ratio: 5/4) and (min-width: 700px) {
   .rwc { grid-template: auto minmax(0, 1fr) / minmax(0, 3fr) minmax(0, 2fr); gap: 10px 14px; padding: 10px 16px calc(12px + var(--safe-b)); }
   .rwc-top { grid-column: 1 / -1; } .rwc-card { align-self: center; min-height: 340px; }
+  .rwc-things > span { width: 60px; } .rwc-face { width: 58px; height: 64px; } .rwc-col { min-height: 210px; }
 }
 
 /* ------------------------------------------------------------ in My World: the model in the meadow, the lookbook on a sheet */
@@ -317,5 +353,5 @@
 .gt-run .rw-doll { transform-origin: 50% 97%; animation: gtBreathe 2.8s ease-in-out infinite alternate; }
 
 @media (prefers-reduced-motion: reduce) {
-  .rws-bits i, .rw-model > .rw-doll, .walking .rws-model, .walking .rws-in, .snap .rws-in, .snap .rws-crowd i, .snap::after, .gt-run .rw-doll, .w-model .rw-doll, .rw-tag, .rwc-doll, .rwc-doll.twirl, .rwc.pick .rwc-one .rwc-tag em { animation: none !important; }
+  .rw-keep, .rw-hearts .rw-heart, .rws-bits i, .rw-model > .rw-doll, .walking .rws-model, .walking .rws-in, .snap .rws-in, .snap .rws-crowd i, .snap::after, .gt-run .rw-doll, .w-model .rw-doll, .rw-tag, .rwc-doll, .rwc-doll.twirl, .rwc.pick .rwc-one .rwc-tag em { animation: none !important; }
 }
