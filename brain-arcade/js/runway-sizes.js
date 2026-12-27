@@ -1,7 +1,7 @@
 // Royal Runway's easier versions (v46), for the younger children. No DOM here.
 //   little  Pre-K and Kindergarten: nothing to read. Each show asks for one color, out loud, and every thing in that
-//           color fills a heart. Then: who wears more of a color, an award each, and with three hearts everybody dances
-//   easy    1st and 2nd grade: a short invitation with two wishes, little pictures on what fits them, shorter school days
+//           color fills a heart. Then an award, and with three hearts everybody dances
+//   easy    1st and 2nd grade: a short invitation with two wishes, and little pictures on what fits them
 //   full    from 3rd grade: the whole game
 // Which one a child plays goes by the grade, or a grown-up picks it (settings.dressSize; runwaySize in home-games.js).
 // A show in another size is still that show (its id, its picture, its clothes) with other wishes and another
@@ -25,12 +25,11 @@ const EASY = {
   rose: ['The ballroom is full of roses tonight! Wear red or pink, like the petals. And put something pretty at your neck.', 2],
   rainbow: ['Every color comes to the ball tonight! Wear four different colors, like a rainbow. And bring a friend to dance with.', 1],
 };
-export const BOTH = { yes: 'Both wishes came true! You did it!', next: 'Next time, make both wishes come true!' }; // (the third judge)
 const easies = new Map();
 export function easyTheme(t) {
   if (!easies.has(t.id)) {
     const [brief, k, want] = EASY[t.id], first = t.wishes[0], other = t.wishes[k], n = first.d ? 4 : 3;
-    easies.set(t.id, { ...t, size: 'easy', brief, both: BOTH, wishes: [{ ...first, n, want: first.want.replace(/^\d /, `${n} `) }, { ...other, n: 1, want: want || other.want }] });
+    easies.set(t.id, { ...t, size: 'easy', brief, crowd: 1, each: 2, wishes: [{ ...first, n, want: first.want.replace(/^\d /, `${n} `) }, { ...other, n: 1, want: want || other.want }] });
   }
   return easies.get(t.id);
 }

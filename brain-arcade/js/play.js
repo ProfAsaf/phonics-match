@@ -289,7 +289,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
     el.hint.classList.add('hidden');
     fitPicture();
   }
-  if (window.__BA_TEST) window.__BA_TEST.card = { fill: fillCard, hint: (item) => { showHint(item, { say: false }); fitPicture(); } }; // (ui-test.mjs pictures)
+  if (window.__BA_TEST) window.__BA_TEST.card = { fill: fillCard, render, hint: (item) => { showHint(item, { say: false }); fitPicture(); } }; // (ui-test.mjs pictures)
 
   function render(item) {
     current = item;

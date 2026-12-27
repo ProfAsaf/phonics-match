@@ -63,11 +63,11 @@ export async function visit(g, { all = false, last = false, early = false } = {}
 
   // ------------------------------------------------------------ the look
   const on = () => (slot && g.look[slot] ? pieceOf(g.look[slot]) : null);
+  // (gives what is to be said about it, when the judges will like it)
   function wearLook(look, how = 'tryon') {
     st.past.push(g.look);
     if (st.past.length > HISTORY) st.past.shift();
-    g.look = look;
-    drawModel(how);
+    return drawModel(look, how);
   }
   // What she has on here, with something changed. (v50) A second color that nothing would show comes off: it would still be named, and
   // count as a color. The next pattern that takes one has it again.
@@ -77,13 +77,16 @@ export async function visit(g, { all = false, last = false, early = false } = {}
     const { shape, trim } = pieceOf(id), own = SHAPES[shape].trim, lost = trim && trim !== own && !changesNow(id).includes('trim');
     if (lost) id = change(id, { trim: own });
     if (lost) st.trims[id] = trim; else delete st.trims[id];
-    wearLook({ ...g.look, [slot]: id });
+    return wearLook({ ...g.look, [slot]: id });
   }
-  function drawModel(how) {
+  function drawModel(look, how) {
+    const before = g.state();
+    g.look = look;
     g.mood = 'happy';
     g.draw();
     if (how) g.move(how, 420);
     back.disabled = !st.past.length;
+    return g.recount(before);
   }
   // a thing as it hangs on the rack: in the color picked for the rack, or in its own; and what she has on is as she has it on
   function hung(shape) {
@@ -181,8 +184,8 @@ export async function visit(g, { all = false, last = false, early = false } = {}
       const id = hung(s);
       delete st.trims[id];
       sfx.pop();
-      wearLook(put(g.look, id));
-      g.say(pieceOf(id).say);
+      const good = wearLook(put(g.look, id));
+      g.say([...pieceOf(id).say, good]);
     }
     refresh();
     if (view === 'rack') repaint();
@@ -221,8 +224,8 @@ export async function visit(g, { all = false, last = false, early = false } = {}
     st.dye[dyed(slot)] = c || null;
     for (const b of el.querySelectorAll('.rwk-dye')) b.classList.toggle('on', b.dataset.c === c);
     sfx.pop();
-    if (c) g.say(FAM[c].word);
-    if (p && !p.only) wearChanged({ fam: c || pieceOf(natural(p.shape)).fam });
+    const good = p && !p.only ? wearChanged({ fam: c || pieceOf(natural(p.shape)).fam }) : '';
+    if (c || good) g.say([c && FAM[c].word, good]);
     refresh();
     repaint();
     if (small && view === 'rack') for (const b of el.querySelectorAll('.rwk-card')) { const i = icons(hung(b.dataset.s)); let s = b.querySelector('small'); if (!s && i) b.append(s = document.createElement('small')); if (s) { s.textContent = i; s.hidden = !i; } }
@@ -248,8 +251,8 @@ export async function visit(g, { all = false, last = false, early = false } = {}
   function tapChange(b) {
     const k = b.dataset.k;
     sfx.pop();
-    wearChanged({ [what]: k });
-    if (k) g.say(lower(b.getAttribute('aria-label')));
+    const good = wearChanged({ [what]: k });
+    if (k || good) g.say([k && lower(b.getAttribute('aria-label')), good]);
     refresh();
   }
 
@@ -271,9 +274,8 @@ export async function visit(g, { all = false, last = false, early = false } = {}
   g.model.addEventListener('click', find, true);
   back.addEventListener('click', () => {
     if (!st.past.length || el.classList.contains('busy')) return;
-    g.look = st.past.pop();
     sfx.soft();
-    drawModel('tryon');
+    drawModel(st.past.pop(), 'tryon');
     refresh();
     repaint();
   });

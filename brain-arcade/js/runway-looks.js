@@ -80,63 +80,63 @@ export const THEMES = [
   { id: 'winter', icon: '❄️', name: "The Snow Queen's Ball", stars: 0,
     brief: 'The Snow Queen is having a ball in her ice palace! Wear blue or white, like snow. It is cold there, so bring something warm. And make it sparkle, like ice in the sun!',
     wishes: [
-      { c: ['blue', 'white'], n: 4, icon: '💙', want: '4 things that are blue or white', yes: 'Blue and white! You look like fresh snow.', next: 'Next time, wear more blue and white, like snow.' },
+      { c: ['blue', 'white'], n: 4, icon: '💙', want: '4 things that are blue or white', yes: 'You look like fresh snow!', next: 'Next time, wear more blue or white, like snow.' },
       { t: 'warm', n: 1, icon: '🧣', want: 'something warm', yes: 'You look so warm and cozy!', next: 'Brr! Next time, bring something warm, like a scarf.' },
       { t: 'sparkle', n: 2, icon: '✨', want: '2 things that sparkle', yes: 'You sparkle like ice in the sun!', next: 'Next time, add more sparkle, like ice in the sun.' },
     ] },
   { id: 'forest', icon: '🍃', name: 'The Forest Fairy Picnic', stars: 0,
     brief: 'The forest fairies are having a picnic! Wear green or pink, like leaves and flowers. Fairies love flowers, so wear two flowery things. And you will need wings to fly in!',
     wishes: [
-      { c: ['green', 'pink'], n: 4, icon: '💚', want: '4 things that are green or pink', yes: 'Green and pink! You match the whole forest.', next: 'Next time, wear more green and pink, like the forest.' },
+      { c: ['green', 'pink'], n: 4, icon: '💚', want: '4 things that are green or pink', yes: 'You match the whole forest!', next: 'Next time, wear more green or pink, like the forest.' },
       { t: 'flower', n: 2, icon: '🌸', want: '2 flowery things', yes: 'Flowers everywhere! The bees will love you.', next: 'Next time, wear more flowers for the fairies.' },
       { t: 'wings', n: 1, icon: '🪽', want: 'wings', yes: 'Your wings are lovely! You flew right in.', next: 'Next time, wear wings, so you can fly in.' },
     ] },
   { id: 'tea', icon: '🌹', name: 'The Rose Garden Tea Party', stars: 0,
     brief: 'The Queen of Roses invites you to tea in her garden. Wear red or pink, like her roses. Bring something pretty to hold. And look like royalty: wear two royal things, like a crown!',
     wishes: [
-      { c: ['red', 'pink'], n: 4, icon: '❤️', want: '4 things that are red or pink', yes: 'Red and pink! You look like a rose.', next: 'Next time, wear more red and pink, like a rose.' },
+      { c: ['red', 'pink'], n: 4, icon: '❤️', want: '4 things that are red or pink', yes: 'You look like a rose!', next: 'Next time, wear more red or pink, like a rose.' },
       { s: 'hand', n: 1, icon: '🤲', want: 'something to hold', yes: 'What a pretty thing to hold!', next: 'Next time, bring something to hold.' },
       { t: 'royal', n: 2, icon: '👑', want: '2 royal things', yes: 'So royal! I almost bowed to you.', next: 'Next time, look more royal, like a queen.' },
     ] },
   { id: 'stars', icon: '🌙', name: 'The Starlight Dance', stars: 0,
     brief: 'Tonight the stars come down to dance! Wear purple or dark blue, like the night sky. Put on two things with stars. And bring a little friend, so you will not dance alone.',
     wishes: [
-      { c: ['purple', 'blue'], n: 4, icon: '💜', want: '4 things that are purple or blue', yes: 'Purple and blue! You look like the night sky.', next: 'Next time, wear more purple and blue, like the night sky.' },
+      { c: ['purple', 'blue'], n: 4, icon: '💜', want: '4 things that are purple or blue', yes: 'You look like the night sky!', next: 'Next time, wear more purple or blue, like the night sky.' },
       { t: 'star', n: 2, icon: '⭐', want: '2 things with stars', yes: 'Your stars shine as bright as the real ones!', next: 'Next time, wear more stars.' },
       { s: 'friend', n: 1, icon: '🐾', want: 'a little friend', yes: 'Your friend is a great dancer!', next: 'Next time, bring a friend to dance with.' },
     ] },
   { id: 'mermaid', icon: '🐚', name: 'The Mermaid Lagoon', stars: 60,
     brief: 'The mermaids are singing in the lagoon! Wear teal or blue, like the sea. Put on two things from the ocean, like shells or pearls. And let your hair be long, so it can float in the waves.',
     wishes: [
-      { c: ['teal', 'blue'], n: 4, icon: '🌊', want: '4 things that are teal or blue', yes: 'Teal and blue! You look like the sea.', next: 'Next time, wear more teal and blue, like the sea.' },
+      { c: ['teal', 'blue'], n: 4, icon: '🌊', want: '4 things that are teal or blue', yes: 'You look like the sea!', next: 'Next time, wear more teal or blue, like the sea.' },
       { t: 'sea', n: 2, icon: '🐚', want: '2 things from the ocean', yes: 'What pretty treasures from the ocean!', next: 'Next time, wear more things from the ocean, like shells.' },
       { t: 'long', n: 1, icon: '🧜', want: 'long hair', yes: 'Your long hair floats just like a wave!', next: 'Next time, pick long hair that floats in the waves.' },
     ] },
   { id: 'candy', icon: '🍭', name: 'The Candy Kingdom Party', stars: 120,
     brief: 'The Candy King is giving a party! Wear pink or yellow, like sweet treats. Put on two things that look good enough to eat. And pick a fun pattern for your clothes.',
     wishes: [
-      { c: ['pink', 'yellow'], n: 4, icon: '💛', want: '4 things that are pink or yellow', yes: 'Pink and yellow! You look like a sweet treat.', next: 'Next time, wear more pink and yellow, like sweet treats.' },
+      { c: ['pink', 'yellow'], n: 4, icon: '💛', want: '4 things that are pink or yellow', yes: 'You look like a sweet treat!', next: 'Next time, wear more pink or yellow, like sweet treats.' },
       { t: 'sweet', n: 2, icon: '🍬', want: '2 things that look good to eat', yes: 'Yum! You look good enough to eat.', next: 'Next time, wear more sweet things, like candy.' },
       { s: 'fabric', n: 1, icon: '🎨', want: 'a fun pattern on your clothes', yes: 'I love the pattern on your clothes!', next: 'Next time, pick a fun pattern for your clothes.' },
     ] },
   { id: 'dragon', icon: '🐉', name: 'The Dragon Court', stars: 200,
     brief: 'The dragons want to meet you! Wear red or orange, like fire. Put on two fiery things, so they know you are brave. And dragons only talk to people with wings, so wear some!',
     wishes: [
-      { c: ['red', 'orange'], n: 4, icon: '🧡', want: '4 things that are red or orange', yes: 'Red and orange! You glow like a fire.', next: 'Next time, wear more red and orange, like fire.' },
+      { c: ['red', 'orange'], n: 4, icon: '🧡', want: '4 things that are red or orange', yes: 'You glow like a fire!', next: 'Next time, wear more red or orange, like fire.' },
       { t: 'fire', n: 2, icon: '🔥', want: '2 fiery things', yes: 'So fiery! The dragons are your friends now.', next: 'Next time, wear more fiery things for the dragons.' },
       { t: 'wings', n: 1, icon: '🪽', want: 'wings', yes: 'Those wings could carry you to the clouds!', next: 'Next time, wear wings to talk to the dragons.' },
     ] },
   { id: 'magic', icon: '🪄', name: 'First Day at Magic School', stars: 320,
     brief: 'It is your first day at magic school! Wear purple or green, the school colors. Put on two magic things for class. And bring a friend along, because every student has one.',
     wishes: [
-      { c: ['purple', 'green'], n: 4, icon: '🔮', want: '4 things that are purple or green', yes: 'Purple and green! You wear our school colors well.', next: 'Next time, wear more purple and green, our school colors.' },
+      { c: ['purple', 'green'], n: 4, icon: '🔮', want: '4 things that are purple or green', yes: 'You wear our school colors well!', next: 'Next time, wear more purple or green, our school colors.' },
       { t: 'magic', n: 2, icon: '🪄', want: '2 magic things', yes: 'So much magic! You are ready for class.', next: 'Next time, bring more magic things to class.' },
       { s: 'friend', n: 1, icon: '🐾', want: 'a friend to bring along', yes: 'Your friend can sit with you in class!', next: 'Next time, bring a friend along to school.' },
     ] },
   { id: 'pop', icon: '🎤', name: 'The Pop Star Show', stars: 460,
     brief: 'The whole kingdom came to hear you sing! Wear pink or purple, so you glow on stage. Put on two musical things. And wear two things that sparkle in the lights!',
     wishes: [
-      { c: ['pink', 'purple'], n: 4, icon: '💗', want: '4 things that are pink or purple', yes: 'Pink and purple! You glow on the stage.', next: 'Next time, wear more pink and purple, to glow on stage.' },
+      { c: ['pink', 'purple'], n: 4, icon: '💗', want: '4 things that are pink or purple', yes: 'You glow on the stage!', next: 'Next time, wear more pink or purple, to glow on stage.' },
       { t: 'music', n: 2, icon: '🎵', want: '2 musical things', yes: 'You look ready to sing your best song!', next: 'Next time, bring more musical things.' },
       { t: 'sparkle', n: 2, icon: '✨', want: '2 things that sparkle', yes: 'You sparkle in the stage lights!', next: 'Next time, wear more things that sparkle.' },
     ] },
@@ -146,21 +146,21 @@ export const BALLS = [
   { id: 'gold', icon: '🌟', name: 'The Golden Ball', stars: 0, ball: true,
     brief: 'Tonight the whole school dances at the Golden Ball! Wear yellow or white, like the golden lights. Look like royalty: wear two royal things. And wear two things that sparkle, so you shine on the dance floor!',
     wishes: [
-      { c: ['yellow', 'white'], n: 4, icon: '💛', want: '4 things that are yellow or white', yes: 'Yellow and white! You glow like the golden lights.', next: 'Next time, wear more yellow and white, like the lights.' },
+      { c: ['yellow', 'white'], n: 4, icon: '💛', want: '4 things that are yellow or white', yes: 'You glow like the golden lights!', next: 'Next time, wear more yellow or white, like the lights.' },
       { t: 'royal', n: 2, icon: '👑', want: '2 royal things', yes: 'You look like you live in this castle!', next: 'Next time, wear more royal things to the ball.' },
       { t: 'sparkle', n: 2, icon: '✨', want: '2 things that sparkle', yes: 'You shine on the dance floor!', next: 'Next time, wear more sparkle on the dance floor.' },
     ] },
   { id: 'moon', icon: '🌕', name: 'The Moonlight Ball', stars: 0, ball: true,
     brief: 'The moon is full, and tonight is the ball! Wear blue or purple, like the night. Bring a cape that swirls when you dance. And wear two things that sparkle, like moonlight on a lake!',
     wishes: [
-      { c: ['blue', 'purple'], n: 4, icon: '💙', want: '4 things that are blue or purple', yes: 'Blue and purple! The moon picked you to dance.', next: 'Next time, wear more blue and purple, like the night.' },
+      { c: ['blue', 'purple'], n: 4, icon: '💙', want: '4 things that are blue or purple', yes: 'The moon picked you to dance!', next: 'Next time, wear more blue or purple, like the night.' },
       { t: 'cape', n: 1, icon: '🌀', want: 'a cape that swirls', yes: 'Look at that cape swirl!', next: 'Next time, bring a cape that swirls when you dance.' },
       { t: 'sparkle', n: 2, icon: '✨', want: '2 things that sparkle', yes: 'You sparkle like moonlight on a lake!', next: 'Next time, wear more sparkle, like moonlight.' },
     ] },
   { id: 'rose', icon: '🌹', name: 'The Rose Ball', stars: 0, ball: true,
     brief: 'The ballroom is full of roses tonight! Wear red or pink, like the petals. Wear two flowery things, so you match the room. And put something pretty at your neck for the dance!',
     wishes: [
-      { c: ['red', 'pink'], n: 4, icon: '❤️', want: '4 things that are red or pink', yes: 'Red and pink! You are the best rose in the room.', next: 'Next time, wear more red and pink, like rose petals.' },
+      { c: ['red', 'pink'], n: 4, icon: '❤️', want: '4 things that are red or pink', yes: 'You are the best rose in the room!', next: 'Next time, wear more red or pink, like rose petals.' },
       { t: 'flower', n: 2, icon: '🌸', want: '2 flowery things', yes: 'Your flowers match the whole ballroom!', next: 'Next time, wear more flowers to the ball.' },
       { s: 'neck', n: 1, icon: '📿', want: 'something pretty at your neck', yes: 'That looks so pretty at your neck!', next: 'Next time, wear something pretty at your neck.' },
     ] },
@@ -250,11 +250,12 @@ const PLACE = { hand: (p) => p.slot === 'hand' || p.slot === 'bag', fabric: (p) 
 // does this piece count for this wish? (for "different colors": is its color one that on doesn't have yet)
 export const counts = (x, p, on = []) => (x.c ? famFits(p.fam, x.c) : x.t ? p.tags.includes(x.t) || (x.t === 'sweet' && p.tags.includes('food')) : x.d ? [p.fam, p.trim].some((f) => hueOf(f) && !on.some((q) => hueOf(q.fam) === hueOf(f) || hueOf(q.trim) === hueOf(f))) : PLACE[x.s] ? PLACE[x.s](p) : p.slot === x.s);
 
-// How far a look is toward each of a theme's wishes: [{ have, need, ok }]
-export function wishState(theme, w) {
-  const on = worn(w);
+// How far a look is toward each of a theme's wishes: [{ have, need, ok }]. m: the model in it, whose own long hair is long hair,
+// too, until she puts on another (v52: with "long hair" on the wall in words, a 0 next to it was plainly wrong)
+export function wishState(theme, w, m = '') {
+  const on = worn(w), own = m && !w.hair ? SHAPES[modelOf(m).style].tags : [];
   return theme.wishes.map((x) => {
-    const have = x.d ? new Set(on.flatMap((p) => [hueOf(p.fam), hueOf(p.trim)]).filter(Boolean)).size : on.filter((p) => counts(x, p)).length;
+    const have = x.d ? new Set(on.flatMap((p) => [hueOf(p.fam), hueOf(p.trim)]).filter(Boolean)).size : on.filter((p) => counts(x, p)).length + (x.t && own.includes(x.t) ? 1 : 0);
     return { have: Math.min(have, x.n), need: x.n, ok: have >= x.n };
   });
 }
@@ -271,12 +272,16 @@ export const slotOrder = (theme) => theme.order || [...new Set(['dress', 'hair',
 export const slotAt = (theme, turn) => { const o = slotOrder(theme); return o[turn % o.length]; };
 
 // ---- the show
-export const SHOW_GEMS = 2;
-export function judge(theme, w) {
-  const state = wishState(theme, w), rows = state.map((s, i) => ({ ok: s.ok, judge: JUDGES[i], say: s.ok ? theme.wishes[i].yes : theme.wishes[i].next }));
-  if (theme.both) { const ok = state.every((s) => s.ok); rows.push({ ok, judge: JUDGES[2], say: ok ? theme.both.yes : theme.both.next }); } // (an easy show has two wishes: the third judge wants them both)
-  return { rows, gems: SHOW_GEMS + rows.filter((x) => x.ok).length };
+// Five gems at most, and every one has a giver: the crowd's two for the walk, and one from each judge who got to see what they
+// wanted (an easy show has two judges: one from the crowd, two from each). (v52: these gems are the only score there is)
+export const MOST_GEMS = 5;
+export function judge(theme, w, m = '') {
+  const { crowd = 2, each = 1 } = theme, rows = wishState(theme, w, m).map((s, i) => { const x = theme.wishes[i]; return { ...s, judge: JUDGES[i], icon: x.icon, want: x.want, say: s.ok ? x.yes : x.next, gems: s.ok ? each : 0, of: each }; });
+  return { rows, crowd, gems: crowd + rows.reduce((a, x) => a + x.gems, 0) };
 }
+// a wish in a word or two, for the list on the wall: "red or pink", "to hold"
+const SHORT = { warm: 'warm', sparkle: 'sparkly', flower: 'flowery', wings: 'wings', royal: 'royal', star: 'stars', sea: 'ocean', long: 'long hair', sweet: 'yummy', fire: 'fiery', magic: 'magic', music: 'music', cape: 'a cape', hand: 'to hold', friend: 'a friend', fabric: 'a pattern', neck: 'at your neck' };
+export const shortOf = (x) => (x.c ? x.want.replace(/^\d+ things? that are /, '') : x.d ? 'colors' : SHORT[x.t || x.s]);
 export const RANKS = [
   { from: 0, name: 'New Student' }, { from: 8, name: 'Style Helper' }, { from: 20, name: 'Stylist' }, { from: 38, name: 'Star Stylist' },
   { from: 62, name: 'Designer' }, { from: 92, name: 'Royal Designer' }, { from: 130, name: 'Runway Star' }, { from: 180, name: 'Runway Legend' },
@@ -307,21 +312,20 @@ export function loadRunway(player) {
   return r;
 }
 const won = (r, id) => { r.aw[id] = (r.aw[id] || 0) + 1; };
-// day: what the day's event gave (runway-judge.js holdDay)
+// day: what the show's end gave (runway-judge.js holdShow)
 export function saveShow(player, theme, w, now = Date.now(), day = null) {
-  const r = loadRunway(player), before = rankOf(r.gems), res = judge(theme, w);
+  const r = loadRunway(player), before = rankOf(r.gems), res = judge(theme, w, r.model);
   r.gems += res.gems;
   r.shows++;
   r.last[theme.id] = now;
   r.looks.push({ t: now, th: theme.id, m: r.model || MODELS[0].id, w: { ...w }, g: res.gems, ...(theme.size ? { z: theme.size } : {}), ...(theme.color ? { c: theme.color } : {}), ...(day?.won?.length ? { a: [...day.won] } : {}) });
   for (const id of day?.won || []) won(r, id);
-  if (day?.crown) won(r, `crown-${day.crown}`);
   if (day?.star) won(r, 'grand');
   if (r.looks.length > LOOKS_KEPT) r.looks.splice(0, r.looks.length - LOOKS_KEPT);
   const rank = rankOf(r.gems);
   return { ...res, rank, rankUp: rank.i > before.i };
 }
-// won during the show itself, after the save: the poses, a club she joins
+// won during the show itself, after the save: the poses. (Clubs are joined in the lookbook.)
 export function addAward(player, id) {
   const r = loadRunway(player), l = r.looks.at(-1);
   won(r, id);

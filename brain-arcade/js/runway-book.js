@@ -4,7 +4,7 @@
 import { esc } from './ui.js';
 import { sfx } from './sfx.js';
 import { store } from './store.js';
-import { MODELS, themeOf, rankOf, loadRunway } from './runway-looks.js';
+import { MODELS, themeOf, rankOf, loadRunway, joinClub } from './runway-looks.js';
 import { AWARDS, CLUBS, awardOf, clubOf, lookName } from './runway-judge.js';
 import { dollSVG } from './runway-art.js';
 import { showPic } from './runway-room.js';
@@ -40,7 +40,8 @@ export function lookbook(el, player, { onModel = null } = {}) {
       ${looks.length ? `<div class="rw-looks">${looks.slice(page * PER, (page + 1) * PER).map((l, i) => { const t = themeOf(l.th); return `<button class="rw-look" data-k="${page * PER + i}" aria-label="${esc(t.name)}">${dollSVG({ model: l.m, w: l.w }, { friend })}<span>${t.icon} 💎 ${l.g || 0}</span></button>`; }).join('')}</div>` : '<p>Every look you walk lands here!</p>'}
       <div class="rw-turn">${pages > 1 ? `<button class="rw-pg" data-d="-1" aria-label="Newer"${page ? '' : ' disabled'}>‹</button><span>${page + 1} / ${pages}</span><button class="rw-pg" data-d="1" aria-label="Older"${page < pages - 1 ? '' : ' disabled'}>›</button>` : ''}<button class="btn small rw-awards">🏆 My awards <small>${got().length}/${AWARDS.length}</small></button><button class="link rw-change">Change model</button></div>`;
   };
-  // the awards wall: ten clubs with four badges each. A tap on a club tells what it loves and how its awards are won.
+  // the awards wall: ten clubs with four badges each. A tap on a club tells what it loves and how its awards are won, and she can join
+  // it: its animal comes to every show then.
   const got = () => AWARDS.filter((a) => r.aw[a.id]), ofClub = (c) => AWARDS.filter((a) => a.club === c.id), crowns = (c) => r.aw[`crown-${c.id}`] || 0;
   const badge = (a) => `<i class="rwa-badge${r.aw[a.id] ? ' got' : ''}">${a.icon}</i>`;
   const wall = () => {
@@ -51,7 +52,7 @@ export function lookbook(el, player, { onModel = null } = {}) {
   const club = (c) => {
     const n = crowns(c);
     el.innerHTML = `<h2>${c.pal} ${esc(c.name)}</h2><p>They love ${esc(c.loves)}.${r.club === c.id ? ' <b>You are in this club!</b>' : ''}${n ? ` 👑 ${n === 1 ? 'You won their crown!' : `You won their crown ${n} times!`}` : ''}</p>
-      <ul class="rwa-list">${ofClub(c).map((a) => { const k = r.aw[a.id] || 0; return `<li class="${k ? 'got' : ''}">${badge(a)}<p><b>${esc(a.name)}</b>${k ? `<em>${k > 1 ? `won ${k} times` : 'won'}</em>` : ''}<span>${esc(a.how)}</span></p></li>`; }).join('')}</ul><button class="link rw-awards">‹ My awards</button>`;
+      <ul class="rwa-list">${ofClub(c).map((a) => { const k = r.aw[a.id] || 0; return `<li class="${k ? 'got' : ''}">${badge(a)}<p><b>${esc(a.name)}</b>${k ? `<em>${k > 1 ? `won ${k} times` : 'won'}</em>` : ''}<span>${esc(a.how)}</span></p></li>`; }).join('')}</ul>${r.club === c.id ? '' : `<button class="btn primary rwa-join" data-c="${c.id}">${c.pal} Join this club!</button>`}<button class="link rw-awards">‹ My awards</button>`;
   };
   const one = (l) => {
     const t = themeOf(l.th);
@@ -59,7 +60,7 @@ export function lookbook(el, player, { onModel = null } = {}) {
   };
   const models = () => { el.innerHTML = `<h2>Pick your model</h2>${modelsHTML(r.model)}<button class="link rw-grid">‹ My lookbook</button>`; };
   el.addEventListener('click', (e) => {
-    const b = e.target.closest('.rw-look, .rw-pg, .rw-change, .rw-grid, .rw-mod, .rw-awards, .rwa-club');
+    const b = e.target.closest('.rw-look, .rw-pg, .rw-change, .rw-grid, .rw-mod, .rw-awards, .rwa-club, .rwa-join');
     if (!b || b.disabled) return;
     sfx.tap();
     if (b.matches('.rw-look')) one(all()[+b.dataset.k]);
@@ -67,6 +68,7 @@ export function lookbook(el, player, { onModel = null } = {}) {
     else if (b.matches('.rw-change')) models();
     else if (b.matches('.rw-awards')) wall();
     else if (b.matches('.rwa-club')) club(clubOf(b.dataset.c));
+    else if (b.matches('.rwa-join')) { joinClub(player, b.dataset.c); store.saveSoon(); sfx.win(); club(clubOf(b.dataset.c)); }
     else { if (b.matches('.rw-mod')) { r.model = b.dataset.m; store.saveSoon(); onModel?.(); } grid(); }
   });
   grid();

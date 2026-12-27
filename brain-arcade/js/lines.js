@@ -274,11 +274,14 @@ export const ROCKET = {
 // the rules, in runway-looks.js.
 export const RUNWAY = {
   model: 'Welcome to Royal Runway! Pick your model.',
-  theme: 'Which show today?',
-  first: 'Pick what fits the invitation!',
+  theme: 'Pick a theme!',
+  ball: 'Tonight is the ball!',
+  first: 'Pick what fits the theme!',
   bonus: 'You learned something! Pick one more!',
-  granted: 'A wish came true!',
-  grantedAll: (n) => `${n === 2 ? 'Two' : 'Three'} wishes came true!`,
+  // on the wall while she dresses (v52): the theme, and the list of what the judges want to see
+  want: 'The judges want to see:',
+  granted: 'The judges will like that!',
+  grantedAll: 'Now you have everything the judges want to see!',
   // the closet and its doors (v48, runway-closet.js; what each door asks is in runway-catalog.js)
   key: 'You earned a key! Which door will you open?',
   keys: 'You learned something! Here are two keys!',
@@ -292,32 +295,19 @@ export const RUNWAY = {
   rank: (name) => `You are a ${name} now!`,
   clothes: 'New clothes for Royal Runway!',
   world: 'Here is every look you made! Tap one to see it big.',
-  // the school week's events (runway-show.js; the awards' own words are in runway-judge.js)
-  pose: 'You win Best Poses!',
-  to: (name) => `It goes to ${name}!`,
-  awards: (n) => (n === 1 ? 'You won an award today!' : `You won ${n} awards today!`),
-  win: 'You win the match!',
-  lose: (name) => `${name} wins this time!`,
-  tie: "It's a tie!",
-  picks: (club) => `The ${club} picks you!`,
-  club: 'Which club will you join today?',
-  joined: (club) => `Welcome to the ${club}!`,
-  bestToday: 'Today is your best look of the week!',
-  bestWeek: 'This is your best look of the week!',
-  lastCrown: 'And now, your crown!',
-  crown: (name) => `The ${name} crown is yours!`,
+  // the end of a show (v52, runway-show.js; what each judge says is with the themes, and the awards' own words are in
+  // runway-judge.js): the judges' gems, the podium, an award each, and at the ball the week's gems
+  crowd: 'The crowd loved your walk!',
+  most: 'Who has the most gems?',
+  score: (n) => `${['One gem', 'Two gems', 'Three gems', 'Four gems', 'Five gems'][n - 1]}!`,
+  place: ['You win first place!', 'You win second place!', 'You win third place!'],
+  winner: (name) => `${name} had everything the judges wanted to see!`, // (a classmate)
+  why: ['You had everything the judges wanted to see!', 'You only missed one thing!', "Next time, look at the judges' list while you dress!"],
+  awards: 'An award for everyone!',
+  award: 'You win an award!',
   star: 'You are the Star of the Ball!',
-  nextBall: 'Read the invitations well, and next week it could be you!',
+  nextBall: 'Twenty gems make you the Star of the Ball. Next week it could be you!',
   dance: 'Everybody dance!',
-  // the judges' math, which she does (v45; the question about each award is askOf() in runway-judge.js)
-  tapWinner: 'Tap the winner!',
-  biggest: 'Not quite. Which number is the biggest?',
-  smallest: 'Not quite. Which number is the smallest?',
-  sameNumbers: 'Not quite. Are the numbers the same?',
-  whoWon: 'Who won the match?',
-  points: 'You get 4 points, and 2 more for each wish. How many is that?',
-  addScores: 'Add up your three scores!',
-  bestLook: 'Which look has the most points?',
   countGems: 'How many gems did you win this week?',
 };
 // Its version for the littlest (v46; runway-sizes.js has the invitations): all they hear, since they don't read yet
@@ -328,8 +318,5 @@ export const RUNWAY_LITTLE = {
   again: 'Tap it again to wear it!',
   pose: 'Strike a pose!',
   hearts: ['I love your look!', 'One heart! Next time, find three!', 'Two hearts! Next time, find three!', 'Three hearts! You found them all!'],
-  more: (color) => `Who has more ${color} things?`,
-  count: (color) => `Count the ${color} things!`,
-  so: (n, color) => `${n} ${color} ${n === 1 ? 'thing' : 'things'}!`,
   twirl: 'Tap a dancer to twirl!',
 };
