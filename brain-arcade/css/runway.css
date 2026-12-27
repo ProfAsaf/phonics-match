@@ -116,6 +116,87 @@
   .play.g-runway.rw-covered .stage { grid-column: 1 / -1; }
 }
 
+/* ------------------------------------------------------------ the closet (v48, js/runway-closet.js): below the model, or beside it on a wide screen.
+   Ten doors; behind each one racks of cards to scroll through, the thing she has on, and a row of colors */
+.play.rw-shopping:not(.rw-covered) { grid-template-rows: auto minmax(0, 37fr) minmax(0, 63fr); grid-template-areas: "hud" "stage" "q"; }
+@media (max-width: 699px) and (orientation: portrait) { /* a phone: the model stands between the buttons at the top, and the racks get the room */
+  .play.rw-shopping:not(.rw-covered) { grid-template-rows: minmax(0, 40fr) minmax(0, 60fr); grid-template-areas: "stage" "q"; }
+  .play.rw-shopping:not(.rw-covered) .hud { grid-area: 1 / 1; align-self: start; } .play.rw-shopping:not(.rw-covered) .hud .dots { visibility: hidden; }
+  .play.rw-shopping:not(.rw-covered) .rw-scene { --h: min(calc((100cqh - var(--safe-t)) * .885), 122cqw); }
+  .play.rw-shopping:not(.rw-covered) .rw-wishes { top: calc(var(--safe-t) + 66px); gap: 6px; }
+  .play.rw-shopping:not(.rw-covered) .rw-scene .mbanner { top: auto; bottom: 6px; left: calc(50% + 12px); max-width: calc(100% - 162px); padding: 6px 13px; font-size: 16.5px; line-height: 1.15; }
+}
+/* (the layer the answers fall on lies over the model, and on a phone the bar at the top does: in the closet a tap on what the model wears finds it on its rack) */
+.play.rw-shopping .layer, .play.rw-shopping .hud { pointer-events: none; } .play.rw-shopping .hud > * { pointer-events: auto; }
+.play.rw-shopping .stage { transition: none; } .rw-shopping .mbtn.rw-book { display: none; }
+/* (the invitation, read again: the room takes the whole screen, and the closet keeps its place under it) */
+.play.rw-shopping.rw-covered .stage { grid-row: 2 / -1; grid-column: 1 / -1; z-index: 5; } .play.rw-covered .rw-closet { display: flex; visibility: hidden; }
+.mbtn.rwk-undo { right: 12px; } .mbtn.rwk-undo:disabled { opacity: .4; }
+.rw-closet { --cell: 82px; display: flex; flex-direction: column; gap: 7px; margin: 0; padding: 8px 8px calc(8px + var(--safe-b)); border-radius: 22px 22px 0 0; overflow: hidden; box-shadow: 0 -5px 0 rgba(120, 60, 110, .16); animation: rwUpIn .32s ease-out; }
+@keyframes rwUpIn { from { transform: translateY(40px); opacity: 0; } }
+.rwk-top { display: flex; align-items: center; gap: 8px; }
+.rwk-tabs { flex: 1; min-width: 0; display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; padding: 1px 1px 5px; } .rwk-tabs::-webkit-scrollbar, .rwk-aisles::-webkit-scrollbar, .rwk-dyes::-webkit-scrollbar { display: none; }
+.rwk-tab { position: relative; flex: none; width: 48px; height: 46px; padding: 0; border: 0; border-radius: 14px; background: #f6e6f6; font-size: 26px; line-height: 1; box-shadow: 0 3px 0 #e6cde8; }
+.rwk-tab.on { background: #ffd43b; box-shadow: 0 3px 0 #e0a800; }
+.rwk-tab small { position: absolute; right: 1px; bottom: -3px; min-width: 20px; padding: 1px 4px; border-radius: 9px; background: #8a3f7c; color: #fff; font-size: 14px; font-weight: 700; line-height: 1.2; } .rwk-tab.key { background: #fff3bf; animation: rwAsk 1.4s ease-in-out infinite; }
+.btn.rwk-done { flex: none; min-height: 46px; padding: 8px 20px; background: #e64980; box-shadow: 0 4px 0 #b02a5f; font-size: 19px; }
+.rwk-view { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 7px; }
+.rw-closet h2 { margin: 2px 0 0; font-size: clamp(17px, 4.5vw, 27px); }
+/* the doors */
+.rwk-doors { flex: 1; min-height: 0; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr)); gap: 8px 7px; }
+.rwk-door { display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 0; padding: 0; border: 0; background: none; animation: rwCard .35s calc(var(--i) * .035s) both; }
+.rwk-frame { position: relative; flex: 1; min-height: 0; width: 100%; max-width: 132px; border: 4px solid var(--ink); border-radius: 48% 48% 8px 8px / 30% 30% 8px 8px; background: radial-gradient(circle at 50% 60%, #fffdf0, #ffe58f); overflow: hidden; perspective: 460px; }
+.rwk-in { position: absolute; inset: 14% 4% 4%; } .rwk-in svg, .rwk-win svg { display: block; width: 100%; height: 100%; overflow: hidden; }
+.rwk-leaf { position: absolute; inset: 0; background: linear-gradient(100deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 40%), linear-gradient(var(--c), var(--d)); transform-origin: 0 50%; transition: transform .6s cubic-bezier(.4, 0, .5, 1), opacity .15s .5s; }
+.rwk-win { position: absolute; left: 50%; top: 15%; width: 68%; aspect-ratio: 1; transform: translateX(-50%); border: 3px solid var(--ink); border-radius: 50%; background: #fffaf2; overflow: hidden; }
+.rwk-win svg { padding: 6%; }
+.rwk-knob { position: absolute; right: 8%; top: 68%; width: 13%; max-width: 13px; aspect-ratio: 1; border: 2.5px solid var(--ink); border-radius: 50%; background: #ffd445; }
+.rwk-lock { position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); font-style: normal; font-size: clamp(17px, 2.6dvh, 26px); line-height: 1; }
+.rwk-door b { font-size: clamp(14px, 1vw + 10px, 21px); line-height: 1.15; margin-top: 3px; } .rwk-door small { font-size: clamp(13px, .6vw + 10px, 17px); line-height: 1.1; color: #735b80; font-weight: 600; } .rwk-door small span { display: none; }
+.rwk-door.free .rwk-leaf { transform: rotateY(-84deg); opacity: .0; } .rwk-door.opening .rwk-leaf { opacity: 1; transform: rotateY(-78deg); }
+.rwk-door.next .rwk-frame { box-shadow: 0 0 0 4px #ffd43b, 0 0 20px 7px rgba(255, 212, 59, .75); animation: rwGlow 1.3s ease-in-out infinite alternate; } @keyframes rwGlow { to { box-shadow: 0 0 0 4px #ffd43b, 0 0 8px 2px rgba(255, 212, 59, .5); } }
+.rwk-door.opening .rwk-frame { box-shadow: 0 0 0 4px #ffd43b, 0 0 34px 14px rgba(255, 224, 102, .95); animation: none; } .rwk-door.no .rwk-frame { animation: shake .45s; } .rwk-door:active .rwk-frame { transform: scale(.97); }
+/* a rack: which aisle, its cards, what she has on, the colors */
+.rwk-aisles { flex: none; display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 3px; }
+.rwk-aisle { flex: none; min-height: 44px; padding: 5px 13px; border: 0; border-radius: 14px; background: #f3eafa; font-size: 17px; font-weight: 600; color: #5a3a70; white-space: nowrap; } .rwk-aisle.on { background: #8a3f7c; color: #fff; }
+.rwk-aisles h3 { margin: 0 6px; font-size: 20px; color: #8a3f7c; }
+.rwk-rack { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--cell), 1fr)); align-content: start; gap: 7px; padding: 3px 3px 10px; }
+.rwk-card { position: relative; min-width: 0; padding: 3px; border: 0; border-radius: 16px; background: #fff; box-shadow: 0 0 0 2px #f0d9ee, 0 3px 0 2px #f0d9ee; } .rwk-card:active { transform: scale(.95); }
+.rwk-card.on { background: #fff0f6; box-shadow: 0 0 0 4px #e64980, 0 3px 0 4px #f3b1cb; }
+.rwk-pic { display: block; aspect-ratio: 1 / 1.06; } .rwk-pic svg { display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 12px; } .rwk-pic .rw-crop { background: linear-gradient(#ece3fd, #fdeaf4); }
+.rwk-card small { position: absolute; top: 2px; right: 3px; font-size: 16px; line-height: 1.1; }
+.rwk-more { grid-column: 1 / -1; min-height: 52px; border: 0; border-radius: 16px; background: #f3eafa; color: #5a3a70; font-size: 18px; font-weight: 600; }
+.rwk-thing { flex: none; display: flex; align-items: center; gap: 6px; min-height: 46px; text-align: left; } .rwk-thing p { flex: 1; min-width: 0; margin: 0; line-height: 1.12; color: #735b80; font-weight: 600; font-size: 17px; } .rwk-thing.none p { text-align: center; }
+.rwk-thing p b { display: block; color: var(--ink); font-size: 17px; } .rwk-thing p small { display: block; font-size: 14px; line-height: 1.15; }
+.rwk-change, .rwk-off { flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 46px; height: 46px; padding: 0 5px; border: 0; border-radius: 14px; background: #f3eafa; box-shadow: 0 3px 0 #dccbe8; font-weight: 600; font-size: 15px; color: #5a3a70; } .rwk-change i, .rwk-off i { width: 34px; height: 34px; font-style: normal; font-size: 22px; line-height: 34px; } .rwk-change span, .rwk-off span { display: none; }
+.rwk-change.on { background: #ffd43b; box-shadow: 0 3px 0 #e0a800; } .rwk-off { background: #ffe3e3; box-shadow: 0 3px 0 #f3c0c0; color: #b02a37; }
+.rwk-dyes { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: 44px; grid-template-rows: 44px; gap: 5px; overflow-x: auto; scrollbar-width: none; padding: 4px 3px; }
+.rwk-dye { padding: 0; border: 3px solid var(--ink); border-radius: 50%; background: var(--m); } .rwk-dye.own { background: #fff; border-style: dashed; font-size: 24px; line-height: 1; } .rwk-dye.on { box-shadow: 0 0 0 4px #fffaf2 inset, 0 0 0 3px #e64980; border-color: #e64980; }
+@media (min-width: 700px) { /* a tablet: bigger cards, the doors with their numbers in words, buttons that say what they do, every color in view */
+  .rw-closet { --cell: 104px; gap: 9px; padding: 11px 13px calc(11px + var(--safe-b)); }
+  .rwk-tab { width: 56px; height: 52px; font-size: 30px; } .btn.rwk-done { min-height: 52px; padding: 9px 30px; font-size: 22px; }
+  .rwk-door small span { display: inline; } .rwk-doors { gap: 12px; } .rwk-win { width: 78%; top: 11%; } .rwk-aisle { font-size: 19px; padding: 6px 16px; }
+  .rwk-rack { gap: 10px; } .rwk-card small { font-size: 20px; } .rwk-thing p b { font-size: 21px; } .rwk-thing p small { font-size: 16px; } .rwk-thing p { font-size: 20px; }
+  .rwk-change, .rwk-off { padding: 0 12px 0 7px; } .rwk-change span, .rwk-off span { display: inline; }
+  .rwk-dyes { grid-template-rows: 44px 44px; justify-content: start; gap: 6px 7px; }
+}
+@media (min-aspect-ratio: 5/4) and (min-width: 700px) { /* wide: the closet at the left, the model at the right */
+  .play.rw-shopping:not(.rw-covered) { grid-template-columns: minmax(400px, 59%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "hud hud" "q stage"; }
+  .rw-closet { margin: 0; justify-content: flex-start; border-radius: 0 22px 0 0; box-shadow: 5px 0 0 rgba(120, 60, 110, .12); animation: rwOpen .3s ease-out; }
+}
+@media (max-width: 699px) and (max-height: 640px) and (orientation: portrait) { /* a small phone */
+  .play.rw-shopping:not(.rw-covered) { grid-template-rows: minmax(0, 33fr) minmax(0, 67fr); }
+  .play.rw-shopping:not(.rw-covered) .rw-wishes { top: calc(var(--safe-t) + 63px); gap: 5px; } .rw-shopping:not(.rw-covered) .rw-wish { min-width: 0; min-height: 32px; padding: 1px 8px 1px 6px; border-radius: 12px; } .rw-shopping:not(.rw-covered) .rw-wish i { font-size: 20px; } .rw-shopping:not(.rw-covered) .rw-wish b { font-size: 19px; }
+  .rw-closet { gap: 5px; padding-top: 6px; } .rwk-view { gap: 5px; } .rwk-thing.none { display: none; }
+}
+@media (max-height: 480px) and (orientation: landscape) { /* a phone on its side: the rack at the left, what she has on and the colors at the right */
+  .rw-closet { --cell: 74px; gap: 5px; padding: 6px 8px calc(6px + var(--safe-b)) calc(8px + env(safe-area-inset-left, 0px)); } .rwk-tab { width: 46px; height: 44px; font-size: 24px; } .btn.rwk-done { min-height: 44px; padding: 6px 18px; font-size: 18px; }
+  .rwk-view.rack { display: grid; grid-template: "a a" auto "r t" auto "r d" minmax(0, 1fr) / minmax(0, 1fr) 156px; gap: 5px 8px; } .rwk-aisles { grid-area: a; } .rwk-rack { grid-area: r; } .rwk-thing { grid-area: t; flex-wrap: wrap; justify-content: center; gap: 5px; min-height: 0; } .rwk-thing p { flex: 1 0 100%; text-align: center; } .rwk-thing p b, .rwk-thing p { font-size: 15px; } .rwk-thing p small { display: none; }
+  .rwk-change, .rwk-off { min-width: 44px; height: 44px; padding: 0; } .rwk-thing .rwk-change span, .rwk-thing .rwk-off span { display: none; } .rwk-thing:has(.rwk-change) .rwk-change, .rwk-thing:has(.rwk-change) .rwk-off { min-width: 34px; width: 35px; }
+  .rwk-dyes { grid-area: d; grid-auto-flow: row; grid-template: none / repeat(3, 44px); grid-auto-rows: 44px; justify-content: center; align-content: start; overflow: hidden auto; }
+  .rw-closet h2 { font-size: 17px; margin: 0; } .rwk-doors { gap: 4px 7px; } .rwk-frame { border-width: 3px; border-radius: 40% 40% 7px 7px / 34% 34% 7px 7px; } .rwk-win { width: 46%; top: 12%; } .rwk-door b { font-size: 14px; margin-top: 1px; } .rwk-door small { display: none; }
+}
+
 /* ------------------------------------------------------------ the easier versions (v46): three things to pick from, side by side,
    and for the littlest three hearts in the show's color */
 .rw-picks.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -168,6 +249,9 @@
 .rw-invite li { display: flex; align-items: center; gap: 10px; padding: 5px 12px; border-radius: 14px; background: #fbeefa; font-weight: 600; font-size: clamp(16px, .9vw + 12px, 20px); line-height: 1.2; }
 .rw-invite li i { font-style: normal; font-size: 25px; } .rw-invite li span { flex: 1; } .rw-invite li b { color: #8a3f7c; }
 .rw-invite li.ok { background: #e3f9e6; } .rw-invite li.ok b { color: #2b8a3e; }
+@media (max-width: 699px) and (max-height: 640px) and (orientation: portrait) { /* a small phone: its buttons in view */
+  .rw-invite { padding-bottom: 10px; } .rw-invite .rw-pic { height: 56px; } .rw-invite h2 { margin: 8px 14px 4px; } .rw-invite ul { gap: 4px; margin-bottom: 9px; } .rw-invite li { padding: 3px 12px; }
+}
 .rw-hear { min-width: 58px; font-size: 24px; }
 @media (min-aspect-ratio: 5/4) and (min-width: 700px) { /* wide: the shows side by side, the invitation beside its picture */
   .rw-shows { width: min(1020px, 100%); }

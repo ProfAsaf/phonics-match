@@ -1,15 +1,15 @@
 // Royal Runway: a fairytale fashion school. Each round is one show. The child picks which (three are
-// offered), reads its invitation, and every right answer earns one new thing to wear, picked from four:
-// a tap tries a piece on, and "Wear it!" keeps it. The invitation makes three wishes, and what grants them
-// is reading it and choosing to fit it (runway-looks.js has the rules). At the end the model walks the
+// offered), reads its invitation, and every right answer is a key to one more door of the closet (v48, runway-closet.js):
+// what is behind it is hers to try on, color and mix, and at the end of the round every door is open. The invitation
+// makes three wishes, and what grants them is reading it and choosing to fit it (runway-looks.js has the rules). At the end the model walks the
 // runway, the child picks the poses, and three judges fill in a report card, with gems that raise the
 // child's rank. Then comes the day's event (v44): five shows are a school week, Monday to Friday, and each
 // day the classmates' looks and the child's are judged in another way (runway-judge.js works it out,
 // runway-show.js shows it); Friday is a ball. Every look goes into the lookbook (📖, runway-book.js),
 // and learning opens new collections (gifts.js). During a level check every answer earns a turn.
 // The younger children get an easier version (v46, runway-sizes.js; ease here): the easy one has shorter invitations and
-// days, and the littlest one nothing to read: one color to listen for, three hearts to fill, and all of it spoken.
-// The wardrobe takes the question card's place, so the model stays in view while it is being dressed.
+// days, and the littlest one nothing to read: one color to listen for, three hearts to fill, all of it spoken, and in place of the
+// closet three things to pick from (the wardrobe, where the question was).
 // The show itself comes after the round is saved (encore, play.js), so leaving during it loses nothing.
 import { sfx } from './sfx.js';
 import { speakParts } from './speech.js';
@@ -19,7 +19,8 @@ import { store } from './store.js';
 import { autoSay, strandInfo } from './engine.js';
 import { RUNWAY, RUNWAY_LITTLE } from './lines.js';
 import { runwaySize } from './home-games.js';
-import { SLOTS, MODELS, JUDGES, wishState, slotAt, offers, piecesFor, pieceOf, loadRunway, saveShow, addAward, joinClub, themeChoices, themeOf, modelOf, famFits, hueOf, worn, dayOf, ballOpen } from './runway-looks.js';
+import { COLORS, SLOTS, MODELS, JUDGES, wishState, slotAt, piecesFor, pieceOf, idOf, loadRunway, saveShow, addAward, joinClub, themeChoices, themeOf, modelOf, dayOf, ballOpen } from './runway-looks.js';
+import { newCloset, visit } from './runway-closet.js';
 import { littleOffers, nextColor, sized } from './runway-sizes.js';
 import { DAYS, MATES, STAR_GEMS, clubOf, favorites, hatOf, holdDay, lookName, matesFor, weekGems, weekLooks } from './runway-judge.js';
 import { showEvent } from './runway-show.js';
@@ -41,11 +42,12 @@ export class RunwayGame extends Skin {
   maxWord = 7;
   constructor(stage, opts) {
     super(stage, opts);
-    this.turnEveryAnswer = true; // play.js: during a level check every answer earns a piece
+    this.turnEveryAnswer = true; // play.js: during a level check every answer earns a key
     this.w = new Waits();
     this.phase = 'start';
     this.playEl = opts.playEl;
     this.look = {}; // what the model wears: { slot: piece id }
+    this.closet = newCloset(); // which doors are open, and the keys in hand
     this.turns = 0;
     this.pose = 'stand';
     this.mood = 'smile';
@@ -77,7 +79,7 @@ export class RunwayGame extends Skin {
     this.model.addEventListener('click', () => this.twirl());
     this.wishes.addEventListener('click', () => { if (!this.busyNow('dress')) this.invite(true); });
     q('.rw-book').addEventListener('click', () => { if (!this.busyNow()) this.book(); });
-    if (window.__BA_TEST) window.__BA_TEST.runway = { phase: () => this.phase, look: () => ({ ...this.look }), turns: () => this.turns, theme: () => this.theme?.id, struck: () => this.struck, event: () => this.event || null, size: () => this.ease, show: () => this.theme || null, wishes: () => (this.theme ? wishState(this.theme, this.look) : null) };
+    if (window.__BA_TEST) window.__BA_TEST.runway = { phase: () => this.phase, look: () => ({ ...this.look }), turns: () => this.turns, closet: () => ({ doors: [...this.closet.doors], keys: this.closet.keys, aisle: this.closet.aisle }), theme: () => this.theme?.id, struck: () => this.struck, event: () => this.event || null, size: () => this.ease, show: () => this.theme || null, wishes: () => (this.theme ? wishState(this.theme, this.look) : null) };
     this.draw();
     if (!this.rw.model) await this.pickModel();
     if (!this.w.aborted) await this.pickTheme();
@@ -156,7 +158,7 @@ export class RunwayGame extends Skin {
     this.theme = sized(themeOf(b?.dataset.id), this.ease, this.little ? nextColor(this.rw, themeOf(b?.dataset.id).id) : null);
     // clothes in the show's colors hang in the room
     const colors = this.theme.wishes.find((x) => x.c)?.c;
-    this.setRoom(shuffle(piecesFor('dress', { stars: this.player.stars, ball: ballOpen(this.rw, this.theme) }).filter((id) => !colors || famFits(id.split('.')[1], colors))).filter((id, i, a) => a.findIndex((x) => x.split('.')[0] === id.split('.')[0]) === i).slice(0, 4));
+    this.setRoom(shuffle(piecesFor('dress', { stars: this.player.stars, ball: ballOpen(this.rw, this.theme) })).slice(0, 4).map((shape, i) => idOf({ shape, fam: (colors || shuffle(COLORS))[i % (colors?.length || 4)] })));
     this.drawWishes();
   }
   async invite(again = false) {
@@ -234,44 +236,52 @@ export class RunwayGame extends Skin {
   }
   twirl() { if (this.busyNow('dress')) return; sfx.soft(); this.move('twirl', 900); }
 
-  // ------------------------------------------------------------ an earned turn: the wardrobe
+  // ------------------------------------------------------------ an earned turn: a key to the closet
   async turn() {
     if (this.w.aborted) return;
     this.busy = true;
-    const picks = this.special ? 2 : 1; // a learning moment (play.js) earns one more
+    const n = this.special ? 2 : 1; // a learning moment (play.js) earns one more
     this.special = false;
-    for (let k = 0; k < picks && !this.w.aborted; k++) {
-      const slot = slotAt(this.theme, this.turns);
-      const id = await this.dress(slot, k > 0);
+    if (this.little) for (let k = 0; k < n && !this.w.aborted; k++) {
+      const slot = slotAt(this.theme, this.turns), id = await this.dress(slot, k > 0);
       if (id == null) break;
       await this.wear(slot, id);
       this.turns++;
+    } else {
+      const before = wishState(this.theme, this.look);
+      this.phase = 'dress';
+      this.closet.keys += n;
+      await visit(this, { early: !this.turns && !this.rw.shows });
+      if (!this.w.aborted) { this.turns++; await this.dressed(before); }
     }
     this.busy = false;
     if (!this.w.aborted) this.phase = 'play';
     this.strike('stand', 'smile');
   }
-  // The wardrobe, where the question was. A tap tries a piece on; the big button (or the same piece
-  // again) keeps it. The wishes count only what is kept, so trying on doesn't tell which one fits. Whoever is read to
-  // hears a piece's name at a tap (the littlest find the color that way, too).
+  // out of the closet: the model shows the look, and the wishes that came true meanwhile say so
+  async dressed(before) {
+    this.pose = 'tada'; this.mood = 'happy';
+    this.draw();
+    this.move('worn', 700);
+    const c = centerIn(this.model, this.fx), st = this.drawWishes(before), now = this.theme.wishes.filter((_, i) => st[i].ok && !before[i].ok);
+    burst(this.fx, c.x, c.y, { n: 10, chars: ['✨', '💖', '⭐'], spread: 110 });
+    if (now.length) { sfx.win(); this.banner(`${now.map((x) => x.icon).join('')} ${now.length > 1 ? RUNWAY.grantedAll(now.length) : RUNWAY.granted}`, 1600); this.say(now.length > 1 ? RUNWAY.grantedAll(now.length) : RUNWAY.granted); await this.w.sleep(1500); } else { sfx.star(); await this.w.sleep(750); }
+  }
+  // The littlest have no closet: three things to pick from, where the question was. A tap tries one on; the big button (or the same
+  // one again) keeps it. A tap says its name, too, which is how they find the color.
   async dress(slot, bonus = false) {
     this.phase = 'dress';
-    const kid = this.player || {}, had = this.look[slot] || null;
-    const open = { stars: kid.stars || 0, monster: !!ownFriend(kid), ball: ballOpen(this.rw, this.theme) };
-    const ids = this.little ? littleOffers(this.theme, this.look, slot, open) : offers(this.theme, this.look, slot, { ...open, grand: !!this.rw.aw.grand, n: this.ease === 'easy' ? 3 : 4 });
-    // still learning to read: what a piece counts for shows as little pictures too (not for the littlest: the color is theirs to find)
-    const small = !this.little && (this.ease === 'easy' || (kid.grade ?? 1) < 2), early = !this.turns && !this.rw.shows;
-    const icons = (id) => { const p = pieceOf(id), hue = hueOf(p.fam); return this.theme.wishes.filter((x) => (x.c ? famFits(p.fam, x.c) : x.t ? p.tags.includes(x.t) : x.d ? hue && !worn(this.look).some((y) => hueOf(y.fam) === hue) : x.s === p.slot)).map((x) => x.icon).join(''); };
+    const kid = this.player || {}, had = this.look[slot] || null, early = !this.turns && !this.rw.shows;
+    const ids = littleOffers(this.theme, this.look, slot, { stars: kid.stars || 0, monster: !!ownFriend(kid), ball: ballOpen(this.rw, this.theme) });
     const el = document.createElement('div');
     el.className = 'rw-ward';
-    el.innerHTML = `<h2>${bonus ? '✨ ' : ''}${SLOTS[slot]}</h2><div class="rw-picks n${ids.length}">${ids.map((id, i) => `<button class="rw-pick" data-id="${id}" style="--d:${i * 0.06}s"><span class="rwp-pic">${pieceSVG(id, { model: this.rw.model, w: this.look, friend: ownFriend(kid) })}</span><b>${esc(pieceOf(id).name)}</b>${small && icons(id) ? `<small>${icons(id)}</small>` : ''}</button>`).join('')}</div>
+    el.innerHTML = `<h2>${bonus ? '✨ ' : ''}${SLOTS[slot]}</h2><div class="rw-picks n${ids.length}">${ids.map((id, i) => `<button class="rw-pick" data-id="${id}" style="--d:${i * 0.06}s"><span class="rwp-pic">${pieceSVG(id, { model: this.rw.model, w: this.look, friend: ownFriend(kid) })}</span><b>${esc(pieceOf(id).name)}</b></button>`).join('')}</div>
       <div class="rw-foot">${had ? '<button class="link rw-had">Keep mine</button>' : ''}<button class="btn primary big rw-keep" disabled>Wear it!</button></div>`;
     this.playEl.appendChild(el);
     this.ward = el;
     this.playEl.classList.add('cover-open', 'rw-dressing');
-    const ask = this.little ? (slot !== 'friend' && wishState(this.theme, this.look).some((s) => !s.ok) ? RUNWAY_LITTLE.find(this.theme.color) : '') : early && !bonus ? RUNWAY.first : ''; // (an animal friend has no color to look for)
+    const ask = slot !== 'friend' && wishState(this.theme, this.look).some((s) => !s.ok) ? RUNWAY_LITTLE.find(this.theme.color) : ''; // (a friend has no color to look for)
     if (bonus) this.banner(RUNWAY.bonus);
-    else if (ask && !this.little) this.banner(ask, 2600);
     this.say([bonus && RUNWAY.bonus, SLOTS[slot], ask].filter(Boolean));
     sfx.whoosh();
     let on = null, tries = 0;
@@ -285,7 +295,7 @@ export class RunwayGame extends Skin {
       el.querySelectorAll('.rw-pick').forEach((x) => x.classList.toggle('on', x === b));
       keep.disabled = false;
       sfx.pop();
-      this.say([pieceOf(on).name, this.little && early && !tries++ && RUNWAY_LITTLE.again].filter(Boolean));
+      this.say([...pieceOf(on).say, early && !tries++ && RUNWAY_LITTLE.again].filter(Boolean));
       this.mood = 'happy';
       this.draw({ ...this.look, [slot]: on });
       this.move('tryon', 420);
@@ -305,12 +315,11 @@ export class RunwayGame extends Skin {
     const c = centerIn(this.model, this.fx), st = this.drawWishes(before);
     burst(this.fx, c.x, c.y, { n: 10, chars: ['✨', '💖', '⭐'], spread: 110 });
     const k = st.findIndex((s, i) => s.ok && !before[i].ok);
-    if (k >= 0 && this.little) { // one more heart, or the last one
+    if (k >= 0) { // one more heart, or the last one
       const yes = RUNWAY_LITTLE.yes(this.theme.color), all = st.every((s) => s.ok);
       sfx.win(); this.banner(yes, all ? 2600 : 1500); this.say(all ? [yes, RUNWAY_LITTLE.hearts[st.length]] : yes);
       await this.w.sleep(all ? 2700 : 1500);
-    } else if (k >= 0) { sfx.win(); this.banner(`${this.theme.wishes[k].icon} ${RUNWAY.granted}`, 1500); this.say(RUNWAY.granted); await this.w.sleep(1300); }
-    else { sfx.star(); await this.w.sleep(750); }
+    } else { sfx.star(); await this.w.sleep(750); }
   }
 
   // ------------------------------------------------------------ the lookbook
@@ -326,19 +335,31 @@ export class RunwayGame extends Skin {
 
   // ------------------------------------------------------------ the end of the round
   abort() { this.w.abort(); }
-  // the look, and all it wins today, is saved with the round; the show follows (encore), once everything is safe.
+  // The round is saved first (play.js); the finishing touches and the show follow (encore), so that nothing learned waits for them.
   // round: { asked, right }, how the questions went (null in a level check)
   async finish(round = null) {
     this.clear();
     if (this.w.aborted || !this.theme) return;
     this.busy = true;
-    this.phase = 'show';
-    this.event = holdDay(this.rw, this.theme, this.look, { stars: this.player.stars || 0, round });
-    this.result = saveShow(this.player, this.theme, this.look, Date.now(), this.event);
-    store.saveSoon();
+    this.over = { round };
   }
   async encore() {
-    if (this.w.aborted || !this.result) return;
+    if (this.w.aborted || !this.over) return;
+    // the finishing touches, for as long as she likes: every door opens when at least half of the answers earned a key, and
+    // after a hard round there is one more key, for trying (so it is the answers that open doors, not only getting to the end)
+    if (!this.little) {
+      const { round } = this.over, all = !round || this.turns * 2 >= round.asked;
+      if (!all) this.closet.keys++;
+      this.phase = 'dress';
+      await visit(this, { all, last: true });
+    }
+    // the look, and all it wins today, are saved before the show starts (and after Home, too: she did dress for it)
+    this.phase = 'show';
+    this.drawWishes();
+    this.event = holdDay(this.rw, this.theme, this.look, { stars: this.player.stars || 0, round: this.over.round });
+    this.result = saveShow(this.player, this.theme, this.look, Date.now(), this.event);
+    store.save();
+    if (this.w.aborted) return;
     this.playEl?.classList.add('cover-open', 'rw-covered');
     const club = clubOf(this.rw.club), name = lookName(this.look); // (her club's animal is always there to cheer)
     const fans = shuffle([...(club ? [club.pal] : []), ...shuffle(loadPet(this.player).family || []).slice(0, 4).map((m) => monsterSVG(m)), ...shuffle(FANS).filter((f) => f !== club?.pal)].slice(0, 8));
@@ -428,7 +449,7 @@ export class RunwayGame extends Skin {
     this.w.abort();
     for (const t of [this.bannerT, this.hmmT, this.moveT]) clearTimeout(t);
     this.ward?.remove();
-    this.playEl?.classList.remove('rw-dressing', 'rw-covered', 'cover-open', 'rw-little');
+    this.playEl?.classList.remove('rw-dressing', 'rw-shopping', 'rw-covered', 'cover-open', 'rw-little');
     if (window.__BA_TEST?.runway) delete window.__BA_TEST.runway;
     super.destroy();
   }
