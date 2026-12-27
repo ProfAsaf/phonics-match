@@ -62,14 +62,23 @@ export function fitLabels(root) {
 }
 export const maxLabel = (item) => Math.max(...item.options.map((o) => (o.svg || o.emoji || o.frac ? 0 : String(o.label).length)));
 
-// Press and hold (for the grown-up door).
+// Press and hold (for the grown-up door). What opens comes up under the finger that is still down: Done is where the gear
+// was. So the click that letting go may bring is dropped; it belongs to this press, not to the page that has come up.
 export function holdToOpen(el, ms, onOpen) {
   let t = null;
-  const start = (e) => { e.preventDefault(); el.classList.add('holding'); t = setTimeout(() => { el.classList.remove('holding'); onOpen(); }, ms); };
+  const start = (e) => { e.preventDefault(); el.classList.add('holding'); t = setTimeout(() => { el.classList.remove('holding'); dropClick(); onOpen(); }, ms); };
   const stop = () => { clearTimeout(t); el.classList.remove('holding'); };
   el.addEventListener('pointerdown', start);
   ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => el.addEventListener(ev, stop));
   el.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+function dropClick() {
+  const next = ['pointerdown', 'keydown']; // (whatever is pressed next is a new press, and counts)
+  const drop = (e) => { if (e.isTrusted) { e.preventDefault(); e.stopPropagation(); over(); } };
+  const over = () => { window.removeEventListener('click', drop, true); next.forEach((ev) => window.removeEventListener(ev, over, true)); };
+  window.addEventListener('click', drop, true);
+  next.forEach((ev) => window.addEventListener(ev, over, true));
+  window.addEventListener('pointerup', () => setTimeout(over, 400), { capture: true, once: true });
 }
 
 export function toast(msg, ms = 2200) {
