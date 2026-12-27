@@ -14,6 +14,7 @@
 //   (z: walked in an easier version, 'easy' or 'little', and c the color that one asked for: runway-sizes.js)
 //   (aw: an award's id, club-<id> a club joined, crown-<id> a crown from a ball, grand: Star of the Ball)
 import { AISLES, PATTERNS, SHAPES, SLOT_DOOR } from './runway-catalog.js';
+import { PLAIN, PRINTS } from './runway-boxes.js';
 export { PATTERNS, SHAPES };
 
 // ---- colors. m: main, l: light, d: dark. word: what the piece's name says. of: the colors of the wishes it counts as, next to
@@ -214,7 +215,15 @@ export const change = (id, more) => idOf({ ...pieceOf(id), ...more });
 export const colorsOf = (shape) => { const s = SHAPES[shape]; return s.only ? [] : s.slot === 'hair' ? HAIR_COLORS : s.metal ? COLORS.filter((c) => c !== 'yellow') : COLORS; };
 // what else can be changed: a second color for anything that has colors, a pattern on whatever is big enough to show one, and styles
 const PATTERNED = ['dress', 'top', 'bottom', 'jacket', 'back', 'crown', 'shoes', 'socks', 'bag', 'hair', 'body'];
-export const changesOf = (shape) => { const s = SHAPES[shape]; return s.only ? [] : ['fam', ...(s.slot === 'body' ? [] : ['trim']), ...(PATTERNED.includes(s.slot) ? ['pattern'] : []), ...(['dress', 'top', 'hair'].includes(s.slot) || (s.slot === 'jacket' && !NO_SLEEVES.test(s.art[1])) ? ['style'] : [])]; };
+export const couldChange = (shape) => { const s = SHAPES[shape]; return s.only ? [] : ['fam', ...(s.slot === 'body' ? [] : ['trim']), ...(PATTERNED.includes(s.slot) ? ['pattern'] : []), ...(['dress', 'top', 'hair'].includes(s.slot) || (s.slot === 'jacket' && !NO_SLEEVES.test(s.art[1])) ? ['style'] : [])]; };
+// (v49) and what is offered: no pattern where hardly any would show (measured from the pictures: tools/runway-boxes.mjs)
+export const changesOf = (shape) => couldChange(shape).filter((x) => x !== 'pattern' || !PLAIN.has(shape));
+// the patterns to choose from: all of them, or on a small thing the ones that can be told apart there (four to a letter)
+const ALL_PATTERNS = Object.keys(PATTERNS);
+export function patternsOf(shape) {
+  const show = PRINTS[shape]?.show;
+  return !changesOf(shape).includes('pattern') ? [] : show ? ALL_PATTERNS.filter((_, i) => (parseInt(show[i >> 2], 16) >> (i & 3)) & 1) : ALL_PATTERNS;
+}
 const NO_SLEEVES = /^(poncho|capelet|shawl)/;
 
 // ---- what is in the closet for this child: the first collections open with stars (each is a theme's), the ball's own clothes at the

@@ -5,7 +5,7 @@
 // empty page offline. Now a version whose files didn't all arrive doesn't take over: the one before stays, with its
 // own full copy, and the next start tries again. Nothing else writes to the copy, so it is always one whole version.
 // Bump VERSION on each release. FILES is written by tools/offline-list.mjs (test/offline.test.mjs checks it).
-const VERSION = 'brain-arcade-v48';
+const VERSION = 'brain-arcade-v49';
 const FILES = `
   ./ index.html manifest.webmanifest
   css/app.css css/art.css css/runway.css

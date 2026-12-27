@@ -5,7 +5,7 @@
 // (as an SVG paint), so both go on anything. The model stands in a 240 x 330 box, middle at x 120.
 import { INK, GOLD, GOLD_D, n1, p, ln, fl, ci, el, mir, both, at, puff, row, list, M, mo, flower, shell, flake, note, candy, bubble, rbow } from './runway-kit.js';
 import { FAM, modelOf, pieceOf } from './runway-looks.js';
-import { BOXES } from './runway-boxes.js';
+import { BOXES, PRINTS } from './runway-boxes.js';
 import { PATTERNS, SHAPES } from './runway-catalog.js';
 import { DRESSES, HAIRS, CROWNS, BACKS, SHOES, HANDS, HAND_BOX, NECKS, FABRICS, CLOSE, MAGICS } from './runway-first.js';
 import { dressFrom, topFrom, bottomFrom, jacketFrom, suitFrom, sleeveOf, straps, BELTS, SOCKS, SHOES2 } from './runway-clothes.js';
@@ -29,11 +29,12 @@ function paint(x, m, defs) {
   if (!pat && !all) return c;
   const id = `rw${++uid}`, span = SPAN[x.slot] || 60;
   if (!pat) { defs.push(rainbow(id, span / 2)); c.m = `url(#${id})`; return c; }
-  // (over a rainbow a tile holds as many of the pattern as fit in one, so that the colors go on from tile to tile)
-  const [size, draw] = pat, n = all ? Math.max(1, Math.min(4, Math.round(span / size))) : 1, T = size * n, one = draw(c);
+  // (over a rainbow a tile holds as many of the pattern as fit in one, so that the colors go on from tile to tile. z: smaller on a small thing)
+  const [size, draw] = pat, z = PRINTS[x.shape]?.size || 1, n = all ? Math.max(1, Math.min(4, Math.round(span / size / z))) : 1, T = size * n, one = draw(c);
   if (all) defs.push(rainbow(`${id}r`, T / 2));
+  const turn = [UPRIGHT.has(x.pattern) ? '' : 'rotate(10)', z < 1 ? `scale(${z})` : ''].filter(Boolean).join(' ');
   const body = list(n * n, (i) => (i ? `<g transform="translate(${(i % n) * size} ${Math.floor(i / n) * size})">${one}</g>` : one)).join('');
-  defs.push(`<pattern id="${id}" width="${T}" height="${T}" patternUnits="userSpaceOnUse"${UPRIGHT.has(x.pattern) ? '' : ' patternTransform="rotate(10)"'}><rect width="${T}" height="${T}" fill="${all ? `url(#${id}r)` : c.m}"/>${body}</pattern>`);
+  defs.push(`<pattern id="${id}" width="${T}" height="${T}" patternUnits="userSpaceOnUse"${turn ? ` patternTransform="${turn}"` : ''}><rect width="${T}" height="${T}" fill="${all ? `url(#${id}r)` : c.m}"/>${body}</pattern>`);
   c.m = `url(#${id})`;
   return c;
 }

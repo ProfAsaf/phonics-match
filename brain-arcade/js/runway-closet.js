@@ -11,7 +11,7 @@ import { sfx } from './sfx.js';
 import { esc } from './ui.js';
 import { RUNWAY } from './lines.js';
 import { AISLES, DOORS, DOOR_IDS, PATTERNS, aisleOf, doorOf } from './runway-catalog.js';
-import { COLORS, FAM, HAIR_COLORS, SHAPES, SLOT_IDS, ballOpen, change, changesOf, counts, modelOf, natural, nextDoor, pieceOf, put, shapesIn, worn } from './runway-looks.js';
+import { COLORS, FAM, HAIR_COLORS, SHAPES, SLOT_IDS, ballOpen, change, changesOf, counts, modelOf, natural, nextDoor, patternsOf, pieceOf, put, shapesIn, worn } from './runway-looks.js';
 import { pieceSVG } from './runway-art.js';
 import { SLEEVES } from './runway-clothes.js';
 import { FRONTS } from './runway-hair.js';
@@ -219,7 +219,8 @@ export async function visit(g, { all = false, last = false, early = false } = {}
     const p = on();
     view = 'change';
     what = x;
-    const list = x === 'pattern' ? { '': 'Plain', ...Object.fromEntries(Object.entries(PATTERNS).map(([k, v]) => [k, v.name])) } : x === 'trim' ? { '': 'Its own', ...Object.fromEntries(COLORS.map((c) => [c, FAM[c].word])) } : { '': 'Its own', ...styles(slot) };
+    const some = patternsOf(p.shape); // (v49: on a small thing not all of them, but always the one that is on it now)
+    const list = x === 'pattern' ? { '': 'Plain', ...Object.fromEntries([...some, ...(!p.pattern || some.includes(p.pattern) ? [] : [p.pattern])].map((k) => [k, PATTERNS[k].name])) } : x === 'trim' ? { '': 'Its own', ...Object.fromEntries(COLORS.map((c) => [c, FAM[c].word])) } : { '': 'Its own', ...styles(slot) };
     idOf = (b) => change(g.look[slot], { [what]: b.dataset.k });
     body.className = 'rwk-view rack change';
     body.innerHTML = `<div class="rwk-aisles"><button class="rwk-aisle rwk-back">‹ Back</button><h3>${label(x, p)}</h3></div>
