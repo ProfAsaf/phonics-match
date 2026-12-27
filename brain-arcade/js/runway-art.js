@@ -4,7 +4,7 @@
 // so one drawing gives every color. A second color takes the place of the light one, and a pattern that of the main one
 // (as an SVG paint), so both go on anything. The model stands in a 240 x 330 box, middle at x 120.
 import { INK, GOLD, GOLD_D, n1, p, ln, fl, ci, el, mir, both, at, puff, row, list, M, mo, flower, shell, flake, note, candy, bubble, rbow } from './runway-kit.js';
-import { FAM, modelOf, pieceOf } from './runway-looks.js';
+import { FAM, change, changesOf, modelOf, pieceOf } from './runway-looks.js';
 import { BOXES, PRINTS } from './runway-boxes.js';
 import { PATTERNS, SHAPES } from './runway-catalog.js';
 import { DRESSES, HAIRS, CROWNS, BACKS, SHOES, HANDS, HAND_BOX, NECKS, FABRICS, CLOSE, MAGICS } from './runway-first.js';
@@ -229,6 +229,12 @@ export function pieceSVG(id, { model, w = {}, friend = '', alone = false } = {})
     default: return x.own ? friend : wrap('0 0 100 100', palArt(x)); // a friend
   }
 }
+// (v50) What can be changed about a thing, the way it is now: a second color only while it changes something. A third of the things have
+// nothing in one; on some of those a pattern takes it, or sleeves with cuffs do. (Two cards are compared, one in red and one in blue. In
+// a galaxy it is only a faint cloud: that alone doesn't count)
+const inTrim = (id, trim) => pieceSVG(change(id, { trim }), { alone: true }).replace(/\brw\d+/g, '');
+const takesTrim = (id) => { const x = pieceOf(id).pattern === 'galaxyprint' ? change(id, { pattern: '' }) : id; return inTrim(x, 'red') !== inTrim(x, 'blue'); };
+export const changesNow = (id) => changesOf(pieceOf(id).shape).filter((x) => x !== 'trim' || takesTrim(id));
 // a small square of a pattern on a color, for the closet
 export function clothSVG(pattern, fam = 'pink', trim = '') {
   const defs = [], c = paint({ slot: 'top', fam, trim, pattern }, modelOf(), defs);

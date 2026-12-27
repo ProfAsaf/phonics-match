@@ -216,7 +216,8 @@ export const colorsOf = (shape) => { const s = SHAPES[shape]; return s.only ? []
 // what else can be changed: a second color for anything that has colors, a pattern on whatever is big enough to show one, and styles
 const PATTERNED = ['dress', 'top', 'bottom', 'jacket', 'back', 'crown', 'shoes', 'socks', 'bag', 'hair', 'body'];
 export const couldChange = (shape) => { const s = SHAPES[shape]; return s.only ? [] : ['fam', ...(s.slot === 'body' ? [] : ['trim']), ...(PATTERNED.includes(s.slot) ? ['pattern'] : []), ...(['dress', 'top', 'hair'].includes(s.slot) || (s.slot === 'jacket' && !NO_SLEEVES.test(s.art[1])) ? ['style'] : [])]; };
-// (v49) and what is offered: no pattern where hardly any would show (measured from the pictures: tools/runway-boxes.mjs)
+// (v49) and what is offered: no pattern where hardly any would show (measured from the pictures: tools/runway-boxes.mjs). A second color
+// is offered only while it changes something (v50: changesNow in runway-art.js)
 export const changesOf = (shape) => couldChange(shape).filter((x) => x !== 'pattern' || !PLAIN.has(shape));
 // the patterns to choose from: all of them, or on a small thing the ones that can be told apart there (four to a letter)
 const ALL_PATTERNS = Object.keys(PATTERNS);

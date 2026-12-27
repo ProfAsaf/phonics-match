@@ -11,8 +11,8 @@ import { sfx } from './sfx.js';
 import { esc } from './ui.js';
 import { RUNWAY } from './lines.js';
 import { AISLES, DOORS, DOOR_IDS, PATTERNS, aisleOf, doorOf } from './runway-catalog.js';
-import { COLORS, FAM, HAIR_COLORS, SHAPES, SLOT_IDS, ballOpen, change, changesOf, counts, modelOf, natural, nextDoor, patternsOf, pieceOf, put, shapesIn, worn } from './runway-looks.js';
-import { pieceSVG } from './runway-art.js';
+import { COLORS, FAM, HAIR_COLORS, SHAPES, SLOT_IDS, ballOpen, change, counts, modelOf, natural, nextDoor, patternsOf, pieceOf, put, shapesIn, worn } from './runway-looks.js';
+import { changesNow, pieceSVG } from './runway-art.js';
 import { SLEEVES } from './runway-clothes.js';
 import { FRONTS } from './runway-hair.js';
 import { ownFriend } from './runway-book.js';
@@ -26,8 +26,8 @@ const dyed = (slot) => (['hair', 'eyes', 'body', 'paint'].includes(slot) ? slot 
 const styles = (slot) => (slot === 'hair' ? Object.fromEntries(Object.entries(FRONTS).map(([k, f]) => [k, f[0]])) : SLEEVES);
 const lower = (s) => s[0].toLowerCase() + s.slice(1);
 
-// what is kept from one visit to the next, for one show
-export const newCloset = () => ({ doors: [], keys: 0, aisle: null, dye: {}, scroll: {}, past: [] });
+// what is kept from one visit to the next, for one show (trims: second colors that nothing shows now, by the thing they were on)
+export const newCloset = () => ({ doors: [], keys: 0, aisle: null, dye: {}, scroll: {}, past: [], trims: {} });
 
 // what a thing has besides its color, in words: "polka dots, puff sleeves"
 export function extras(p) {
@@ -44,7 +44,7 @@ export async function visit(g, { all = false, last = false, early = false } = {}
   if (all) st.doors = [...DOOR_IDS];
   const things = (aisle) => shapesIn(aisle, open), behind = (d) => d.aisles.filter((a) => things(a.id).length);
   const shut = () => DOOR_IDS.filter((d) => !st.doors.includes(d));
-  let view = '', what = '', slot = '', tapped = [null, 0], hinted = false;
+  let view = '', what = '', of = '', slot = '', tapped = [null, 0], hinted = false;
 
   const el = document.createElement('div');
   el.className = 'rw-ward rw-closet';
@@ -66,6 +66,16 @@ export async function visit(g, { all = false, last = false, early = false } = {}
     if (st.past.length > HISTORY) st.past.shift();
     g.look = look;
     drawModel(how);
+  }
+  // What she has on here, with something changed. (v50) A second color that nothing would show comes off: it would still be named, and
+  // count as a color. The next pattern that takes one has it again.
+  const changed = (more) => { const id = g.look[slot]; return change(id, { trim: st.trims[id] ?? pieceOf(id).trim, ...more }); };
+  function wearChanged(more) {
+    let id = changed(more);
+    const { shape, trim } = pieceOf(id), own = SHAPES[shape].trim, lost = trim && trim !== own && !changesNow(id).includes('trim');
+    if (lost) id = change(id, { trim: own });
+    if (lost) st.trims[id] = trim; else delete st.trims[id];
+    wearLook({ ...g.look, [slot]: id });
   }
   function drawModel(how) {
     g.mood = 'happy';
@@ -167,6 +177,7 @@ export async function visit(g, { all = false, last = false, early = false } = {}
     const have = on();
     if (have?.shape === s) { const look = { ...g.look }; delete look[slot]; sfx.soft(); wearLook(look, ''); } else {
       const id = hung(s);
+      delete st.trims[id];
       sfx.pop();
       wearLook(put(g.look, id));
       g.say(pieceOf(id).say);
@@ -177,11 +188,12 @@ export async function visit(g, { all = false, last = false, early = false } = {}
 
   // ------------------------------------------------------------ what she has on in this place: its name, and what can be changed
   function refresh() {
-    const p = on(), bar = q('.rwk-thing');
+    const p = on(), bar = q('.rwk-thing'), can = p ? changesNow(p.id).filter((x) => x !== 'fam') : [];
+    if (view === 'change' && !(p?.shape === of && can.includes(what))) { showRack(st.aisle); return; } // (after an undo: another thing, or the same without its pattern)
     if (view === 'rack') for (const b of el.querySelectorAll('.rwk-card')) b.classList.toggle('on', b.dataset.s === p?.shape), b.setAttribute('aria-label', pieceOf(hung(b.dataset.s)).name);
     if (view === 'change') for (const b of el.querySelectorAll('.rwk-card')) b.classList.toggle('on', b.dataset.k === (p?.[what] || ''));
     if (!bar) return;
-    const can = p ? changesOf(p.shape).filter((x) => x !== 'fam') : [], more = p ? extras(p) : '';
+    const more = p ? extras(p) : '';
     bar.classList.toggle('none', !p);
     bar.innerHTML = p ? `<p><b>${esc(p.name)}</b>${more ? `<small>${esc(more)}</small>` : ''}</p>${can.map((x) => `<button class="rwk-change${view === 'change' && what === x ? ' on' : ''}" data-what="${x}" aria-label="${label(x, p)}"><i>${sign(x, p)}</i><span>${label(x, p)}</span></button>`).join('')}<button class="rwk-off" aria-label="Take it off"><i>✕</i><span>Take off</span></button>`
       : `<p>${esc(DOORS.find((x) => x.aisles.some((a) => a.id === st.aisle)).ask)}</p>`;
@@ -208,7 +220,7 @@ export async function visit(g, { all = false, last = false, early = false } = {}
     for (const b of el.querySelectorAll('.rwk-dye')) b.classList.toggle('on', b.dataset.c === c);
     sfx.pop();
     if (c) g.say(FAM[c].word);
-    if (p && !p.only) wearLook({ ...g.look, [slot]: change(g.look[slot], { fam: c || pieceOf(natural(p.shape)).fam }) });
+    if (p && !p.only) wearChanged({ fam: c || pieceOf(natural(p.shape)).fam });
     refresh();
     repaint();
     if (small && view === 'rack') for (const b of el.querySelectorAll('.rwk-card')) { const i = icons(hung(b.dataset.s)); let s = b.querySelector('small'); if (!s && i) b.append(s = document.createElement('small')); if (s) { s.textContent = i; s.hidden = !i; } }
@@ -219,9 +231,10 @@ export async function visit(g, { all = false, last = false, early = false } = {}
     const p = on();
     view = 'change';
     what = x;
+    of = p.shape;
     const some = patternsOf(p.shape); // (v49: on a small thing not all of them, but always the one that is on it now)
     const list = x === 'pattern' ? { '': 'Plain', ...Object.fromEntries([...some, ...(!p.pattern || some.includes(p.pattern) ? [] : [p.pattern])].map((k) => [k, PATTERNS[k].name])) } : x === 'trim' ? { '': 'Its own', ...Object.fromEntries(COLORS.map((c) => [c, FAM[c].word])) } : { '': 'Its own', ...styles(slot) };
-    idOf = (b) => change(g.look[slot], { [what]: b.dataset.k });
+    idOf = (b) => changed({ [what]: b.dataset.k });
     body.className = 'rwk-view rack change';
     body.innerHTML = `<div class="rwk-aisles"><button class="rwk-aisle rwk-back">‹ Back</button><h3>${label(x, p)}</h3></div>
       <div class="rwk-rack">${Object.entries(list).map(([k, name]) => `<button class="rwk-card" data-k="${k}" aria-label="${esc(name)}"><span class="rwk-pic"></span></button>`).join('')}</div><div class="rwk-thing"></div><div class="rwk-dyes"></div>`;
@@ -233,7 +246,7 @@ export async function visit(g, { all = false, last = false, early = false } = {}
   function tapChange(b) {
     const k = b.dataset.k;
     sfx.pop();
-    wearLook({ ...g.look, [slot]: change(g.look[slot], { [what]: k }) });
+    wearChanged({ [what]: k });
     if (k) g.say(lower(b.getAttribute('aria-label')));
     refresh();
   }
@@ -255,7 +268,8 @@ export async function visit(g, { all = false, last = false, early = false } = {}
     g.look = st.past.pop();
     sfx.soft();
     drawModel('tryon');
-    if (view === 'change' && !on()) showRack(st.aisle); else { refresh(); repaint(); }
+    refresh();
+    repaint();
   });
   back.disabled = !st.past.length;
 
