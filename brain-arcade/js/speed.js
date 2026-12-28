@@ -15,6 +15,7 @@ import * as E from './engine.js';
 import { SKILL } from './curriculum.js';
 import { factsOf } from './growth.js';
 import { FACT_SKILLS, chooseSpeedFact } from './facts.js';
+import { noteCup } from './cup.js';
 
 export const SECONDS = 60;
 const FAST_MS = { math: 3000, reading: 3500 };
@@ -97,9 +98,10 @@ export function recordRun(player, run, now = Date.now()) {
   }
   const stars = Math.min(5, Math.max(1, Math.floor(run.right / 6)));
   player.stars = (player.stars || 0) + stars;
+  const cup = noteCup(player, { s: stars, q: stars, full: false }, now); // (extra stars: a minute is no whole round of the cup)
   const d = ((player.days ||= {})[E.dayKey(now)] ||= { q: 0, ok: 0, ms: 0, math: 0, reading: 0 });
   d.sp = (d.sp || 0) + 1;
-  return { best: s.best, isBest: run.right > prevBest && s.runs.length > 1, first: s.runs.length === 1, stars, fast, runs: s.runs.slice(-10) };
+  return { best: s.best, isBest: run.right > prevBest && s.runs.length > 1, first: s.runs.length === 1, stars, cup, fast, runs: s.runs.slice(-10) };
 }
 
 // For the grown-ups' report.

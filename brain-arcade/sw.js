@@ -5,14 +5,15 @@
 // empty page offline. Now a version whose files didn't all arrive doesn't take over: the one before stays, with its
 // own full copy, and the next start tries again. Nothing else writes to the copy, so it is always one whole version.
 // Bump VERSION on each release. FILES is written by tools/offline-list.mjs (test/offline.test.mjs checks it).
-const VERSION = 'brain-arcade-v55';
+const VERSION = 'brain-arcade-v56';
 const FILES = `
   ./ index.html manifest.webmanifest
-  css/app.css css/art.css css/runway.css
+  css/app.css css/art.css css/cup.css css/runway.css
   js/answers.js js/app.js js/art.js js/balloons.js js/bubble-album.js js/bubbles.js js/castle.js js/chess-pieces.js
   js/chess-puzzles.js js/chess-rewards.js js/chess-start.js js/chess-table.js js/chess-talk.js js/chess-ui.js
-  js/chess-worker.js js/chess.js js/content-files.js js/curriculum.js js/dashboard.js js/drawn.js js/engine.js
-  js/facts.js js/family-sync.js js/family.js js/flight-art.js js/flights.js js/fluency.js js/games.js
+  js/chess-worker.js js/chess.js js/content-files.js js/cup-art.js js/cup-ui.js js/cup.js js/curriculum.js
+  js/dashboard.js js/drawn.js js/engine.js js/facts.js js/family-sync.js js/family.js js/flight-art.js js/flights.js
+  js/fluency.js js/games.js
   js/gen/dressup.js js/gen/math.js js/gen/reading.js
   js/gifts.js js/growth-ui.js js/growth.js js/hills.js js/home-games.js js/keypad.js js/lines.js js/meadow.js
   js/merge.js js/milestones.js js/model.js js/monster-art.js js/monster-pet.js js/monster.js js/music.js js/parent.js

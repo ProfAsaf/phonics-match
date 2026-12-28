@@ -546,6 +546,9 @@ function editPlayer(player) {
       <label>⚡ Speed round on the home screen <select name="speed">
         <option value="auto" ${p.settings.speed !== 'off' ? 'selected' : ''}>On (from Kindergarten)</option>
         <option value="off" ${p.settings.speed === 'off' ? 'selected' : ''}>Off</option></select></label>
+      <label>🏆 Cups to win <select name="cups">
+        <option value="on" ${p.settings.cups !== 'off' ? 'selected' : ''}>On (after the first level check: a few rounds against animals the game plays, never against a brother or sister)</option>
+        <option value="off" ${p.settings.cups === 'off' ? 'selected' : ''}>Off</option></select></label>
       <label>📊 Scores for ${isNew ? 'the child' : esc(p.name)} <select name="showScores">
         <option value="auto" ${!['on', 'off'].includes(p.settings.showScores) ? 'selected' : ''}>Automatic (from Kindergarten: their own levels, the same numbers as this report, on their My growth page)</option>
         <option value="on" ${p.settings.showScores === 'on' ? 'selected' : ''}>On at any grade</option>
@@ -593,8 +596,8 @@ function editPlayer(player) {
     $('.code-have', f).outerHTML = '<p class="muted small code-have">They will make up a new code the next time they tap their picture.</p>';
   });
   $('.restart', f)?.addEventListener('click', async () => {
-    if (!(await confirmBox(`Start ${p.name} over? This erases their answers, levels, history, stars, stickers and chess games. School scores and settings stay.`, { ok: 'Start over', danger: true }))) return;
-    for (const k of ['subjects', 'skills', 'history', 'log', 'days', 'seen', 'fluency', 'readAloud', 'lastSubject', 'greeted', 'chess', 'taught', 'review', 'reviewDone', 'speed', 'fast', 'scoreBest']) delete player[k];
+    if (!(await confirmBox(`Start ${p.name} over? This erases their answers, levels, history, stars, stickers, cups and chess games. School scores and settings stay.`, { ok: 'Start over', danger: true }))) return;
+    for (const k of ['subjects', 'skills', 'history', 'log', 'days', 'seen', 'fluency', 'readAloud', 'lastSubject', 'greeted', 'chess', 'taught', 'review', 'reviewDone', 'speed', 'fast', 'scoreBest', 'cup']) delete player[k];
     player.stars = 0;
     player.stickers = [];
     E.reseed(player);
@@ -620,7 +623,7 @@ function editPlayer(player) {
       name, grade: +fd.get('grade'), avatar: $('.av-pick.on', f)?.dataset.a || p.avatar, color: $('.col-pick.on', f)?.dataset.c || p.color,
       school: { ...(anyIxl ? { ixl: ixlNew } : {}), ...(anyDib ? { dibels: dibNew } : {}) },
     };
-    const settings = { ...p.settings, subjectMode: fd.get('subjectMode'), readAloud: fd.get('readAloud'), code: fd.get('code') || 'auto', readToMe: fd.get('readToMe') || 'auto', readToMeAsk: fd.get('readToMeAsk') || 'on', sessionRounds: fd.get('sessionRounds') || 'auto', typeAnswers: fd.get('typeAnswers') || 'auto', teach: fd.get('teach') || 'on', speed: fd.get('speed') || 'auto', showScores: fd.get('showScores') || 'auto', chessMode: fd.get('chessMode') || 'auto', dressUp: fd.get('dressUp') || 'auto', dressSize: fd.get('dressSize') || 'auto', team: !!fd.get('team') };
+    const settings = { ...p.settings, subjectMode: fd.get('subjectMode'), readAloud: fd.get('readAloud'), code: fd.get('code') || 'auto', readToMe: fd.get('readToMe') || 'auto', readToMeAsk: fd.get('readToMeAsk') || 'on', sessionRounds: fd.get('sessionRounds') || 'auto', typeAnswers: fd.get('typeAnswers') || 'auto', teach: fd.get('teach') || 'on', speed: fd.get('speed') || 'auto', cups: fd.get('cups') || 'on', showScores: fd.get('showScores') || 'auto', chessMode: fd.get('chessMode') || 'auto', dressUp: fd.get('dressUp') || 'auto', dressSize: fd.get('dressSize') || 'auto', team: !!fd.get('team') };
     if (!isNew) { settings.focus = {}; for (const id of Object.keys(STRANDS)) if (fd.get('focus_' + id)) settings.focus[id] = true; }
     let target;
     if (isNew) target = store.addPlayer({ ...fields, settings });

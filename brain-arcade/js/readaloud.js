@@ -14,6 +14,8 @@ import { familyAdd } from './family.js';
 import { sceneHTML } from './scenes.js';
 import { READS, STEPS, STEP_NAMES, CHECK_SECONDS, raState, currentStory, storyWords, wordAlone, scoreRead, addRead, checkDue, checkWords, scoreCheck, wordList, scoreList } from './readaloud-core.js';
 import { learn } from './growth.js';
+import { noteCup } from './cup.js';
+import { cupCounts } from './cup-ui.js';
 
 const STARS_PER_READ = 3, STARS_STORY = 5, STARS_CHECK = 3, STARS_LIST = 2;
 let content = null;
@@ -48,11 +50,13 @@ export async function openReadAloud(root, player, { onHome, straight = false }) 
   const top = (title, right = '') => `<header class="home-top ra-top"><button class="back" aria-label="Back">‹</button><div class="me"><b>${title}</b></div><span class="ra-right">${right}</span></header>`;
   const readsOf = (story) => { const st = ra.stories[story.id]; return st && !st.done ? st.reads.length : 0; };
   const pips = (n) => `<span class="ra-pips" aria-label="Read ${Math.min(n + 1, READS)} of ${READS}">${Array.from({ length: READS }, (_, k) => `<i class="${k < n ? 'done' : k === n ? 'now' : ''}"></i>`).join('')}</span>`;
-  function give(stars) {
+  let note = null; // the cup after the stars given last
+  function give(stars, story = false) {
     player.stars = (player.stars || 0) + stars;
     familyAdd(store.family, stars);
     const d = ((player.days ||= {})[dayKey()] ||= { q: 0, ok: 0, ms: 0, math: 0, reading: 0 });
     d.ra = (d.ra || 0) + 1;
+    note = noteCup(player, { s: stars, q: stars, full: story }); // in the cup, a story read is a round with all its stars; the lists only add theirs
   }
 
   // ---- the story card: which story, and how many reads so far
@@ -142,7 +146,7 @@ export async function openReadAloud(root, player, { onHome, straight = false }) 
   function result(story, rec) {
     const { reads, finished } = addRead(ra, story, rec);
     const stars = STARS_PER_READ + (finished ? STARS_STORY : 0);
-    give(stars);
+    give(stars, true);
     // on the growth page too: the story (read N times) and the words read
     const g = ((player.reads ||= {})[`ra-${story.id}`] ||= { title: story.title, emoji: story.emoji || '', mode: 'aloud', w: storyWords(story.text).length, n: 0 });
     g.n++;
@@ -165,7 +169,7 @@ export async function openReadAloud(root, player, { onHome, straight = false }) 
           <div class="ra-chart" aria-label="Words read correctly per minute">${bars}</div>
           <p class="ra-units">words read right in a minute</p>
           ${better ? `<p class="ra-better">🚀 ${rec.wcpm - first.wcpm} more words a minute than the first read!</p>` : ''}
-          <p class="ra-stars">+${stars} ⭐</p>
+          <p class="ra-stars">+${stars} ⭐</p>${cupCounts(note)}
           ${rec.missed.length ? `<div class="ra-missed"><small>Words to practise: tap one to hear it, then say it.</small><div>${rec.missed.map((w) => `<button class="mw read">${esc(w)}</button>`).join('')}</div></div>` : ''}
           ${finished && story.why?.length ? `<div class="ra-talk"><b>💬 Talk about the story</b><small>Grown-up, ask (tap a question for an answer that fits):</small>${story.why.map((w) => `<details><summary>${esc(w.q)}</summary><span>${esc(w.a)}</span></details>`).join('')}</div>` : ''}
           <p class="ra-grown muted small">For grown-ups: ${rec.wcpm} words correct per minute, ${rec.acc}% of words right (${rec.right} of ${rec.read} in ${rec.secs} s).${finished && reads.length >= 2 ? ` First read ${first.wcpm}, last read ${rec.wcpm}.` : ''}</p>
@@ -216,7 +220,7 @@ export async function openReadAloud(root, player, { onHome, straight = false }) 
       <div class="ra-body"><div class="ra-res">
         <h2>⭐ ${score.right} of ${score.of} words read right!</h2>
         ${score.missed.length ? `<div class="ra-missed"><small>Words to practise: tap one to hear it, then say it.</small><div>${score.missed.map((w) => `<button class="mw read">${esc(w)}</button>`).join('')}</div></div>` : '<p class="ra-better">🎉 Every word right!</p>'}
-        <p class="ra-stars">+${STARS_LIST} ⭐</p>
+        <p class="ra-stars">+${STARS_LIST} ⭐</p>${cupCounts(note)}
         ${past.length > 1 ? `<p class="ra-grown muted small">For grown-ups: the latest lists (step, words right).</p><table class="ra-table"><tr><th>Date</th><th>Step</th><th>Right</th></tr>${past.map((x) => `<tr><td>${when(x.t)}</td><td>${x.step}</td><td>${x.right} of ${x.of}</td></tr>`).join('')}</table>` : ''}
         <div class="row"><button class="btn primary big again">Another list</button><button class="btn ghost big ok">Back to the story</button></div>
       </div></div><div class="fx"></div>`);

@@ -13,6 +13,7 @@
 //   tap says hello, or the surprise a sparkly one got (castle.js)
 // - the rocket on its launch pad (faint before Rocket Ride): where it's flying, the friends met
 // - the chess table, with the animals who play: every animal, open or still locked, and the badges
+// - the cups won, on a tree stump (a faint one before the first): the cup being played for, and all eight (cup-ui.js)
 // - the garden (things learned) and the books (read with a grown-up): the growth page. The
 //   signpost (the two scores, from kindergarten up, and skills mastered): the growth page at it
 // - the sticker book, open at the newest stickers (stars): the sticker book
@@ -39,6 +40,7 @@ import { isOpenIn, raceSummary, BADGES } from './chess-rewards.js';
 import { skyArt, FLOWER } from './art.js';
 import { GROW, growArt } from './hills.js';
 import { pic } from './pictures.js';
+import { openCup, standHTML } from './cup-ui.js';
 import { castleSVG, castleNext, onRidge, PAD, tableSVG, BED, NEST, GHOST_EGG, BOOK, PATH, SUN, TUFT, presentTree } from './meadow.js';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -79,7 +81,7 @@ export function showWorld(root, player, { onBack, onGrowth, onStickers, onGifts,
     <div class="w-scene">
       <div class="scene sky w-sky${grow.rainbow ? ' grow-rainbow' : ''}">${skyArt()}<div class="w-ground">${PATH}${groundArt()}</div></div>
       <button class="w-sun w-ring" style="--i:0" aria-label="Level ${lv.level}">${SUN}<span class="lv">${levelRing(lv.frac)}<b>${lv.level}</b></span></button>
-      ${bubblesHTML(player)}${chessHTML(player)}${signHTML(player)}${gardenHTML(lv)}
+      ${bubblesHTML(player)}${chessHTML(player)}${signHTML(player)}${standHTML(player, at('cups', 5))}${gardenHTML(lv)}
       <div class="w-walk">${walk.html}</div>
       <button class="w-thing w-tree w-gifts${gifts ? '' : ' none'}" style="${at('tree', 6)}" aria-label="${gifts ? `Presents: ${gifts}` : 'The present tree'}">${presentTree(gifts)}${gifts ? `<b class="w-tag">🎁 ${gifts}</b>` : ''}</button>
       ${petHTML(pet)}${modelHTML(player)}${booksHTML(player)}${stickerBookHTML(player)}
@@ -100,6 +102,7 @@ export function showWorld(root, player, { onBack, onGrowth, onStickers, onGifts,
   $('.w-rocket', S).addEventListener('click', open(() => rocketSheet(root, player)));
   $('.w-chess', S).addEventListener('click', open(() => chessSheet(root, player)));
   $('.w-garden', S).addEventListener('click', tapThen(() => onGrowth()));
+  $('.w-cups', S)?.addEventListener('click', open(() => openCup(root, player, { onEnd: () => showWorld(root, player, { onBack, onGrowth, onStickers, onGifts, gifts }) })));
   $$('.w-score', S).forEach((b) => b.addEventListener('click', tapThen(() => onGrowth(b.dataset.s))));
   $$('.w-skills, .w-books', S).forEach((b) => b.addEventListener('click', tapThen(() => onGrowth())));
   $('.w-stickers', S).addEventListener('click', tapThen(onStickers));
@@ -113,7 +116,7 @@ export function showWorld(root, player, { onBack, onGrowth, onStickers, onGifts,
 // Where each thing on the meadow stands: [middle, % across; foot, % up from the bottom; width, in
 // hundredths of the scene's shorter side], and its turn (i) as the things pop up one by one.
 const AT = {
-  chess: [17, 27, 23], sign: [56, 28.5, 16], garden: [83, 25, 27],
+  chess: [17, 27, 23], sign: [56, 28.5, 16], garden: [83, 25, 27], cups: [75.5, 35.5, 14],
   tree: [13, 2.5, 24], pet: [40, 2.5, 26], model: [65.5, 14.5, 15], books: [64, 3.5, 12], book: [85, 2.5, 24],
 };
 const at = (id, i) => { const [x, b, w] = AT[id]; return `--x:${x}%;--b:${b}%;--w:${w};--i:${i}`; };

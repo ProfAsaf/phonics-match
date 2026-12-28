@@ -8,6 +8,7 @@ import { SPEED } from './lines.js';
 import { sfx } from './sfx.js';
 import { store } from './store.js';
 import { keepSpeed } from './engine.js';
+import { cupCounts } from './cup-ui.js';
 import { $, $$, esc, wait, optionInner, burst, mark, anyTap } from './ui.js';
 
 const ICON = { math: '🔢', reading: '📖' }, NAME = { math: 'Math', reading: 'Reading' };
@@ -105,7 +106,7 @@ export function openSpeed(root, player, { onHome, subject = null }) {
       <p class="sp-result"><b>${right}</b> right${tried > right ? ` out of ${tried}` : ''}</p>
       ${res.isBest ? '<p class="sp-new">A new best!</p>' : res.first ? '<p class="sp-new">Your first speed round!</p>' : `<p class="sp-best">Your best: <b>${res.best}</b></p>`}
       ${res.runs.length > 1 ? `<div class="sp-chart" aria-label="Your last speed rounds">${res.runs.map((r, i) => `<span style="--h:${Math.round((100 * r.n) / max)}%" class="${i === res.runs.length - 1 ? 'now' : ''}"><i></i><b>${r.n}</b></span>`).join('')}</div>` : ''}
-      <p class="sp-stars">+${res.stars} ⭐${res.fast.length ? ` · ⚡ ${res.fast.length} new fast ${s === 'math' ? 'fact' : 'word'}${res.fast.length === 1 ? '' : 's'}` : ''}</p>
+      <p class="sp-stars">+${res.stars} ⭐${res.fast.length ? ` · ⚡ ${res.fast.length} new fast ${s === 'math' ? 'fact' : 'word'}${res.fast.length === 1 ? '' : 's'}` : ''}</p>${cupCounts(res.cup)}
       <div class="row"><button class="btn primary big again">Again ▶</button><button class="btn ghost big home">Home</button></div></div><div class="fx"></div>`, 'finished');
     sfx.win();
     if (res.isBest) burst($('.fx', root), innerWidth / 2, innerHeight * 0.3, { n: 30, spread: 220 });

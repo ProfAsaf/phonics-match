@@ -1,0 +1,165 @@
+/* The cups (v56; cup-ui.js): the standings on steps, the button on the home screen, the sheet and the ending. */
+.cup { display: block; width: auto; }
+
+/* ---- the steps. --n: how many stand there; --p: which step from the left; --k: how many steps up from the lowest one.
+   --ah: how tall an animal is, --base: the lowest step, --st: how much higher the next one is, --nh: the names under them */
+.cs { --ah: 46px; --base: 45px; --st: 7px; --nh: 18px; position: relative; width: 100%; height: calc(var(--ah) + var(--base) + (var(--n) - 1) * var(--st) + var(--nh) + 4px); }
+.cs-step { position: absolute; bottom: var(--nh); left: calc(var(--p) * 100% / var(--n) + 1.5px); width: calc(100% / var(--n) - 3px); height: calc(var(--base) + var(--k) * var(--st)); border-radius: 10px 10px 4px 4px; background: #e6ebf5; font-style: normal; text-align: center; transition: height .5s, background .5s; }
+.cs-step b { display: block; margin-top: 5px; font-size: 21px; line-height: 1; font-weight: 700; color: #76819b; transition: opacity .3s; }
+.cs-step.s1 { background: #ffdf6b; } .cs-step.s1 b { color: #8a5a00; }
+.cs-step.s2 { background: #d3dcec; } .cs-step.s2 b { color: #4f5f80; }
+.cs-step.s3 { background: #dde4f1; } .cs-step.s3 b { color: #62708f; }
+.cs-who { position: absolute; z-index: 1; top: 0; bottom: 0; left: calc(var(--p) * 100% / var(--n)); width: calc(100% / var(--n)); display: block; transition: left .65s cubic-bezier(.4, .1, .3, 1); }
+.cs-who.you { z-index: 2; }
+.cs-ani { position: absolute; left: 0; right: 0; bottom: calc(var(--nh) + var(--base) + var(--k) * var(--st) - 1px); height: var(--ah); display: flex; align-items: flex-end; justify-content: center; font-size: calc(var(--ah) * .86); line-height: 1; transition: bottom .65s cubic-bezier(.4, .1, .3, 1); }
+.cs-ani > svg { height: calc(100% * var(--z, 1)); width: auto; max-width: 100%; display: block; margin: 0; }
+.cs-ani > .ic { height: calc(112% * var(--z, 1)); }
+.cs-stars { position: absolute; left: 0; right: 0; bottom: calc(var(--nh) + 3px); display: flex; align-items: center; justify-content: center; gap: 1px; font-size: 14.5px; line-height: 1.1; color: var(--ink); }
+.cs-stars .ic { width: 15px; height: 15px; margin: 0; flex: none; }
+.cs-who small { position: absolute; left: -4px; right: -4px; bottom: 0; height: var(--nh); line-height: var(--nh); font-size: 11.5px; letter-spacing: -.2px; font-weight: 600; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #5b657c; }
+.cs-who.you small { left: 1px; right: 1px; border-radius: 0 0 8px 8px; background: var(--c); color: #fff; padding: 0 3px; }
+.cs-who.you::before { content: ''; position: absolute; left: 1.5px; right: 1.5px; bottom: 0; height: calc(var(--nh) + var(--base) + var(--k) * var(--st)); border-radius: 10px; box-shadow: 0 0 0 3px var(--c); transition: height .65s; }
+.cs-plus { position: absolute; left: 50%; bottom: calc(var(--nh) + var(--base) + var(--k) * var(--st) - 27px); transform: translate(-50%, 8px) scale(.6); opacity: 0; padding: 1px 6px; border-radius: 10px; background: #fff; box-shadow: 0 1px 4px rgba(30, 35, 55, .25); font-size: 16px; line-height: 1.3; font-weight: 700; color: #a86500; transition: transform .25s, opacity .25s; z-index: 3; }
+.cs-plus:empty { display: none; }
+.cs.plus .cs-plus { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.cs-who.hop .cs-ani > * { animation: csHop .65s ease-out; }
+.cs-who.hop .cs-stars { animation: csBlink .65s; }
+@keyframes csBlink { 15%, 70% { opacity: 0; } } /* (two numbers that cross can't be read) */
+@keyframes csHop { 35% { transform: translateY(-16px) rotate(-5deg); } 70% { transform: translateY(0); } 82% { transform: translateY(-4px); } }
+.cs.ready .cs-step, .cs.ready .cs-who { --k: 0 !important; } .cs.ready .cs-step { background: #e6ebf5; } .cs.ready .cs-step b { opacity: 0; } /* a new cup, or who won isn't told yet: all on the same ground */
+
+/* ---- what goes around them */
+.cu-head { display: flex; align-items: center; gap: 7px; font-size: 18px; line-height: 1.1; }
+.cu-head .cup { height: 34px; flex: none; }
+.cu-dots { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
+.cu-dots i { width: 13px; height: 13px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #b9c3d8 inset; }
+.cu-dots i.on { background: var(--c); box-shadow: none; } /* (gold ones were taken for coins) */
+.cu-line { display: block; font-size: 16.5px; line-height: 1.25; text-align: center; }
+.cu-line b { color: var(--ink); }
+.cup-strip { display: grid; gap: 4px; width: 100%; margin: 4px 0 10px; padding: 9px 9px 8px; border: 0; border-radius: 20px; background: #f3f6fd; color: #4a5470; font: inherit; text-align: left; }
+.cup-strip.over { background: #fff4d1; }
+.cup-strip.over .cu-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; padding-bottom: 4px; font-size: 17px; font-weight: 700; color: #7a4b00; }
+.cup-strip.over em { display: inline-block; padding: 6px 14px; border-radius: 14px; background: #ffc93c; box-shadow: 0 3px 0 #d99500; font-style: normal; color: #4d3000; animation: cuPulse 1.2s ease-in-out infinite; }
+@keyframes cuPulse { 50% { transform: scale(1.06); } }
+.cup-over .rc-b { display: none; } /* a cup's last round: first who won it, then what's next */
+@media (min-width: 900px) and (max-height: 1050px) { /* an iPad on its side: the round and the standings, and beside them what's next */
+  .has-cup:not(.cup-over) .res-card { display: grid; grid-template-columns: 1.15fr 1fr; gap: 26px; align-items: center; width: min(960px, calc(100vw - 48px)); padding: 24px 28px; }
+}
+@media (max-width: 560px) { /* a phone: all of it on one screen */
+  .has-cup .res-card { padding: 10px 12px 14px; }
+  .has-cup .res-card h2 { margin: 0; }
+  .has-cup .res-card p { margin: 0 0 6px; }
+  .has-cup .res-next, .has-cup .res-session > span { display: none; }
+  .has-cup .res-session { margin: 2px 0 8px; padding: 8px 8px 11px; gap: 2px; }
+  .has-cup .res-session > b { font-size: 20px; }
+  .has-cup .res-session .row { flex-wrap: nowrap; gap: 8px; }
+  .has-cup .res-session .btn.big { font-size: 16.5px; padding: 10px 11px; min-height: 50px; }
+  .has-cup .cheer-row small { flex-basis: auto; } .has-cup .cheer-btn { padding: 5px 9px; }
+  .has-cup .res-high { margin: 2px 0 8px; padding: 7px 12px; }
+  .has-cup .res-high.hl-sticker { display: flex; align-items: center; justify-content: center; gap: 12px; } .has-cup .res-high.hl-sticker .sticker { font-size: 46px; line-height: 1.1; } .has-cup .res-high.hl-sticker.kept.hidden { display: flex !important; }
+  .cup-strip { margin: 2px 0 8px; padding: 7px 7px 6px; gap: 2px; border-radius: 18px; }
+  .cup-strip .cs { --ah: 42px; --base: 43px; --st: 6px; } .cup-strip .cs-step b { margin-top: 4px; font-size: 18px; }
+  .cup-sheet .cs, .cup-end .cs { --base: 49px; }
+  .cup-strip .cu-head .cup { height: 28px; }
+}
+
+/* ---- the button at the top of the home screen */
+.home .home-top .me { min-width: 0; }
+.home .home-top .me b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cup-chip { display: flex; align-items: center; gap: 7px; flex: none; min-height: 52px; padding: 4px 16px 5px 9px; border: 0; border-radius: 20px; background: #fff; box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 28%, #e3e6ee); font: inherit; color: inherit; text-align: left; }
+.cup-chip:active { transform: scale(.97); }
+.cup-chip .cup { height: 42px; }
+.cup-chip span { display: grid; }
+.cup-chip b { font-size: 18px; line-height: 1.15; white-space: nowrap; }
+.cup-chip small { font-size: 13.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.cup-chip i { font-style: normal; }
+.cup-counts { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; font-size: 18px; font-weight: 600; }
+.cup-counts .cup { flex: none; height: 34px; }
+
+/* ---- the sheet */
+.cup-sheet .sheet { display: grid; gap: 12px; justify-items: center; text-align: center; }
+.cu-top { display: flex; align-items: center; justify-content: center; gap: 16px; text-align: left; }
+.cu-big .cup { height: 108px; }
+.cu-top h2 { margin: 0 0 2px; font-size: 30px; }
+.cu-top p { margin: 0; font-size: 19px; line-height: 1.25; }
+.cu-go b { white-space: nowrap; }
+.cu-top .cu-go { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px; margin-top: 8px; font-size: 17px; }
+.cu-top .cu-dots { margin: 0; } .cu-top .cu-dots i { width: 17px; height: 17px; }
+.cup-sheet .cu-line { margin: 0; font-size: 19px; }
+.cu-shelf { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; width: 100%; padding: 12px 8px 8px; border-radius: 20px; background: #f5efe6; }
+.cu-shelf span { position: relative; display: grid; justify-items: center; gap: 3px; padding: 4px 0; border-radius: 14px; }
+.cu-shelf .cup { height: 54px; filter: grayscale(1); opacity: .28; }
+.cu-shelf small { font-size: 13px; font-weight: 600; color: #8b8375; }
+.cu-shelf .won .cup, .cu-shelf .now .cup { filter: none; opacity: 1; }
+.cu-shelf .won small, .cu-shelf .now small { color: var(--ink); }
+.cu-shelf .now { background: #fff; box-shadow: 0 0 0 3px var(--c); }
+.cu-shelf i { position: absolute; top: 0; right: 4px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: #2f9e44; color: #fff; font-style: normal; font-size: 14px; font-weight: 700; line-height: 22px; }
+
+/* ---- the ending */
+.cup-end { position: fixed; inset: 0; z-index: 60; overflow: hidden auto; display: grid; place-items: center; padding: calc(16px + var(--safe-t)) 14px calc(16px + var(--safe-b)); background: radial-gradient(circle at 50% 34%, #fffbe9 0, #ffe9a8 45%, #ffd27a 100%); animation: fadeIn .25s; }
+.cup-end::before { content: ''; position: fixed; inset: 0; background: radial-gradient(circle at 50% 34%, #f6faff 0, #d9e6fa 45%, #b9cdee 100%); opacity: 0; transition: opacity .6s; }
+.cup-end.is-not::before { opacity: 1; } /* the cup goes to the animal that won it, and the light turns calm: never taken for a cup won */
+.cup-end.is-not .ce-cup { height: 0; } .cup-end.is-not .cs { margin-top: calc(var(--ah) * 1.05); } .cup-end.is-not .cs-step:not(.s1) { background: #fff; }
+.cs-cup { position: absolute; left: 50%; bottom: calc(var(--ah) * var(--z, 1) - 5px); width: calc(var(--ah) * 1.1); height: calc(var(--ah) * 1.1); margin-left: calc(var(--ah) * -.55); display: grid; place-items: center; }
+.cs-cup .cup { height: 100%; animation: ceGot .6s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes ceGot { 0% { transform: translate(60%, -90%) scale(1.5); opacity: 0; } 40% { opacity: 1; } }
+.cup-end .fx { position: fixed; inset: 0; pointer-events: none; }
+.ce-in { position: relative; display: grid; justify-items: center; gap: 12px; width: min(740px, 100%); text-align: center; }
+.ce-cup { position: relative; display: grid; place-items: center; height: clamp(120px, 25vh, 290px); transition: height .5s; }
+.ce-cup .cup { position: relative; height: 100%; animation: ceWait 1.3s ease-in-out infinite; transform-origin: 50% 90%; }
+.ce-cup::before { content: ''; position: absolute; left: 50%; top: 50%; width: 260%; aspect-ratio: 1; border-radius: 50%; opacity: 0; transform: translate(-50%, -50%); transition: opacity .5s;
+  background: repeating-conic-gradient(rgba(255, 255, 255, .75) 0 10deg, transparent 10deg 22.5deg); -webkit-mask: radial-gradient(circle, #000 25%, transparent 68%); mask: radial-gradient(circle, #000 25%, transparent 68%); }
+.cup-end.is-won .ce-cup::before { opacity: 1; animation: ceTurn 24s linear infinite; }
+.cup-end.is-won .ce-cup .cup { animation: cePop .7s cubic-bezier(.3, 1.6, .5, 1); }
+.cup-end.is-not .ce-cup .cup { animation: none; }
+@keyframes ceWait { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes cePop { 0% { transform: scale(.7); } 60% { transform: scale(1.14); } 100% { transform: scale(1); } }
+@keyframes ceTurn { to { transform: translate(-50%, -50%) rotate(360deg); } }
+.ce-in h2, .ce-out p { text-wrap: balance; }
+.ce-in h2 { position: relative; margin: 0; font-size: clamp(27px, 5.6vw, 46px); line-height: 1.15; }
+.cs-who.winner .cs-ani > * { animation: ceJump .8s ease-out 3; }
+@keyframes ceJump { 30% { transform: translateY(-20%); } 55% { transform: none; } 70% { transform: translateY(-7%); } 85% { transform: none; } }
+.ce-out { display: grid; justify-items: center; gap: 12px; animation: up .3s ease-out; }
+.ce-out p { margin: 0; font-size: 22px; }
+.ce-next { display: flex; align-items: center; gap: 12px; padding: 10px 22px 10px 14px; border-radius: 22px; background: rgba(255, 255, 255, .82); text-align: left; }
+.ce-next .cup { height: 62px; }
+.ce-next b { display: block; font-size: 21px; } .ce-next small { font-size: 16px; color: #6b5a33; }
+
+/* ---- My World: the cups won, on a tree stump */
+.w-cups { height: calc(var(--W) * 1.18); }
+.w-cups .cup { position: absolute; bottom: calc(var(--W) * .22); height: calc(var(--W) * .96); left: 50%; translate: -50% 0; }
+.w-cups .front { z-index: 1; }
+.w-cups .behind { height: calc(var(--W) * .74); bottom: calc(var(--W) * .27); } .w-cups .b0 { left: 12%; } .w-cups .b1 { left: 88%; }
+.w-cups.none .front { opacity: .45; filter: grayscale(.7) brightness(1.25); }
+.w-stand { position: absolute; left: -4%; right: -4%; bottom: 0; height: calc(var(--W) * .34); border: 2.5px solid var(--ink); border-radius: 46% 46% calc(var(--W) * .13) calc(var(--W) * .13) / 40% 40% calc(var(--W) * .08) calc(var(--W) * .08); background: linear-gradient(#f0cf9f 0 34%, #a56a3a 34%); }
+.w-cups .w-tag { bottom: -10px; }
+
+/* ---- bigger screens */
+@media (min-width: 700px) {
+  .cup-strip { padding: 12px 14px 11px; gap: 6px; }
+  .cup-strip .cs { --ah: 58px; --base: 54px; --st: 9px; --nh: 21px; }
+  .cs-who small { font-size: 14px; } .cs-step b { font-size: 24px; } .cs-stars { font-size: 17px; } .cs-stars .ic { width: 17px; height: 17px; }
+  .cu-head { font-size: 21px; } .cu-head .cup { height: 40px; } .cu-line { font-size: 19px; } .cu-dots i { width: 15px; height: 15px; }
+  .cup-chip b { font-size: 19px; } .cup-chip small { font-size: 14px; }
+  .cup-sheet .cs { --ah: 92px; --base: 64px; --st: 14px; --nh: 24px; }
+  .cup-end .cs { transition: margin-top .5s; --ah: 116px; --base: 70px; --st: 20px; --nh: 28px; }
+  .cs-plus { font-size: 19px; bottom: calc(var(--nh) + var(--base) + var(--k) * var(--st) - 32px); } .cup-end .cs-plus { font-size: 24px; bottom: calc(var(--nh) + var(--base) + var(--k) * var(--st) - 42px); }
+  .cup-sheet .cs-who small, .cup-end .cs-who small { font-size: 16px; } .cup-sheet .cs-step b, .cup-end .cs-step b { font-size: 32px; } .cup-sheet .cs-stars, .cup-end .cs-stars { font-size: 20px; }
+  .cu-big .cup { height: 132px; } .cu-top h2 { font-size: 36px; } .cu-top p { font-size: 22px; }
+}
+@media (min-width: 900px) and (max-height: 900px) { /* an iPad on its side */
+  .cup-end .cs { --ah: 86px; --base: 63px; --st: 13px; --nh: 26px; } .ce-cup { height: 18vh; } .ce-in, .ce-out { gap: 9px; }
+  .cup-sheet .cs { --ah: 76px; --base: 63px; --st: 10px; } .cup-sheet .sheet { gap: 9px; } .cu-big .cup { height: 104px; } .cu-shelf .cup { height: 46px; }
+}
+@media (max-width: 560px) { .cu-shelf { grid-template-columns: repeat(4, 1fr); } .cu-big .cup { height: 84px; } .cu-top h2 { font-size: 25px; } .cu-top p { font-size: 17px; } .home .home-top .me b { font-size: 22px; } }
+@media (max-width: 560px) and (max-height: 700px) { /* a low phone: all eight cups in one row, and the results card's rows side by side where they fit */
+  .has-cup .res-session { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; margin: 0 0 6px; padding: 5px 8px 7px; }
+  .has-cup .res-session > b { font-size: 18px; } .has-cup .res-session .row { margin: 0; } .has-cup .res-session .btn.big { font-size: 15.5px; padding-left: 9px; padding-right: 9px; }
+  .has-cup .res-high.hl-unlock { margin: 0 0 6px; padding: 6px 10px; column-gap: 10px; } .has-cup .res-high.hl-unlock > b > :first-child { display: none; } .has-cup .res-high.hl-unlock .hl-ic { font-size: 42px; } .has-cup .res-high.hl-unlock > :is(b, span:last-child) { line-height: 1.2; } .has-cup .res-high.hl-unlock > b { font-size: 17px; } .has-cup .res-high.hl-unlock > span:last-child { font-size: 15px; }
+  .cu-shelf { grid-template-columns: repeat(8, 1fr); gap: 0; padding: 7px 4px 5px; } .cu-shelf .cup { height: 32px; } .cu-shelf small { display: none; }
+  .cu-shelf i { top: -2px; right: 0; min-width: 15px; height: 15px; padding: 0 2px; font-size: 10px; line-height: 15px; }
+  .cup-sheet .sheet { gap: 9px; } .cu-big .cup { height: 72px; } .cu-top .cu-go { margin-top: 4px; }
+}
+@media (max-width: 400px) { .has-cup .cheer-row i { display: none; } } /* (Cheer on:, on one line with the names) */
+@media (max-width: 360px) { .home .home-top { gap: 8px; } .cup-chip { gap: 5px; padding: 4px 11px 5px 7px; } .cup-chip .cup { height: 36px; } .cup-chip i { display: none; } .cs-who small { font-size: 10px; letter-spacing: -.4px; } .cu-top .cu-dots i { width: 14px; height: 14px; } } /* (the smallest phone: 1st, 3 to go) */
+@media (prefers-reduced-motion: reduce) { .cs-who, .cs-ani, .cs-plus, .cs-who.you::before { transition: none; } .ce-cup, .cup-end .cs { transition: none; } .cs-who.hop .cs-ani > *, .cs-who.hop .cs-stars, .cs-who.winner .cs-ani > *, .cs-cup .cup, .cup-strip.over em, .cup-end .ce-cup .cup, .cup-end.is-won .ce-cup::before { animation: none; } }

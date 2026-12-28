@@ -13,7 +13,7 @@ import { answerLog } from './answers.js';
 export const sync = createSync({
   getData: () => store.data,
   onChange: (ids) => { store.save(); window.dispatchEvent(new CustomEvent('ba-synced', { detail: ids })); },
-  canApply: () => !!document.querySelector('.screen.picker, .screen.home') && !document.querySelector('.sheet, .modal-card, .gift-sheet, .team-sheet'),
+  canApply: () => !!document.querySelector('.screen.picker, .screen.home') && !document.querySelector('.sheet, .modal-card, .gift-sheet, .team-sheet, .cup-end'),
   storage: localStorage,
   fetchFn: (...a) => (window.__BA_TEST?.syncFetch || window.fetch.bind(window))(...a),
   config: () => window.__BA_TEST?.syncConfig || FIREBASE,

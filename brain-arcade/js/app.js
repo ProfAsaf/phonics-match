@@ -36,6 +36,8 @@ import { teamOn, todayStatus, questStatus, canCheer, sendCheer, teamPlayers, TEA
 import { STICKER_PAGES } from './stickers.js';
 import { openParent } from './parent.js';
 import { signIn } from './signin.js';
+import { noteCup } from './cup.js';
+import { cupChip, cupCounts, cupDue, cupStrip, introDue, newStrip, openCup, openCupEnd, playStrip } from './cup-ui.js';
 import { startSync, sync } from './family-sync.js';
 import { answerLog } from './answers.js';
 import { pieceSVG } from './chess-pieces.js';
@@ -193,7 +195,7 @@ export function showHome(player) {
   <div class="screen home" data-id="${player.id}" style="--c:${player.color}">
     <header class="home-top">
       <button class="back" aria-label="Switch player">‹</button>
-      <div class="me"><span class="av">${player.avatar}</span><b>${esc(player.name)}</b></div>
+      <div class="me"><span class="av">${player.avatar}</span><b>${esc(player.name)}</b></div>${cupChip(player)}
     </header>
     ${statsBar(player)}
     <div class="games">${homeGames(player).map((id) => `<button class="game-tile gt-${id}" data-g="${id}">${GAME_ART[id](player)}<b>${GAMES[id].name}</b></button>`).join('')}</div>
@@ -201,6 +203,7 @@ export function showHome(player) {
   </div>`;
   $('.back', root).addEventListener('click', showPicker);
   $('.me-btn', root).addEventListener('click', () => { sfx.tap(); openWorld(player); });
+  $('.cup-chip', root)?.addEventListener('click', () => { sfx.tap(); openCup(root, player, { onEnd: () => showHome(player) }); });
   $$('.game-tile', root).forEach((b) => b.addEventListener('click', () => { sfx.tap(); chooseSubject(player, b.dataset.g); }));
   $('.ra-tile', root)?.addEventListener('click', () => { sfx.tap(); openReadAloud(root, player, { onHome: () => showHome(player) }); });
   $('.sp-tile', root)?.addEventListener('click', () => { sfx.tap(); openSpeed(root, player, { onHome: () => showHome(player) }); });
@@ -221,6 +224,8 @@ export function showHome(player) {
       castleNews = true;
     }
   }
+  if (cupDue(player)) { openCupEnd(root, player, () => showHome(player)); return; } // (its last round was a book, or played on another device)
+  if (introDue(player)) { player.cup.hello = 1; store.saveSoon(); openCup(root, player, { intro: true }); return; } // the first cup, once
   if (window.__BA_TEST?.readAsk !== false && readAloudAsk(player, readAloudShown(player))) { askReadToMe(player); return; } // the UI test turns it off but in its own check
   if (gifts && Date.now() - (player.giftSaid || 0) > 600e3) { player.giftSaid = Date.now(); speak(GIFTS.box); return; } // presents waiting: said, not popped up
   if (castleNews) { speak(BUDDY.castle); return; }
@@ -252,7 +257,8 @@ function nameSheet(player) {
     el.remove();
     const tile = $('.gt-monster', root);
     if (tile) tile.innerHTML = `${GAME_ART.monster(player)}<b>${GAMES.monster.name}</b>`;
-    speak(MONSTER.hiIm(m.name));
+    const hi = speak(MONSTER.hiIm(m.name)), home = $('.home', root);
+    if (cupDue(player)) hi.then(() => { if (document.body.contains(home) && !$('.sheet-wrap, .cup-end', root)) showHome(player); }); // (a cup ended in the same round: now who won it)
   });
 }
 // A grown-up monster moves into the Monster Castle, and a new egg arrives.
@@ -331,9 +337,10 @@ function bookSheet(player, { onDone }) {
     familyAdd(store.family, BOOK_STARS);
     const d = ((player.days ||= {})[E.dayKey()] ||= { q: 0, ok: 0, ms: 0, math: 0, reading: 0 });
     d.book = (d.book || 0) + 1;
+    const note = d.book === 1 ? noteCup(player, { s: BOOK_STARS, q: BOOK_STARS }) : null; // the day's first book is a round of the cup, with all its stars (only the first: a cup is no reason to say yes to books nobody read)
     store.save();
     sfx.win();
-    $('.sheet', el).innerHTML = `<div class="bk-art">${cover}</div><h2>${title ? `“${esc(title)}” is on your bookshelf!` : 'Your book is on your bookshelf!'}</h2><p class="bk-stars">+${BOOK_STARS} ⭐</p><p class="muted">Books you read: ${player.books.length}. See them on 🌱 My growth.</p><button class="btn primary big ok">Yay!</button>`;
+    $('.sheet', el).innerHTML = `<div class="bk-art">${cover}</div><h2>${title ? `“${esc(title)}” is on your bookshelf!` : 'Your book is on your bookshelf!'}</h2><p class="bk-stars">+${BOOK_STARS} ⭐</p>${cupCounts(note)}<p class="muted">Books you read: ${player.books.length}. See them on 🌱 My growth.</p><button class="btn primary big ok">Yay!</button>`;
     burst(el, innerWidth / 2, innerHeight * 0.4, { n: 30, spread: 220 });
     speak(SESSION.shelf);
     $('.ok', el).addEventListener('click', () => { sfx.tap(); stopSpeech(); el.remove(); onDone?.(); });
@@ -440,20 +447,25 @@ async function showResults(player, res) {
   const nm = nextMilestone(player);
   const ending = !moreCheck && sessionRounds(player) > 0 && roundsToday(player) >= sessionRounds(player);
   const ra = readAloudShown(player);
-  root.innerHTML = `<div class="screen results${(player.grade ?? 0) < 0 ? ' prek' : ''}" style="--c:${player.color}">
-    <div class="res-card"><div class="res-stars">${pic('⭐').repeat(Math.min(res.stars, 12))}</div>
+  root.innerHTML = `<div class="screen results${(player.grade ?? 0) < 0 ? ' prek' : ''}${res.cup ? ` has-cup${res.cup.over ? ' cup-over' : ''}` : ''}" style="--c:${player.color}">
+    <div class="res-card"><div class="rc-a"><div class="res-stars">${pic('⭐').repeat(Math.min(res.stars, 12))}</div>
     <h2>${title}</h2><p>${line}</p>
-    <div class="res-high hidden"></div>
+    ${cupStrip(player, res.cup)}
+    <div class="res-high hidden"></div></div><div class="rc-b">
     <p class="res-next">${pic('🌱')} ${nm.left} more thing${nm.left === 1 ? '' : 's'} to learn for your next surprise${waiting ? ` · ${pic('🎁')} ${waiting} under your tree` : ''}</p>
     ${ending ? `<div class="res-session"><b>${pic('📖')} Time to read!</b><span>${ra ? 'Read a story to a grown-up, or read a book together.' : 'Read a book with a grown-up.'}</span><div class="row">${ra ? `<button class="btn primary big rs-ra">${pic('📖')}${pic('👂')} Read to me</button>` : ''}<button class="btn ${ra ? '' : 'primary '}big rs-book">${pic('📚')} We read a book</button></div></div>` : ''}
     ${cheerRow(player)}
-    <div class="row">${ending ? `<button class="btn ghost big again">▶ One more round</button><button class="btn ghost big home">${pic('🏠')} Home</button>` : `<button class="btn primary big again">▶ ${moreCheck ? 'Keep going' : 'Play again'}</button><button class="btn ghost big home">${pic('🏠')} Home</button>`}</div></div><div class="fx"></div></div>`;
+    <div class="row">${ending ? `<button class="btn ghost big again">▶ One more round</button><button class="btn ghost big home">${pic('🏠')} Home</button>` : `<button class="btn primary big again">▶ ${moreCheck ? 'Keep going' : 'Play again'}</button><button class="btn ghost big home">${pic('🏠')} Home</button>`}</div></div></div><div class="fx"></div></div>`;
   sfx.win();
   const fx = $('.fx', root);
   burst(fx, innerWidth / 2, innerHeight * 0.3, { n: 30, spread: 220 });
   let talking = speak(sayDone);
+  const read = ending ? (ra ? SESSION.read : SESSION.readBook) : '';
   $('.again', root).addEventListener('click', () => startGame(player, res.game, res.subject));
   $('.home', root).addEventListener('click', () => showHome(player));
+  // the last round of a cup: the one thing to tap is who won it, and then the rest of the card comes (what's next, Home)
+  let hush = false; // once that is open, what the card had still to say stays unsaid
+  $('.cup-strip', root)?.addEventListener('click', () => { hush = true; sfx.tap(); openCup(root, player, { onEnd: () => { newStrip(root, player); if (read) speak(read); } }); });
   $('.rs-ra', root)?.addEventListener('click', () => { sfx.tap(); openReadAloud(root, player, { onHome: () => showHome(player) }); });
   $('.rs-book', root)?.addEventListener('click', () => { sfx.tap(); bookSheet(player, { onDone: () => showHome(player) }); });
   const card = $('.res-card', root);
@@ -468,32 +480,29 @@ async function showResults(player, res) {
     speak(r.questDone ? TEAM.quest : TEAM.cheerSent);
     store.save();
   }));
-  const lines = [];
-  if (pick) {
-    await wait(1400);
-    if (!here()) return;
-    const hl = $('.res-high', root);
-    hl.classList.add(`hl-${pick}`);
+  const lines = [], news = [], hl = $('.res-high', root);
+  if (pick) { // filled in right away, but out of sight: with its place kept, no button moves away under a finger when it comes
+    hl.classList.add(`hl-${pick}`, 'kept');
     if (pick === 'unlock') {
       const u = fresh[0];
       hl.innerHTML = `<span class="hl-ic">${u.icon}</span><b>${pic('🌱')} ${esc(u.title)}</b><span>${esc(u.text)}</span>`;
-      lines.push(u.say);
+      news.push(u.say);
     } else if (pick === 'skill' || pick === 'facts') {
       hl.innerHTML = `<b>${gm.icon} ${esc(gm.title)}</b><span>${gm.items.map(esc).join(' · ')}${gm.more ? ` · +${gm.more} more` : ''}</span>`;
       hl.addEventListener('click', () => showGrowth(root, player, { onBack: () => showHome(player) }));
-      lines.push(gm.kind === 'skill' ? GROWTH.skill : GROWTH.facts);
+      news.push(gm.kind === 'skill' ? GROWTH.skill : GROWTH.facts);
     } else if (pick === 'score') {
       const num = sn.score ?? esc(sn.label);
       hl.innerHTML = sn.kind === 'here' ? `<b>${pic('📊')} Your ${sn.name.toLowerCase()} score: ${num}</b><span>${sn.score != null ? `${esc(sn.label)} · ` : ''}tap to see each part</span>`
         : `<b>${pic('📊')} ${sn.name} score up!</b><span>${sn.from != null ? `${sn.from} → ` : ''}<b>${num}</b></span>`;
       hl.addEventListener('click', () => showGrowth(root, player, { onBack: () => showHome(player), open: sn.subject }));
-      lines.push(SCORES[sn.kind][sn.subject]);
+      news.push(SCORES[sn.kind][sn.subject]);
     } else if (pick === 'team') {
       hl.innerHTML = team.questDone ? `<b>${pic('🏆')} Team quest done!</b><span>Everyone gets a special prize. It is under the tree in your world!</span>` : '<b>🤝 Team day!</b><span>You played as a team today, so everyone gets a team prize!</span>';
-      lines.push(team.questDone ? TEAM.quest : TEAM.day);
+      news.push(team.questDone ? TEAM.quest : TEAM.day);
     } else if (pick === 'sticker') {
       hl.innerHTML = `<span class="sticker pop">${stickers[0]}</span><b>New sticker!</b>`;
-      lines.push(NEW_STICKER);
+      news.push(NEW_STICKER);
     } else if (pick === 'treasure') {
       hl.innerHTML = `<span class="chest">${pic('🎁')}</span><b>Daily treasure!</b><small>Tap to open</small>`;
       hl.addEventListener('click', () => {
@@ -504,15 +513,26 @@ async function showResults(player, res) {
         burst($('.fx', root), innerWidth / 2, hl.getBoundingClientRect().top + 30, { n: 24, spread: 160 });
         speak(TREASURE.found);
       });
-      lines.push(TREASURE.chest);
+      news.push(TREASURE.chest);
     }
-    hl.classList.remove('hidden');
-    sfx.star();
   }
-  if (ending) lines.push(ra ? SESSION.read : SESSION.readBook);
+  if (res.cup) {
+    await wait(700);
+    const t = await playStrip(root, player, res.cup);
+    if (!here()) return;
+    if (t) lines.push(t);
+  }
+  if (pick) {
+    await wait(res.cup ? 500 : 1400);
+    if (!here()) return;
+    hl.classList.remove('hidden');
+    lines.push(...news);
+    if (!hush) sfx.star();
+  }
+  if (read && !res.cup?.over) lines.push(read);
   for (const t of lines) {
     await talking;
-    if (!here()) return;
+    if (!here() || hush) return;
     talking = speak(t);
   }
 }
@@ -522,7 +542,7 @@ function cheerRow(player) {
   if (!teamOn(store.data)) return '';
   const others = teamPlayers(store.data).filter((p) => p.id !== player.id && canCheer(store.data, player, p));
   if (!others.length) return '';
-  return `<div class="cheer-row"><small>Cheer someone on:</small>${others.map((p) => `<button class="cheer-btn" data-to="${p.id}">🎉 ${p.avatar} ${esc(p.name)}</button>`).join('')}</div>`;
+  return `<div class="cheer-row"><small>Cheer <i>someone </i>on:</small>${others.map((p) => `<button class="cheer-btn" data-to="${p.id}">🎉 ${p.avatar} ${esc(p.name)}</button>`).join('')}</div>`;
 }
 
 // Team stickers and trophies, from team prizes.

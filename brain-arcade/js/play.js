@@ -35,6 +35,7 @@ import { drawIn } from './drawn.js';
 import { familyAdd, dailyTreasure } from './family.js';
 import { checkMilestones } from './milestones.js';
 import { noteRound, noteTogether, noteTeamGoal } from './team.js';
+import { noteCup } from './cup.js';
 import { PER_TURNS, partyPlayer, goalNeed, goalBarHTML, GOAL_GARDEN } from './together.js';
 import { treat, loadPet, isEgg, stageOf, STAGES, HATCH, menuOf, growthLine, extraLine, lookOf } from './monster-pet.js';
 import { monsterSVG, eggSVG } from './monster-art.js';
@@ -94,6 +95,18 @@ export async function runRound(root, { player, players = null, subject, game, pl
     turn: $('.turn-chip', root), hearts: $('.hud-hearts', root), buddy: $('.hud-buddy', root), goal: $('.hud .team-goal', root), panel: $('.qpanel', root),
   };
   if (!settings.showDontKnow) el.notsure.classList.add('hidden');
+  // (v56) A finger that was down before a question or a card came up (steering a flight, popping bubbles) lifts on whatever lies under it
+  // by then. That is no tap on it: it typed a digit into the next answer, or closed a card nobody had seen. Nor does an answer take a tap in
+  // its first moment, meant for what was there before. A button the finger went down on works (🏠, the castle), and so do a keyboard and
+  // a click with no finger.
+  let downAt = 0, downOn = null, upAt = 0;
+  const cameUp = () => { upAt = performance.now(); }, comeUp = (card) => { el.play.appendChild(card); cameUp(); };
+  el.play.addEventListener('pointerdown', (e) => { downAt = performance.now(); downOn = e.target.closest('button'); }, true);
+  el.play.addEventListener('click', (e) => {
+    if (!downAt || !e.detail) return;
+    const answer = e.target.closest('.cards, .spell') || skin.els?.some((x) => x.contains(e.target)), b = e.target.closest('button');
+    if (answer ? downAt < upAt + 200 : downAt < upAt && (!b || b !== downOn)) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
   // While answer cards or keys are up, the game's corner buttons (Rocket Ride's map and garage, the
   // monster's dress-up and castle) stay at the foot of its world, above them (v35: they used to hide).
   // The answers dock at the foot of the game, and the game's world moves up above them, at full
@@ -296,6 +309,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
 
   function render(item) {
     current = item;
+    cameUp();
     counted = [];
     el.play.classList.remove('listen-first', 'no-sound');
     el.play.classList.toggle('prek', (player.grade ?? 0) < 0); // bigger buttons (at least 56px)
@@ -441,7 +455,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
     const card = document.createElement('div');
     card.className = 'buddy-moment';
     card.innerHTML = `<div class="bm-in"><div class="bm-pet">${monsterSVG(news.m, { big: true })}</div>${news.lines.map((t) => `<p>${esc(t)}</p>`).join('')}</div>`;
-    el.play.appendChild(card);
+    comeUp(card);
     sfx.win();
     const c = centerIn($('.bm-pet', card), card);
     burst(card, c.x, c.y, { n: 16, chars: ['✨', '⭐', '💖'], spread: 150 });
@@ -691,7 +705,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
     box.innerHTML = `<div class="retell-card"><h3>${pic('🗣️')} Tell it in one sentence</h3><p>What was <b>${esc(p.title)}</b> mostly about? Say it out loud, or type it.</p>
       <textarea rows="2" maxlength="300" placeholder="It was about…" autocapitalize="sentences"></textarea>
       <div class="row"><button class="btn primary done">Done ▶</button><button class="link skip">Skip</button></div></div>`;
-    el.play.appendChild(box);
+    comeUp(box);
     speak(RETELL.ask);
     const tap = (sels) => new Promise((r) => {
       sels.forEach((s) => box.querySelector(s)?.addEventListener('click', () => r(s), { once: true }));
@@ -731,7 +745,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
     box.innerHTML = `<div class="teach-card"><div class="t-head"><span>${pic('👀')} ${esc(TEACH_LINES.watch)}</span><button class="link skip">Skip</button></div>
       <h3>${esc(ex.title)}</h3><div class="t-body"></div><p class="t-say"></p><div class="t-dots">${ex.steps.map(() => '<i></i>').join('')}</div>
       <div class="row"><button class="btn again hidden">↺ Again</button><button class="btn primary next">Next ▶</button></div></div>`;
-    el.play.appendChild(box);
+    comeUp(box);
     const body = $('.t-body', box), sayEl = $('.t-say', box), next = $('.next', box), again = $('.again', box), dots = [...box.querySelectorAll('.t-dots i')];
     let k = -1, timer = 0, finish;
     const ended = new Promise((r) => { finish = r; });
@@ -804,7 +818,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
     card.className = 'turn-card';
     card.style.setProperty('--c', player.color);
     card.innerHTML = `<div class="tc-in"><span class="tc-av">${player.avatar}</span><b>${esc(player.name)}</b><small>${esc(TOGETHER_LINES.yourTurn)}</small></div>`;
-    el.play.appendChild(card);
+    comeUp(card);
     sfx.soft();
     speak(TOGETHER_LINES.turn(player.avatar));
     const how = await new Promise((r) => {
@@ -826,7 +840,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
     const card = document.createElement('div');
     card.className = `goal-card ${cls}`;
     card.innerHTML = `<div class="gc-in">${inner}</div><div class="fx"></div>`;
-    el.play.appendChild(card);
+    comeUp(card);
     const spoken = speak(say);
     if (cls === 'done') burst($('.fx', card), innerWidth / 2, innerHeight * 0.38, { n: 40, spread: 260 });
     const how = await new Promise((r) => {
@@ -885,7 +899,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
   docking.disconnect(); fitting.disconnect();
   el.play.classList.remove('covered', 'docked');
   if (exiting) {
-    for (const st of seats) if (st.sess.results.length) { const r = E.finishRound(st.sess, STICKERS); familyAdd(store.family, r.stars); }
+    for (const st of seats) if (st.sess.results.length) { const r = E.finishRound(st.sess, STICKERS); familyAdd(store.family, r.stars); noteCup(st.player, { s: r.stars, q: r.total, full: false }); }
     store.save();
     skin.destroy();
     onExit?.();
@@ -899,6 +913,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
       const r = E.finishRound(st.sess, STICKERS);
       r.garden = familyAdd(store.family, r.stars);
       r.team = noteRound(store.data, st.player, { ...r, game });
+      noteCup(st.player, { s: r.stars, q: r.total, full: false }); // (the stars count, but it is no whole round of their own)
       checkMilestones(st.player); // anything learning opened waits in that child's gift box
       return { player: st.player, subject: st.subject, ...r };
     });
@@ -918,6 +933,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
   result.treasure = dailyTreasure(player, E.dayKey(), Math.random, { earned: !!result.growth?.skills?.length });
   result.milestones = checkMilestones(player); // new play that learning opened (milestones.js)
   result.team = noteRound(store.data, player, { ...result, game });
+  result.cup = noteCup(player, { s: result.stars, q: result.total, opens: result.finishedPlacement }); // where everyone stood and stands (cup.js)
   store.save();
   await skin.encore?.(); // Royal Runway's show: the round is saved first, so leaving during it loses nothing
   skin.destroy();

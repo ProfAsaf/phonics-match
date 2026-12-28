@@ -69,6 +69,21 @@ export const TEAM = {
   cheerSent: 'Cheer sent!',
   itemHint: 'This one is a team prize. Play as a team to win it!',
 };
+// ---- the cups (cup-ui.js)
+const ORDINAL = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth'];
+export const CUP = {
+  rule: (n) => `Play ${n} rounds of any game. The most stars wins the cup!`, // shown
+  overShown: 'That was the last round!', // shown
+  wonShown: (cup) => `You won the ${cup}!`, // shown
+  start: 'Play any game and get stars. The most stars wins the cup!',
+  first: 'You are in first place!',
+  place: (n) => `You are in ${ORDINAL[n]} place.`,
+  up: (n) => `You moved up to ${ORDINAL[n]} place!`,
+  last: 'One more round in this cup!',
+  over: 'That was the last round! Let\'s see who won the cup.',
+  won: ['Bronze', 'Silver', 'Gold', 'Emerald', 'Sapphire', 'Ruby', 'Diamond', 'Rainbow'].map((c, i, all) => `You won the ${c} Cup! ${all[i + 1] ? `Next comes the ${all[i + 1]} Cup.` : 'That is the biggest cup of all!'}`),
+  missed: (n) => `You came in ${ORDINAL[n]}. Try for this cup again!`,
+};
 export const VOICE_TEST = 'Hi! Which one rhymes with cat: dog, hat, or sun?';
 
 // ---- hints after a first miss, for the reading questions (math hints are made with each question,
