@@ -154,7 +154,7 @@ export const BALLS = [
     brief: 'The moon is full, and tonight is the ball! Wear blue or purple, like the night. Bring a cape that swirls when you dance. And wear two things that sparkle, like moonlight on a lake!',
     wishes: [
       { c: ['blue', 'purple'], n: 4, icon: '💙', want: '4 things that are blue or purple', yes: 'The moon picked you to dance!', next: 'Next time, wear more blue or purple, like the night.' },
-      { t: 'cape', n: 1, icon: '🌀', want: 'a cape that swirls', yes: 'Look at that cape swirl!', next: 'Next time, bring a cape that swirls when you dance.' },
+      { t: 'cape', n: 1, icon: '🦸', want: 'a cape that swirls', yes: 'Look at that cape swirl!', next: 'Next time, bring a cape that swirls when you dance.' },
       { t: 'sparkle', n: 2, icon: '✨', want: '2 things that sparkle', yes: 'You sparkle like moonlight on a lake!', next: 'Next time, wear more sparkle, like moonlight.' },
     ] },
   { id: 'rose', icon: '🌹', name: 'The Rose Ball', stars: 0, ball: true,
@@ -173,7 +173,7 @@ export const BALLS = [
     ] },
 ];
 export const themeOf = (id) => THEMES.find((t) => t.id === id) || BALLS.find((t) => t.id === id) || THEMES[0];
-export const JUDGES = ['🦉', '🐸', '🐲']; // the school's teachers: one for each wish
+export const JUDGES = ['owl', 'frog', 'dragon']; // the school's teachers: one for each wish (pictures.js has their portraits)
 
 // ---- the models (names of our own)
 export const MODELS = [

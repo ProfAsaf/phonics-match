@@ -13,6 +13,7 @@ import { MOST_GEMS, counts, modelOf, shortOf, wishState, worn } from './runway-l
 import { SCHOOL, STAR_GEMS, SUMS_FROM, awardOf, compliment, sumOf } from './runway-judge.js';
 import { dollSVG, heartSVG, pieceSVG } from './runway-art.js';
 import { RUNWAY, RUNWAY_LITTLE, TRY_AGAIN } from './lines.js';
+import { pic, portrait } from './pictures.js';
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MEDAL = ['🥇', '🥈', '🥉'], PLACE = ['1st', '2nd', '3rd'];
@@ -24,7 +25,7 @@ const PATIENCE = 7000; // ms: the longest anything waits for the voice
 export async function showEnd({ w, stage, event, result, theme, player, me, poses = false, say, pose: strike }) {
   const people = event.cast.map((c) => ({ ...c, name: c.me ? me.name : modelOf(c.id).name }));
   const won = (id) => player.runway.aw[id] === 1; // (the first of its kind)
-  const doll = (p, pose = 'stand', mood = 'smile') => dollSVG({ model: p.m, w: p.w }, { pose, mood, friend: p.me ? me.friend : '' });
+  const doll = (p, pose = 'stand', mood = 'smile') => dollSVG({ model: p.m, w: p.w }, { pose, mood, friend: p.me ? me.friend : '', near: p.edge ? 38 : 0 }); // (edge: she stands at the left edge of the screen)
   const pics = (p, slots) => { const l = [...new Set(slots || [])].slice(0, 7); return l.length ? `<div class="rwc-pics">${l.map((s) => `<span>${pieceSVG(s === 'dress' && p.w.fabric ? p.w.fabric : p.w[s], { model: p.m, w: p.w, friend: p.me ? me.friend : '' })}</span>`).join('')}</div>` : ''; };
   const ok = (text) => `<button class="btn primary big m-ok">${text}</button>`;
   // Something has just come up. The next thing waits until it is said, and long enough to look at it; a tap goes on at once.
@@ -49,9 +50,9 @@ export async function showEnd({ w, stage, event, result, theme, player, me, pose
     stage.classList.add('reported');
   };
   async function judges() {
-    const gem = '<b>💎</b>', rows = [{ judge: '👏', say: RUNWAY.crowd, gems: result.crowd, of: result.crowd, ok: true }, ...result.rows];
-    sheet(`<h2>Your score</h2><div class="rws-gems" role="img" aria-label="${result.gems} of ${MOST_GEMS} gems">${'<i>💎</i>'.repeat(MOST_GEMS)}<b></b></div>
-      <ul>${rows.map((x) => `<li class="off${x.ok ? ' ok' : ''}"><i>${x.judge}</i><p>${x.want ? `<b>${x.icon} ${esc(x.want)}</b><small>${esc(x.say)}</small>` : `<b>${esc(x.say)}</b>`}</p>${x.want && !x.ok ? `<em>${x.have}/${x.need}</em>` : ''}<span class="${x.ok ? '' : 'no'}">${gem.repeat(x.of)}</span></li>`).join('')}</ul><div class="rws-next"></div>`, 'rws-judged');
+    const gem = `<b>${pic('💎')}</b>`, rows = [{ judge: '', say: RUNWAY.crowd, gems: result.crowd, of: result.crowd, ok: true }, ...result.rows];
+    sheet(`<h2>Your score</h2><div class="rws-gems" role="img" aria-label="${result.gems} of ${MOST_GEMS} gems">${`<i>${pic('💎')}</i>`.repeat(MOST_GEMS)}<b></b></div>
+      <ul>${rows.map((x) => `<li class="off${x.ok ? ' ok' : ''}"><i>${x.judge ? portrait(x.judge) : pic('👏')}</i><p>${x.want ? `<b>${pic(x.icon)} ${esc(x.want)}</b><small>${esc(x.say)}</small>` : `<b>${esc(x.say)}</b>`}</p>${x.want && !x.ok ? `<em>${x.have}/${x.need}</em>` : ''}<span class="${x.ok ? '' : 'no'}">${gem.repeat(x.of)}</span></li>`).join('')}</ul><div class="rws-next"></div>`, 'rws-judged');
     strike('wave', 'happy');
     const places = [...card.querySelectorAll('.rws-gems i')], li = [...card.querySelectorAll('li')];
     let n = 0;
@@ -93,7 +94,7 @@ export async function showEnd({ w, stage, event, result, theme, player, me, pose
   let line, box, fx, step = null; // (step: the dance, where a tap changes the pose, too)
   const one = (i) => line.querySelector(`.rwc-one[data-i="${i}"]`);
   const pose = (i, p = 'stand', m = 'smile') => { one(i).querySelector('.rwc-doll').innerHTML = doll(people[i], p, m); };
-  const sparks = (i, chars = ['✨', '💖', '⭐'], n = 14) => { const c = centerIn(one(i), fx); burst(fx, c.x, c.y, { n, chars, spread: 130 }); };
+  const sparks = (i, names = ['✨', '💖', '⭐'], n = 14) => { const c = centerIn(one(i), fx); burst(fx, c.x, c.y, { n, chars: names.map(pic), spread: 130 }); };
   const lead = (i) => people.forEach((_, k) => one(k)?.classList.toggle('lead', k === i));
   const hush = () => root.querySelectorAll('.rwc-bubble').forEach((b) => b.remove());
   const bubble = (i, text) => { hush(); one(i).insertAdjacentHTML('beforeend', `<span class="rwc-bubble">${esc(text)}</span>`); };
@@ -103,7 +104,7 @@ export async function showEnd({ w, stage, event, result, theme, player, me, pose
     stage.classList.remove('reported');
     stage.classList.add('event');
     root.className = 'rwc';
-    root.innerHTML = `<div class="rwc-top"><b>${theme.icon} ${esc(theme.name)}</b></div><div class="rwc-line"></div><div class="rwc-card" aria-live="polite"></div><div class="fx"></div>`;
+    root.innerHTML = `<div class="rwc-top"><b>${pic(theme.icon)} ${esc(theme.name)}</b></div><div class="rwc-line"></div><div class="rwc-card" aria-live="polite"></div><div class="fx"></div>`;
     stage.appendChild(root);
     [line, box, fx] = ['.rwc-line', '.rwc-card', '.fx'].map((s) => root.querySelector(s));
     // a tap on a student: a twirl, and a classmate says what they like about her look
@@ -121,8 +122,8 @@ export async function showEnd({ w, stage, event, result, theme, player, me, pose
 
   async function podium() {
     const mine = people[0].place, order = [...people.keys()].sort((a, b) => people[a].place - people[b].place);
-    line.className = 'rwc-line podium';
-    line.innerHTML = [order[1], order[0], order[2]].map((i) => student(i, `<span class="rwc-step"><b>${PLACE[people[i].place - 1]}</b><i>💎 ${people[i].gems}</i></span>`)).join('');
+    line.className = 'rwc-line podium'; people[order[1]].edge = true;
+    line.innerHTML = [order[1], order[0], order[2]].map((i) => student(i, `<span class="rwc-step"><b>${PLACE[people[i].place - 1]}</b><i>${pic('💎')} ${people[i].gems}</i></span>`)).join('');
     people.forEach((p, i) => one(i).classList.add(`at${p.place}`));
     box.innerHTML = `<h2>${esc(RUNWAY.most)}</h2>`;
     say(RUNWAY.most);
@@ -132,7 +133,7 @@ export async function showEnd({ w, stage, event, result, theme, player, me, pose
     lead(order[0]); pose(0, mine === 1 ? 'tada' : 'wave', 'happy');
     const best = people[order[0]], why = [...(mine > 1 && best.gems === MOST_GEMS ? [RUNWAY.winner(best.name)] : []), RUNWAY.why[mine - 1]];
     const missed = theme.wishes.filter((_, i) => !result.rows[i].ok); // (in the words of the list she dressed by)
-    box.innerHTML = `<h2>${MEDAL[mine - 1]} ${esc(RUNWAY.place[mine - 1])}</h2>${why.map((t) => `<p class="rwc-why">${esc(t)}</p>`).join('')}${missed.length ? `<div class="rwc-miss">${missed.map((x) => `<span>${x.icon} ${esc(shortOf(x))}</span>`).join('')}</div>` : ''}${ok('Next')}`;
+    box.innerHTML = `<h2>${pic(MEDAL[mine - 1])} ${esc(RUNWAY.place[mine - 1])}</h2>${why.map((t) => `<p class="rwc-why">${esc(t)}</p>`).join('')}${missed.length ? `<div class="rwc-miss">${missed.map((x) => `<span>${pic(x.icon)} ${esc(shortOf(x))}</span>`).join('')}</div>` : ''}${ok('Next')}`;
     sparks(0, ['💎', '✨'], mine === 1 ? 24 : 10);
     if (mine === 1) sfx.win(); else sfx.friend();
     say([RUNWAY.place[mine - 1], ...why]);
@@ -141,17 +142,17 @@ export async function showEnd({ w, stage, event, result, theme, player, me, pose
 
   async function awards() {
     const list = [...event.awards, ...(poses ? [{ id: 'pose', who: 0, r: { n: 3, with: [] } }] : [])].map((x) => ({ ...x, a: awardOf(x.id) }));
-    const row = ({ a, who, r }) => { const p = people[who]; return `<li class="off${p.me ? ' mine' : ''}"><i>${a.icon}</i><p><b>${esc(a.name)}</b><small>${esc(a.what(r))}</small></p><em>${p.me ? 'You!' : esc(p.name)}</em>${p.me && won(a.id) ? '<s>New!</s>' : ''}${p.me ? pics(p, r.with) : ''}</li>`; };
+    const row = ({ a, who, r }) => { const p = people[who]; return `<li class="off${p.me ? ' mine' : ''}"><i>${pic(a.icon)}</i><p><b>${esc(a.name)}</b><small>${esc(a.what(r))}</small></p><em>${p.me ? 'You!' : esc(p.name)}</em>${p.me && won(a.id) ? '<s>New!</s>' : ''}${p.me ? pics(p, r.with) : ''}</li>`; };
     line.querySelectorAll('.lead').forEach((x) => x.classList.remove('lead'));
     root.classList.add('awards'); hush();
-    box.innerHTML = `<h2>🏆 ${esc(RUNWAY.awards)}</h2><ul class="rwc-awards">${list.map(row).join('')}</ul>${result.rankUp ? `<p class="rws-up off">🎉 ${esc(RUNWAY.rank(result.rank.name))}</p>` : ''}<div class="rws-next"></div>`;
+    box.innerHTML = `<h2>${pic('🏆')} ${esc(RUNWAY.awards)}</h2><ul class="rwc-awards">${list.map(row).join('')}</ul>${result.rankUp ? `<p class="rws-up off">${pic('🎉')} ${esc(RUNWAY.rank(result.rank.name))}</p>` : ''}<div class="rws-next"></div>`;
     const li = [...box.querySelectorAll('li')];
     await beat(RUNWAY.awards, 500);
     for (let k = 0; k < list.length && !w.aborted; k++) {
       const { a, who } = list[k], mine = people[who].me;
       li[k].classList.remove('off'); seen(li[k]);
       lead(who); pose(who, 'tada', 'happy');
-      one(who).querySelector('.rwc-won').insertAdjacentHTML('beforeend', `<i>${a.icon}</i>`);
+      one(who).querySelector('.rwc-won').insertAdjacentHTML('beforeend', `<i>${pic(a.icon)}</i>`);
       if (mine) { sfx.win(); sparks(who, [a.icon, '💖', '✨'], 20); } else sfx.pop();
       await beat(mine ? [a.name, a.yes] : a.name, mine ? 900 : 1300);
     }
@@ -184,9 +185,10 @@ export async function showEnd({ w, stage, event, result, theme, player, me, pose
     const { days, gems, star } = event, first = event.day - days.length + 1;
     const sum = `<div class="rwc-gems">${days.map((g, i) => `<span><small>${SCHOOL[first + i]}</small><b>${g}</b></span>`).join('<i>+</i>')}</div>`;
     root.classList.remove('awards');
+    people.forEach((p) => { p.edge = false; });
     line.className = 'rwc-line n1'; line.innerHTML = student(0); pose(0, 'wave', 'happy');
     if (days.length > 1 && (me.level ?? -1) >= SUMS_FROM) {
-      box.innerHTML = `<h2>💎 This week's gems</h2>${sum}<p class="rwc-hint">${esc(RUNWAY.countGems)}</p><div class="rwc-opts"></div>`;
+      box.innerHTML = `<h2>${pic('💎')} This week's gems</h2>${sum}<p class="rwc-hint">${esc(RUNWAY.countGems)}</p><div class="rwc-opts"></div>`;
       say(RUNWAY.countGems);
       await workOut(sumOf(days));
       if (w.aborted) return;
@@ -196,7 +198,7 @@ export async function showEnd({ w, stage, event, result, theme, player, me, pose
       people[0].w = { ...people[0].w, crown: 'starcrown.yellow' };
       root.classList.add('star'); pose(0, 'tada', 'happy'); lead(0);
     }
-    box.innerHTML = `<h2>${star ? '🌟 ' : ''}${esc(star ? RUNWAY.star : "This week's gems")}</h2>${sum}<p class="rwc-found"><b>💎 ${gems}</b><s><u style="width:${Math.min(100, Math.round((100 * gems) / STAR_GEMS))}%"></u></s>${star ? `${STAR_GEMS} or more: that is you!` : ''}</p>${star ? (won('grand') ? '<p class="rwc-why">The star crown is yours to wear!</p>' : '') : `<p class="rwc-why">${esc(got)}</p>`}${ok(star ? 'Wow!' : 'Next')}`;
+    box.innerHTML = `<h2>${star ? `${pic('🌟')} ` : ''}${esc(star ? RUNWAY.star : "This week's gems")}</h2>${sum}<p class="rwc-found"><b>${pic('💎')} ${gems}</b><s><u style="width:${Math.min(100, Math.round((100 * gems) / STAR_GEMS))}%"></u></s>${star ? `${STAR_GEMS} or more: that is you!` : ''}</p>${star ? (won('grand') ? '<p class="rwc-why">The star crown is yours to wear!</p>' : '') : `<p class="rwc-why">${esc(got)}</p>`}${ok(star ? 'Wow!' : 'Next')}`;
     if (star) { sfx.win(); sparks(0, ['🌟', '⭐', '✨'], 34); } else sfx.star();
     say(got);
     await next();
@@ -208,12 +210,12 @@ export async function showEnd({ w, stage, event, result, theme, player, me, pose
   async function dance(bye) {
     const STEPS = ['wave', 'tada', 'kiss', 'hips', 'point'], now = [1, 0, 3, 4, 1, 0];
     root.classList.remove('star'); root.classList.add('dance');
-    line.className = `rwc-line n${people.length}`;
+    line.className = `rwc-line n${people.length}`; people.forEach((p, i) => { p.edge = i % 3 === 0; });
     line.innerHTML = people.map((_, i) => student(i)).join('');
     people.forEach((_, i) => { one(i).style.setProperty('--i', i); pose(i, STEPS[now[i]], 'happy'); });
     let turn = 0;
-    step = (i) => { now[i] = (now[i] + 1 + (turn++ % 4)) % 5; sfx.pop(); pose(i, STEPS[now[i]], 'happy'); sparks(i, ['🎵', '✨', '💃'], 6); }; // (never the pose they are in)
-    box.innerHTML = `<h2>💃 ${esc(RUNWAY.dance)}</h2><p class="rwc-why">${esc(RUNWAY_LITTLE.twirl)}</p>${ok(bye)}`;
+    step = (i) => { now[i] = (now[i] + 1 + (turn++ % 4)) % 5; sfx.pop(); pose(i, STEPS[now[i]], 'happy'); sparks(i, ['🎵', '✨', '💖'], 6); }; // (never the pose they are in)
+    box.innerHTML = `<h2>${pic('🎵')} ${esc(RUNWAY.dance)}</h2><p class="rwc-why">${esc(RUNWAY_LITTLE.twirl)}</p>${ok(bye)}`;
     sfx.win(); say([RUNWAY.dance, RUNWAY_LITTLE.twirl]);
     // (only the button ends the dance: taps are for the dancers)
     await w.until((done) => box.querySelector('.m-ok').addEventListener('click', () => { sfx.tap(); done(true); }));
@@ -224,7 +226,7 @@ export async function showEnd({ w, stage, event, result, theme, player, me, pose
     line.className = 'rwc-line n1';
     line.innerHTML = student(0);
     lead(0); pose(0, 'tada', 'happy');
-    box.innerHTML = `<div class="rwc-big">${a.icon}</div><h2>${esc(a.name)}</h2>${pics(people[0], x.r.with)}<p class="rwc-yes">${esc(a.yes)}</p>${ok('Thank you!')}`;
+    box.innerHTML = `<div class="rwc-big">${pic(a.icon)}</div><h2>${esc(a.name)}</h2>${pics(people[0], x.r.with)}<p class="rwc-yes">${esc(a.yes)}</p>${ok('Thank you!')}`;
     sfx.win(); sparks(0, [a.icon, '💖', '✨'], 24);
     say([RUNWAY.award, a.name, a.yes]);
     await next();

@@ -16,6 +16,7 @@ import { changesNow, pieceSVG } from './runway-art.js';
 import { SLEEVES } from './runway-clothes.js';
 import { FRONTS } from './runway-hair.js';
 import { ownFriend } from './runway-book.js';
+import { pic } from './pictures.js';
 
 // the doors: their colors, and what is in each one's window
 const LEAF = { outfit: ['#ff8fb8', '#dc5a8c'], hair: ['#ffb079', '#dd7a34'], hats: ['#ffd445', '#dc9f14'], back: ['#7fdb94', '#309852'], shoes: ['#43cfc7', '#1a9891'], hand: ['#8cc4ff', '#2d77c8'], face: ['#b79bf5', '#7748c6'], friend: ['#e4c29b', '#a5713f'], jewels: ['#ff8a8a', '#c93a4c'], magic: ['#8e98d6', '#434c8c'] };
@@ -54,7 +55,7 @@ export async function visit(g, { all = false, last = false, early = false } = {}
   const back = document.createElement('button');
   back.className = 'mbtn rwk-undo';
   back.setAttribute('aria-label', 'Undo');
-  back.textContent = '↩️';
+  back.innerHTML = pic('↩️');
   g.playEl.appendChild(el);
   g.scene.appendChild(back);
   g.ward = el;
@@ -116,13 +117,13 @@ export async function visit(g, { all = false, last = false, early = false } = {}
   function icons(id) {
     if (!small) return '';
     const p = pieceOf(id), others = worn(g.look).filter((x) => x.slot !== p.slot);
-    return g.theme.wishes.filter((x) => counts(x, p, others)).map((x) => x.icon).join('');
+    return g.theme.wishes.filter((x) => counts(x, p, others)).map((x) => pic(x.icon)).join('');
   }
 
   // ------------------------------------------------------------ the doors
   function showTabs() {
     const left = shut().length;
-    tabs.innerHTML = `${st.doors.map((d) => { const x = doorOf(d); return `<button class="rwk-tab${view !== 'doors' && st.aisle && x.aisles.some((a) => a.id === st.aisle) ? ' on' : ''}" data-door="${d}" aria-label="${x.name}">${x.icon}</button>`; }).join('')}${left ? `<button class="rwk-tab rwk-locked${st.keys ? ' key' : ''}${view === 'doors' ? ' on' : ''}" data-doors aria-label="${st.keys ? 'Open a door' : `${left} locked doors`}">${st.keys ? '🔑' : '🔒'}<small>${st.keys && st.keys > 1 ? st.keys : left}</small></button>` : ''}`;
+    tabs.innerHTML = `${st.doors.map((d) => { const x = doorOf(d); return `<button class="rwk-tab${view !== 'doors' && st.aisle && x.aisles.some((a) => a.id === st.aisle) ? ' on' : ''}" data-door="${d}" aria-label="${x.name}">${pic(x.icon)}</button>`; }).join('')}${left ? `<button class="rwk-tab rwk-locked${st.keys ? ' key' : ''}${view === 'doors' ? ' on' : ''}" data-doors aria-label="${st.keys ? 'Open a door' : `${left} locked doors`}">${pic(st.keys ? '🔑' : '🔒')}<small>${st.keys && st.keys > 1 ? st.keys : left}</small></button>` : ''}`;
     tabs.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
   function showDoors(line = '') {
@@ -132,7 +133,7 @@ export async function visit(g, { all = false, last = false, early = false } = {}
     near.clear();
     const next = st.keys ? nextDoor(g.theme, st.doors) : null;
     body.className = 'rwk-view doors';
-    body.innerHTML = `<h2>${esc(line || (st.keys ? RUNWAY.key : 'The closet'))}</h2><div class="rwk-doors">${DOORS.map((d, i) => { const n = behind(d).reduce((a, x) => a + things(x.id).length, 0), free = st.doors.includes(d.id); return `<button class="rwk-door${free ? ' free' : ''}${d.id === next ? ' next' : ''}" data-door="${d.id}" style="--c:${LEAF[d.id][0]};--d:${LEAF[d.id][1]};--i:${i}" aria-label="${d.name}, ${n} things${free ? '' : ', locked'}"><span class="rwk-frame"><i class="rwk-in">${pieceSVG(WINDOW[d.id], mine)}</i><span class="rwk-leaf"><i class="rwk-win">${pieceSVG(WINDOW[d.id], mine)}</i><i class="rwk-lock">${st.keys ? '' : '🔒'}</i><i class="rwk-knob"></i></span></span><b>${d.name}</b><small>${n}<span> things</span></small></button>`; }).join('')}</div>`;
+    body.innerHTML = `<h2>${esc(line || (st.keys ? RUNWAY.key : 'The closet'))}</h2><div class="rwk-doors">${DOORS.map((d, i) => { const n = behind(d).reduce((a, x) => a + things(x.id).length, 0), free = st.doors.includes(d.id); return `<button class="rwk-door${free ? ' free' : ''}${d.id === next ? ' next' : ''}" data-door="${d.id}" style="--c:${LEAF[d.id][0]};--d:${LEAF[d.id][1]};--i:${i}" aria-label="${d.name}, ${n} things${free ? '' : ', locked'}"><span class="rwk-frame"><i class="rwk-in">${pieceSVG(WINDOW[d.id], mine)}</i><span class="rwk-leaf"><i class="rwk-win">${pieceSVG(WINDOW[d.id], mine)}</i><i class="rwk-lock">${st.keys ? '' : pic('🔒')}</i><i class="rwk-knob"></i></span></span><b>${d.name}</b><small>${n}<span> things</span></small></button>`; }).join('')}</div>`;
     showTabs();
   }
   async function pickDoor(id, b) {
@@ -228,7 +229,7 @@ export async function visit(g, { all = false, last = false, early = false } = {}
     if (c || good) g.say([c && FAM[c].word, good]);
     refresh();
     repaint();
-    if (small && view === 'rack') for (const b of el.querySelectorAll('.rwk-card')) { const i = icons(hung(b.dataset.s)); let s = b.querySelector('small'); if (!s && i) b.append(s = document.createElement('small')); if (s) { s.textContent = i; s.hidden = !i; } }
+    if (small && view === 'rack') for (const b of el.querySelectorAll('.rwk-card')) { const i = icons(hung(b.dataset.s)); let s = b.querySelector('small'); if (!s && i) b.append(s = document.createElement('small')); if (s) { s.innerHTML = i; s.hidden = !i; } }
   }
 
   // ------------------------------------------------------------ what she has on, in every pattern, second color or with all kinds of sleeves

@@ -26,6 +26,7 @@ import { growthMoment } from './growth.js';
 import { takeScoreNews } from './scores.js';
 import { TREASURES, gardenCount, familyAdd, BOOK_STARS } from './family.js';
 import { gameArt, gardenHTML, stickerSlot, extraTileArt } from './art.js';
+import { pic } from './pictures.js';
 import { checkMilestones, markShown, nextMilestone } from './milestones.js';
 import { showWorld, statsBar } from './world.js';
 import { giftsFor, openGift, queueGift } from './gifts.js';
@@ -438,13 +439,13 @@ async function showResults(player, res) {
   const ending = !moreCheck && sessionRounds(player) > 0 && roundsToday(player) >= sessionRounds(player);
   const ra = readAloudShown(player);
   root.innerHTML = `<div class="screen results${(player.grade ?? 0) < 0 ? ' prek' : ''}" style="--c:${player.color}">
-    <div class="res-card"><div class="res-stars">${'⭐'.repeat(Math.min(res.stars, 12))}</div>
+    <div class="res-card"><div class="res-stars">${pic('⭐').repeat(Math.min(res.stars, 12))}</div>
     <h2>${title}</h2><p>${line}</p>
     <div class="res-high hidden"></div>
-    <p class="res-next">🌱 ${nm.left} more thing${nm.left === 1 ? '' : 's'} to learn for your next surprise${waiting ? ` · 🎁 ${waiting} under your tree` : ''}</p>
-    ${ending ? `<div class="res-session"><b>📖 Time to read!</b><span>${ra ? 'Read a story to a grown-up, or read a book together.' : 'Read a book with a grown-up.'}</span><div class="row">${ra ? '<button class="btn primary big rs-ra">📖👂 Read to me</button>' : ''}<button class="btn ${ra ? '' : 'primary '}big rs-book">📚 We read a book</button></div></div>` : ''}
+    <p class="res-next">${pic('🌱')} ${nm.left} more thing${nm.left === 1 ? '' : 's'} to learn for your next surprise${waiting ? ` · ${pic('🎁')} ${waiting} under your tree` : ''}</p>
+    ${ending ? `<div class="res-session"><b>${pic('📖')} Time to read!</b><span>${ra ? 'Read a story to a grown-up, or read a book together.' : 'Read a book with a grown-up.'}</span><div class="row">${ra ? `<button class="btn primary big rs-ra">${pic('📖')}${pic('👂')} Read to me</button>` : ''}<button class="btn ${ra ? '' : 'primary '}big rs-book">${pic('📚')} We read a book</button></div></div>` : ''}
     ${cheerRow(player)}
-    <div class="row">${ending ? '<button class="btn ghost big again">▶ One more round</button><button class="btn ghost big home">🏠 Home</button>' : `<button class="btn primary big again">▶ ${moreCheck ? 'Keep going' : 'Play again'}</button><button class="btn ghost big home">🏠 Home</button>`}</div></div><div class="fx"></div></div>`;
+    <div class="row">${ending ? `<button class="btn ghost big again">▶ One more round</button><button class="btn ghost big home">${pic('🏠')} Home</button>` : `<button class="btn primary big again">▶ ${moreCheck ? 'Keep going' : 'Play again'}</button><button class="btn ghost big home">${pic('🏠')} Home</button>`}</div></div><div class="fx"></div></div>`;
   sfx.win();
   const fx = $('.fx', root);
   burst(fx, innerWidth / 2, innerHeight * 0.3, { n: 30, spread: 220 });
@@ -473,7 +474,7 @@ async function showResults(player, res) {
     hl.classList.add(`hl-${pick}`);
     if (pick === 'unlock') {
       const u = fresh[0];
-      hl.innerHTML = `<span class="hl-ic">${u.icon}</span><b>🌱 ${esc(u.title)}</b><span>${esc(u.text)}</span>`;
+      hl.innerHTML = `<span class="hl-ic">${u.icon}</span><b>${pic('🌱')} ${esc(u.title)}</b><span>${esc(u.text)}</span>`;
       lines.push(u.say);
     } else if (pick === 'skill' || pick === 'facts') {
       hl.innerHTML = `<b>${gm.icon} ${esc(gm.title)}</b><span>${gm.items.map(esc).join(' · ')}${gm.more ? ` · +${gm.more} more` : ''}</span>`;
@@ -481,18 +482,18 @@ async function showResults(player, res) {
       lines.push(gm.kind === 'skill' ? GROWTH.skill : GROWTH.facts);
     } else if (pick === 'score') {
       const num = sn.score ?? esc(sn.label);
-      hl.innerHTML = sn.kind === 'here' ? `<b>📊 Your ${sn.name.toLowerCase()} score: ${num}</b><span>${sn.score != null ? `${esc(sn.label)} · ` : ''}tap to see each part</span>`
-        : `<b>📊 ${sn.name} score up!</b><span>${sn.from != null ? `${sn.from} → ` : ''}<b>${num}</b></span>`;
+      hl.innerHTML = sn.kind === 'here' ? `<b>${pic('📊')} Your ${sn.name.toLowerCase()} score: ${num}</b><span>${sn.score != null ? `${esc(sn.label)} · ` : ''}tap to see each part</span>`
+        : `<b>${pic('📊')} ${sn.name} score up!</b><span>${sn.from != null ? `${sn.from} → ` : ''}<b>${num}</b></span>`;
       hl.addEventListener('click', () => showGrowth(root, player, { onBack: () => showHome(player), open: sn.subject }));
       lines.push(SCORES[sn.kind][sn.subject]);
     } else if (pick === 'team') {
-      hl.innerHTML = team.questDone ? '<b>🏆 Team quest done!</b><span>Everyone gets a special prize. It is under the tree in your world!</span>' : '<b>🤝 Team day!</b><span>You played as a team today, so everyone gets a team prize!</span>';
+      hl.innerHTML = team.questDone ? `<b>${pic('🏆')} Team quest done!</b><span>Everyone gets a special prize. It is under the tree in your world!</span>` : '<b>🤝 Team day!</b><span>You played as a team today, so everyone gets a team prize!</span>';
       lines.push(team.questDone ? TEAM.quest : TEAM.day);
     } else if (pick === 'sticker') {
       hl.innerHTML = `<span class="sticker pop">${stickers[0]}</span><b>New sticker!</b>`;
       lines.push(NEW_STICKER);
     } else if (pick === 'treasure') {
-      hl.innerHTML = '<span class="chest">🎁</span><b>Daily treasure!</b><small>Tap to open</small>';
+      hl.innerHTML = `<span class="chest">${pic('🎁')}</span><b>Daily treasure!</b><small>Tap to open</small>`;
       hl.addEventListener('click', () => {
         if (hl.classList.contains('open')) return;
         hl.classList.add('open');

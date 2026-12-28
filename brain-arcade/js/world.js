@@ -38,6 +38,7 @@ import { pieceSVG } from './chess-pieces.js';
 import { isUnlocked, BADGES } from './chess-rewards.js';
 import { skyArt, FLOWER } from './art.js';
 import { GROW, growArt } from './hills.js';
+import { pic } from './pictures.js';
 import { castleSVG, castleNext, onRidge, PAD, tableSVG, BED, NEST, GHOST_EGG, BOOK, PATH, SUN, TUFT, presentTree } from './meadow.js';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -187,7 +188,7 @@ function petHTML(pet) {
 // 👗 The model from Royal Runway, in the last look that walked, and how many shows; none picked yet, none here.
 function modelHTML(player) {
   const art = myModel(player, { pose: 'wave' }), n = player.runway?.shows || 0;
-  return art ? `<button class="w-thing w-model" style="${at('model', 7)}" aria-label="My model">${art}${n ? `<b class="w-tag">👗 ${n}</b>` : ''}</button>` : '';
+  return art ? `<button class="w-thing w-model" style="${at('model', 7)}" aria-label="My model">${art}${n ? `<b class="w-tag">${pic('👗')} ${n}</b>` : ''}</button>` : '';
 }
 
 // 📚 Books read with a grown-up (on the growth page's bookshelf); none yet, none here.

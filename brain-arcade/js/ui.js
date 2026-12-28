@@ -1,4 +1,5 @@
 // Small DOM helpers shared by the screens.
+import { pic } from './pictures.js';
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -106,7 +107,9 @@ export function burst(container, x, y, { n = 14, chars = null, colors = ['#ff6b6
   for (let i = 0; i < n; i++) {
     const p = document.createElement('span');
     p.className = 'particle' + (chars ? ' char' : '');
-    if (chars) p.textContent = chars[i % chars.length];
+    const ch = chars && pic(chars[i % chars.length]);
+    if (ch?.startsWith('<svg')) p.innerHTML = ch; // (a picture of our own)
+    else if (ch) p.textContent = ch;
     else p.style.background = colors[i % colors.length];
     const a = Math.random() * Math.PI * 2, r = spread * (0.5 + Math.random() * 0.7);
     p.style.left = x + 'px';

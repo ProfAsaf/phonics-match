@@ -133,16 +133,16 @@ const minOf = (a, f) => (grows(a) ? Math.round(a.min * sizeOf(f)) : a.min), parO
 
 // ---- the clubs: each has four of the awards on the wall in the lookbook, where a child can join one (runway-book.js)
 export const CLUBS = [
-  { id: 'art', icon: '🎨', pal: '🦎', name: 'Art Club', loves: 'many different colors' },
-  { id: 'garden', icon: '🌿', pal: '🐝', name: 'Garden Club', loves: 'flowers and garden animals' },
-  { id: 'baking', icon: '🧁', pal: '🐻', name: 'Baking Club', loves: 'sweet, cozy and cute things' },
-  { id: 'band', icon: '🎸', pal: '🦜', name: 'Rock Band', loves: 'music and cool things' },
-  { id: 'star', icon: '🔭', pal: '🐈‍⬛', name: 'Star Club', loves: 'stars and magic' },
-  { id: 'court', icon: '👑', pal: '🦢', name: 'Royal Court', loves: 'royal and sparkly things' },
-  { id: 'riders', icon: '🧭', pal: '🦁', name: 'Adventure Club', loves: 'fire, wings, capes and brave things' },
-  { id: 'swim', icon: '🌊', pal: '🐬', name: 'Swim Team', loves: 'the ocean, and blue and teal' },
-  { id: 'drama', icon: '🎭', pal: '🐒', name: 'Drama Club', loves: 'silly and dreamy things' },
-  { id: 'book', icon: '📚', pal: '🐭', name: 'Book Club', loves: 'looks that fit the theme' },
+  { id: 'art', icon: '🎨', pal: 'pal-lizard', name: 'Art Club', loves: 'many different colors' },
+  { id: 'garden', icon: '🌿', pal: 'bee', name: 'Garden Club', loves: 'flowers and garden animals' },
+  { id: 'baking', icon: '🧁', pal: 'pal-bear', name: 'Baking Club', loves: 'sweet, cozy and cute things' },
+  { id: 'band', icon: '🎸', pal: 'parrot', name: 'Rock Band', loves: 'music and cool things' },
+  { id: 'star', icon: '🔭', pal: 'blackcat', name: 'Star Club', loves: 'stars and magic' },
+  { id: 'court', icon: '👑', pal: 'swan', name: 'Royal Court', loves: 'royal and sparkly things' },
+  { id: 'riders', icon: '🧭', pal: 'pal-lion', name: 'Adventure Club', loves: 'fire, wings, capes and brave things' },
+  { id: 'swim', icon: '🌊', pal: 'pal-dolphin', name: 'Swim Team', loves: 'the ocean, and blue and teal' },
+  { id: 'drama', icon: '🎭', pal: 'pal-monkey', name: 'Drama Club', loves: 'silly and dreamy things' },
+  { id: 'book', icon: '📚', pal: 'pal-mouse', name: 'Book Club', loves: 'looks that fit the theme' },
 ];
 export const clubOf = (id) => CLUBS.find((c) => c.id === id) || null;
 

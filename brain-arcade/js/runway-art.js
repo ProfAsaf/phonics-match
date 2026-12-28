@@ -10,6 +10,7 @@ import { PATTERNS, SHAPES } from './runway-catalog.js';
 import { DRESSES, HAIRS, CROWNS, BACKS, SHOES, HANDS, HAND_BOX, NECKS, FABRICS, CLOSE, MAGICS } from './runway-first.js';
 import { dressFrom, topFrom, bottomFrom, jacketFrom, suitFrom, sleeveOf, straps, BELTS, SOCKS, SHOES2 } from './runway-clothes.js';
 import { FRONTS, HAIR2, HATS2, HEADPIC, GLASSES, PAINT, EYES, EARS, EARPIC } from './runway-hair.js';
+import { BEHIND, FLY, PALS } from './runway-pals.js';
 import { NECKS2, NECKPIC, GLOVES, BAGS, BAGPIC, BACKS2, HANDS2, HAND_BOX2, WANDPIC, AIRPIC, SCENES, PATTERNS2, PRINTPIC, trueColor } from './runway-extras.js';
 
 let uid = 0;
@@ -124,10 +125,18 @@ function arm(a, m, s = {}, g = null) {
 const TORSO = 'M110 114 L110 133 C109 140 101 141 95 145 C91 148 92 152 94 158 L103 182 C102 192 98 200 97 210 L143 210 C142 200 138 192 137 182 L146 158 C148 152 149 148 145 145 C139 141 131 140 130 133 L130 114 Z';
 const LEG = 'M131 206 C133 236 132 270 132 303';
 
-// ======================================================================== a friend's own things, on its picture (100 by 100)
-const EXTRA = { frog: () => mo(M.crown, 50, 11, 13, GOLD, 2.6), parrot: () => note(86, 20, 15, '#7748c6', 1) + note(12, 34, 12, '#dc5a8c', 1) };
+// ======================================================================== a friend beside the model (v53: each one drawn, in its own size)
+// It stands at the left edge of the picture: a horse or an elephant behind the skirt, a cat in front of it, and one that flies is up in the
+// air. (How wide it is comes from runway-boxes.js)
+const palBox = (shape) => (BOXES[shape] || '-40 -80 80 84').split(' ').map(Number);
+const palArt = (shape) => `<g transform="scale(${PALS[shape][0]})">${PALS[shape][1]()}</g>`;
+const GROUND = 323;
+// near: so much closer to the model (at the edge of a screen, so that it is not cut off)
+function beside(shape, near = 0) {
+  const [x, , w] = palBox(shape), up = FLY[shape] || 0, at = Math.max(-11 - x, 21 - x - w / 2) + near, mid = at + x + w / 2;
+  return { behind: BEHIND.has(shape), art: `<ellipse cx="${n1(mid)}" cy="${GROUND - 1}" rx="${n1(Math.min(44, w * (up ? 0.26 : 0.44)))}" ry="${up ? 4 : 5.5}" fill="${INK}" opacity=".13"/><g transform="translate(${n1(at)} ${GROUND - up})"><g class="rw-pal${up ? ' fly' : ''}">${palArt(shape)}</g></g>` };
+}
 const OVER = new Set(['foreheadgem', 'foreheadstar', 'foreheadmoon']); // (jewels on the forehead lie over the hair)
-const palArt = (f) => `<text x="50" y="78" font-size="76" text-anchor="middle">${f.e}</text>${EXTRA[f.shape]?.() || ''}`;
 
 // ======================================================================== putting it together
 const START = { m: '#eef1f8', l: '#ffffff', d: '#b7c3da' }; // the plain things a show starts in
@@ -148,7 +157,7 @@ function clothesOf(w, m, defs) {
 export const DOLL_BOX = '-12 -24 264 354';
 // The model in a look. w: { slot: piece id }. only: 'head' (hair and what is on it) or 'dress', for a piece's own picture.
 // friend: a picture (SVG) for the child's own monster, when it walks along.
-export function dollSVG({ model, w = {} }, { pose = 'stand', mood = 'smile', cls = '', box = DOLL_BOX, only = '', friend = '' } = {}) {
+export function dollSVG({ model, w = {} }, { pose = 'stand', mood = 'smile', cls = '', box = DOLL_BOX, only = '', friend = '', near = 0 } = {}) {
   const own = modelOf(model), P = POSES[pose] || POSES.stand, defs = [], bx = pieceOf(w.body), bc = bx && paint(bx, own, defs);
   const m = bc ? { ...own, skin: bc.m, shade: bc.d, of: 'body' } : own; // (magic skin)
   const pc = (slot) => pieceOf(w[slot]);
@@ -178,10 +187,10 @@ export function dollSVG({ model, w = {} }, { pose = 'stand', mood = 'smile', cls
   const bagC = pc('bag') && paint(pc('bag'), m, defs), STRAP = 'M139 146 C128 172 110 194 91 214';
   const bag = bagC ? on_('bag', ln(STRAP, INK, 6.6) + ln(STRAP, bagC.d, 3) + at(86, 230, 0.94, drawing(pc('bag'))(bagC), 6)) : '';
   const left = `<g class="rw-arm">${arm(P.L, m, sl, g)}</g>`;
-  const f = pc('friend'), pal = !f ? '' : f.own ? (friend ? `<g class="rw-pal">${friend.replace('<svg', '<svg x="-14" y="246" width="76" height="80"')}</g>` : '') : `<g class="rw-pal"><g transform="translate(-13 260.5) scale(0.737)">${palArt(f)}</g></g>`;
-  return wrap(`<ellipse class="rw-shadow" cx="120" cy="319" rx="62" ry="8" fill="${INK}" opacity=".15"/>${on_('magic', draw('magic', m))}<g class="rw-back" data-s="back">${back.back || ''}</g>${on_('hair', hs.back)}${on_('jacket', jk?.under)}${sx ? on_('socks', legs) : legs}${on_('shoes', both(shoe))}
+  const f = pc('friend'), pal = !f ? null : !f.own ? beside(f.shape, near) : friend ? { art: `<g class="rw-pal">${friend.replace('<svg', `<svg x="${near - 14}" y="246" width="76" height="80"`)}</g>` } : null;
+  return wrap(`<ellipse class="rw-shadow" cx="120" cy="319" rx="62" ry="8" fill="${INK}" opacity=".15"/>${on_('magic', draw('magic', m))}<g class="rw-back" data-s="back">${back.back || ''}</g>${on_('hair', hs.back)}${on_('jacket', jk?.under)}${pal?.behind ? on_('friend', pal.art) : ''}${sx ? on_('socks', legs) : legs}${on_('shoes', both(shoe))}
     ${on_(m.of, p(TORSO, m.skin) + fl('M110.5 121 C114 131 126 131 129.5 121 V129 C126 137 114 137 110.5 129 Z', m.shade, 0.75))}${clothes}${on_('belt', draw('belt'))}${on_('jacket', jk?.front)}${on_('back', back.front)}${on_('neck', draw('neck', m))}${bag}
-    ${P.near ? '' : left}<g class="rw-arm">${arm(R, m, sl, hand && item ? (g ? { ...g, hand: '' } : null) : g)}</g>${headArt}${P.near ? left : ''}${on_('hand', held)}${on_('friend', pal)}`);
+    ${P.near ? '' : left}<g class="rw-arm">${arm(R, m, sl, hand && item ? (g ? { ...g, hand: '' } : null) : g)}</g>${headArt}${P.near ? left : ''}${on_('hand', held)}${pal && !pal.behind ? on_('friend', pal.art) : ''}`);
 }
 // The littlest children's hearts (runway-sizes.js), in the color a show asks for: an empty one waits, a full one smiles
 export const heartSVG = (color, full = true) => { const c = FAM[color] || FAM.pink; return `<svg class="rw-heart${full ? ' full' : ''}" viewBox="0 0 64 60" aria-hidden="true"><path d="M32 55 C10 39 4 28 4 18 C4 9 11 4 18 4 C25 4 30 8 32 15 C34 8 39 4 46 4 C53 4 60 9 60 18 C60 28 54 39 32 55 Z" fill="${full ? c.m : c.l}" stroke="${full ? INK : c.d}" stroke-width="${full ? 4 : 3.5}"${full ? '' : ' stroke-dasharray="7 6"'} stroke-linejoin="round" stroke-linecap="round"/>${full ? `${ci(23, 24, 3, INK)}${ci(41, 24, 3, INK)}${ln('M25 32 Q32 39.5 39 32', INK, 3.4)}` : ''}</svg>`; };
@@ -195,8 +204,8 @@ const HANDLE = 'M-15 -6 C-17 -58 17 -58 15 -6';
 const JACKET_BOX = { long: '46 124 148 160', floor: '40 124 160 194', tails: '46 124 148 166', poncho: '50 124 140 104', shawl: '58 124 124 110' };
 // What is worn on the head or the face is shown on this model's head, and the rest alone. alone: a hat or a necklace too,
 // without the model (the closet's cards, and to count things by color).
-// (the slots whose pictures are measured by tools/runway-boxes.mjs: the others are shown on a head, or are a friend's picture)
-export const BOXED = (s) => !['hair', 'body', 'paint', 'eyes', 'glasses', 'friend', 'wrist', 'socks'].includes(s.slot);
+// (the slots whose pictures are measured by tools/runway-boxes.mjs: the others are shown on a head, or are the child's own monster)
+export const BOXED = (s) => !s.own && !['hair', 'body', 'paint', 'eyes', 'glasses', 'wrist', 'socks'].includes(s.slot);
 export function pieceSVG(id, { model, w = {}, friend = '', alone = false } = {}) {
   const x = pieceOf(id), m = modelOf(model);
   if (!x) return '';
@@ -226,7 +235,11 @@ export function pieceSVG(id, { model, w = {}, friend = '', alone = false } = {})
     case 'ears': { const gap = x.art[1] === 'bighoops' ? 19 : 12; return wrap('-24 -8 48 46', at(-gap, 0, 1, art(c)) + at(gap, 0, 1, art(c))); }
     case 'wrist': { const g = { ...art(c), c: c.m }, far = g.cover > 0.4; return wrap(far ? '-32 -62 64 78' : '-23 -34 46 50', arm([0, -84, 0, -40, 0, 0], m, {}, g)); }
     case 'magic': return x.art[0] === 'sc' ? wrap('-12 -24 264 354', art(c, m), 'rw-crop') : wrap('0 0 100 100', art(c, m, CLOSE), 'rw-crop');
-    default: return x.own ? friend : wrap('0 0 100 100', palArt(x)); // a friend
+    default: { // a friend: a small one looks small on its card, too
+      if (x.own) return friend;
+      const [a, b, W, H] = palBox(x.shape), S = Math.max(76, W, H);
+      return `<svg class="rw-piece" viewBox="${n1(a - (S - W) / 2)} ${n1(b - (S - H) / 2)} ${S} ${S}" aria-hidden="true">${palArt(x.shape)}</svg>`;
+    }
   }
 }
 // (v50) What can be changed about a thing, the way it is now: a second color only while it changes something. A third of the things have
@@ -240,4 +253,4 @@ export function clothSVG(pattern, fam = 'pink', trim = '') {
   const defs = [], c = paint({ slot: 'top', fam, trim, pattern }, modelOf(), defs);
   return `<svg class="rw-cloth" viewBox="0 0 52 52" aria-hidden="true">${withDefs(defs)}<rect width="52" height="52" fill="${c.m}"/></svg>`;
 }
-export const drawnShape = (shape) => { const s = SHAPES[shape], x = { ...s, shape }; return s.slot === 'body' ? true : s.slot === 'friend' ? !!(s.e || s.own) : s.slot === 'dress' && s.art[0] === 'first' ? !!DRESSES[shape] : ['dr', 'su', 'tee', 'tp', 'bo', 'jk'].includes(s.art[0]) || !!drawing(x); }; // (tests: every thing has a drawing)
+export const drawnShape = (shape) => { const s = SHAPES[shape], x = { ...s, shape }; return s.slot === 'body' ? true : s.slot === 'friend' ? !!(PALS[shape] || s.own) : s.slot === 'dress' && s.art[0] === 'first' ? !!DRESSES[shape] : ['dr', 'su', 'tee', 'tp', 'bo', 'jk'].includes(s.art[0]) || !!drawing(x); }; // (tests: every thing has a drawing)

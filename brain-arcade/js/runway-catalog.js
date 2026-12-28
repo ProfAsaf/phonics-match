@@ -114,11 +114,11 @@ export const FIRST = {
   lei: S('neck', 'flower necklace', 'flower', 'orange'), shellneck: S('neck', 'shell necklace', 'sea', 'teal', { set: 'mermaid' }), candyneck: S('neck', 'candy necklace', 'sweet', 'rainbow', { set: 'candy' }), amulet: S('neck', 'fire amulet', 'fire sparkle', 'red', { set: 'dragon' }),
   potion: S('neck', 'potion necklace', 'magic', 'purple', { set: 'magic' }), noteneck: S('neck', 'music necklace', 'music', 'pink', { set: 'pop', metal: true }), sash: S('neck', 'royal sash', 'royal', 'blue', { set: 'ball' }),
   monster: S('friend', 'your monster', '', 'natural', { own: true }), // the monster the child is raising
-  kitty: S('friend', 'kitty', '', 'natural', { e: '🐈' }), bunny: S('friend', 'bunny', '', 'natural', { e: '🐇' }), fox: S('friend', 'fox', '', 'natural', { e: '🦊' }), owl: S('friend', 'owl', 'magic', 'natural', { e: '🦉' }),
-  penguin: S('friend', 'penguin', '', 'natural', { e: '🐧' }), bluebug: S('friend', 'butterfly', '', 'natural', { e: '🦋' }), frog: S('friend', 'frog prince', 'royal', 'natural', { e: '🐸' }), hedgehog: S('friend', 'hedgehog', '', 'natural', { e: '🦔' }),
-  swan: S('friend', 'swan', 'royal', 'natural', { e: '🦢' }), ladybug: S('friend', 'ladybug', '', 'natural', { e: '🐞' }), unicorn: S('friend', 'unicorn', 'magic', 'natural', { e: '🦄' }), turtle: S('friend', 'sea turtle', 'sea', 'natural', { e: '🐢', set: 'mermaid' }),
-  octopus: S('friend', 'octopus', 'sea', 'natural', { e: '🐙', set: 'mermaid' }), bee: S('friend', 'honey bee', '', 'natural', { e: '🐝', set: 'candy' }), dragon: S('friend', 'baby dragon', 'fire', 'natural', { e: '🐲', set: 'dragon' }),
-  bat: S('friend', 'little bat', 'magic', 'natural', { e: '🦇', set: 'magic' }), parrot: S('friend', 'singing parrot', 'music', 'natural', { e: '🦜', set: 'pop' }), dove: S('friend', 'white dove', '', 'natural', { e: '🕊️', set: 'ball' }),
+  kitty: S('friend', 'kitty', '', 'natural'), bunny: S('friend', 'bunny', '', 'natural'), fox: S('friend', 'fox', '', 'natural'), owl: S('friend', 'owl', 'magic', 'natural'),
+  penguin: S('friend', 'penguin', '', 'natural'), bluebug: S('friend', 'butterfly', '', 'natural'), frog: S('friend', 'frog prince', 'royal', 'natural'), hedgehog: S('friend', 'hedgehog', '', 'natural'),
+  swan: S('friend', 'swan', 'royal', 'natural'), ladybug: S('friend', 'ladybug', '', 'natural'), unicorn: S('friend', 'unicorn', 'magic', 'natural'), turtle: S('friend', 'sea turtle', 'sea', 'natural', { set: 'mermaid' }),
+  octopus: S('friend', 'octopus', 'sea', 'natural', { set: 'mermaid' }), bee: S('friend', 'honey bee', '', 'natural', { set: 'candy' }), dragon: S('friend', 'baby dragon', 'fire', 'natural', { set: 'dragon' }),
+  bat: S('friend', 'little bat', 'magic', 'natural', { set: 'magic' }), parrot: S('friend', 'singing parrot', 'music', 'natural', { set: 'pop' }), dove: S('friend', 'white dove', '', 'natural', { set: 'ball' }),
   snowfall: S('magic', 'falling snow', '', 'white'), sparkles: S('magic', 'sparkles', 'sparkle', 'yellow', { metal: true }), petals: S('magic', 'flower petals', 'flower', 'pink'), lovehearts: S('magic', 'floating hearts', '', 'red'),
   shooting: S('magic', 'shooting stars', 'star sparkle', 'blue'), fireflies: S('magic', 'fireflies', 'sparkle', 'yellow'), bubbles: S('magic', 'bubbles', 'sea', 'teal', { set: 'mermaid' }), candyrain: S('magic', 'candy rain', 'sweet', 'rainbow', { set: 'candy' }),
   embers: S('magic', 'dragon fire', 'fire', 'orange', { set: 'dragon' }), swirls: S('magic', 'magic swirls', 'magic sparkle', 'purple', { set: 'magic' }), melody: S('magic', 'music notes', 'music', 'pink', { set: 'pop' }), confetti: S('magic', 'confetti', '', 'rainbow', { set: 'ball' }),
@@ -1140,90 +1140,91 @@ rainbowskin|rainbow skin||s|rainbow
   ] },
   { id: 'friend', icon: '🐾', name: 'Friends', ask: 'Who will walk with you?', aisles: [
     A('pets', 'Pets and farm', 'friend', 'monster kitty bunny bee', 'pal', `
-dog|dog||c|🐕
-poodle|poodle||c s|🐩
-puppy|puppy||c|🐶
-hamster|hamster||c|🐹
-mouse|little mouse||c|🐁
-horse|horse|royal|b|🐎
-pig|pig||c s|🐖
-cow|cow||s|🐄
-sheep|sheep|warm|c|🐑
-goat|goat||s|🐐
-llama|llama||s c|🦙
-rooster|rooster||s|🐓
-chick|baby chick||c|🐥
-duck|duck||c s|🦆
-turkey|turkey||s|🦃
-teddy|teddy bear||c|🧸
-snowman|snowman||c|⛄
+axolotl|axolotl||c s
+dog|dog||c
+poodle|poodle||c s
+puppy|puppy||c
+hamster|hamster||c
+mouse|little mouse||c
+horse|horse|royal|b
+pig|pig||c s
+cow|cow||s
+sheep|sheep|warm|c
+goat|goat||s
+llama|llama||s c
+rooster|rooster||s
+chick|baby chick||c
+duck|duck||c s
+turkey|turkey||s
+teddy|teddy bear||c
+snowman|snowman||c
 `),
     A('forest', 'Forest', 'friend', 'fox owl hedgehog frog swan dove ladybug bluebug', 'pal', `
-raccoon|raccoon||s|🦝
-skunk|skunk||s|🦨
-deer|deer||d|🦌
-chipmunk|chipmunk||c|🐿️
-bear|bear||b|🐻
-wolf|wolf||b o|🐺
-badger|badger||b|🦡
-boar|wild pig||s|🐗
-eagle|eagle||b|🦅
-bird|little bird|music|c|🐦
-snail|snail||s c|🐌
-caterpillar|caterpillar||c s|🐛
-ant|ant||s|🐜
-cricket|cricket|music|s|🦗
-spider|spider||s|🕷️
+raccoon|raccoon||s
+skunk|skunk||s
+deer|deer||d
+chipmunk|chipmunk||c
+bear|bear||b
+wolf|wolf||b o
+badger|badger||b
+boar|wild pig||s
+eagle|eagle||b
+bird|little bird|music|c
+snail|snail||s c
+caterpillar|caterpillar||c s
+ant|ant||s
+cricket|cricket|music|s
+spider|spider||s
 `),
     A('jungle', 'Jungle', 'friend', 'parrot', 'pal', `
-monkey|monkey||s|🐒
-gorilla|gorilla||b|🦍
-orangutan|orangutan||s|🦧
-sloth|sloth||s c|🦥
-tiger|tiger||b|🐅
-leopard|leopard||o b|🐆
-lion|lion|royal|b|🦁
-elephant|elephant||b|🐘
-giraffe|giraffe||s|🦒
-zebra|zebra||o|🦓
-rhino|rhino||b|🦏
-hippo|hippo||s|🦛
-crocodile|crocodile||b s|🐊
-kangaroo|kangaroo||s|🦘
-koala|koala||c|🐨
-panda|panda||c|🐼
-camel|camel||s|🐫
-flamingo|flamingo||o|🦩
-peacock|peacock|royal|o|🦚
-snake|snake||b|🐍
-lizard|lizard||o|🦎
+monkey|monkey||s
+gorilla|gorilla||b
+orangutan|orangutan||s
+sloth|sloth||s c
+tiger|tiger||b
+leopard|leopard||o b
+lion|lion|royal|b
+elephant|elephant||b
+giraffe|giraffe||s
+zebra|zebra||o
+rhino|rhino||b
+hippo|hippo||s
+crocodile|crocodile||b s
+kangaroo|kangaroo||s
+koala|koala||c
+panda|panda||c
+camel|camel||s
+flamingo|flamingo||o
+peacock|peacock|royal|o
+snake|snake||b
+lizard|lizard||o
 `),
     A('sea', 'Ocean and ice', 'friend', 'penguin turtle octopus', 'pal', `
-dolphin|dolphin|sea|c|🐬
-whale|whale|sea|c|🐳
-shark|shark|sea|b o|🦈
-tropical|tropical fish|sea|c|🐠
-puffer|puffer fish|sea|s|🐡
-crab|crab|sea|s|🦀
-lobster|lobster|sea|s|🦞
-shrimp|shrimp|sea|s|🦐
-squid|squid|sea|s|🦑
-otter|otter|sea|c|🦦
+dolphin|dolphin|sea|c
+whale|whale|sea|c
+shark|shark|sea|b o
+tropical|tropical fish|sea|c
+puffer|puffer fish|sea|s
+crab|crab|sea|s
+lobster|lobster|sea|s
+shrimp|shrimp|sea|s
+squid|squid|sea|s
+otter|otter|sea|c
 `),
     A('magicpals', 'Magic friends', 'friend', 'unicorn dragon bat', 'pal', `
-bigdragon|big dragon|fire magic|b|🐉
-longneck|long-neck dinosaur||b c|🦕
-trex|dinosaur with big teeth||b s|🦖
-ghost|friendly ghost|magic|s|👻
-alien|little alien|star|s|👽
-robot|robot||o s|🤖
-spacebug|space monster|star|s|👾
-pumpkin|smiling pumpkin||s|🎃
-cactus|pet cactus||s|🌵
-petstar|pet star|star sparkle|d|🌟
-petcloud|pet cloud||d|☁️
-petflower|pet sunflower|flower|c|🌻
-petmushroom|pet mushroom||s|🍄
+bigdragon|big dragon|fire magic|b
+longneck|long-neck dinosaur||b c
+trex|dinosaur with big teeth||b s
+ghost|friendly ghost|magic|s
+alien|little alien|star|s
+robot|robot||o s
+spacebug|space monster|star|s
+pumpkin|smiling pumpkin||s
+cactus|pet cactus||s
+petstar|pet star|star sparkle|d
+petcloud|pet cloud||d
+petflower|pet sunflower|flower|c
+petmushroom|pet mushroom||s
 `),
   ] },
   { id: 'jewels', icon: '💎', name: 'Jewels', ask: 'Pick some jewels!', aisles: [
@@ -1367,7 +1368,7 @@ castle|castle|royal|d|lilac
   ] },
 ];
 
-// ---- every thing by its id: { slot, name, tags, moods, color, trim, pattern, only, art: [set, key or recipe], set, e, aisle }
+// ---- every thing by its id: { slot, name, tags, moods, color, trim, pattern, only, art: [set, key or recipe], set, aisle }
 const MOOD = { c: 'cute', o: 'cool', s: 'silly', b: 'brave', d: 'dreamy' };
 const moodsOf = (t) => (t ? t.split(' ').map((x) => MOOD[x]) : []);
 export const SHAPES = {};
@@ -1380,7 +1381,7 @@ for (const d of DOORS) for (const a of d.aisles) {
   for (const id of a.first) { SHAPES[id] = FIRST[id]; FIRST[id].aisle = a.id; }
   for (const [key, name, tags, moods, color, recipe] of a.list ? rows(a.list) : []) {
     const id = `${a.set}-${key}`;
-    if (a.set === 'pal') SHAPES[id] = { slot: a.slot, name, tags: tags ? tags.split(' ') : [], moods: moodsOf(moods), color: 'natural', only: true, e: color, art: ['pal', key], aisle: a.id };
+    if (a.set === 'pal') SHAPES[id] = { slot: a.slot, name, tags: tags ? tags.split(' ') : [], moods: moodsOf(moods), color: 'natural', only: true, art: ['pal', key], aisle: a.id }; // (drawn in runway-pals.js)
     else {
       const [fam, trim = '', pattern = ''] = color.replace('!', '').split('/');
       SHAPES[id] = { slot: a.slot, name, tags: tags ? tags.split(' ') : [], moods: moodsOf(moods), color: fam, trim, pattern, only: color.endsWith('!'), art: [a.set, recipe || key], aisle: a.id };

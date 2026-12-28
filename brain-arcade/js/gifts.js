@@ -17,6 +17,7 @@ import { takeCheers, openPrize } from './team.js';
 import { newCollections } from './runway-looks.js';
 import { homeGames } from './home-games.js';
 import { TREASURES } from './family.js';
+import { pic } from './pictures.js';
 import { GIFTS, NEW_STICKER, TREASURE, TEAM, BALLOON, RUNWAY } from './lines.js';
 
 // A prize for later: { k: 'sticker', e } or { k: 'treasure', e, name, n, isNew, r }.
@@ -94,7 +95,7 @@ export function openGift(player, gift, rng = Math.random) {
     case 'runway': { // a new show to dress for, and its clothes
       const r = player.runway, n = gift.items.length;
       r.seen = [...new Set([...(r.seen || []), ...gift.items.map((t) => t.id)])];
-      return { icons: gift.items.map((t) => t.icon), title: n > 1 ? 'New shows and new clothes!' : `A new show: ${gift.items[0].name}!`, text: `${n > 1 ? `${gift.items.map((t) => t.name).join(', ')}. ` : ''}The new clothes are waiting in Royal Runway.`, say: RUNWAY.clothes };
+      return { icons: gift.items.map((t) => pic(t.icon)), title: n > 1 ? 'New shows and new clothes!' : `A new show: ${gift.items[0].name}!`, text: `${n > 1 ? `${gift.items.map((t) => t.name).join(', ')}. ` : ''}The new clothes are waiting in Royal Runway.`, say: RUNWAY.clothes };
     }
     default: return null;
   }

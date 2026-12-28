@@ -30,6 +30,7 @@ import { music } from './music.js';
 import { $, esc, wait, optionInner, centerIn, burst, mark, mkHTML } from './ui.js';
 import { store } from './store.js';
 import { STICKERS } from './stickers.js';
+import { pic, redrawn } from './pictures.js';
 import { familyAdd, dailyTreasure } from './family.js';
 import { checkMilestones } from './milestones.js';
 import { noteRound, noteTogether, noteTeamGoal } from './team.js';
@@ -62,21 +63,21 @@ export async function runRound(root, { player, players = null, subject, game, pl
   root.innerHTML = `
   <div class="play g-${game}${sess.placement ? ' placing' : ''}${team ? ' together' : ''} starting">
     <header class="hud">
-      <button class="hud-btn home" aria-label="Home">🏠</button>
+      <button class="hud-btn home" aria-label="Home">${pic('🏠')}</button>
       <div class="dots"></div>
-      ${team ? '<div class="team-goal" role="img"></div><div class="turn-chip"></div><div class="hud-hearts hidden" aria-label="Teamwork hearts">❤️ <b>0</b></div>' : ''}
+      ${team ? `<div class="team-goal" role="img"></div><div class="turn-chip"></div><div class="hud-hearts hidden" aria-label="Teamwork hearts">${pic('❤️')} <b>0</b></div>` : ''}
       ${game !== 'monster' ? '<button class="hud-buddy" aria-label="Your monster"></button>' : ''}
-      <div class="hud-stars"><span>⭐</span><b>${team ? 0 : player.stars || 0}</b></div>
+      <div class="hud-stars"><span>${pic('⭐')}</span><b>${team ? 0 : player.stars || 0}</b></div>
     </header>
     <div class="qwrap">
       <section class="qpanel">
         ${sess.placement ? `<div class="ribbon">Level check · round ${Math.min(lc.of, lc.done + 1)} of ${lc.of} · just do your best</div>` : ''}
         <div class="passage hidden"></div>
-        <div class="qtop"><button class="speak" aria-label="Read it to me">🔊</button><div class="prompt"></div></div>
+        <div class="qtop"><button class="speak" aria-label="Read it to me">${pic('🔊')}</button><div class="prompt"></div></div>
         <div class="qhint hidden" aria-live="polite"></div>
         <div class="context hidden"></div>
         <div class="visual"></div>
-        <div class="qtools"><button class="notsure">🤔 Not sure</button></div>
+        <div class="qtools"><button class="notsure">${pic('🤔')} Not sure</button></div>
       </section>
       <div class="cards hidden"></div>
       <div class="spell hidden"></div>
@@ -268,15 +269,15 @@ export async function runRound(root, { player, players = null, subject, game, pl
   // The question card: what is asked, with its passage or sentence and its picture.
   function fillCard(item) {
     // a missed question coming back (review.js) says so
-    el.prompt.innerHTML = (item.again ? `<span class="again-tag">🔁 ${item.again === 'round' ? 'One more time' : 'From before'}</span>` : '') + esc(item.prompt);
+    el.prompt.innerHTML = (item.again ? `<span class="again-tag">${pic('🔁')} ${item.again === 'round' ? 'One more time' : 'From before'}</span>` : '') + esc(item.prompt);
     el.prompt.classList.toggle('long', item.prompt.length > 70);
     const p = item.passage;
     el.passage.classList.toggle('hidden', !p);
     if (p) {
       el.passage.className = `passage ${p.mode}`;
       el.passage.innerHTML = p.mode === 'listen'
-        ? `${p.scene ? sceneHTML(p.scene, { cls: 'story-scene' }) : ''}<div class="story-card">${p.scene ? '' : `<span class="story-emoji">${p.emoji || '📖'}</span>`}<b>Story time</b><button class="btn small hear">🔊 Hear the story</button></div>`
-        : `${p.setTitle ? `<div class="set-tag">📚 ${esc(p.setTitle)} · part ${p.part} of 3</div>` : ''}<h3>${p.emoji ? p.emoji + ' ' : ''}${esc(p.title)}</h3>${p.text.split(/\n\n+/).map((t) => `<p>${esc(t)}</p>`).join('')}`;
+        ? `${p.scene ? sceneHTML(p.scene, { cls: 'story-scene' }) : ''}<div class="story-card">${p.scene ? '' : `<span class="story-emoji">${pic(p.emoji || '📖')}</span>`}<b>Story time</b><button class="btn small hear">${pic('🔊')} Hear the story</button></div>`
+        : `${p.setTitle ? `<div class="set-tag">${pic('📚')} ${esc(p.setTitle)} · part ${p.part} of 3</div>` : ''}<h3>${p.emoji ? p.emoji + ' ' : ''}${esc(p.title)}</h3>${p.text.split(/\n\n+/).map((t) => `<p>${esc(t)}</p>`).join('')}`;
       $('.hear', el.passage)?.addEventListener('click', () => { lastPassage = null; waitHeard(speakItem(item, true)); });
       if (lastPassage !== p.id) el.passage.scrollTop = 0;
     }
@@ -363,7 +364,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
     const a = fromEl.getBoundingClientRect(), b = $('.hud-stars', root).getBoundingClientRect();
     const s = document.createElement('div');
     s.className = 'flystar';
-    s.textContent = '⭐';
+    s.innerHTML = pic('⭐');
     s.style.left = a.left + a.width / 2 + 'px';
     s.style.top = a.top + a.height / 2 + 'px';
     document.body.appendChild(s);
@@ -481,7 +482,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
   // a short note at the foot of the screen (not spoken)
   let noteT = 0, noted = false;
   function note(text) {
-    el.note.textContent = text;
+    el.note.innerHTML = redrawn(esc(text));
     el.note.classList.remove('hidden');
     clearTimeout(noteT);
     noteT = setTimeout(() => el.note.classList.add('hidden'), 2800);
@@ -632,12 +633,12 @@ export async function runRound(root, { player, players = null, subject, game, pl
   function showHint(item, { say = true } = {}) {
     const lookEl = markLook(item);
     if (!item.hint && !lookEl) { // no hint to give: say to try again, and show it (v33: a miss must show, even with the sound off)
-      el.hint.innerHTML = '<span>🔄</span>Not quite. Try again!';
+      el.hint.innerHTML = `<span>${pic('🔄')}</span>Not quite. Try again!`;
       el.hint.classList.remove('hidden');
       if (say) speak(TRY_AGAIN);
       return;
     }
-    el.hint.innerHTML = `<span>💡</span>${esc(lookEl ? LOOK.shown : item.hint)}`;
+    el.hint.innerHTML = `<span>${pic('💡')}</span>${esc(lookEl ? LOOK.shown : item.hint)}`;
     el.hint.classList.remove('hidden');
     if (say) speakParts(lookEl ? [LOOK.say] : item.hintAgain ? [item.hintSay || item.hint, ...sayPartsOf(item)] : [item.hintSay || item.hint]);
   }
@@ -661,7 +662,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
   // a right answer after help earns a teamwork heart for both. "Just the hint" shows it as usual.
   function askForHelp(item) {
     const others = seats.filter((s) => s.player.id !== player.id);
-    el.hint.innerHTML = `<div class="helpbar"><b>🙋 ${esc(TOGETHER_LINES.helpShown)}</b><span class="hb-kids">${others.map((s) => `<button class="hb-kid" data-id="${s.player.id}" style="--c:${s.player.color}"><span class="av">${s.player.avatar}</span>${esc(s.player.name)}</button>`).join('')}</span><button class="hb-hint">💡 ${esc(TOGETHER_LINES.justHint)}</button></div>`;
+    el.hint.innerHTML = `<div class="helpbar"><b>${pic('🙋')} ${esc(TOGETHER_LINES.helpShown)}</b><span class="hb-kids">${others.map((s) => `<button class="hb-kid" data-id="${s.player.id}" style="--c:${s.player.color}"><span class="av">${s.player.avatar}</span>${esc(s.player.name)}</button>`).join('')}</span><button class="hb-hint">${pic('💡')} ${esc(TOGETHER_LINES.justHint)}</button></div>`;
     el.hint.classList.remove('hidden');
     speak(TOGETHER_LINES.help);
     el.hint.querySelectorAll('.hb-kid').forEach((b) => b.addEventListener('click', () => {
@@ -685,7 +686,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
     const t0 = performance.now();
     const box = document.createElement('div');
     box.className = 'retell';
-    box.innerHTML = `<div class="retell-card"><h3>🗣️ Tell it in one sentence</h3><p>What was <b>${esc(p.title)}</b> mostly about? Say it out loud, or type it.</p>
+    box.innerHTML = `<div class="retell-card"><h3>${pic('🗣️')} Tell it in one sentence</h3><p>What was <b>${esc(p.title)}</b> mostly about? Say it out loud, or type it.</p>
       <textarea rows="2" maxlength="300" placeholder="It was about…" autocapitalize="sentences"></textarea>
       <div class="row"><button class="btn primary done">Done ▶</button><button class="link skip">Skip</button></div></div>`;
     el.play.appendChild(box);
@@ -700,7 +701,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
     let self = null;
     if (how === '.done') {
       box.querySelector('.retell-card').innerHTML = `<p class="muted">Here's one way to say it:</p><p class="model">${esc(p.summary)}</p>${text ? `<p class="mine">Yours: “${esc(text)}”</p>` : ''}<p>Did yours tell the big idea?</p>
-        <div class="row"><button class="btn yes">👍 Yes</button><button class="btn no">🤔 Not quite</button></div>`;
+        <div class="row"><button class="btn yes">${pic('👍')} Yes</button><button class="btn no">${pic('🤔')} Not quite</button></div>`;
       speak(RETELL.check);
       how = await tap(['.yes', '.no']);
       self = how === '.yes' ? 'yes' : how === '.no' ? 'no' : null;
@@ -725,7 +726,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
     stopSpeech();
     const box = document.createElement('div');
     box.className = 'teach';
-    box.innerHTML = `<div class="teach-card"><div class="t-head"><span>👀 ${esc(TEACH_LINES.watch)}</span><button class="link skip">Skip</button></div>
+    box.innerHTML = `<div class="teach-card"><div class="t-head"><span>${pic('👀')} ${esc(TEACH_LINES.watch)}</span><button class="link skip">Skip</button></div>
       <h3>${esc(ex.title)}</h3><div class="t-body"></div><p class="t-say"></p><div class="t-dots">${ex.steps.map(() => '<i></i>').join('')}</div>
       <div class="row"><button class="btn again hidden">↺ Again</button><button class="btn primary next">Next ▶</button></div></div>`;
     el.play.appendChild(box);
@@ -851,7 +852,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
     store.saveSoon();
     sfx.win();
     if (window.__BA_TEST) window.__BA_TEST.goal = { at: goal.segs.length, helped: goal.segs.filter((s) => s.h).length, garden: goal.grew.length, count: goal.count };
-    const how = await goalCard('done', `<b class="gc-title">🎉 ${esc(TOGETHER_LINES.goalDone)}</b><div class="team-goal full">${goalBarHTML(goal, true)}</div>
+    const how = await goalCard('done', `<b class="gc-title">${pic('🎉')} ${esc(TOGETHER_LINES.goalDone)}</b><div class="team-goal full">${goalBarHTML(goal, true)}</div>
       <b class="gc-need">${esc(TOGETHER_LINES.goalDoneSub)}</b>`, TOGETHER_LINES.goalSay[game] || TOGETHER_LINES.goalDone, 2400, 6500);
     if (how === 'exit' || exiting) return 'exit';
     await skin.teamGoal?.(seats.length);

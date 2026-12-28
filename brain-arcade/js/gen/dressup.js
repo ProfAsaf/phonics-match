@@ -6,10 +6,11 @@
 import * as S from '../svg.js';
 import { sayMath, fracSay } from './math.js';
 import { MODELS } from '../runway-looks.js';
+import { pic, redrawn } from '../pictures.js';
 
 const NAMES = MODELS.map((m) => m.name);
 const s = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`; // 1 star, 5 stars
-const deco = (e) => ({ html: `<div class="deco">${e}</div>` });
+const deco = (e) => ({ html: `<div class="deco">${pic(e)}</div>` });
 const same = (text) => ({ prompt: text, say: text }); // read out as it is shown
 
 // ---------- adding and taking away: [its picture, the story] of the numbers and two students
@@ -20,7 +21,7 @@ const WORD = {
     (A, B, a, b) => ['💎', `A crown has ${s(a, 'gem')}. ${A} adds ${b} more. How many gems are on the crown now?`],
   ],
   sep: [
-    (A, B, a, b) => ['🧵', `${A} has ${s(a, 'button')}. ${A} sews ${b} on a coat. How many buttons are left?`],
+    (A, B, a, b) => ['🔘', `${A} has ${s(a, 'button')}. ${A} sews ${b} on a coat. How many buttons are left?`],
     (A, B, a, b) => ['🎀', `A gown has ${s(a, 'bow')}. At the ball, ${b} ${b === 1 ? 'falls' : 'fall'} off. How many bows are left on the gown?`],
     (A, B, a, b) => ['🌸', `${A} has ${s(a, 'flower')}. ${A} gives ${b} to ${B} for a hat. How many flowers does ${A} have left?`],
   ],
@@ -40,7 +41,7 @@ const WORD = {
     (A, B, a, c) => ['💎', `A crown had ${s(a, 'gem')}. ${A} added some more. Now it has ${c}. How many did ${A} add?`],
   ],
   two: [
-    (A, B, a, b, c) => ['🧵', `${A} had ${s(a, 'button')}. ${A} got ${b} more, then used ${c} on a coat. How many buttons does ${A} have now?`],
+    (A, B, a, b, c) => ['🔘', `${A} had ${s(a, 'button')}. ${A} got ${b} more, then used ${c} on a coat. How many buttons does ${A} have now?`],
     (A, B, a, b, c) => ['🌸', `A gown had ${s(a, 'flower')}. ${A} sewed on ${b} more, then ${c} fell off. How many flowers are on the gown now?`],
     (A, B, a, b, c) => ['📿', `${A} had ${s(a, 'bead')}. ${A} got ${b} more, then gave ${c} to ${B}. How many beads does ${A} have now?`],
   ],
@@ -54,7 +55,7 @@ const WORD_HINT = { // (the other kinds' own hints fit)
 // ---------- equal groups: what there is k of on each of the g
 const ON = [['⭐', 'stars', '👗', 'dress', 'dresses'], ['💎', 'gems', '👑', 'crown', 'crowns'], ['🌸', 'flowers', '👒', 'hat', 'hats']];
 const onOf = (g, k) => ON[(g + k) % 3]; // (by the numbers, so each sum is one question to record)
-const groups = (g, k) => { const [e, , on] = onOf(g, k); return { html: S.groupsHTML(e, g, k, on) }; };
+const groups = (g, k) => { const [e, , on] = onOf(g, k); return { html: S.groupsHTML(pic(e), g, k, pic(on)) }; };
 const rows = (g, k) => (g >= 2 && g <= 6 && k >= 2 && k <= 8 ? { visual: { svg: S.capeSVG(g, k) } } : {}); // (a longer or a single row stays dots)
 
 const TIMES = {
@@ -69,7 +70,7 @@ const TIMES = {
     (A, g, k) => ['👒', `${A} puts ${g * k} hats into ${g} boxes, the same number in each. How many hats go in each box?`],
   ],
   two: [
-    (A, g, k, x) => ['🧵', `${A} buys ${g} bags of buttons with ${k} in each bag. Then ${A} uses ${x}. How many buttons are left?`],
+    (A, g, k, x) => ['🔘', `${A} buys ${g} bags of buttons with ${k} in each bag. Then ${A} uses ${x}. How many buttons are left?`],
     (A, g, k, x) => ['📿', `${A} buys ${g} boxes of beads with ${k} in each box. Then ${A} gives away ${x}. How many beads are left?`],
     (A, g, k, x) => ['⭐', `A gown has ${g} rows of ${k} stars. Then ${x} stars fall off. How many stars are left?`],
   ],
@@ -79,7 +80,7 @@ const TIMES = {
 const THING = { bar: 'scarf', rect: 'bag', circle: 'badge' };
 const worn = (it, shape) => ({
   ...(it.visual?.svg ? { visual: { svg: S.wearSVG(it.visual.svg, shape) } } : {}),
-  options: it.options.map((o) => (o.svg ? { ...o, svg: S.wearSVG(o.svg, shape) } : o)),
+  options: it.options.map((o) => (o.svg ? { ...o, svg: S.wearSVG(o.svg, shape) } : o.emoji ? { ...o, emoji: pic(o.emoji) } : o)), // (yes and no have a thumb)
 });
 const PARTS = {
   equal: (x) => ({ say: `Does this ${x} have equal parts?` }),
@@ -121,8 +122,8 @@ const HOW = {
     const [title, things] = GRAPHS[d.title], pairs = [[d.title, title], ...d.items.flatMap(([e, w], i) => [[e, things[i][0]], [w, things[i][1]], [w[0].toUpperCase() + w.slice(1), things[i][1][0].toUpperCase() + things[i][1].slice(1)]])];
     const n = /\d+/.exec(it.why)?.[0], { visual: v } = it;
     return {
-      ...told(it, pairs), visual: v.svg ? { svg: swap(v.svg, pairs) } : { html: swap(v.html, pairs) },
-      options: it.options.map((o) => (o.emoji ? { ...o, emoji: swap(o.emoji, pairs) } : o)),
+      ...told(it, pairs), visual: v.svg ? { svg: redrawn(swap(v.svg, pairs)) } : { html: redrawn(swap(v.html, pairs)) },
+      options: it.options.map(({ emoji, ...o }) => { const k = emoji ? things.findIndex((_, i) => d.items[i]?.[0] === emoji) : -1; return k < 0 ? { ...o, ...(emoji ? { emoji } : {}) } : { ...o, svg: pic(things[k][0]), alt: things[k][1] }; }),
       ...(/^How many \S+( \S+)?\?$/.test(it.prompt) ? { whySay: `That row shows ${n}.` } : /most/.test(it.prompt) ? { whySay: `${n} is the biggest number.` } : /least/.test(it.prompt) ? { whySay: `${n} is the smallest number.` } : {}), // (the same few for every row)
     };
   },
