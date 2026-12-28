@@ -440,10 +440,16 @@ async function showResults(player, res) {
   const pick = fresh.length ? 'unlock' : gm?.kind === 'skill' ? 'skill' : sn ? 'score' : gm ? 'facts' : team ? 'team' : stickers.length ? 'sticker' : treasure ? 'treasure' : null;
   for (const e of pick === 'sticker' ? stickers.slice(1) : stickers) queueGift(player, { k: 'sticker', e });
   if (treasure && pick !== 'treasure') queueGift(player, { k: 'treasure', ...treasure });
-  if (pick === 'unlock') markShown(player, fresh[0].id); // any others wait in the gift box
-  if (pick === 'score') takeScoreNews(player, res.subject, { finished: !!doneCheck });
+  // It counts as told once it is on the card, not before (v57: a child who tapped on in the first 3 s never heard of it). Until then a surprise
+  // waits in the gift box, as any others do, and a new high score comes on a later card.
+  const told = () => {
+    if (pick === 'unlock') markShown(player, fresh[0].id);
+    if (pick === 'score') takeScoreNews(player, res.subject, { finished: !!doneCheck });
+    store.saveSoon();
+  };
+  if (pick === 'score' && doneCheck) told(); // (a level check just done: its score is what later ones are held against, seen or not)
   store.saveSoon();
-  const waiting = giftsFor(player).length;
+  const waiting = giftsFor(player).length - (pick === 'unlock' ? 1 : 0);
   const nm = nextMilestone(player);
   const ending = !moreCheck && sessionRounds(player) > 0 && roundsToday(player) >= sessionRounds(player);
   const ra = readAloudShown(player);
@@ -526,6 +532,7 @@ async function showResults(player, res) {
     await wait(res.cup ? 500 : 1400);
     if (!here()) return;
     hl.classList.remove('hidden');
+    told();
     lines.push(...news);
     if (!hush) sfx.star();
   }
