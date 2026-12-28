@@ -19,7 +19,7 @@ export const mFrom = (m) => m & 127;
 export const mTo = (m) => (m >> 7) & 127;
 export const mPromo = (m) => (m >> 14) & 7;
 export const mFlags = (m) => (m >> 17) & 63;
-const mk = (from, to, flags = 0, promo = 0) => from | (to << 7) | (promo << 14) | (flags << 17);
+export const mk = (from, to, flags = 0, promo = 0) => from | (to << 7) | (promo << 14) | (flags << 17);
 
 export const sqName = (sq) => 'abcdefgh'[sq & 7] + ((sq >> 4) + 1);
 export const sqOf = (name) => (name.charCodeAt(1) - 49) * 16 + (name.charCodeAt(0) - 97);

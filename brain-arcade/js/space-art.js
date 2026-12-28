@@ -18,11 +18,12 @@ export function rocketSVG(parts = {}) {
     : `<path d="M 20 82 Q 30 116 40 82 Z" fill="${flame.c[0]}"/><path d="M 25 82 Q 30 101 35 82 Z" fill="${flame.c[1]}"/>`;
   const finPath = {
     classic: 'M 17 56 L 4 84 Q 10 86 18 80 Z M 43 56 L 56 84 Q 50 86 42 80 Z',
-    swept: 'M 17 50 L 1 90 L 18 80 Z M 43 50 L 59 90 L 42 80 Z',
+    swept: 'M 17 44 L -5 72 L -5 93 L 5 82 L 18 80 Z M 43 44 L 65 72 L 65 93 L 55 82 L 42 80 Z',
     stars: 'M 17 56 L 4 84 Q 10 86 18 80 Z M 43 56 L 56 84 Q 50 86 42 80 Z',
     wings: 'M 17 46 C -4 52 -8 78 0 88 L 18 78 Z M 43 46 C 64 52 68 78 60 88 L 42 78 Z',
   }[fins] || '';
-  const finStars = fins === 'stars' ? `<polygon points="${star5(8, 80, 5)}" fill="#ffd43b" stroke="${INK}" stroke-width="1.5"/><polygon points="${star5(52, 80, 5)}" fill="#ffd43b" stroke="${INK}" stroke-width="1.5"/>` : '';
+  const finStars = fins === 'stars' ? `<polygon points="${star5(3, 81, 10)}" fill="#ffd43b" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><polygon points="${star5(57, 81, 10)}" fill="#ffd43b" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>` : '';
+  const finStripes = fins === 'swept' ? '<path d="M 14.5 56 L 1 73.5 L 1 80 L 13.5 64.5 Z M 45.5 56 L 59 73.5 L 59 80 L 46.5 64.5 Z" fill="#ffd43b"/>' : ''; // (Speedy fins: racing stripes)
   const windowArt = {
     round: `<circle cx="30" cy="44" r="8.5" fill="#74c0fc" stroke="${INK}" stroke-width="3.5"/><circle cx="27" cy="41" r="2.6" fill="#fff"/>`,
     star: `<polygon points="${star5(30, 45, 11)}" fill="#74c0fc" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><circle cx="27" cy="42" r="2" fill="#fff"/>`,
@@ -31,7 +32,7 @@ export function rocketSVG(parts = {}) {
   }[win] || '';
   return `<svg viewBox="0 0 60 112" class="rocket-svg" aria-hidden="true">${defs}
   <g class="r-flame">${flames}</g>
-  <path d="${finPath}" fill="${col}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>${finStars}
+  <path d="${finPath}" fill="${col}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>${finStars}${finStripes}
   <path d="M 30 4 C 45 18 47 44 44 82 L 16 82 C 13 44 15 18 30 4 Z" fill="#f8f9fa" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
   <path d="M 30 4 C 37 11 41 18 43 27 L 17 27 C 19 18 23 11 30 4 Z" fill="${col}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
   <path d="M 15.5 66 L 44.5 66" stroke="${col}" stroke-width="6"/>
@@ -40,6 +41,9 @@ export function rocketSVG(parts = {}) {
 </svg>`;
 }
 export const ROCKET_SVG = rocketSVG();
+// one part up close, for the garage's big buttons: the same drawing, seen through a smaller window
+const CLOSE = { paint: '-3 1 66 72', fins: '-9 40 78 54', flame: '7 72 46 44', window: '11 27 38 34' };
+export const partSVG = (parts, kind) => rocketSVG(parts).replace('viewBox="0 0 60 112"', `viewBox="${CLOSE[kind]}"`);
 
 // Planets: a disc with its own markings, clipped to the disc, with an outline. Size: viewBox 100.
 const PL = {
@@ -81,6 +85,11 @@ const PL = {
   orion: { c: ['#e5dbff', '#cc5de8'], f: () => `<path d="M 0 40 Q 30 20 60 40 T 110 30 V 100 H 0 Z" fill="#f783ac" opacity=".45"/><path d="M -10 70 Q 30 50 70 66 T 110 60" fill="none" stroke="#fff" stroke-width="6" opacity=".35"/>${[[30, 30], [62, 52], [46, 76], [76, 28]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.5" fill="#fff"/>`).join('')}` },
   andromeda: { c: ['#d0bfff', '#364fc7'], f: () => `<ellipse cx="50" cy="50" rx="44" ry="15" fill="#fff" opacity=".35" transform="rotate(-25 50 50)"/><ellipse cx="50" cy="50" rx="24" ry="8" fill="#fff" opacity=".5" transform="rotate(-25 50 50)"/><circle cx="50" cy="50" r="6" fill="#fff"/>` },
 };
+// the ground the rocket waits on: of the place it is coming from (Earth: grass)
+export const groundOf = (id) => (id === 'rainbow' ? ['#ffe3f1', '#9775fa'] : (id ? PL[id] || PL.moon : { c: ['#bfe8a8', '#5aa35f'] }).c.map((c) => (c === '#fff' ? '#ffffff' : c)));
+const PLAIN = new Set(['candy', 'jelly', 'dino', 'crystal', 'bubble', 'robot', 'rainbow', 'music', 'jupiter', 'saturn', 'uranus', 'neptune', 'venus', 'titan', 'proxima', 'polaris', 'sirius', 'betelgeuse', 'orion', 'andromeda', 'comet', 'halley']);
+export const hasCraters = (id) => !!id && !PLAIN.has(id);
+
 function craters(r, col, n) {
   let s = '';
   for (let i = 0; i < n; i++) s += `<circle cx="${14 + r() * 72}" cy="${14 + r() * 72}" r="${3 + r() * 8}" fill="${col}" opacity=".7" stroke="${col}" stroke-width="1"/>`;

@@ -1,8 +1,11 @@
 // Rocket Ride: a trip across a star map (space.js has the rules, space-art.js the drawings). The
 // answers are fuel orbs; a right one (on the first try) flies into the rocket, and then the child
-// steers it for a few seconds (drag anywhere), grabbing stars and dodging rocks. Enough fuel reaches the next stop,
-// where an alien friend says hello and tells a true fact (pretend planets say so), and joins the
-// child's map (🗺️). The trip is saved between rounds. During a level check every answer is fuel.
+// steers it for a few seconds (drag anywhere), catching crystals and dodging rocks. (v55) A flight has
+// the whole screen, and every place its own kinds of flights: bands of ice near Saturn, candy raining
+// down at Candy Planet (flights.js lays them out and flies them, flight-art.js draws them). Enough fuel
+// reaches the next stop, where an alien friend says hello and tells a true fact (pretend planets say so),
+// and joins the child's map (🗺️). The crystals buy rocket parts in the garage (🔧). The trip is saved
+// between rounds. During a level check every answer is fuel.
 import { sfx } from './sfx.js';
 import { speak } from './speech.js';
 import { burst, centerIn, fitLabels, optionInner, esc } from './ui.js';
@@ -10,48 +13,14 @@ import { Skin, Waits, COLORS, tapThrough } from './skin.js';
 import { store } from './store.js';
 import { isOpen } from './milestones.js';
 import { STOPS, PRETEND, DEEP, loadTrip, target, from, addFuel, pilotAfter, flightPlan, FLIGHT_SECS, PARTS, PART_KINDS, wallet, owns, usePart, canBuy } from './space.js';
-import { rocketSVG, planetSVG, alienSVG } from './space-art.js';
+import { Flight, BONUS, FLIGHTS, nextFlight } from './flights.js';
+import { FlightArt, warmUp } from './flight-art.js';
+import { rocketSVG, partSVG, planetSVG, alienSVG, groundOf, hasCraters } from './space-art.js';
 import { spaceBackArt, spaceFrontArt } from './art.js';
-import { ROCKET } from './lines.js';
+import { pic } from './pictures.js';
+import { ROCKET, flightLine } from './lines.js';
 
-const TAU = Math.PI * 2;
-const rand = (a, b) => a + Math.random() * (b - a);
-
-function starSprite(px) {
-  const c = document.createElement('canvas');
-  c.width = c.height = px;
-  const g = c.getContext('2d'), r = px / 2;
-  g.translate(r, r);
-  const glow = g.createRadialGradient(0, 0, 0, 0, 0, r);
-  glow.addColorStop(0, 'rgba(255,236,153,.9)'); glow.addColorStop(0.45, 'rgba(255,212,59,.35)'); glow.addColorStop(1, 'rgba(255,212,59,0)');
-  g.fillStyle = glow; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill();
-  g.beginPath();
-  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.26 : r * 0.62; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
-  g.closePath();
-  g.fillStyle = '#ffd43b'; g.fill();
-  g.lineWidth = px * 0.035; g.strokeStyle = '#e67700'; g.stroke();
-  return c;
-}
-function rockSprite(px, seed) {
-  const c = document.createElement('canvas');
-  c.width = c.height = px;
-  const g = c.getContext('2d'), r = px / 2;
-  g.translate(r, r);
-  let s = seed;
-  const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-  g.beginPath();
-  for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU, rr = r * (0.72 + rnd() * 0.2); g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
-  g.closePath();
-  const fill = g.createRadialGradient(-r * 0.3, -r * 0.3, 0, 0, 0, r);
-  fill.addColorStop(0, '#adb5bd'); fill.addColorStop(1, '#5c636a');
-  g.fillStyle = fill; g.fill();
-  g.lineWidth = px * 0.05; g.strokeStyle = '#2b2d42'; g.lineJoin = 'round'; g.stroke();
-  g.fillStyle = 'rgba(43,45,66,.35)';
-  for (let i = 0; i < 3; i++) { g.beginPath(); g.arc((rnd() - 0.5) * r * 0.9, (rnd() - 0.5) * r * 0.9, r * (0.1 + rnd() * 0.12), 0, TAU); g.fill(); }
-  return c;
-}
-let sprites = null;
-const getSprites = () => (sprites ||= { star: starSprite(96), rocks: [11, 23, 37].map((k) => rockSprite(120, k)) });
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export class RocketGame extends Skin {
   maxWord = 6;
@@ -77,10 +46,10 @@ export class RocketGame extends Skin {
       <canvas class="rfly"></canvas>
       <div class="rship">${rocketSVG(this.trip.parts)}</div>
       <div class="layer"></div>
-      <div class="rdust" aria-label="Stars grabbed"><b>★</b><span>0</span></div>
+      <div class="rdust" aria-label="Crystals to spend">${pic('💎')}<span>0</span></div>
       <button class="mbtn rmap" aria-label="Space map">🗺️</button>
       <button class="mbtn rgarage${canBuy(this.trip) ? ' has-new' : ''}" aria-label="Rocket garage">🔧</button>
-      <div class="rhint hidden">👆 Drag to steer!</div>
+      <div class="rhint hidden">‹ 👆 › Drag to steer!</div>
       <div class="mbanner hidden"></div><div class="fx"></div></div>`;
     const q = (s) => this.stage.querySelector(s);
     this.scene = q('.scene');
@@ -96,28 +65,35 @@ export class RocketGame extends Skin {
     q('.rmap').addEventListener('click', () => this.map());
     q('.rgarage').addEventListener('click', () => this.garage());
     this.bindSteering();
+    this.drawTrip();
     this.resize();
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(this.scene);
-    this.drawTrip();
-    this.dustEl.textContent = this.trip.dust;
-    if (window.__BA_TEST) window.__BA_TEST.rocket = { phase: () => this.phase, flying: () => this.flying, trip: () => JSON.parse(JSON.stringify(this.trip)), objects: () => this.objectsOnScreen(), ship: () => this.shipBox() };
+    this.showWallet();
+    if (window.__BA_TEST) window.__BA_TEST.rocket = { phase: () => this.phase, flying: () => this.flying, trip: () => JSON.parse(JSON.stringify(this.trip)), objects: () => this.objectsOnScreen(), ship: () => this.shipBox(), kind: () => this.flight?.kind };
     if (!this.trip.flights && !this.trip.friends.length) await this.intro();
     else { const s = target(this.trip); this.banner(`Next stop: ${s.short || s.name}! ${s.dist - this.trip.fuel} more fuel.`, 2600); }
     if (!this.w.aborted) this.phase = 'play';
   }
   resize() {
-    const r = this.scene.getBoundingClientRect();
+    const r = this.scene.getBoundingClientRect(), same = r.width === this.W && r.height === this.H;
     this.W = r.width; this.H = r.height;
     this.dpr = Math.min(2, window.devicePixelRatio || 1);
-    this.canvas.width = Math.max(1, Math.round(r.width * this.dpr));
-    this.canvas.height = Math.max(1, Math.round(r.height * this.dpr));
-    if (!this.flying && this.phase !== 'arrive') { this.park(); this.placeOrbs(); }
+    this.scene.style.setProperty('--m', Math.round(Math.min(r.width, r.height)) + 'px');
+    if (!same) { this.canvas.width = Math.max(1, Math.round(r.width * this.dpr)); this.canvas.height = Math.max(1, Math.round(r.height * this.dpr)); }
+    if (this.flight) { if (!same) { this.aimX *= this.W / this.flight.W; this.flight.resize(this.W, this.H, this.shipSize()); this.counterAt(); } }
+    else if (!this.flying && this.phase !== 'arrive') { this.park(); this.placeOrbs(); }
   }
-  // The rocket is placed by script (its centre at x, y in the scene); glide animates the move.
-  shipAt(x, y, glide = false) {
+  // The rocket is placed by script (its centre at x, y in the scene; lean: degrees); glide animates the move.
+  shipAt(x, y, glide = false, lean = 0) {
     this.ship.classList.toggle('glide', glide);
-    this.ship.style.transform = `translate(${Math.round(x - this.ship.offsetWidth / 2)}px, ${Math.round(y - this.ship.offsetHeight / 2)}px)`;
+    this.ship.style.transform = `translate(${(x - this.ship.offsetWidth / 2).toFixed(1)}px, ${(y - this.ship.offsetHeight / 2).toFixed(1)}px) rotate(${lean.toFixed(1)}deg)`;
+  }
+  // in a flight it is as big as the whole screen allows, and flies low down on it
+  shipSize() {
+    const h = clamp(this.H * 0.17, 84, 190), k = h / (this.ship.offsetHeight || 100);
+    this.ship.style.setProperty('--k', k.toFixed(3));
+    return { w: this.ship.offsetWidth * k, y: Math.min(this.H * 0.8, this.H - h * 0.62) };
   }
   // waiting at the bottom left; on a phone the trip bar reaches under it, so it waits just above the bar
   park(glide = false) {
@@ -128,8 +104,16 @@ export class RocketGame extends Skin {
   }
 
   // ------------------------------------------------------------ the trip so far
+  // the colors of the way to a stop, and of the ground the rocket waits on
+  setPlace(to, last) {
+    const set = (k, v) => this.playEl?.style.setProperty(k, v), [a, b, c, d] = (FLIGHTS[to.id] || FLIGHTS.moon).sky, [light, dark] = groundOf(last?.id);
+    set('--sk1', a); set('--sk2', b); set('--cl1', c); set('--cl2', d); set('--gd1', light); set('--gd2', dark);
+    this.scene.classList.toggle('no-craters', !hasCraters(last?.id));
+  }
+  showWallet() { this.shown = wallet(this.trip); this.dustEl.textContent = this.shown; }
   drawTrip() {
     const t = this.trip, s = target(t), f = from(t);
+    this.setPlace(s, f);
     const pips = Array.from({ length: s.dist }, (_, i) => `<i class="${i < t.fuel ? 'on' : ''}"></i>`).join('');
     this.stage.querySelector('.rb-from').innerHTML = f ? planetSVG(f.id, { cls: 'mini' }) : '<span class="rb-earth">🌍</span>';
     this.stage.querySelector('.rb-pips').innerHTML = pips;
@@ -157,11 +141,19 @@ export class RocketGame extends Skin {
   tapIn(el, sel) {
     return this.w.until((done) => el.addEventListener('click', (e) => { const b = e.target.closest(sel); if (b && !b.disabled) { sfx.tap(); done(b); } }));
   }
+  // a new question: it gets its card back, and the scene its place beside it
+  ask() {
+    if (!this.playEl?.classList.contains('r-fly')) return;
+    this.playEl.classList.remove('r-fly');
+    this.playEl.classList.add('r-land');
+    setTimeout(() => this.playEl?.classList.remove('r-land'), 400);
+    this.resize();
+  }
   async intro() {
     this.phase = 'intro';
     const s = target(this.trip);
     const c = this.cover(`<div class="cpanel rpanel"><div class="rp-art">${planetSVG(s.id)}<div class="rp-ship">${rocketSVG(this.trip.parts)}</div></div><h2>Let's fly to ${esc(s.name)}!</h2>
-      <p>Every answer fills your rocket with fuel. Then steer: grab the stars ★ and dodge the rocks!</p><button class="btn primary big r-ok">Blast off! 🚀</button></div>`);
+      <p>Every answer gives your rocket fuel. Then you steer it! Catch the crystals 💎, and don't hit the rocks.</p><button class="btn primary big r-ok">Blast off! 🚀</button></div>`);
     this.say(ROCKET.intro(s.name));
     await tapThrough(this.w, c, '.r-ok');
     this.closeCover(c);
@@ -184,7 +176,7 @@ export class RocketGame extends Skin {
     this.round++;
     this.placeOrbs();
   }
-  // The orbs sit in two rows (two answers: one high, one low) between the star counter at the top and
+  // The orbs sit in two rows (two answers: one high, one low) between the crystal counter at the top and
   // the trip bar with its 🔧 and 🗺️ buttons at the bottom; the planet ahead only peeks in behind them.
   // On a short phone screen (a story above) they shrink a little rather than reach the bar or a
   // button. Placed again when the screen changes size.
@@ -283,82 +275,68 @@ export class RocketGame extends Skin {
   }
   shipBox() { const r = this.ship.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; }
   objectsOnScreen() {
-    const r = this.canvas.getBoundingClientRect();
-    return (this.objs || []).filter((o) => !o.gone && o.y > 0 && o.y < this.H).map((o) => ({ kind: o.kind, x: r.left + o.x, y: r.top + o.y, r: o.r }));
+    const r = this.canvas.getBoundingClientRect(), f = this.flight;
+    if (!f) return [];
+    const see = (kind) => (o) => ({ kind, x: r.left + f.xOf(o), y: r.top + f.yOf(o), r: o.r || f.r, gap: o.gap });
+    return [...f.gems.filter((o) => !o.gone).map(see('crystal')), ...f.rocks.filter((o) => !o.gone).map(see('rock')), ...f.bands.map(see('band')), ...(f.extra && !f.extra.gone ? [see('magnet')(f.extra)] : [])].filter((o) => o.y > r.top && o.y < r.bottom);
+  }
+  counterAt() {
+    const a = this.scene.getBoundingClientRect(), b = this.dustEl.parentElement.getBoundingClientRect();
+    this.counter = Object.assign(this.counter || {}, { x: b.left - a.left + 22, y: b.top - a.top + b.height / 2 });
+    return this.counter;
+  }
+  // The question just answered makes room (v55: it stayed up, over a third of the screen on an iPad and half of a phone's): the
+  // scene opens over it, from where it was, and has the whole screen below the top bar until the next question (ask).
+  openUp() {
+    const s = this.shipBox(), was = this.scene.getBoundingClientRect(), play = this.playEl;
+    if (!play || play.classList.contains('r-fly')) return;
+    play.classList.add('r-fly');
+    this.resize();
+    const now = this.scene.getBoundingClientRect();
+    this.stage.style.setProperty('--cut-t', Math.max(0, was.top - now.top) + 'px');
+    this.stage.style.setProperty('--cut-l', Math.max(0, was.left - now.left) + 'px');
+    this.shipAt(s.x - now.left, s.y - now.top);
+    void this.ship.offsetWidth;
   }
   async fly(secs) {
     if (this.w.aborted) return;
-    const fast = !!window.__BA_TEST?.fast;
-    const plan = flightPlan(this.trip.pilot, { secs: secs * (fast ? 0.3 : 1), small: this.small });
-    const W = this.W, H = this.H, m = Math.min(W, H);
+    const fast = !!window.__BA_TEST?.fast, t = this.trip, spec = { ...nextFlight(t), ...window.__BA_TEST?.flight };
+    const plan = flightPlan(t.pilot, { secs: secs * (fast ? 0.3 : 1), small: this.small });
     this.flying = true;
     this.phase = 'fly';
+    warmUp(spec);
+    this.openUp();
     this.scene.classList.add('flying');
     this.canvas.classList.add('live');
-    const showHint = this.trip.flights < 2 && !fast;
-    this.hint.classList.toggle('hidden', !showHint);
+    this.dest.style.setProperty('--near', Math.min(1, (t.fuel + 1) / target(t).dist).toFixed(3)); // the planet ahead comes closer all through the flight
+    const first = t.flights < 2;
+    this.hint.classList.toggle('hidden', !first || fast);
     // the rocket moves to the middle, low down; a finger anywhere moves it sideways
-    const shipW = this.ship.offsetWidth || 60;
-    this.shipX = W / 2; this.aimX = W / 2; this.steered = false;
-    const shipY = H * 0.8;
+    let ship = this.shipSize();
+    this.aimX = this.W / 2; this.steered = false;
     this.ship.classList.add('flight');
-    this.shipAt(this.shipX, shipY, true);
+    this.shipAt(this.W / 2, ship.y, true);
+    const known = t.knows[spec.kind] || 0, line = flightLine(spec, target(t).id); // what to do in this kind of flight (said while the kind is new)
+    if (line && !fast) { this.banner(line, known < 2 || spec.kind === 'figure' ? 2300 : 1700); if (known < 2) this.say(line); }
     await this.w.sleep(fast ? 120 : 380);
-    const sp = getSprites();
-    const starR = Math.max(16, m * 0.04) * (this.small ? 1.25 : 1);
-    const rockR = Math.max(20, m * 0.055);
-    const speed = plan.speed * H;
-    const spawnFor = Math.max(0.5, plan.secs - (shipY + rockR) / speed); // the last things spawned still reach the rocket
-    // stars come in little lines; rocks in between
-    const objs = [];
-    let t = 0.2;
-    for (let k = 0; k < plan.stars;) {
-      const x = rand(starR + 10, W - starR - 10), n = Math.min(plan.stars - k, 1 + Math.floor(Math.random() * 3));
-      const dx = n > 1 ? rand(-1, 1) * starR * 1.4 : 0;
-      for (let j = 0; j < n; j++) objs.push({ kind: 'star', x: Math.max(starR, Math.min(W - starR, x + dx * j)), at: t + j * (starR * 2.4) / speed, r: starR });
-      k += n;
-      t += spawnFor / Math.ceil(plan.stars / 2);
-    }
-    for (let k = 0; k < plan.rocks; k++) {
-      const at = 0.4 + (k + Math.random() * 0.6) * (spawnFor - 0.4) / Math.max(1, plan.rocks);
-      let x = rand(rockR, W - rockR);
-      for (let tries = 0; tries < 8 && objs.some((o) => o.kind === 'star' && Math.abs(o.at - at) * speed < rockR * 3 && Math.abs(o.x - x) < rockR * 2.2); tries++) x = rand(rockR, W - rockR);
-      objs.push({ kind: 'rock', x, at, r: rockR, spin: rand(-2, 2), img: sp.rocks[k % 3] });
-    }
-    objs.forEach((o) => { o.y = -o.r; o.gone = false; });
-    this.objs = objs;
-    const score = { stars: 0, of: plan.stars, bumps: 0 };
-    let chain = 0, lastStar = 0;
-    const shipR = shipW * 0.36;
+    if (this.w.aborted) return;
+    ship = this.shipSize(); // (the screen may have been turned just now)
+    if (!this.steered) this.aimX = this.W / 2;
+    const f = (this.flight = new Flight({ kind: spec.kind, plan, W: this.W, H: this.H, ship, small: this.small, figure: spec.figure, magnet: spec.magnet ?? (t.flights > 3 && Math.random() < (this.small ? 0.5 : 0.34)) }));
+    const art = new FlightArt(f, spec, { dpr: this.dpr, counter: this.counterAt(), home: (n) => { this.dustEl.textContent = this.shown = Math.min(wallet(t), this.shown + n); this.bump(); } });
     await this.w.until((done) => {
-      let prev = performance.now(), clock = 0;
+      const began = performance.now();
+      let prev = began;
       const loop = (now) => {
         if (this.w.aborted) { done(false); return; }
         const dt = Math.min(0.05, (now - prev) / 1000);
         prev = now;
-        clock += dt;
-        this.shipX += (this.aimX - this.shipX) * (1 - Math.exp(-11 * dt));
-        this.shipX = Math.max(shipW / 2, Math.min(W - shipW / 2, this.shipX));
-        this.shipAt(this.shipX, shipY);
-        for (const o of objs) {
-          if (o.gone || clock < o.at) continue;
-          o.y = -o.r + (clock - o.at) * speed;
-          const d = Math.hypot(o.x - this.shipX, o.y - shipY);
-          if (o.kind === 'star' && d < o.r + shipR + 14) {
-            o.gone = true; score.stars++;
-            chain = now - lastStar < 900 ? chain + 1 : 0; lastStar = now;
-            sfx.bubble(chain + 2);
-            this.trip.dust++; this.dustEl.textContent = this.trip.dust;
-            this.burstAt(o.x, o.y, ['✨', '⭐']);
-          } else if (o.kind === 'rock' && d < o.r * 0.8 + shipR * 0.8 && !o.hit) {
-            o.hit = true; score.bumps++;
-            sfx.bump();
-            this.ship.classList.remove('bonk'); void this.ship.offsetWidth; this.ship.classList.add('bonk');
-          }
-          if (o.y > H + o.r) o.gone = true;
-        }
-        this.drawObjs(objs, clock, sp);
-        if (clock >= plan.secs) { done(true); return; }
+        // how to steer: on the first flights, and later whenever nobody steers (a child may have forgotten)
+        this.hint.classList.toggle('hidden', fast || (this.steered ? !first || now - began > 2200 : !first && now - began < 1500));
+        for (const [what, ...e] of f.step(dt, this.aimX)) this.happened(what, e, art);
+        this.shipAt(f.shipX, f.ship.y, false, f.lean);
+        art.draw(this.g, dt);
+        if (f.done) { done(true); return; }
         this.raf = requestAnimationFrame(loop);
       };
       this.raf = requestAnimationFrame(loop);
@@ -366,35 +344,47 @@ export class RocketGame extends Skin {
     cancelAnimationFrame(this.raf);
     this.g.setTransform(1, 0, 0, 1, 0, 0);
     this.g.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    this.objs = [];
+    this.flight = null;
     this.hint.classList.add('hidden');
     this.canvas.classList.remove('live');
     this.scene.classList.remove('flying');
     this.ship.classList.remove('flight', 'bonk');
+    this.ship.style.removeProperty('--k');
     this.down = false;
     this.flying = false;
-    this.lastFlight = score;
-    if (!this.w.aborted) { pilotAfter(this.trip, score); if (window.__BA_TEST) (window.__BA_TEST.flights ||= []).push({ ...score, steered: this.steered }); }
+    if (!this.w.aborted) {
+      const score = { stars: f.caught, of: spec.kind === 'figure' ? 0 : f.of, bumps: f.bumps }; // (a picture in the sky catches itself, nearly: it doesn't tell how the child flies)
+      pilotAfter(t, score);
+      t.knows[spec.kind] = known + 1;
+      art.settle();
+      this.showWallet();
+      if (window.__BA_TEST) (window.__BA_TEST.flights ||= []).push({ ...score, of: f.of, bonus: f.bonus, kind: spec.kind, steered: this.steered });
+    }
     this.phase = 'play';
     this.park(true);
   }
-  burstAt(x, y, chars) {
-    const r = this.canvas.getBoundingClientRect(), f = this.fx.getBoundingClientRect();
-    burst(this.fx, x + r.left - f.left, y + r.top - f.top, { n: 5, chars, spread: 50 });
-  }
-  drawObjs(objs, clock, sp) {
-    const g = this.g, s = this.dpr;
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    g.setTransform(s, 0, 0, s, 0, 0);
-    for (const o of objs) {
-      if (o.gone || clock < o.at) continue;
-      g.save();
-      g.translate(o.x, o.y);
-      if (o.kind === 'star') { const k = 1 + 0.12 * Math.sin(clock * 8 + o.x); g.scale(k, k); g.drawImage(sp.star, -o.r * 1.5, -o.r * 1.5, o.r * 3, o.r * 3); }
-      else { g.rotate(clock * o.spin); g.globalAlpha = o.hit ? 0.5 : 1; g.drawImage(o.img, -o.r, -o.r, o.r * 2, o.r * 2); }
-      g.restore();
+  // what a flight tells (flights.js step)
+  happened(what, e, art) {
+    const t = this.trip;
+    if (what === 'gem') { const [o, x, y, row] = e; sfx.bubble(Math.min(12, row + 1)); t.dust++; art.caught(o, x, y); }
+    else if (what === 'bonus') { t.dust += BONUS; sfx.friend(); art.bonus(); this.pop(`${e[0]} in a row! +${BONUS} ${pic('💎')}`); }
+    else if (what === 'magnet') { sfx.star(); this.pop('Magnet!'); if ((t.knows.magnet = (t.knows.magnet || 0) + 1) < 3) this.say(ROCKET.magnet); }
+    else if (what === 'bump') {
+      sfx.bump(); art.crash(...e);
+      this.ship.classList.remove('bonk'); void this.ship.offsetWidth; this.ship.classList.add('bonk');
     }
+  }
+  bump() { const el = this.dustEl.parentElement; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+  // a few words over the rocket, on the side that has room
+  pop(html) {
+    const f = this.flight, el = document.createElement('div');
+    if (!f) return;
+    el.className = 'rpop';
+    el.innerHTML = html;
+    el.style.left = clamp(f.shipX, Math.min(110, this.W / 2), Math.max(this.W - 110, this.W / 2)) + 'px';
+    el.style.top = f.ship.y - this.ship.offsetHeight * 0.95 + 'px';
+    this.fx.appendChild(el);
+    setTimeout(() => el.remove(), 1900);
   }
 
   // ------------------------------------------------------------ arriving at a stop
@@ -441,7 +431,7 @@ export class RocketGame extends Skin {
         <b>${known ? esc(s.short || s.name) : '???'}</b>${f ? `<i>${esc(f.name)}</i>` : here ? `<i>🚀 ${t.fuel}/${s.dist}</i>` : s.pretend && known ? '<i>pretend</i>' : ''}</div>`;
     }).join('');
     const c = this.cover(`<div class="cpanel rpanel rmap-panel"><h2>🗺️ Space map${t.lap > 1 ? ` · trip ${t.lap}` : ''}</h2>
-      <p class="mp-note">${t.friends.length} friend${t.friends.length === 1 ? '' : 's'} met · ★ ${t.dust} stars grabbed</p>
+      <p class="mp-note">${t.friends.length} friend${t.friends.length === 1 ? '' : 's'} met</p>
       <div class="rm-stops">${tiles}</div><button class="btn primary big r-ok">Back</button></div>`);
     sfx.tap();
     await this.tapIn(c, '.r-ok');
@@ -449,35 +439,52 @@ export class RocketGame extends Skin {
     this.phase = back;
   }
 
-  // 🔧 the garage: rocket parts bought with the stars grabbed while flying
+  // 🔧 the garage: rocket parts bought with the crystals caught while flying. (v55) The rocket stays in view while the child looks at
+  // the parts, one kind at a time. A tap on a part tries it on, and only the button beside the rocket buys it.
   async garage() {
     if (this.coverOpen || this.busy || this.flying) return;
-    const back = this.phase;
+    const back = this.phase, t = this.trip;
     this.phase = 'garage';
-    const t = this.trip;
-    const c = this.cover(`<div class="cpanel rpanel rgarage-panel"><h2>🔧 Rocket garage</h2><p class="mp-note"><b class="rg-wallet"></b></p>
-      <div class="rg-ship"></div><div class="rg-kinds"></div><button class="btn primary big r-ok">Done</button></div>`);
-    const draw = () => {
-      c.querySelector('.rg-wallet').textContent = `★ ${wallet(t)} stars to spend`;
-      c.querySelector('.rg-ship').innerHTML = rocketSVG(t.parts);
-      c.querySelector('.rg-kinds').innerHTML = PART_KINDS.map(([kind, label]) => `<div class="rg-kind"><h3>${label}</h3><div class="rg-list">${PARTS[kind].map((p) => {
-        const have = owns(t, kind, p.id), on = t.parts[kind] === p.id, afford = !p.team && wallet(t) >= p.cost;
-        return `<button class="rg-part${on ? ' on' : ''}${have ? ' owned' : ''}" data-kind="${kind}" data-id="${p.id}" ${!have && !afford ? 'disabled' : ''}>
-          <span class="rg-pic">${rocketSVG({ ...t.parts, [kind]: p.id })}</span><b>${esc(p.name)}</b><small>${on ? '✓ on' : have ? 'tap to use' : p.team ? '🤝 team prize' : `★ ${p.cost}`}</small></button>`;
-      }).join('')}</div></div>`).join('');
+    let kind = PART_KINDS.find(([k]) => canBuy(t, k))?.[0] || 'paint', trying = null; // trying: a part that isn't theirs yet
+    const c = this.cover(`<div class="cpanel rpanel rgarage-panel"><h2>Rocket garage</h2>
+      <div class="rg-show"><div class="rg-ship"></div><div class="rg-deal"><p class="rg-wallet" aria-label="Crystals to spend">${pic('💎')}<b></b></p><p class="rg-say"></p><button class="btn primary rg-buy"></button></div></div>
+      <div class="rg-side"><div class="rg-tabs"></div><div class="rg-list"></div></div><button class="btn big r-ok">Done</button></div>`);
+    c.classList.add('fit');
+    const q = (x) => c.querySelector(x), looks = () => ({ ...t.parts, ...(trying && { [trying.kind]: trying.id }) });
+    const draw = (all = true) => {
+      const p = trying && PARTS[trying.kind].find((x) => x.id === trying.id), short = p ? p.cost - wallet(t) : 0;
+      q('.rg-wallet b').textContent = wallet(t);
+      q('.rg-ship').innerHTML = rocketSVG(looks());
+      q('.rg-say').textContent = !p ? 'Tap a part to try it on.' : p.team ? `${p.name}: a prize for playing together.` : p.name;
+      q('.rg-buy').classList.toggle('none', !p || !!p.team);
+      q('.rg-buy').disabled = short > 0;
+      q('.rg-buy').innerHTML = !p || p.team ? '&nbsp;' : short > 0 ? `${short} more ${pic('💎')} to buy it` : `Buy it: ${p.cost} ${pic('💎')}`;
+      q('.rg-tabs').innerHTML = PART_KINDS.map(([k, icon, label]) => `<button class="rg-tab${k === kind ? ' on' : ''}${canBuy(t, k) ? ' has-new' : ''}" data-kind="${k}" aria-pressed="${k === kind}">${pic(icon)}<span>${label}</span></button>`).join('');
+      const on = (x) => (trying ? trying.kind === kind && trying.id === x.id : t.parts[kind] === x.id);
+      if (all) q('.rg-list').innerHTML = PARTS[kind].map((x) => `<button class="rg-part" data-id="${x.id}" aria-label="${esc(x.name)}"><span class="rg-pic">${partSVG({ ...t.parts, [kind]: x.id }, kind)}</span><small></small></button>`).join('');
+      for (const b of c.querySelectorAll('.rg-part')) {
+        const x = PARTS[kind].find((y) => y.id === b.dataset.id), have = owns(t, kind, x.id), worn = have && t.parts[kind] === x.id;
+        b.classList.toggle('on', on(x)); b.classList.toggle('owned', have); b.classList.toggle('dear', !have && (x.team || x.cost > wallet(t)));
+        b.querySelector('small').innerHTML = worn ? `${pic('✅')} On` : have ? 'Yours' : x.team ? `${pic('🤝')} Prize` : `${x.cost} ${pic('💎')}`;
+      }
     };
     draw();
     sfx.tap();
     for (;;) {
-      const b = await this.tapIn(c, '.r-ok, .rg-part');
+      const b = await this.tapIn(c, '.r-ok, .rg-tab, .rg-part, .rg-buy');
       if (!b || b.classList.contains('r-ok')) break;
-      const bought = !owns(t, b.dataset.kind, b.dataset.id);
-      if (usePart(t, b.dataset.kind, b.dataset.id)) {
-        if (bought) { sfx.win(); const r = b.getBoundingClientRect(); burst(this.fx, r.left + r.width / 2 - this.fx.getBoundingClientRect().left, r.top - this.fx.getBoundingClientRect().top, { n: 14, spread: 90 }); }
-        store.saveSoon();
-        this.ship.innerHTML = rocketSVG(t.parts);
-        draw();
-      }
+      if (b.classList.contains('rg-tab')) { if (kind !== b.dataset.kind) { kind = b.dataset.kind; trying = null; draw(); q('.rg-list').scrollTop = 0; } continue; }
+      if (b.classList.contains('rg-buy')) {
+        if (!trying || !usePart(t, trying.kind, trying.id)) continue;
+        trying = null;
+        sfx.win();
+        const r = q('.rg-ship').getBoundingClientRect(), a = this.fx.getBoundingClientRect();
+        burst(this.fx, r.left + r.width / 2 - a.left, r.top + r.height / 2 - a.top, { n: 18, spread: 120 });
+      } else if (owns(t, kind, b.dataset.id)) { usePart(t, kind, b.dataset.id); trying = null; } else trying = { kind, id: b.dataset.id };
+      store.saveSoon();
+      this.ship.innerHTML = rocketSVG(t.parts);
+      this.showWallet();
+      draw(!trying);
     }
     this.stage.querySelector('.rgarage')?.classList.toggle('has-new', canBuy(t));
     this.closeCover(c);
@@ -499,6 +506,7 @@ export class RocketGame extends Skin {
     clearTimeout(this.bannerT);
     this.ro?.disconnect();
     if (window.__BA_TEST?.rocket) delete window.__BA_TEST.rocket;
+    this.playEl?.classList.remove('r-fly', 'r-land');
     super.destroy();
   }
 }

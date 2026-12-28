@@ -9,7 +9,7 @@
 //     raised them by the same amount, except levels and bests, which take the higher;
 //   times (ms since 1970): the later;
 //   anything else, and a few values taken whole (a child's secret code, their settings, school
-//   scores): the side changed last;
+//   scores, the game on a chess board): the side changed last;
 //   the monster being raised (cur) when it's another monster on each side (one device moved it into
 //   the castle, say): the side changed last, whole, never half of each (monster-pet.js loadPet()
 //   sorts out the castle);
@@ -19,7 +19,7 @@
 //   from (adding up in logs), so a grown-up leaving answers out on one device and play on the other
 //   both stay; a skill's last few results (recent): the side changed last, whole.
 // No DOM here.
-const WHOLE = new Set(['code', 'settings', 'school', 'recent']);
+const WHOLE = new Set(['code', 'settings', 'school', 'recent', 'onBoard']);
 const HIGHEST = new Set(['leg', 'lap', 'stage', 'level', 'lvl', 'box', 'grade', 'size', 'unlocked', 'best', 'scoreBest', 'record', 'streak', 'max', 'hi', 'rev', 'version', 'shown']);
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const key = (v) => JSON.stringify(v);

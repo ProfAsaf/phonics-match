@@ -35,7 +35,7 @@ import { loadTrip, target } from './space.js';
 import { rocketSVG, planetSVG, alienSVG } from './space-art.js';
 import { OPPONENTS, GUESTS, WHITE, BLACK, KNIGHT, PAWN } from './chess.js';
 import { pieceSVG } from './chess-pieces.js';
-import { isUnlocked, BADGES } from './chess-rewards.js';
+import { isOpenIn, raceSummary, BADGES } from './chess-rewards.js';
 import { skyArt, FLOWER } from './art.js';
 import { GROW, growArt } from './hills.js';
 import { pic } from './pictures.js';
@@ -146,9 +146,9 @@ function rocketHTML(player) {
 // ♞ The animals to play, weakest first: open, or still locked; the wins; the chess badges won.
 function chessInfo(player) {
   const s = player.chess || {}, rec = s.rec || {}, all = player.settings?.chessMode === 'open';
-  const animals = [...OPPONENTS.map((o, i) => ({ o, open: all || isUnlocked(rec, i) })), ...GUESTS.map((o) => ({ o, open: all || isOpen(player, o.ms) }))]
+  const animals = [...OPPONENTS.map((o, i) => ({ o, open: all || isOpenIn('race', s, i) })), ...GUESTS.map((o) => ({ o, open: all || isOpen(player, o.ms) }))]
     .sort((a, b) => (a.o.rating || 0) - (b.o.rating || 0));
-  return { animals, wins: Object.values(rec).reduce((a, r) => a + (r.w || 0), 0), badges: BADGES.filter((b) => s.badges?.[b.id]) };
+  return { animals, wins: Object.values(rec).reduce((a, r) => a + (r.w || 0), 0) + raceSummary(s).won, badges: BADGES.filter((b) => s.badges?.[b.id]) };
 }
 function chessHTML(player) {
   const open = chessInfo(player).animals.filter((a) => a.open).slice(-3).reverse(); // the strongest three who play

@@ -177,16 +177,15 @@
 
 /* ====================================================================== Rocket Ride: deep space */
 .sp-back, .sp-front { position: absolute; inset: 0; pointer-events: none; }
-.sp-neb { position: absolute; inset: 0; background: radial-gradient(ellipse 62% 42% at 16% 30%, rgba(204, 93, 232, .26), transparent 70%), radial-gradient(ellipse 58% 46% at 86% 62%, rgba(59, 201, 219, .18), transparent 70%), radial-gradient(ellipse 52% 30% at 60% 8%, rgba(255, 146, 43, .12), transparent 70%); }
+.sp-neb { position: absolute; inset: 0; background: radial-gradient(ellipse 62% 42% at 16% 30%, hsl(var(--cl1, 288) 75% 64% / .26), transparent 70%), radial-gradient(ellipse 58% 46% at 86% 62%, hsl(var(--cl2, 187) 70% 55% / .2), transparent 70%), radial-gradient(ellipse 52% 30% at 60% 8%, rgba(255, 146, 43, .1), transparent 70%); }
 .sp-far { position: absolute; inset: 0; opacity: .55; background-image: radial-gradient(1px 1px at 13px 17px, #fff, transparent), radial-gradient(1px 1px at 61px 44px, #cfe8ff, transparent), radial-gradient(1px 1px at 37px 79px, #fff, transparent), radial-gradient(1px 1px at 88px 63px, #ffe8a3, transparent), radial-gradient(.8px .8px at 79px 11px, #fff, transparent); background-size: 97px 89px; }
 .sp-tw { position: absolute; width: calc(15px * var(--s, 1)); height: calc(15px * var(--s, 1)); opacity: .25; animation: artTwinkle 3.4s ease-in-out infinite; }
 .sp-tw svg { display: block; width: 100%; height: 100%; }
 @keyframes artTwinkle { 50% { opacity: .95; transform: scale(1.2); } }
-.sp-planet { position: absolute; right: -5%; top: 32%; width: clamp(84px, 24vmin, 200px); transition: transform 8s linear; }
-.sp-planet svg { display: block; width: 100%; height: auto; overflow: visible; }
-.rtrip.flying .sp-planet { transform: translateY(45%); }
 .sp-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 15%; transition: transform 1s ease-out; }
 .sp-ground svg { display: block; width: 100%; height: 100%; }
+.sp-g1 { stop-color: var(--gd1, #b9b2e2); } .sp-g2 { stop-color: color-mix(in srgb, var(--gd2, #6a619c) 78%, #241f4a); } .sp-rim { stroke: var(--gd1, #cfc8ff); }
+.no-craters .sp-craters { display: none; }
 .rtrip.flying .sp-ground { transform: translateY(110%); transition: transform 1.6s ease-in; }
 /* the moving stars scroll by transform (a seamless loop of one tile) rather than by background */
 .rtrip .stars { top: -210px; animation: artStarsA 40s linear infinite; will-change: transform; }
@@ -207,19 +206,27 @@
 .ch-glass { fill: #b3dcf5; fill: color-mix(in srgb, var(--bg2, #e2cba3) 30%, #9ad4ff); }
 .ch-hill { fill: #a6d48e; fill: color-mix(in srgb, var(--bg2, #e2cba3) 30%, #8fd27a); }
 .ch-moon { fill: #fff3bf; stroke: #2b2d42; stroke-width: 2; }
-.ch-lamp { position: absolute; left: 50%; top: 0; width: clamp(60px, 11vmin, 120px); width: clamp(60px, 11cqmin, 120px); transform: translateX(-50%); }
-.ch-lamp::before { content: ''; position: absolute; left: 50%; top: 70%; width: 320%; aspect-ratio: 1; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(255, 236, 170, .5), rgba(255, 236, 170, 0)); }
-.ch-lamp svg { position: relative; display: block; width: 100%; height: auto; }
-.ch-glow { display: none; }
-.ch-table { position: absolute; left: 0; right: 0; bottom: 0; height: 44%; }
+/* the animal across the table (chess-table.js): --gx --gh --tb from chess-ui.js fit(): its middle, how tall Fox is there, how high the table reaches */
+.ch-guest { position: absolute; left: var(--gx); bottom: calc(var(--tb) - var(--gh) * var(--tall, 1) * var(--sink, .16)); height: calc(var(--gh) * var(--tall, 1)); width: calc(var(--gh) * var(--tall, 1) * var(--wide, .8)); transform: translateX(-50%); pointer-events: auto; cursor: pointer; transition: left .3s ease, bottom .3s ease, height .3s ease, width .3s ease, opacity .25s; -webkit-tap-highlight-color: transparent; }
+.ch-guest svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.cg-in { height: 100%; transform-origin: 50% 90%; animation: cgLives 3.4s ease-in-out infinite alternate; }
+@keyframes cgLives { from { transform: scale(1, 1); } to { transform: scale(1.012, .982); } }
+.cg-in.hop { animation: cgHop .42s 2 ease-out; }
+@keyframes cgHop { 45% { transform: translateY(-9%) scale(.98, 1.04); } }
+.cg-in.oops { animation: cgOops .5s ease-in-out; }
+@keyframes cgOops { 20% { transform: rotate(-6deg) scale(1.03, .95); } 50% { transform: rotate(6deg); } 78% { transform: rotate(-3deg); } }
+.cg-in.nod { animation: cgNod .5s ease-in-out; }
+@keyframes cgNod { 45% { transform: translateY(4%) scale(1.04, .96); } }
+.c-alone .ch-guest { opacity: 0; pointer-events: none; }
+.chessroom:has(> .cover) .cg-in { animation-play-state: paused; }
+.ch-table { position: absolute; left: 0; right: 0; bottom: 0; height: var(--tb, 44%); transition: height .3s ease; }
 .ch-table svg { display: block; width: 100%; height: 100%; }
 .ch-top { fill: #c98b55; }
 .ch-grain { stroke: #b37843; stroke-width: 2; fill: none; opacity: .6; }
 .ch-edge { fill: #9a6436; }
-.ch-mug, .ch-plant { position: absolute; bottom: 2.5%; width: clamp(40px, 9vmin, 92px); width: clamp(40px, 9cqmin, 92px); }
-.ch-mug { left: 5%; } .ch-plant { right: 5%; }
-.ch-mug svg, .ch-plant svg { display: block; width: 100%; height: auto; }
-@container (max-aspect-ratio: 1 / 1) { .ch-win { display: none; } }
+.ch-mug { position: absolute; left: 4%; bottom: 5%; width: clamp(40px, 9vmin, 84px); }
+.ch-mug svg { display: block; width: 100%; height: auto; }
+@container (max-aspect-ratio: 1 / 1) { .ch-win, .ch-mug { display: none; } }
 
 /* ================================================================================ the home tiles */
 .game-tile.gt-balloons { background: radial-gradient(ellipse 78% 30% at 16% 104%, #74c04a 96%, #3f7f2a 96.5% 99%, transparent 99.5%), radial-gradient(ellipse 72% 26% at 90% 106%, #62ae3c 96%, #3f7f2a 96.5% 99%, transparent 99.5%), radial-gradient(ellipse 110% 38% at 46% 112%, #a9d8b0 97%, transparent 98%), radial-gradient(circle at 86% 16%, #fff6c8 0 13px, transparent 22px), linear-gradient(#5db6f0, #a8dcff 70%, #e6f6ff); }
@@ -282,7 +289,7 @@
 .play.g-balloons.docked .stage:has(> .th-jelly) { background: #f5bd56; }
 .play.g-balloons.docked .stage:has(> :is(.th-hearts, .th-party)) { background: #79c05c; }
 .play.g-monster.docked .stage { background: #d29a5e; }
-.play.g-rocket.docked .stage { background: #6a619c; }
+.play.g-rocket.docked .stage { background: #6a619c; background: color-mix(in srgb, var(--gd2, #6a619c) 78%, #241f4a); }
 
 /* ---- Balloon Pop's hills grow with the child (js/hills.js): the friends freed from bubbles live on
    the hills, and each level brings something to the sky (behind the hills) or the hills */
@@ -342,12 +349,13 @@
 .scene.sky .hl-rocket svg { display: block; width: 100%; height: 100%; overflow: visible; }
 @keyframes hlFly { 0% { left: -14%; top: 36%; transform: rotate(68deg); } 11% { left: 50%; top: 17%; transform: rotate(76deg); } 22%, 100% { left: 114%; top: 11%; transform: rotate(86deg); } }
 
+@media (prefers-reduced-motion: reduce) { .cg-in, .cg-in.hop, .cg-in.oops, .cg-in.nod { animation: none; } }
 @media (prefers-reduced-motion: reduce) {
   .scene.sky .cloud { animation: none; transform: translateX(var(--rest, 10%)); }
   .scene.sky .gw, .scene.sky .gw *, .scene.sky .gw::after, .scene.sky .hf, .scene.sky .hf::after, .scene.sky .sky-arc svg, .scene.sky .hw, .scene.sky .hw svg, .scene.sky .hl-rocket { animation: none !important; }
   .scene.sky .gw-smoke circle { opacity: .6; }
   .scene.sky .sun-rays, .sp-tw, .rtrip .stars, .rtrip.flying::after, .r-flame { animation: none; }
-  .sp-ground, .sp-planet { transition: none; }
+  .sp-ground { transition: none; }
 }
 
 /* =========================================================== My World: a meadow with the child's things in it */

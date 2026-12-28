@@ -277,52 +277,43 @@ export function roomProp(u) {
 }
 
 // ======================================================================== Rocket Ride: deep space
-// Behind the moving stars: a soft nebula and a still field of faint far stars. In front of them: a
-// far ringed planet at the edge, a few twinkles, and the curve of a big moon at the bottom that the
-// rocket stands on between flights (it sinks away while the rocket flies).
+// Behind the moving stars: a soft nebula and a still field of faint far stars. In front of them: a few twinkles, and at the bottom
+// the ground of the last stop, that the rocket stands on between flights (it sinks away while the rocket flies). The colors are
+// those of the way to the next stop (rocket.js setPlace).
 export function spaceBackArt() {
   return '<div class="sp-back" aria-hidden="true"><div class="sp-neb"></div><div class="sp-far"></div></div>';
 }
 export function spaceFrontArt() {
   const g = `sg${++uid}`;
   const craters = [[120, 70, 34, 7], [300, 52, 22, 5], [470, 92, 40, 8], [640, 56, 26, 5], [820, 80, 36, 7], [930, 112, 18, 4], [210, 118, 24, 5], [720, 124, 30, 6]]
-    .map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#6d64a3"/><path d="M ${x - rx * 0.8} ${y - ry * 0.2} A ${rx} ${ry} 0 0 1 ${x + rx * 0.8} ${y - ry * 0.2}" fill="none" stroke="#4d4585" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join('');
+    .map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${INK}" opacity=".2"/><path d="M ${x - rx * 0.8} ${y - ry * 0.2} A ${rx} ${ry} 0 0 1 ${x + rx * 0.8} ${y - ry * 0.2}" fill="none" stroke="${INK}" opacity=".3" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join('');
   const twinkles = [[12, 22, 1], [33, 44, 0.8], [71, 36, 1.1], [88, 14, 0.9], [57, 60, 0.7]]
     .map(([x, y, s], i) => `<i class="sp-tw" style="left:${x}%;top:${y}%;--s:${s};animation-delay:${-i * 1.3}s"><svg viewBox="-10 -10 20 20"><path d="M 0 -9 Q 0 0 9 0 Q 0 0 0 9 Q 0 0 -9 0 Q 0 0 0 -9 Z" fill="#fff"/></svg></i>`).join('');
   return `<div class="sp-front" aria-hidden="true">${twinkles}
-    <div class="sp-planet"><svg viewBox="-70 -70 140 140"><ellipse rx="66" ry="14" fill="none" stroke="#8f7fd6" stroke-width="6" transform="rotate(-18)" opacity=".8"/>
-      <circle r="38" fill="#5a4fa0" stroke="#1d1846" stroke-width="3.5"/><path d="M -36 -10 Q 0 -20 37 -6 M -32 14 Q 0 6 33 18" stroke="#766ac0" stroke-width="7" fill="none"/>
-      <path d="M 10 34 A 38 38 0 0 0 34 -16 A 44 44 0 0 1 10 34 Z" fill="#1d1846" opacity=".35"/>
-      <path d="M -62 6 A 66 14 0 0 0 62 -6" fill="none" stroke="#8f7fd6" stroke-width="6" transform="rotate(-18)"/></svg></div>
-    <div class="sp-ground"><svg viewBox="0 0 1000 150" preserveAspectRatio="none"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9b2e2"/><stop offset=".55" stop-color="#8a81bd"/><stop offset="1" stop-color="#6a619c"/></linearGradient></defs>
-      <path d="M 0 66 Q 500 -6 1000 66" fill="none" stroke="#cfc8ff" stroke-width="10" opacity=".22" vector-effect="non-scaling-stroke"/>
-      <path d="M 0 66 Q 500 -6 1000 66 L 1000 160 L 0 160 Z" fill="url(#${g})"/>${craters}
+    <div class="sp-ground"><svg viewBox="0 0 1000 150" preserveAspectRatio="none"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop class="sp-g1" offset="0"/><stop class="sp-g2" offset="1"/></linearGradient></defs>
+      <path class="sp-rim" d="M 0 66 Q 500 -6 1000 66" fill="none" stroke-width="10" opacity=".22" vector-effect="non-scaling-stroke"/>
+      <path d="M 0 66 Q 500 -6 1000 66 L 1000 160 L 0 160 Z" fill="url(#${g})"/><g class="sp-craters">${craters}</g>
       <path d="M 0 66 Q 500 -6 1000 66" fill="none" stroke="${INK}" stroke-width="3.5" vector-effect="non-scaling-stroke"/></svg></div></div>`;
 }
 
 // ======================================================================== Chess: a cozy room
-// Behind the board: a wall (tinted by the board's colours, so the night boards make it evening),
-// windows to the sides, a lamp hanging over the board, and a wooden table the board stands on.
+// Behind the board: a wall (tinted by the board's colours, so the night boards make it evening), windows to the sides, the animal
+// the child plays against (v55: chess-table.js) and, in front of it, a wooden table the board stands on.
 const CH_WIN = `<svg viewBox="0 0 120 150" aria-hidden="true"><rect x="6" y="6" width="108" height="134" rx="54" ry="40" fill="#fff8ee" stroke="${INK}" stroke-width="4"/>
   <path d="M 16 140 V 50 A 44 36 0 0 1 104 50 V 140 Z" class="ch-glass" stroke="${INK}" stroke-width="3"/>
   <path d="M 16 124 C 34 108 58 112 70 120 C 84 112 96 112 104 116 V 140 H 16 Z" class="ch-hill" stroke="${INK}" stroke-width="2" opacity=".85"/>
   <circle cx="80" cy="50" r="8" class="ch-moon"/>
   <path d="M 60 14 V 140 M 16 84 H 104" stroke="#fff8ee" stroke-width="6"/><path d="M 60 14 V 140 M 16 84 H 104" stroke="${INK}" stroke-width="1.6" opacity=".5"/>
   <rect x="0" y="136" width="120" height="10" rx="3" fill="#fff8ee" stroke="${INK}" stroke-width="3.5"/></svg>`;
-const CH_LAMP = `<svg viewBox="-60 0 120 120" aria-hidden="true"><circle cx="0" cy="92" r="58" class="ch-glow"/><path d="M 0 0 V 44" stroke="${INK}" stroke-width="3"/>
-  <path d="M -30 84 L -14 46 H 14 L 30 84 Z" fill="#ffd8a8" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M -22 80 L -10 52" stroke="#fff" stroke-width="3" opacity=".55" stroke-linecap="round"/>
-  <ellipse cx="0" cy="86" rx="12" ry="5" fill="#fff3bf" stroke="${INK}" stroke-width="2.5"/></svg>`;
 const CH_MUG = `<svg viewBox="0 0 80 74" aria-hidden="true">${shadow(36, 68, 30, 5)}<path d="M 52 30 C 70 28 70 52 52 54" stroke="${INK}" stroke-width="10" fill="none"/><path d="M 52 30 C 70 28 70 52 52 54" stroke="#4dabf7" stroke-width="5" fill="none"/>
   <path d="M 12 22 H 58 V 58 Q 58 68 48 68 H 22 Q 12 68 12 58 Z" fill="#4dabf7" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><ellipse cx="35" cy="23" rx="23" ry="5" fill="#8d5524" stroke="${INK}" stroke-width="3"/>
   <path d="M 30 50 C 24 44 28 38 32 42 C 36 38 40 44 34 50 Z" fill="#fff" opacity=".8"/><path d="M 28 12 Q 24 6 30 0 M 40 14 Q 36 8 42 2" stroke="#fff" stroke-width="3" fill="none" opacity=".7" stroke-linecap="round"/></svg>`;
-const CH_PLANT = `<svg viewBox="0 0 80 96" aria-hidden="true">${shadow(40, 90, 26, 5)}<path d="M 40 60 C 26 52 18 36 22 20 C 34 28 40 44 40 60 Z M 40 60 C 54 52 62 36 58 20 C 46 28 40 44 40 60 Z M 40 60 C 34 40 34 22 40 6 C 46 22 46 40 40 60 Z" fill="#51cf66" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M 24 62 H 56 L 52 88 H 28 Z" fill="#e8835a" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/><rect x="20" y="56" width="40" height="10" rx="3" fill="#f0956a" stroke="${INK}" stroke-width="3"/></svg>`;
 export function chessRoomArt() {
   return `<div class="ch-room" aria-hidden="true"><div class="ch-wall"></div><div class="ch-win l">${CH_WIN}</div><div class="ch-win r">${CH_WIN}</div>
-    <div class="ch-table"><svg viewBox="0 0 1000 400" preserveAspectRatio="none"><path d="M 90 0 H 910 L 1060 360 H -60 Z" class="ch-top" stroke="${INK}" stroke-width="3" vector-effect="non-scaling-stroke"/>
+    <div class="ch-guest"></div><div class="ch-table"><svg viewBox="0 0 1000 400" preserveAspectRatio="none"><path d="M 90 0 H 910 L 1060 360 H -60 Z" class="ch-top" stroke="${INK}" stroke-width="3" vector-effect="non-scaling-stroke"/>
       ${[-3, -2, -1, 0, 1, 2, 3].map((i) => `<path d="M ${500 + i * 118} 0 L ${500 + i * 176} 360" class="ch-grain" vector-effect="non-scaling-stroke"/>`).join('')}
       <path d="M -60 360 H 1060 V 400 H -60 Z" class="ch-edge" stroke="${INK}" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div>
-    <div class="ch-lamp">${CH_LAMP}</div><div class="ch-mug">${CH_MUG}</div><div class="ch-plant">${CH_PLANT}</div></div>`;
+    <div class="ch-mug">${CH_MUG}</div></div>`;
 }
 
 // ======================================================================== the home tiles

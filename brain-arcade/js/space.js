@@ -3,8 +3,9 @@
 // an alien friend there joins the child's album. The real solar system first (each with a true,
 // simple fact), then pretend planets, then a second real map (deep space: more moons, a comet,
 // stars, a nebula, a galaxy). After that the pretend planets loop, with new friends each time round.
-// The steering between questions gets harder or easier with how the child flies (pilot, 0 to 1). The
-// stars grabbed while steering (dust) buy rocket parts in the garage. No DOM here.
+// The steering between questions gets harder or easier with how the child flies (pilot, 0 to 1; what
+// a flight is like: flights.js). The crystals caught while steering (dust) buy rocket parts in the
+// garage. No DOM here.
 
 export const STOPS = [
   { id: 'moon', name: 'the Moon', short: 'Moon', dist: 6, hue: 275, fact: 'The Moon has no wind or rain, so footprints there could last for millions of years.' },
@@ -73,12 +74,14 @@ export function loadTrip(player) {
   t.fuel ??= 0; // units of fuel toward it
   t.lap ??= 1; // times round the pretend planets (+1 each loop)
   t.friends ||= [];
-  t.dust ??= 0; // star bits grabbed, ever
+  t.dust ??= 0; // crystals caught, ever (stars until v55)
   t.pilot ??= (player.grade ?? 1) < 0 ? 0 : 0.3;
   t.flights ??= 0;
-  t.spent ??= 0; // star dust spent in the garage
+  t.spent ??= 0; // crystals spent in the garage
+  t.knows ||= {}; // how often each kind of flight has been flown (its name is shown the first times)
   t.parts = { paint: 'red', fins: 'classic', flame: 'orange', window: 'round', ...t.parts };
   t.owned ||= ['paint:red', 'fins:classic', 'flame:orange', 'window:round'];
+  t.spent = Math.min(t.spent, t.owned.reduce((sum, k) => sum + priceOf(k), 0)); // (a part bought on two devices before they synced is paid for once)
   return t;
 }
 export const target = (t) => stopAt(t.leg);
@@ -101,14 +104,16 @@ export function addFuel(t, now = Date.now()) {
   return { arrived: stop, friend };
 }
 
-// ---- the garage: rocket parts bought with star dust (never lost once bought)
+// ---- the garage: rocket parts bought with crystals (never lost once bought)
 export const PARTS = {
   paint: [{ id: 'team', name: 'Team colors', cost: 0, c: '#20c997', team: true }, { id: 'red', name: 'Red', cost: 0, c: '#fa5252' }, { id: 'blue', name: 'Blue', cost: 40, c: '#339af0' }, { id: 'green', name: 'Green', cost: 60, c: '#40c057' }, { id: 'purple', name: 'Purple', cost: 90, c: '#845ef7' }, { id: 'pink', name: 'Pink', cost: 120, c: '#f06595' }, { id: 'gold', name: 'Gold', cost: 300, c: '#fab005' }, { id: 'rainbow', name: 'Rainbow', cost: 500, c: '#fa5252', rainbow: true }],
   fins: [{ id: 'classic', name: 'Classic fins', cost: 0 }, { id: 'swept', name: 'Speedy fins', cost: 80 }, { id: 'stars', name: 'Star fins', cost: 150 }, { id: 'wings', name: 'Big wings', cost: 250 }],
   flame: [{ id: 'sparkle', name: 'Sparkle flame', cost: 0, c: ['#ffd43b', '#ffffff'], team: true }, { id: 'orange', name: 'Orange flame', cost: 0, c: ['#ff922b', '#fff3bf'] }, { id: 'blue', name: 'Blue flame', cost: 100, c: ['#4dabf7', '#e7f5ff'] }, { id: 'green', name: 'Green flame', cost: 160, c: ['#51cf66', '#ebfbee'] }, { id: 'rainbow', name: 'Rainbow flame', cost: 400, c: ['#fa5252', '#ffd43b'], rainbow: true }],
   window: [{ id: 'round', name: 'Round window', cost: 0 }, { id: 'star', name: 'Star window', cost: 120 }, { id: 'heart', name: 'Heart window', cost: 120 }, { id: 'pilot', name: 'Alien pilot', cost: 220 }],
 };
-export const PART_KINDS = [['paint', '🎨 Paint'], ['fins', '🪽 Fins'], ['flame', '🔥 Flame'], ['window', '🪟 Window']];
+export const PART_KINDS = [['paint', '🎨', 'Paint'], ['fins', '🪽', 'Fins'], ['flame', '🔥', 'Flame'], ['window', '🪟', 'Window']];
+const priceOf = (key) => { const [kind, id] = key.split(':'); return PARTS[kind]?.find((p) => p.id === id)?.cost || 0; };
+// the crystals left to spend: the one number the child sees, in the flight and in the garage
 export const wallet = (t) => Math.max(0, (t.dust || 0) - (t.spent || 0));
 export const owns = (t, kind, id) => t.owned.includes(`${kind}:${id}`);
 // Buy (if it can be afforded) or just put on (if already owned). Returns true when it is on the rocket.
@@ -123,8 +128,8 @@ export function usePart(t, kind, id) {
   t.parts[kind] = id;
   return true;
 }
-// Something new the child can afford (for a dot on the garage button)?
-export const canBuy = (t) => Object.entries(PARTS).some(([kind, list]) => list.some((p) => !p.team && !owns(t, kind, p.id) && p.cost <= wallet(t)));
+// Something new the child can afford (for a dot on the garage button)? kind: of that kind only
+export const canBuy = (t, only = null) => Object.entries(PARTS).some(([kind, list]) => (!only || kind === only) && list.some((p) => !p.team && !owns(t, kind, p.id) && p.cost <= wallet(t)));
 
 // After each flight: steer well (no bumps, most stars) and the next flight gets harder; bump
 // into rocks and it gets easier.
@@ -136,15 +141,13 @@ export function pilotAfter(t, { stars, of, bumps }) {
   return t.pilot;
 }
 
-// What a flight holds, from the pilot level: rocks to dodge, stars to grab, and how fast they come.
-// A flight is 4 seconds, a short break between questions; things fall a quarter faster than they
-// did in the old 5-second flights, so about as many reach the rocket in the time.
+// How hard a flight is, from the pilot level: how fast things come, and how many rocks there are to
+// dodge (flights.js lays them out). A flight is 4 seconds, a short break between questions.
 export const FLIGHT_SECS = 4;
 export function flightPlan(pilot, { secs = FLIGHT_SECS, small = false } = {}) {
   return {
-    secs,
+    secs, pilot,
     speed: ((small ? 0.22 : 0.3) + 0.22 * pilot) * 1.25, // screen heights per second
     rocks: Math.round(((small ? 0.5 : 1.5) + pilot * 4.5) * 0.8),
-    stars: small ? 7 : 8,
   };
 }

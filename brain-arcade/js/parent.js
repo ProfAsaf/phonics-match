@@ -428,12 +428,13 @@ function gamesHTML(player) {
 
 // Chess: games and wins by animal, and Dragon's rating, which sits near the child's playing strength.
 function chessHTML(player) {
-  const c = chessSummary(player.chess);
-  if (!c.games && !c.freeGames) return '<h4>Chess</h4><p class="muted small">No chess games finished yet.</p>';
+  const c = chessSummary(player.chess), r = c.races;
+  if (!c.games && !c.freeGames && !r.of) return '<h4>Chess</h4><p class="muted small">No chess games finished yet.</p>';
   const d = c.dragon, n = esc(player.name);
   return `<h4>Chess</h4><div class="chess-sum">
     ${c.games ? `<p>${c.games} game${c.games === 1 ? '' : 's'}: <b>${c.w}</b> won, ${c.l} lost, ${c.d} drawn. Wins: ${c.animals.filter((x) => x.w).map((x) => `${x.o.emoji} ${x.w}`).join(' · ') || 'none yet'}.</p>` : ''}
     ${d ? `<p>🐉 Dragon's level: <b>${d.r}</b> after ${d.n} game${d.n === 1 ? '' : 's'} (${d.hist.slice(-8).join(' → ')}). It goes up when ${n} wins and down when ${n} loses, so it settles near ${n}'s playing strength. The numbers are rough, on a scale like chess sites' ratings.</p>` : ''}
+    ${r.of ? `<p>Pawn races (short games with only pawns): ${r.of} finished, <b>${r.won}</b> won.</p>` : ''}
     ${c.freeGames ? `<p>Free play: caught all the pieces ${c.freeGames} time${c.freeGames === 1 ? '' : 's'}.</p>` : ''}
   </div>`;
 }

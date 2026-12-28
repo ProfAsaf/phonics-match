@@ -2,6 +2,8 @@
 // - each animal opens up once the child has beaten the one before it (Chick is always open);
 // - new board colours come with the stars earned from right answers;
 // - Dragon's rating follows the child's results, so it keeps pace as they improve.
+// The pawn race (v55, pawnrace.js) keeps its own record, state.race.rec: an animal is open there once it is open in chess, or
+// once the one before it was beaten in a race.
 import { OPPONENTS, ALL_OPPONENTS, RATING_MIN, RATING_MAX } from './chess.js';
 
 // Dragon starts at 1200. A win moves it up and a loss down; a streak makes the steps bigger
@@ -27,7 +29,27 @@ export function chessSummary(state) {
   const rec = state?.rec || {};
   const all = ALL_OPPONENTS.filter((o) => OPPONENTS.includes(o) || rec[o.id]).map((o) => ({ o, ...{ w: 0, l: 0, d: 0, ...rec[o.id] } }));
   const tot = all.reduce((a, x) => ({ w: a.w + x.w, l: a.l + x.l, d: a.d + x.d }), { w: 0, l: 0, d: 0 });
-  return { ...tot, games: tot.w + tot.l + tot.d, animals: all, dragon: state?.dragon || null, freeGames: state?.freeGames || 0 };
+  return { ...tot, games: tot.w + tot.l + tot.d, animals: all, dragon: state?.dragon || null, freeGames: state?.freeGames || 0, races: raceSummary(state) };
+}
+export function raceSummary(state) {
+  const r = Object.values(state?.race?.rec || {}), sum = (k) => r.reduce((a, x) => a + (x[k] || 0), 0);
+  return { won: sum('w'), of: sum('w') + sum('l') };
+}
+
+// What is on a board (g: player.chess for the chess game, player.chess.race for the race) is saved twice: field by field, as always,
+// which is what a device that still has v54 reads and writes, and whole, in onBoard. Two devices' games are never mixed that way
+// (merge.js takes onBoard whole), and v54, which puts its puzzles in the chess game's place, can't lose the game that waits there.
+const ON_BOARD = ['fen', 'opp', 'last', 'keys', 'back', 'hints', 'undos'], copy = (x) => JSON.parse(JSON.stringify(x));
+export function keepBoard(g) { g.onBoard = copy(Object.fromEntries(ON_BOARD.filter((k) => g[k] != null).map((k) => [k, g[k]]))); }
+// As a round begins. sure: the whole one is right even where the fields differ (a race; the chess game while puzzles are on)
+export function takeBoard(g, sure) {
+  const w = g.onBoard;
+  if (w && (sure || w.fen === g.fen)) { for (const k of ON_BOARD) delete g[k]; Object.assign(g, copy(w)); }
+  else { // a game from before v55, or one that v54 played on: its moves can't be taken back
+    if (sure) g.fen = null; // (v54's puzzle)
+    for (const k of ['back', 'hints', 'undos']) delete g[k];
+  }
+  keepBoard(g);
 }
 
 export const BOARDS = [
@@ -60,9 +82,10 @@ export const BADGES = [
   { id: 'dragon1400', icon: '🔥', name: 'Beat Dragon at level 1400 or more' },
   { id: 'puzzle1', icon: '🧩', name: 'Solved a puzzle' }, { id: 'puzzle10', icon: '🧠', name: '10 puzzles solved' }, { id: 'puzzle50', icon: '🎓', name: '50 puzzles solved' },
   { id: 'caught', icon: '🧺', name: 'Caught all 16 pieces' },
+  { id: 'race1', icon: '🏁', name: 'Won a pawn race' }, { id: 'race10', icon: '👟', name: 'Won 10 pawn races' },
 ];
 // The badges a moment earns that the child doesn't have yet. ev: { castle, promote, ep } for a move;
-// { kind, opp, mateBy, moves, dragonBefore } for a finished game; { puzzles } after a puzzle.
+// { kind, opp, mateBy, moves, dragonBefore } for a finished game; { puzzles } after a puzzle; { race: won? } after a pawn race.
 export function badgesFor(state, ev) {
   const has = state.badges || {};
   const wins = Object.values(state.rec || {}).reduce((a, r) => a + (r.w || 0), 0);
@@ -84,11 +107,14 @@ export function badgesFor(state, ev) {
   if (ev.puzzles >= 1) want.push('puzzle1');
   if (ev.puzzles >= 10) want.push('puzzle10');
   if (ev.puzzles >= 50) want.push('puzzle50');
+  if (ev.race) want.push('race1');
+  if (ev.race && raceSummary(state).won >= 10) want.push('race10');
   return [...new Set(want)].filter((id) => !has[id] && BADGES.some((b) => b.id === id));
 }
 
 // Is the i-th animal open for a child with this win record ({ chick: { w, l, d }, ... })?
 export const isUnlocked = (rec, i) => i <= 0 || (rec?.[OPPONENTS[i - 1]?.id]?.w || 0) > 0;
+export const isOpenIn = (kind, state, i) => isUnlocked(state?.rec, i) || (kind === 'race' && isUnlocked(state?.race?.rec, i));
 export const boardsOpen = (stars, state = null) => BOARDS.filter((b) => (b.team ? !!state?.teamBoards?.includes(b.id) : (stars || 0) >= b.stars));
 // The board to show: the one picked, if it's open; otherwise the plain wooden one.
 export const boardFor = (pickedId, stars, state = null) => boardsOpen(stars, state).find((b) => b.id === pickedId) || BOARDS[0];

@@ -194,23 +194,22 @@ export const READ_ALOUD = {
 // ---- chess
 export const CHESS = {
   inCheck: "You're in check! Keep your king safe.",
-  yourMove: 'Your move!',
   check: 'Check!',
-  whoToPlay: 'Who do you want to play?',
+  whatToPlay: 'What do you want to play?',
   promote: 'Your pawn made it to the end! Pick a new piece.',
-  caught: ['Got it!', 'Gotcha!', 'You caught one!'],
-  freeTurn: (opp) => `Your turn! Move any piece anywhere. Can you catch ${opp}'s pieces?`,
+  freeTurn: 'Move any piece anywhere! Can you catch mine?',
   boardUnlocked: (board) => `You unlocked the ${board} board!`,
   boardLocked: (stars, board) => `Earn ${stars} stars to unlock the ${board} board!`,
   oppLocked: (prev, name) => `Beat ${prev} to unlock ${name}!`,
   unlocked: (name) => `You unlocked ${name}!`,
   dragon: (after, note) => `Dragon's level is now ${after}. ${note}`,
+  dragonSame: (helped) => `${helped ? 'You had some help, so ' : ''}Dragon's level stays the same.`,
   puzzle: 'Find checkmate in one move!',
   puzzleSolved: 'Checkmate! You solved it!',
   puzzleAgain: 'Not checkmate. Look again!',
   puzzleShow: 'Here is the checkmate.',
   badge: 'You earned a badge!',
-  // the 🏳️ button's question, said aloud (v40: a child who can't read it could end a game by mistake)
+  // the 🔄 button's question, said aloud (v40: a child who can't read it could end a game by mistake)
   newGame: 'Start a new game? This one will end.',
   newBoard: 'Start a new game? All the pieces go back to the start.',
 };
@@ -229,6 +228,57 @@ export function chessResult(kind, how, opp) {
     draw: ['🤝', "It's a draw", DRAW_WHY[how] || "It's a draw."],
   }[kind];
 }
+// The pawn race (v55, pawnrace.js): how it ended, across, caught (no pawns left) or stuck (none of them can move)
+export function raceResult(won, how, opp) {
+  const n = opp.name, beat = `You beat ${n}!`, more = `${n} won this time. Want to try again?`;
+  return won ? ['🏆', { across: 'You made it across', caught: `You caught all of ${n}'s pawns`, stuck: `${n} can't move` }[how], beat]
+    : [opp.emoji, { across: `${n} made it across`, caught: `${n} caught all your pawns`, stuck: "Your pawns can't move" }[how], more];
+}
+// What to play, and what it is about, in words that stay on the screen: on the start card, and on the bar under the board
+export const KINDS = {
+  race: { name: 'Pawn race', long: 'short game', what: 'Only pawns. First one across wins!' },
+  game: { name: 'Chess', long: 'long game', what: 'All the pieces. Trap the king to win!' },
+  puzzles: { name: 'Puzzles', long: 'one move', what: CHESS.puzzle },
+};
+export const GOAL = {
+  race: 'Pawn race: first one across wins!',
+  raceShort: 'First one across wins!', // (on a phone)
+  game: (opp) => `Trap ${opp}'s king to win!`,
+  check: 'Check! Save your king!',
+  free: (opp) => `Catch all of ${opp}'s pieces!`,
+};
+// What the animal across the table says (v55: chess-table.js; when: chess-ui.js, chess-talk.js). Heard and read while a child looks at the
+// board, so it is short. Piece names: PIECE_NAMES.
+export const PIECE_NAMES = ['pawn', 'knight', 'bishop', 'rook', 'queen'];
+export const TABLE = {
+  // a game starts
+  firstRace: "Let's race! First pawn across wins. Tap a white pawn.",
+  firstGame: "Let's play chess! Trap my king and you win. You go first.",
+  hello: ['Ready? You go first.', "Let's play! You go first."],
+  again: 'You won last time. Now I want to win!',
+  goOn: "Let's keep playing!", // (a game from an earlier round)
+  // before the child moves
+  mine: [(p) => `Uh-oh, is my ${p} in trouble?`, (p) => `Oh no, I forgot about my ${p}!`],
+  yours: [(p) => `I can catch your ${p}!`, (p) => `Watch out for your ${p}!`],
+  near: "Oh no, you're almost across!",
+  close: "I'm almost across!",
+  slant: 'Pawns catch on a slant. You can catch mine!',
+  tap: 'Tap one of your pieces. Then tap where it goes.',
+  // after a move
+  lost: (p) => (p === 'queen' ? 'Oh no, my queen!' : `Hey, that was my ${p}!`),
+  got: (p) => `I caught your ${p}!`,
+  yikes: 'Yikes, my king!',
+  crowned: 'Wow, your pawn turned into a new piece!',
+  // 💡 and ↩️
+  tryThis: 'Try this one!',
+  here: 'Move it here!',
+  catchIt: 'Catch this one!',
+  solves: 'This is the piece to move!',
+  noHints: 'No more hints in this game.',
+  back: 'Okay, try another move.',
+  // the round is over, the game is not
+  later: "Let's finish our game next time!",
+};
 
 // ---- Monster Munch (its growth lines are growthLine in monster-pet.js)
 export const MONSTER = {
@@ -266,9 +316,19 @@ export const BUDDY = {
 
 // ---- Rocket Ride
 export const ROCKET = {
-  intro: (stop) => `Let's fly to ${stop}! Every answer fills your rocket with fuel. Then steer: grab the stars, and dodge the rocks!`,
+  intro: (stop) => `Let's fly to ${stop}! Every answer gives your rocket fuel. Then you steer it! Catch the crystals, and don't hit the rocks.`,
   arrive: (friend, fact) => `Hi! I'm ${friend}! ${fact}`,
+  // what to do in each kind of flight (flights.js), shown as it starts, and said the first times
+  open: 'Catch the crystals!',
+  belt: 'So many rocks! Fly around them!',
+  rings: 'Fly through the gap!',
+  trail: 'Follow the crystals!',
+  wind: "It's windy! Hold on!",
+  rain: { titan: "It's raining! Catch the drops!", enceladus: "It's snowing! Catch the snowflakes!", candy: "It's raining candy! Catch it!", jelly: "It's raining jelly! Catch it!", dino: 'Dino eggs! Catch them!', crystal: "It's raining gems! Catch them!", bubble: 'Bubbles! Catch them!', robot: "It's raining cookies! Catch them!", rainbow: 'Rainbow rain! Catch the drops!', music: "It's raining music! Catch the notes!" },
+  figure: { heart: 'Look, a heart!', star: 'Look, a star!', smile: 'Look, a smile!', dipper: 'Look, the Big Dipper!', orion: 'Look, Orion the hunter!', spiral: 'Look, a galaxy!' },
+  magnet: 'A magnet! It pulls the crystals to you.',
 };
+export const flightLine = (spec, stop) => { const x = ROCKET[spec.kind]; return (spec.kind === 'rain' ? x[stop] : spec.kind === 'figure' ? x[spec.figure] : x) || ''; };
 
 // ---- Royal Runway (runway.js). The invitations, the judges' lines and what each rail asks are with
 // the rules, in runway-looks.js.
