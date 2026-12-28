@@ -421,7 +421,7 @@ export class ChessGame {
     this.flash('🧩 Find checkmate in one move!');
     speak(CHESS.puzzle);
     clearTimeout(this.flashT);
-    this.flashT = setTimeout(() => { if (this.flashEl.textContent.startsWith('🧩')) this.flash(''); }, 2200); // then out of the way of the pieces
+    this.flashT = setTimeout(() => { if (this.flashEl.querySelector('[data-pic="🧩"]')) this.flash(''); }, 2200); // then out of the way of the pieces
     let solved = false;
     for (let tries = 0; tries < 2 && !solved; tries++) {
       const r = await this.kidTurn();

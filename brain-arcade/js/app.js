@@ -27,6 +27,7 @@ import { takeScoreNews } from './scores.js';
 import { TREASURES, gardenCount, familyAdd, BOOK_STARS } from './family.js';
 import { gameArt, gardenHTML, stickerSlot, extraTileArt } from './art.js';
 import { pic } from './pictures.js';
+import { watchDrawn } from './drawn.js';
 import { checkMilestones, markShown, nextMilestone } from './milestones.js';
 import { showWorld, statsBar } from './world.js';
 import { giftsFor, openGift, queueGift } from './gifts.js';
@@ -41,6 +42,7 @@ import { pieceSVG } from './chess-pieces.js';
 import { WHITE, KNIGHT } from './chess.js';
 
 const root = document.getElementById('app');
+watchDrawn(); // (our own pictures instead of emoji, on every screen)
 let unlocked = false;
 function unlock() {
   // every tap (v41): the voice starts again after the iPad slept or a line was refused; otherwise

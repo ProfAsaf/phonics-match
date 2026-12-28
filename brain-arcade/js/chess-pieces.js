@@ -3,7 +3,7 @@
 import { PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING } from './chess.js';
 
 const BASE = '<path d="M22 91h56a4 4 0 0 0 4-4v-3a7 7 0 0 0-7-7H25a7 7 0 0 0-7 7v3a4 4 0 0 0 4 4z"/>';
-const SHAPES = {
+export const SHAPES = {
   [PAWN]: '<path d="M32 78c1-12 6-19 12-23h12c6 4 11 11 12 23z"/><circle cx="50" cy="34" r="14"/><rect x="34" y="48" width="32" height="9" rx="4.5"/>' + BASE,
   [ROOK]: '<path d="M30 78l4-32h32l4 32z"/><path d="M26 48V25h12v8h6v-8h12v8h6v-8h12v23z"/><path class="dt" d="M34 58h32"/>' + BASE,
   [BISHOP]: '<path d="M34 78c1-10 5-16 10-20h12c5 4 9 10 10 20z"/><circle cx="50" cy="14" r="5.5"/><path d="M50 19c13 9 19 21 15 29-2 5-8 7-15 7s-13-2-15-7c-4-8 2-20 15-29z"/><rect x="33" y="53" width="34" height="8" rx="4"/><path class="dt" d="M57 29L46 40"/>' + BASE,

@@ -314,7 +314,7 @@
 /* a new thing arrives with a sparkle */
 .scene.sky .gw.arrive > *, .scene.sky .sky-arc.arrive svg { transform-origin: 50% 100%; animation: gwArrive 1.1s cubic-bezier(.3, 1.6, .5, 1) .6s both; }
 @keyframes gwArrive { from { transform: scale(0); opacity: 0; } 30% { opacity: 1; } }
-.scene.sky .gw.arrive:not(.gw-birds)::after { content: '✨'; position: absolute; left: 50%; top: 0; font-size: clamp(22px, 4vmin, 40px); pointer-events: none; animation: gwSparkle 2s 1s ease-out both; }
+.scene.sky .gw.arrive:not(.gw-birds)::after { content: ''; width: 1.3em; height: 1.3em; background: var(--pic-sparkle) center / contain no-repeat; position: absolute; left: 50%; top: 0; font-size: clamp(22px, 4vmin, 40px); pointer-events: none; animation: gwSparkle 2s 1s ease-out both; }
 @keyframes gwSparkle { from { opacity: 0; transform: translate(-50%, 0) scale(.4); } 30% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -80%) scale(1.3); } }
 /* the friends: big in the front meadow, smaller farther back; sized by the landscape (it shrinks
    when the answers dock below), each bobbing in its own time */
@@ -325,7 +325,7 @@
 .scene.sky .hf.r2 { filter: drop-shadow(0 0 3px #fff3bf) drop-shadow(0 0 7px #ffd43b); }
 .scene.sky .hf.arrive { animation: hfArrive .9s cubic-bezier(.3, 1.5, .5, 1) both, hfBob 2.4s ease-in-out .9s infinite alternate; }
 @keyframes hfArrive { from { transform: translateX(-50%) translateY(-300%) scale(.4); opacity: 0; } 40% { opacity: 1; } }
-.scene.sky .hf.arrive::after { content: '✨'; position: absolute; left: 70%; top: -40%; font-size: .55em; animation: gwSparkle 1.6s .7s ease-out both; }
+.scene.sky .hf.arrive::after { content: ''; width: 1.3em; height: 1.3em; background: var(--pic-sparkle) center / contain no-repeat; position: absolute; left: 70%; top: -40%; font-size: .55em; animation: gwSparkle 1.6s .7s ease-out both; }
 .scene.sky .hf.hop { animation: hfHop .6s ease-out, hfBob 2.4s ease-in-out .6s infinite alternate; }
 @keyframes hfHop { 40% { transform: translateX(-50%) translateY(-.8em) scale(1.18); } }
 /* the child's own monsters walk the far hills (each along its own @keyframes path, made in hills.js

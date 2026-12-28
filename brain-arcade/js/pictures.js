@@ -1,12 +1,20 @@
-// Our own small pictures (v53): what Royal Runway shows where an emoji was, in the same outlined style as the clothes. An emoji looks
-// different on every device, and none of them goes with our drawings. In the lists (themes, wishes, awards, clubs, doors) a picture is
-// still written as an emoji, which is easy to read there: it is only the picture's name. pic(name) gives the drawing.
-// Each is drawn in a box from -10 to 10, for about 20 to 60 dots on the screen. No DOM here.
-import { INK, GOLD, GOLD_D, I, M, p, ln, fl, ci, el, mo, at, list, flower, flake, bow, poly } from './runway-kit.js';
+// Our own small pictures instead of emoji: in Royal Runway since v53, everywhere since v54 (drawn.js puts them on the screens). An emoji looks
+// different on every device, and none of them goes with our drawings. In the lists and the content a picture is still written as an emoji,
+// which is easy to read there: it is only the picture's name. pic(name) gives the drawing. Here are Royal Runway's own ones and those from
+// before; the others are in the pics-*.js files, by what they show. What no emoji shows has a name of two (pics-kit.js: WITH) or a word.
+// Each is drawn in a box from -10 to 10, for about 20 to 100 dots on the screen. No DOM here.
+import { INK, GOLD, GOLD_D, I, M, p, ln, fl, ci, el, mo, at, list, flower, flake, bow, poly, puff } from './runway-kit.js';
 import { PALS } from './runway-pals.js';
 import { BOXES } from './runway-boxes.js';
+import { FOOD } from './pics-food.js';
+import { ANIMALS } from './pics-animals.js';
+import { HOME } from './pics-home.js';
+import { PLAY } from './pics-play.js';
+import { WORLD } from './pics-world.js';
+import { BODY, FACES, PEOPLE } from './pics-people.js';
+import { SIGNS } from './pics-signs.js';
 
-const W = 1.5, PINK = '#ff8fb8', two = (d, c, a, w = 1.3) => ln(d, INK, a + 2 * w) + ln(d, c, a);
+const W = 1.35, PINK = '#ff8fb8', two = (d, c, a, w = 1.3) => ln(d, INK, a + 2 * w) + ln(d, c, a);
 const C = { // m main, l light, d dark
   red: { m: '#ef4f5f', l: '#ffb3ba', d: '#b92e44' }, orange: { m: '#ff9d47', l: '#ffdcae', d: '#d9701e' }, yellow: { m: GOLD, l: '#fff2b8', d: GOLD_D }, green: { m: '#69c86e', l: '#c6f2cd', d: '#4fae57' },
   blue: { m: '#5cacf6', l: '#cbe6ff', d: '#2f7fd0' }, purple: { m: '#a97df2', l: '#dfccff', d: '#7748c6' }, pink: { m: PINK, l: '#ffd6e4', d: '#dc5a8c' }, white: { m: '#fbfcff', l: '#ffffff', d: '#bccde6' }, sky: { m: '#9bd4ff', l: '#e4f5ff', d: '#5cacf6' },
@@ -26,7 +34,7 @@ const hand = (d, cuff, more = '') => p('M-3.6 7.6 H3.6 V11 H-3.6 Z', cuff, W) + 
 const open = (c) => hand('M-3.9 1 L-5.6 -5 M-1.2 0 L-1.8 -8.2 M1.7 0 L2.4 -7.8 M4.2 1.6 L6.4 -4 M-4.2 5 L-9 1.6', c, ln('M-2.6 -1.6 L-2.4 0 M0.2 -2 V-0.4 M3.1 -1.4 L2.9 0.2', INK, 1.1));
 const again = () => two('M6.1 -4.4 A7.5 7.5 0 1 0 6.1 4.4', C.blue.m, 2.5) + p('M9 0.6 L10 -6.6 L2.8 -2.4 Z', C.blue.m, W);
 
-export const PICS = {
+const HERE = {
   // ---- hearts, stars and the sky
   '❤️': () => heart(C.red), '💙': () => heart(C.blue), '💚': () => heart(C.green), '💛': () => heart(C.yellow), '💜': () => heart(C.purple), '🧡': () => heart(C.orange), '💗': () => heart(C.pink), '🤍': () => heart(C.white), '💖': () => heart(C.pink) + spark(7, -7.6, 4.4) + spark(-8, 6, 3),
   '⭐': () => I.star(C.yellow, W), '🌟': () => at(0, 0.6, 0.86, I.star(C.yellow, 1.7)) + spark(-8.4, -7.6, 3.2) + spark(8.4, -7.6, 3.2) + spark(9, 7, 2.6), '✨': () => p('M-1.6 -8.4 Q0 -1.2 7 0.6 Q0 2.4 -1.6 9.6 Q-3.2 2.4 -10 0.6 Q-3.2 -1.2 -1.6 -8.4 Z', GOLD, 1.3) + mo(M.spark, 6.6, -6.4, 4, '#ffe88f', 1.1) + mo(M.spark, 7.4, 7, 2.8, '#ffe88f', 1),
@@ -57,8 +65,8 @@ export const PICS = {
   // ---- how a look is
   '🔥': () => I.flame({ m: '#ff8a3d', l: '#ffe066' }, W), '🌀': () => ci(0, 0, 9.2, C.purple.l, W) + ln('M0 0 C2.4 -2.6 5 0.6 2.8 3 C-0.4 6.2 -5.4 2.6 -4.6 -2 C-3.6 -7 3.8 -7.6 6.6 -3', C.purple.d, 2.3), '💥': () => p(poly(9, 10.8, 6.2), C.orange.m, W) + mo(poly(9, 10, 5.6), 0, 0, 5.2, '#ffe066'), '🥰': () => face(C.yellow, ln('M-5 -1.4 Q-3.4 -3.6 -1.8 -1.4 M1.8 -1.4 Q3.4 -3.6 5 -1.4', INK, 1.5) + smile(2.2, 3.6) + el(-6, 1.8, 1.5, 1, PINK) + el(6, 1.8, 1.5, 1, PINK)) + mo(M.heart, -7.2, -6.6, 3.4, C.red.m, 1) + mo(M.heart, 7.4, -6, 3.2, C.red.m, 1),
   '🤪': () => face(C.yellow, ci(-3.6, -2.6, 2.7, '#fff', 1) + ci(3.6, -2, 1.9, '#fff', 1) + ci(-3, -2.2, 1.2, INK) + ci(3.8, -1.8, 0.9, INK) + ln('M-4.4 2.6 Q0 6 4.6 2', INK, 1.5) + p('M0.4 4.2 C0 8 4 8 3.6 3.4 Z', '#ff7a9c', 1.1)), '💭': () => I.cloud({ m: '#ffffff', l: '#cbe6ff' }, W).replace(/^/, '<g transform="translate(0.6 -2)">') + '</g>' + ci(-5, 6.6, 1.8, '#fff', 1.2) + ci(-7.8, 9.4, 1.1, '#fff', 1.1) + mo(M.star, 0.6, -2, 3.4, GOLD, 1),
-  '💪': () => p('M-10 9 L-2.4 -4 L1.4 1.4 L3.8 -1.4 L10 9 Z', '#8fb1d9', W) + fl('M-2.4 -3 L-4.8 1.4 L-2.6 0.6 L-1.4 2 L0.4 0.8 Z', '#fff') + two('M-2.4 -4 V-10', '#8a5a3a', 0.8, 0.8) + p('M-2 -10 L4.4 -8.2 L-2 -6.2 Z', C.red.m, 1.1), '💯': () => p('M-7.4 -8 H7.4 V9.6 H-7.4 Z', '#fff', W) + p('M-3 -10 H3 V-6.6 H-3 Z', C.blue.m, 1.2) + ln('M-4.8 -2.6 L-3.6 -1.4 L-1.6 -3.8 M-4.8 1.6 L-3.6 2.8 L-1.6 0.4 M-4.8 5.8 L-3.6 7 L-1.6 4.6', C.green.d, 1.5) + ln('M1 -2.4 H5 M1 1.8 H5 M1 6 H5', '#a9b6d2', 1.5),
-  '🧠': () => ln('M-9.4 -4 L-8 -3.4 M9.4 -4 L8 -3.4 M-6.4 -10 L-5.6 -8.8 M6.4 -10 L5.6 -8.8', GOLD_D, 1.4) + p('M0 -9.6 C5 -9.6 7 -6 6.6 -2.6 C6.2 0 3.6 1.6 3.4 4.6 H-3.4 C-3.6 1.6 -6.2 0 -6.6 -2.6 C-7 -6 -5 -9.6 0 -9.6 Z', '#ffe066', W) + ln('M-1.8 4 L-2.2 -1.6 L0 0.4 L2.2 -1.6 L1.8 4', C.orange.d, 1.1) + p('M-3.4 4.6 H3.4 V7.6 C3.4 9.6 -3.4 9.6 -3.4 7.6 Z', '#a9b6d2', W), '📈': () => p('M-9 3 H-4.6 V9 H-9 Z', C.blue.m, W) + p('M-2.2 0 H2.2 V9 H-2.2 Z', C.purple.m, W) + p('M4.6 -3.4 H9 V9 H4.6 Z', C.pink.m, W) + mo(M.star, 6.4, -7, 3.9, GOLD, 1.1) + ln('M-8 -1.4 L1 -5.6', INK, 1.5) + ln('M-1.4 -6.4 L1.4 -5.8 L-0.2 -3.2', INK, 1.5),
+  summit: () => p('M-10 9 L-2.4 -4 L1.4 1.4 L3.8 -1.4 L10 9 Z', '#8fb1d9', W) + fl('M-2.4 -3 L-4.8 1.4 L-2.6 0.6 L-1.4 2 L0.4 0.8 Z', '#fff') + two('M-2.4 -4 V-10', '#8a5a3a', 0.8, 0.8) + p('M-2 -10 L4.4 -8.2 L-2 -6.2 Z', C.red.m, 1.1), '💯': () => p('M-7.4 -8 H7.4 V9.6 H-7.4 Z', '#fff', W) + p('M-3 -10 H3 V-6.6 H-3 Z', C.blue.m, 1.2) + ln('M-4.8 -2.6 L-3.6 -1.4 L-1.6 -3.8 M-4.8 1.6 L-3.6 2.8 L-1.6 0.4 M-4.8 5.8 L-3.6 7 L-1.6 4.6', C.green.d, 1.5) + ln('M1 -2.4 H5 M1 1.8 H5 M1 6 H5', '#a9b6d2', 1.5),
+  bright: () => ln('M-9.4 -4 L-8 -3.4 M9.4 -4 L8 -3.4 M-6.4 -10 L-5.6 -8.8 M6.4 -10 L5.6 -8.8', GOLD_D, 1.4) + p('M0 -9.6 C5 -9.6 7 -6 6.6 -2.6 C6.2 0 3.6 1.6 3.4 4.6 H-3.4 C-3.6 1.6 -6.2 0 -6.6 -2.6 C-7 -6 -5 -9.6 0 -9.6 Z', '#ffe066', W) + ln('M-1.8 4 L-2.2 -1.6 L0 0.4 L2.2 -1.6 L1.8 4', C.orange.d, 1.1) + p('M-3.4 4.6 H3.4 V7.6 C3.4 9.6 -3.4 9.6 -3.4 7.6 Z', '#a9b6d2', W), '📈': () => p('M-9 3 H-4.6 V9 H-9 Z', C.blue.m, W) + p('M-2.2 0 H2.2 V9 H-2.2 Z', C.purple.m, W) + p('M4.6 -3.4 H9 V9 H4.6 Z', C.pink.m, W) + mo(M.star, 6.4, -7, 3.9, GOLD, 1.1) + ln('M-8 -1.4 L1 -5.6', INK, 1.5) + ln('M-1.4 -6.4 L1.4 -5.8 L-0.2 -3.2', INK, 1.5),
   '📸': () => I.camera({ m: PINK, l: GOLD }, W) + spark(8, -8, 3.6), '💌': () => p('M-9.6 -6 H9.6 V7.4 H-9.6 Z', '#fff8f0', W) + ln('M-9 -5.4 L0 2 L9 -5.4', INK, 1.4) + mo(M.heart, 0, 0.6, 4.2, C.red.m, 1.2),
   '📖': () => p('M0 -5.6 C-3 -8 -7 -8 -9.8 -7 V6.6 C-7 5.6 -3 5.6 0 8 C3 5.6 7 5.6 9.8 6.6 V-7 C7 -8 3 -8 0 -5.6 Z', '#fff', W) + ln('M0 -5.4 V7.6', INK, 1.3) + mo(M.heart, -5, -1.4, 2.7, PINK) + ln('M2.6 -3.6 C4.4 -4.4 6 -4.4 7.4 -4 M2.6 -0.4 C4.4 -1.2 6 -1.2 7.4 -0.8 M2.6 2.8 C4.4 2 6 2 7.4 2.4', '#a9b6d2', 1.2), '📚': () => book(0.6, 6.4, C.blue) + book(-0.6, 0.6, C.red) + book(0.8, -5.2, C.green),
   '🏆': () => ln('M-5.4 -7 C-11.4 -8 -10.4 0.4 -4.4 0.6 M5.4 -7 C11.4 -8 10.4 0.4 4.4 0.6', INK, 4) + ln('M-5.4 -7 C-11.4 -8 -10.4 0.4 -4.4 0.6 M5.4 -7 C11.4 -8 10.4 0.4 4.4 0.6', GOLD, 1.5) + p('M-1.4 2 H1.4 L1.8 6.4 H-1.8 Z', GOLD_D, W) + p('M-6.2 -9.4 H6.2 C6.4 -1.4 4 3.4 0 3.4 C-4 3.4 -6.4 -1.4 -6.2 -9.4 Z', GOLD, W) + p('M-4.6 6 H4.6 V9.4 H-4.6 Z', '#8a5a3a', W) + mo(M.star, 0, -4, 3.2, '#fff'), '🥇': () => medal(C.yellow, 1), '🥈': () => medal({ m: '#c9d3e6', l: '#eef2fa' }, 2), '🥉': () => medal({ m: '#dc965e', l: '#f6c9a0' }, 3),
@@ -67,7 +75,7 @@ export const PICS = {
   '🌷': () => I.tulip(C.pink, W), '🌻': () => I.sunflower(C.yellow, W), '🌼': () => I.daisy(C.white, W), '🔔': () => I.bell(C.yellow, W), '🎀': () => bow(0, 0, 7.9, C.pink, W), '🔘': () => ci(0, 0, 9, C.blue.m, W) + `<circle r="6.2" fill="none" stroke="${C.blue.d}" stroke-width="1.3"/>` + [[-2, -2], [2, -2], [-2, 2], [2, 2]].map(([x, y]) => ci(x, y, 1.15, INK)).join(''), '🟦': () => p('M-8 -8 H8 V8 H-8 Z', C.blue.m, W),
   '👜': () => two('M-5 -2 C-5.4 -11.4 5.4 -11.4 5 -2', C.purple.d, 1.5, 1.1) + p('M-8.4 -2.8 H8.4 L9.6 8.8 H-9.6 Z', C.purple.m, W) + p('M-8.4 -2.8 H8.4 L8.8 0.8 C4 3.4 -4 3.4 -8.8 0.8 Z', C.purple.l, 1.2) + ci(0, 2.4, 1.7, GOLD, 1.1), 
   '👢': () => p('M-5.4 -9.8 H3.6 C3.4 -4 3.6 -1 5 0.8 C7.6 1.8 9.8 3 9.8 6.4 H-5.8 C-6.6 1 -6 -4 -5.4 -9.8 Z', '#c9743f', W) + p('M-6 6.2 H9.9 V9.2 H1.6 L0.4 7.8 H-1.4 V9.6 H-6 Z', '#7a4526', 1.3) + p('M-6 -10 H4.2 V-6.6 H-6 Z', '#f0b27a', 1.3), '👠': () => p('M-9.8 -5.8 C-7.4 -6 -6 -4.6 -4.6 -2.6 C-2 1 2.6 2 6.6 3 C9.4 3.8 10.2 5.4 10 7.6 H1.4 C-2 6.6 -5 4 -7 1.2 L-7.4 7.8 H-9.2 Z', C.red.m, W) + ln('M-6.8 -2.6 C-3.6 2 0 4 4 4.8', '#ffb3ba', 1.3) + bow(6, 3, 2.8, C.pink, 1),
-  '🧤': () => p('M-6.4 -9 H4.4 V-5 H-6.4 Z', '#fff', W) + p('M-7 -5 H4.8 C5.4 -3.6 5.6 -2.4 5.6 -1 C7 -2.6 10 -2 9.8 0.4 C9.4 3.4 6.8 4.6 5.4 6 C4.6 9.2 2 10 -1 10 C-5.6 10 -7.8 7.4 -7.8 3 C-7.8 0 -7.6 -2.6 -7 -5 Z', C.green.m, W) + mo(M.heart, -1.4, 2.4, 3.2, '#fff'), '🧥': () => p('M-3.6 -9.4 L-7.6 -7 L-10.2 3.4 L-6.8 4.4 L-6.4 9.4 H6.4 L6.8 4.4 L10.2 3.4 L7.6 -7 L3.6 -9.4 L0 -6 Z', C.blue.m, W) + ln('M0 -6 V9 M-6.4 -2 L-6.8 4 M6.4 -2 L6.8 4', INK, 1.2) + p('M-3.6 -9.4 L0 -6 L-2.6 -2.4 L-5.6 -7.6 Z M3.6 -9.4 L0 -6 L2.6 -2.4 L5.6 -7.6 Z', C.blue.l, 1.1) + ci(2, 0.6, 0.9, GOLD, 0.7) + ci(2, 3.8, 0.9, GOLD, 0.7) + ci(2, 7, 0.9, GOLD, 0.7),
+  '🧤': () => p('M-5 4.4 C-7.6 2 -8 -9.8 -0.8 -9.8 C4 -9.8 5.4 -6 5 -1.4 C5.8 -3.6 8 -5.2 9.4 -3.8 C11 -2 8 2.4 4.6 4.4 Z', C.green.m, W) + mo(M.heart, -1, -3.6, 3, '#fff') + ln('M5 -1.4 C4.8 -0.2 4.4 0.6 3.8 1.4', INK, 1.1) + p('M-6 4 H5.4 C6.4 4 6.4 9.8 5.4 9.8 H-6 C-7 9.8 -7 4 -6 4 Z', '#fff', W) + ln('M-3.8 5.4 V8.4 M-1.4 5.4 V8.4 M1 5.4 V8.4 M3.4 5.4 V8.4', C.green.d, 1.1), '🧥': () => p('M-4 -8.4 L-7.4 -6.6 L-10 3.6 L-6.6 4.8 L-7.6 10 H7.6 L6.6 4.8 L10 3.6 L7.4 -6.6 L4 -8.4 Z', C.blue.m, W) + ln('M0 -4 V9.6 M-6 -1.4 L-6.6 4.6 M6 -1.4 L6.6 4.6', INK, 1.2) + p('M-10.6 2.2 L-6.4 3.6 L-7 6 L-11.2 4.6 Z M10.6 2.2 L6.4 3.6 L7 6 L11.2 4.6 Z', '#fff3dc', 1.1) + ln('M-6.6 2.4 H6.6', C.blue.d, 2) + ln('M-5 5 H-2 M2 5 H5', INK, 1.1) + puff([[-5, -7.6, 2], [-3.2, -5.4, 2], [-0.9, -3.9, 1.9], [5, -7.6, 2], [3.2, -5.4, 2], [0.9, -3.9, 1.9], [-2.4, -8.8, 1.9], [2.4, -8.8, 1.9], [0, -9, 2]], '#fff3dc', 1.15) + fl('M-2.6 -7.4 C-1 -8.2 1 -8.2 2.6 -7.4 L0 -5 Z', C.blue.d) + ci(1.9, -0.6, 0.85, GOLD, 0.7) + ci(1.9, 7.6, 0.85, GOLD, 0.7),
   '🩰': () => ln('M-5 -1 C-9 -5 -2 -7 -6 -10.4 M5 -1 C9 -5 2 -7 6 -10.4', INK, 3) + ln('M-5 -1 C-9 -5 -2 -7 -6 -10.4 M5 -1 C9 -5 2 -7 6 -10.4', C.pink.l, 1.2) + [-5, 5].map((x) => p(`M${x} -2.6 C${x + 4.4} -2.6 ${x + 4.6} 3 ${x + 3.6} 6 C${x + 2.6} 9.4 ${x + 1.4} 10.2 ${x} 10.2 C${x - 1.4} 10.2 ${x - 2.6} 9.4 ${x - 3.6} 6 C${x - 4.6} 3 ${x - 4.4} -2.6 ${x} -2.6 Z`, C.pink.m, W) + el(x, 1, 2.3, 2.7, '#fff0f5', 1)).join('') + '',
   // ---- the poses on the runway
   '👋': () => at(0.4, 0.4, 0.92, open(C.blue.m), 14) + ln('M-9.6 -5.4 C-10.4 -8 -9 -10.2 -6.6 -10.6 M9.8 3.4 C11 5.6 10.4 8 8.6 9.4', C.blue.d, 1.5), '🙌': () => at(-5, 2, 0.6, open(C.pink.m), -10) + `<g transform="translate(5 2) rotate(10) scale(-0.6 0.6)">${open(C.pink.m)}</g>` + spark(0, -8, 3.4),
@@ -84,7 +92,7 @@ export const PICS = {
   '💡': () => p('M-3 4.4 C-3 2 -6.6 0.2 -6.6 -3.4 C-6.6 -7.2 -3.6 -9.8 0 -9.8 C3.6 -9.8 6.6 -7.2 6.6 -3.4 C6.6 0.2 3 2 3 4.4 Z', C.yellow.m, W) + ln('M-3.5 -4 C-3.4 -5.6 -2.2 -6.8 -0.6 -6.9', '#fff', 1.6) + p('M-3 4.4 H3 V7.4 C3 10 -3 10 -3 7.4 Z', C.white.d, W) + ln('M-2.4 6.6 H2.4', INK, 1.1), '🔄': again, '🔁': again,
   '👀': () => el(-4.7, 0, 4.2, 6.6, '#fff', W) + el(4.7, 0, 4.2, 6.6, '#fff', W) + el(-3.4, 1, 2.1, 3.2, INK) + el(6, 1, 2.1, 3.2, INK) + ci(-4, -0.5, 0.8, '#fff') + ci(5.4, -0.5, 0.8, '#fff'), '🙋': () => open(C.orange.m),
   '🗣️': () => p('M-7 -8.6 H7 C8.8 -8.6 9.6 -7.6 9.6 -6 V1.6 C9.6 3.4 8.8 4.2 7 4.2 H-0.6 L-5.4 9.2 V4.2 H-7 C-8.8 4.2 -9.6 3.4 -9.6 1.6 V-6 C-9.6 -7.6 -8.8 -8.6 -7 -8.6 Z', '#fff', W) + ln('M-5.6 -4 H5.6 M-5.6 0 H2.4', C.purple.m, 1.7),
-  '🥚': () => p('M0 -9.4 C4.6 -9.4 7.4 -2.6 7.4 2 C7.4 6.6 4.2 9.4 0 9.4 C-4.2 9.4 -7.4 6.6 -7.4 2 C-7.4 -2.6 -4.6 -9.4 0 -9.4 Z', '#fff6e2', W) + ci(-3, 1.4, 1.6, C.green.m) + ci(2.8, -2.8, 1.3, C.green.m) + ci(2.6, 4.8, 1.8, C.green.m) + ci(-1.6, -5, 0.9, C.green.m),
+  '🥚': () => p('M0 -9.6 C4.8 -9.6 7.8 -2.8 7.8 1.8 C7.8 6.6 4.4 9.6 0 9.6 C-4.4 9.6 -7.8 6.6 -7.8 1.8 C-7.8 -2.8 -4.8 -9.6 0 -9.6 Z', '#fff3dc', W) + fl('M6.9 0.6 C7.4 5.6 4 8.8 0 8.8 C-1.6 8.8 -3 8.4 -4.2 7.6 C1 8 5 5.4 6.9 0.6 Z', '#f0d9b4') + ln('M-4.4 -0.6 C-4.2 -3 -3.2 -5 -1.8 -6.2', '#fff', 1.6),
   '🏰': () => p('M-4.8 9 V-2.2 H-2.4 V-0.2 H-1.2 V-2.2 H1.2 V-0.2 H2.4 V-2.2 H4.8 V9 Z', C.purple.l, W) + p('M-9 9 V-2.4 H-4.4 V9 Z M9 9 V-2.4 H4.4 V9 Z', '#c9b2f5', W) + p('M-10 -2.4 L-6.7 -9.6 L-3.4 -2.4 Z M10 -2.4 L6.7 -9.6 L3.4 -2.4 Z', C.pink.m, W) + p('M-1.9 9 V5.6 C-1.9 3.4 1.9 3.4 1.9 5.6 V9 Z', '#8a5a34', 1.2),
   '🏠': () => p('M-7 -1.6 H7 V9 H-7 Z', '#fff3e2', W) + p('M-10.2 -0.6 L0 -9.6 L10.2 -0.6 L8 1.4 L0 -5.4 L-8 1.4 Z', C.red.m, W) + p('M-2.2 9 V3.4 C-2.2 1 2.2 1 2.2 3.4 V9 Z', C.blue.m, 1.2) + ci(1, 6, 0.5, INK), '🤔': () => face(C.yellow, eyes(-2, 3) + ln('M-5 -5.4 L-2 -5 M1.6 -6 Q3.4 -7 5 -5.6', INK, 1.2) + ln('M-2.4 3.4 Q0.6 2.2 3 3.6', INK, 1.5)),
 };
@@ -103,16 +111,23 @@ const headOf = (id, x, y, w) => { const [a, b, size] = HEADS[id]; return `<svg x
 const inFrame = (id) => framed(HEADS[id][3], headOf(id, -9.6, -9.4, 19.2));
 const svg = (name, inside) => `<svg class="ic" viewBox="-12 -12 24 24" data-pic="${name}" aria-hidden="true">${inside}</svg>`;
 export const portrait = (id) => svg(id, inFrame(id));
-PICS['🦁'] = () => inFrame('pal-lion');
-PICS['🦄'] = () => inFrame('unicorn');
-PICS['👏'] = () => framed('#fff2b8', headOf('bunny', -5.6, -10, 11.4) + headOf('pal-bear', -11, -2.6, 12) + headOf('fox', -0.6, -2.6, 12)); // (the crowd)
+HERE.bravest = () => inFrame('pal-lion');
+HERE.unicorn = () => inFrame('unicorn');
+HERE.crowd = () => framed('#fff2b8', headOf('bunny', -5.6, -10, 11.4) + headOf('pal-bear', -11, -2.6, 12) + headOf('fox', -0.6, -2.6, 12));
+export const PARTS = [HERE, FOOD, ANIMALS, HOME, PLAY, WORLD, PEOPLE, FACES, BODY, SIGNS];
+export const PICS = Object.assign({}, ...PARTS);
 // all of it: whoever sits beside the runway
 export const animal = (id) => { const pal = OTHER[id]?.[0] || id; return `<svg viewBox="${BOXES[pal]}" data-pic="${id}" aria-hidden="true"><g transform="scale(${PALS[pal][0]})">${drawn(id)}</g></svg>`; };
 
-export const hasPic = (name) => !!PICS[name];
+// a name with or without the sign that says "in color" (U+FE0F): both are written
+const bare = (s) => s.replace(/\ufe0f/g, ''), byName = Object.fromEntries(Object.keys(PICS).map((k) => [bare(k), k]));
+export const nameOf = (s) => (PICS[s] ? s : byName[bare(s || '')]);
+export const hasPic = (name) => !!nameOf(name);
 // the picture as HTML: as high as the words around it (css: .ic). Without a drawing it is what it was
-export const pic = (name) => (PICS[name] ? svg(name, PICS[name]()) : name || '');
+export const pic = (name) => { const k = nameOf(name); return k ? svg(k, PICS[k]()) : name || ''; };
 export const pics = (names) => names.map(pic).join('');
-// the same, for a drawing or a picture made elsewhere (svg.js): the emoji in it become pictures
-const NAMES = new RegExp(Object.keys(PICS).sort((a, b) => b.length - a.length).join('|'), 'gu');
-export const redrawn = (html) => html.replace(/<text x="([\d.-]+)" y="([\d.-]+)" font-size="(\d+)"[^>]*>([^<]*)<\/text>/g, (all, x, y, size, name) => (PICS[name] ? `<g transform="translate(${x} ${y}) scale(${size / 18})">${PICS[name]()}</g>` : all)).replace(NAMES, pic);
+export const blank = (name) => svg(nameOf(name), ''); // its place, still empty (drawn.js: when there are many)
+// the same as a file: for a canvas (bubbles.js) and for the style sheets (drawn.js)
+export const picURL = (name, px = 96) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 24 24" width="${px}" height="${px}">${PICS[nameOf(name)]()}</svg>`)}`;
+// every emoji there is a picture of, wherever it stands in a text (the words among the names are left alone)
+export const EMOJI = new RegExp(Object.keys(byName).filter((k) => /[^ -~]/.test(k)).sort((a, b) => b.length - a.length).map((k) => [...k].map((c) => `${c}\ufe0f?`).join('')).join('|'), 'gu');

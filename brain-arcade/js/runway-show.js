@@ -52,7 +52,7 @@ export async function showEnd({ w, stage, event, result, theme, player, me, pose
   async function judges() {
     const gem = `<b>${pic('💎')}</b>`, rows = [{ judge: '', say: RUNWAY.crowd, gems: result.crowd, of: result.crowd, ok: true }, ...result.rows];
     sheet(`<h2>Your score</h2><div class="rws-gems" role="img" aria-label="${result.gems} of ${MOST_GEMS} gems">${`<i>${pic('💎')}</i>`.repeat(MOST_GEMS)}<b></b></div>
-      <ul>${rows.map((x) => `<li class="off${x.ok ? ' ok' : ''}"><i>${x.judge ? portrait(x.judge) : pic('👏')}</i><p>${x.want ? `<b>${pic(x.icon)} ${esc(x.want)}</b><small>${esc(x.say)}</small>` : `<b>${esc(x.say)}</b>`}</p>${x.want && !x.ok ? `<em>${x.have}/${x.need}</em>` : ''}<span class="${x.ok ? '' : 'no'}">${gem.repeat(x.of)}</span></li>`).join('')}</ul><div class="rws-next"></div>`, 'rws-judged');
+      <ul>${rows.map((x) => `<li class="off${x.ok ? ' ok' : ''}"><i>${x.judge ? portrait(x.judge) : pic('crowd')}</i><p>${x.want ? `<b>${pic(x.icon)} ${esc(x.want)}</b><small>${esc(x.say)}</small>` : `<b>${esc(x.say)}</b>`}</p>${x.want && !x.ok ? `<em>${x.have}/${x.need}</em>` : ''}<span class="${x.ok ? '' : 'no'}">${gem.repeat(x.of)}</span></li>`).join('')}</ul><div class="rws-next"></div>`, 'rws-judged');
     strike('wave', 'happy');
     const places = [...card.querySelectorAll('.rws-gems i')], li = [...card.querySelectorAll('li')];
     let n = 0;

@@ -6,7 +6,8 @@
 import * as S from '../svg.js';
 import { sayMath, fracSay } from './math.js';
 import { MODELS } from '../runway-looks.js';
-import { pic, redrawn } from '../pictures.js';
+import { pic } from '../pictures.js';
+import { WITH } from '../pics-kit.js';
 
 const NAMES = MODELS.map((m) => m.name);
 const s = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`; // 1 star, 5 stars
@@ -92,7 +93,7 @@ const PARTS = {
 
 // ---------- other words in the same question
 const GRAPHS = {
-  'Favorite fruit': ['What we wore today', [['👑', 'crowns'], ['🧣', 'scarves'], ['🧤', 'gloves'], ['👜', 'bags']]],
+  'Favorite fruit': ['What we wore today', [['👑', 'crowns'], ['🧣', 'scarves'], [WITH('🧤', '✋'), 'gloves'], ['👜', 'bags']]],
   'Pets in our class': ['Shoes in the closet', [['👟', 'sneakers'], ['👢', 'boots'], ['👠', 'high heels'], ['🩰', 'ballet shoes']]],
   'Weather this month': ['Sewn on our capes', [['⭐', 'stars'], ['💎', 'gems'], ['🎀', 'bows'], ['🔔', 'bells']]],
   'Bugs we found': ['Flowers on the gowns', [['🌹', 'roses'], ['🌻', 'sunflowers'], ['🌷', 'tulips'], ['🌼', 'daisies']]],
@@ -122,7 +123,7 @@ const HOW = {
     const [title, things] = GRAPHS[d.title], pairs = [[d.title, title], ...d.items.flatMap(([e, w], i) => [[e, things[i][0]], [w, things[i][1]], [w[0].toUpperCase() + w.slice(1), things[i][1][0].toUpperCase() + things[i][1].slice(1)]])];
     const n = /\d+/.exec(it.why)?.[0], { visual: v } = it;
     return {
-      ...told(it, pairs), visual: v.svg ? { svg: redrawn(swap(v.svg, pairs)) } : { html: redrawn(swap(v.html, pairs)) },
+      ...told(it, pairs), visual: v.svg ? { svg: swap(v.svg, pairs) } : { html: swap(v.html, pairs) },
       options: it.options.map(({ emoji, ...o }) => { const k = emoji ? things.findIndex((_, i) => d.items[i]?.[0] === emoji) : -1; return k < 0 ? { ...o, ...(emoji ? { emoji } : {}) } : { ...o, svg: pic(things[k][0]), alt: things[k][1] }; }),
       ...(/^How many \S+( \S+)?\?$/.test(it.prompt) ? { whySay: `That row shows ${n}.` } : /most/.test(it.prompt) ? { whySay: `${n} is the biggest number.` } : /least/.test(it.prompt) ? { whySay: `${n} is the smallest number.` } : {}), // (the same few for every row)
     };

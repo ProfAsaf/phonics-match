@@ -5,23 +5,25 @@
 // empty page offline. Now a version whose files didn't all arrive doesn't take over: the one before stays, with its
 // own full copy, and the next start tries again. Nothing else writes to the copy, so it is always one whole version.
 // Bump VERSION on each release. FILES is written by tools/offline-list.mjs (test/offline.test.mjs checks it).
-const VERSION = 'brain-arcade-v53';
+const VERSION = 'brain-arcade-v54';
 const FILES = `
   ./ index.html manifest.webmanifest
   css/app.css css/art.css css/runway.css
   js/answers.js js/app.js js/art.js js/balloons.js js/bubble-album.js js/bubbles.js js/castle.js js/chess-pieces.js
   js/chess-puzzles.js js/chess-rewards.js js/chess-ui.js js/chess-worker.js js/chess.js js/content-files.js
-  js/curriculum.js js/dashboard.js js/engine.js js/facts.js js/family-sync.js js/family.js js/fluency.js js/games.js
+  js/curriculum.js js/dashboard.js js/drawn.js js/engine.js js/facts.js js/family-sync.js js/family.js js/fluency.js
+  js/games.js
   js/gen/dressup.js js/gen/math.js js/gen/reading.js
   js/gifts.js js/growth-ui.js js/growth.js js/hills.js js/home-games.js js/keypad.js js/lines.js js/meadow.js
   js/merge.js js/milestones.js js/model.js js/monster-art.js js/monster-pet.js js/monster.js js/music.js js/parent.js
-  js/pictures.js js/play.js js/pools.js js/readaloud-core.js js/readaloud.js js/review.js js/rng.js js/rocket.js
-  js/runway-art.js js/runway-book.js js/runway-boxes.js js/runway-catalog.js js/runway-closet.js js/runway-clothes.js
-  js/runway-extras.js js/runway-first.js js/runway-hair.js js/runway-judge.js js/runway-kit.js js/runway-looks.js
-  js/runway-pals.js js/runway-room.js js/runway-show.js js/runway-sizes.js js/runway.js js/scale.js js/scenes.js
-  js/scores.js js/sfx.js js/signin.js js/skin.js js/sounds.js js/space-art.js js/space.js js/speech.js js/speed-ui.js
-  js/speed.js js/stickers.js js/store.js js/svg.js js/sync-config.js js/sync.js js/teach.js js/team.js js/together.js
-  js/typing.js js/ui.js js/version.js js/voice-clips.js js/world.js
+  js/pics-animals.js js/pics-food.js js/pics-home.js js/pics-kit.js js/pics-people.js js/pics-play.js js/pics-signs.js
+  js/pics-world.js js/pictures.js js/play.js js/pools.js js/readaloud-core.js js/readaloud.js js/review.js js/rng.js
+  js/rocket.js js/runway-art.js js/runway-book.js js/runway-boxes.js js/runway-catalog.js js/runway-closet.js
+  js/runway-clothes.js js/runway-extras.js js/runway-first.js js/runway-hair.js js/runway-judge.js js/runway-kit.js
+  js/runway-looks.js js/runway-pals.js js/runway-room.js js/runway-show.js js/runway-sizes.js js/runway.js js/scale.js
+  js/scenes.js js/scores.js js/sfx.js js/signin.js js/skin.js js/sounds.js js/space-art.js js/space.js js/speech.js
+  js/speed-ui.js js/speed.js js/stickers.js js/store.js js/svg.js js/sync-config.js js/sync.js js/teach.js js/team.js
+  js/together.js js/typing.js js/ui.js js/version.js js/voice-clips.js js/world.js
   content/fluency.json content/letters.json content/listening.json content/maze.json content/nonsense1.json
   content/pa.json content/passages.json content/phonics1.json content/phonics2.json content/readaloud.json
   content/scenes.json content/sentpic.json content/sightwords.json content/spelling.json content/truefalse.json

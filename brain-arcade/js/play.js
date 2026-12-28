@@ -30,7 +30,8 @@ import { music } from './music.js';
 import { $, esc, wait, optionInner, centerIn, burst, mark, mkHTML } from './ui.js';
 import { store } from './store.js';
 import { STICKERS } from './stickers.js';
-import { pic, redrawn } from './pictures.js';
+import { pic } from './pictures.js';
+import { drawIn } from './drawn.js';
 import { familyAdd, dailyTreasure } from './family.js';
 import { checkMilestones } from './milestones.js';
 import { noteRound, noteTogether, noteTeamGoal } from './team.js';
@@ -277,7 +278,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
       el.passage.className = `passage ${p.mode}`;
       el.passage.innerHTML = p.mode === 'listen'
         ? `${p.scene ? sceneHTML(p.scene, { cls: 'story-scene' }) : ''}<div class="story-card">${p.scene ? '' : `<span class="story-emoji">${pic(p.emoji || '📖')}</span>`}<b>Story time</b><button class="btn small hear">${pic('🔊')} Hear the story</button></div>`
-        : `${p.setTitle ? `<div class="set-tag">${pic('📚')} ${esc(p.setTitle)} · part ${p.part} of 3</div>` : ''}<h3>${p.emoji ? p.emoji + ' ' : ''}${esc(p.title)}</h3>${p.text.split(/\n\n+/).map((t) => `<p>${esc(t)}</p>`).join('')}`;
+        : `${p.setTitle ? `<div class="set-tag">${pic('📚')} ${esc(p.setTitle)} · part ${p.part} of 3</div>` : ''}<h3>${p.emoji ? `${pic(p.emoji)} ` : ''}${esc(p.title)}</h3>${p.text.split(/\n\n+/).map((t) => `<p>${esc(t)}</p>`).join('')}`;
       $('.hear', el.passage)?.addEventListener('click', () => { lastPassage = null; waitHeard(speakItem(item, true)); });
       if (lastPassage !== p.id) el.passage.scrollTop = 0;
     }
@@ -288,6 +289,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
     el.play.dataset.layout = item.layout;
     el.play.classList.toggle('has-passage', !!p && p.mode === 'read');
     el.hint.classList.add('hidden');
+    drawIn(el.panel); // (its pictures are there when it is measured)
     fitPicture();
   }
   if (window.__BA_TEST) window.__BA_TEST.card = { fill: fillCard, render, hint: (item) => { showHint(item, { say: false }); fitPicture(); } }; // (ui-test.mjs pictures)
@@ -482,7 +484,7 @@ export async function runRound(root, { player, players = null, subject, game, pl
   // a short note at the foot of the screen (not spoken)
   let noteT = 0, noted = false;
   function note(text) {
-    el.note.innerHTML = redrawn(esc(text));
+    el.note.textContent = text;
     el.note.classList.remove('hidden');
     clearTimeout(noteT);
     noteT = setTimeout(() => el.note.classList.add('hidden'), 2800);

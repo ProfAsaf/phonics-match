@@ -83,7 +83,7 @@ const spread = (spots, first) => {
   }
   return order.map((k) => spots[k]);
 };
-const GRASS_ROWS = [{ y: 60, n: 11, x0: 6, size: 25 }, { y: 73, n: 10, x0: 10.4, size: 28 }, { y: 86, n: 11, x0: 6, size: 31 }];
+const GRASS_ROWS = [{ y: 59, n: 11, x0: 6, size: 25 }, { y: 71, n: 10, x0: 10.4, size: 28 }, { y: 83, n: 11, x0: 6, size: 31 }];
 const GRASS = spread(GRASS_ROWS.flatMap((r, row) => Array.from({ length: r.n }, (_, j) => ({ x: +(r.x0 + j * 8.8).toFixed(1), y: r.y, row, size: r.size }))), 26); // first: the front row's middle
 const SKY = spread(Array.from({ length: 8 }, (_, j) => ({ x: 8 + j * 12, y: j % 2 ? 31 : 17, row: 0, size: 28 })), 4);
 export function gardenSpot(i) {

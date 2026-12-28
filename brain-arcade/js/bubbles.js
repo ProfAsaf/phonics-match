@@ -16,6 +16,7 @@
 // (fingerpainting/modes/bubbles.html) is the same idea, as free play. All drawn on one canvas:
 // dozens of DOM nodes moving every frame would stutter on an older iPad.
 import { sfx } from './sfx.js';
+import { picURL } from './pictures.js';
 
 const TAU = Math.PI * 2;
 const FRIENDS = ['🐟', '🦋', '🐞', '⭐', '🐸', '🐥', '🐙', '🐝', '🌸', '🦄', '🐢', '🍓'];
@@ -60,14 +61,12 @@ function bubbleSprite(tint, { thick = false, gold = false, sheen = true } = {}) 
   return c;
 }
 
-function emojiSprite(ch) {
+function picSprite(ch) {
   const c = document.createElement('canvas');
   c.width = c.height = SPRITE;
-  const g = c.getContext('2d');
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.font = `${Math.round(SPRITE * 0.78)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
-  g.fillText(ch, SPRITE / 2, SPRITE / 2 + SPRITE * 0.05);
+  const im = new Image(), side = SPRITE * 0.94; // (our own picture, there a moment later: the bubble shows it from then on)
+  im.onload = () => c.getContext('2d').drawImage(im, (SPRITE - side) / 2, (SPRITE - side) / 2, side, side);
+  im.src = picURL(ch, SPRITE);
   return c;
 }
 
@@ -136,7 +135,7 @@ function glowsFor(theme) {
   return glowSprites.get(id);
 }
 function friendSprite(ch) {
-  if (!friendSprites.has(ch)) friendSprites.set(ch, emojiSprite(ch));
+  if (!friendSprites.has(ch)) friendSprites.set(ch, picSprite(ch));
   return friendSprites.get(ch);
 }
 

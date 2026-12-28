@@ -30,10 +30,11 @@ import { RUNWAY_SIZES, dressUpNow, pickDressUp, pickSize, runwaySize, sizeForGra
 const AVATARS = ['🦊', '🐼', '🐯', '🦁', '🐸', '🐵', '🐨', '🐧', '🦄', '🐙', '🦖', '🐶', '🐱', '🐰', '🐻', '🐲'];
 const COLORS = ['#ff6b6b', '#ffa94d', '#f7c531', '#51cf66', '#4dabf7', '#9775fa', '#f783ac', '#20c997'];
 const SCALE = [-1, 5.5];
-let root, onClose;
+let root, onClose, shown = '';
 
 export function openParent(r, opts = {}) {
   root = r;
+  shown = '';
   onClose = opts.onClose;
   stopSpeech();
   music.stop(); // quiet in the grown-up area (and its reading checks)
@@ -45,6 +46,8 @@ export function openParent(r, opts = {}) {
 
 function frame(title, body, { back = parentHome, cls = '' } = {}) {
   root.innerHTML = `<div class="screen parent ${cls}"><header class="p-top"><button class="p-back">‹</button><h2>${title}</h2><button class="p-close">Done</button></header><div class="p-body">${body}</div></div>`;
+  if (title !== shown) for (const el of [document.scrollingElement, root]) if (el) el.scrollTop = 0; // another page starts at its top (the same one, drawn again, stays where the grown-up is)
+  shown = title;
   $('.p-back', root).addEventListener('click', () => back());
   $('.p-close', root).addEventListener('click', () => { store.save(); onClose?.(); });
   return $('.p-body', root);
@@ -516,7 +519,7 @@ function editPlayer(player) {
       <label>Read questions aloud <select name="readAloud">
         <option value="auto" ${p.settings.readAloud === 'auto' ? 'selected' : ''}>Automatic (until they read well)</option>
         <option value="always" ${p.settings.readAloud === 'always' ? 'selected' : ''}>Always</option>
-        <option value="tap" ${p.settings.readAloud === 'tap' ? 'selected' : ''}>Only when they tap 🔊</option></select></label>
+        <option value="tap" ${p.settings.readAloud === 'tap' ? 'selected' : ''}>Only when they tap the speaker</option></select></label>
       <label>🔒 Secret picture code <select name="code">
         <option value="auto" ${!['on', 'off'].includes(p.settings.code) ? 'selected' : ''}>Automatic (from Kindergarten: they make up 3 pictures the first time, then tap them to play)</option>
         <option value="on" ${p.settings.code === 'on' ? 'selected' : ''}>On at any grade</option>
@@ -543,7 +546,7 @@ function editPlayer(player) {
         <option value="auto" ${p.settings.speed !== 'off' ? 'selected' : ''}>On (from Kindergarten)</option>
         <option value="off" ${p.settings.speed === 'off' ? 'selected' : ''}>Off</option></select></label>
       <label>📊 Scores for ${isNew ? 'the child' : esc(p.name)} <select name="showScores">
-        <option value="auto" ${!['on', 'off'].includes(p.settings.showScores) ? 'selected' : ''}>Automatic (from Kindergarten: their own levels, the same numbers as this report, on their 🌱 My growth page)</option>
+        <option value="auto" ${!['on', 'off'].includes(p.settings.showScores) ? 'selected' : ''}>Automatic (from Kindergarten: their own levels, the same numbers as this report, on their My growth page)</option>
         <option value="on" ${p.settings.showScores === 'on' ? 'selected' : ''}>On at any grade</option>
         <option value="off" ${p.settings.showScores === 'off' ? 'selected' : ''}>Off: levels only in this report</option></select></label>
       <label>👀 Show how first <select name="teach">
